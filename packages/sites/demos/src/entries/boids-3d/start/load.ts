@@ -44,6 +44,8 @@ export const load = defineElementLoader(async () => {
                     maxSpeed: 20,
                     minSpeed: 5,
                     perceptionRadius: 16,
+                    // A new seed each visit, so each visit's flock is a new one
+                    seed: Math.floor(Math.random() * 2 ** 32),
                 },
             });
             const view = DemoView({ model, scene, camera });

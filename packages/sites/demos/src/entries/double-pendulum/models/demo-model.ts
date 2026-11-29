@@ -1,3 +1,5 @@
+import { createRandom, type Random } from '@mvtjs/site-kit/random';
+
 // ---------------------------------------------------------------------------
 // Interface
 // ---------------------------------------------------------------------------
@@ -29,11 +31,24 @@ export interface DemoModel {
 }
 
 // ---------------------------------------------------------------------------
+// Options
+// ---------------------------------------------------------------------------
+
+export interface DemoModelOptions {
+    /**
+     * The pose each swing starts from. The same source swings the same way.
+     * Absent, it's seeded with 1, so a test sees the same each time.
+     */
+    readonly random?: Random;
+}
+
+// ---------------------------------------------------------------------------
 // Factory
 // ---------------------------------------------------------------------------
 
 /** Starts a swing from a random pose, both arms raised high. */
-export function createDemoModel(): DemoModel {
+export function createDemoModel(options: DemoModelOptions = {}): DemoModel {
+    const { random = createRandom({ seed: 1 }) } = options;
     let angle1: number;
     let angle2: number;
     let speed1: number;
@@ -64,8 +79,8 @@ export function createDemoModel(): DemoModel {
     return model;
 
     function restart(): void {
-        angle1 = Math.PI * (0.6 + 0.35 * Math.random());
-        angle2 = Math.PI * (0.5 + 0.5 * Math.random());
+        angle1 = Math.PI * random.between(0.6, 0.95);
+        angle2 = Math.PI * random.between(0.5, 1);
         speed1 = speed2 = time = msToRun = 0;
     }
 

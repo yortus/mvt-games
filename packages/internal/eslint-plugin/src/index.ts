@@ -1,6 +1,6 @@
 import type { ESLint, Linter } from 'eslint';
 import { version } from '../package.json';
-import { noConditionalPoll, noControlNames, noDeepImports, noEmDash, noInlineWatch, noModuleState, noNull } from './rules';
+import { noConditionalPoll, noControlNames, noDeepImports, noEmDash, noGlobalRandom, noInlineWatch, noModuleState, noNull } from './rules';
 import { noRelativeImportsIntoSrc, noRepeatedPoll, noSelfUpdating3d, noThis, noUnownedResource, noUnusedWatch, noWallClock } from './rules';
 
 // ---------------------------------------------------------------------------
@@ -15,8 +15,8 @@ import { noRelativeImportsIntoSrc, noRepeatedPoll, noSelfUpdating3d, noThis, noU
  * Presets:
  *
  * - `architecture`: rules that enforce MVT itself. Apply it to model files:
- *   no wall-clock time, no state at module level, no members named for a
- *   control.
+ *   no wall-clock time, no global random source, no state at module level,
+ *   no members named for a control.
  * - `style`: what this repo's style guide says that other rules do not
  *   check: no em-dashes, no `null`, no `this`.
  */
@@ -27,6 +27,7 @@ const plugin = {
         'no-control-names': noControlNames,
         'no-deep-imports': noDeepImports,
         'no-em-dash': noEmDash,
+        'no-global-random': noGlobalRandom,
         'no-inline-watch': noInlineWatch,
         'no-module-state': noModuleState,
         'no-null': noNull,
@@ -46,6 +47,7 @@ plugin.configs.architecture = {
     plugins: { '@mvtjs': plugin },
     rules: {
         '@mvtjs/no-wall-clock': 'error',
+        '@mvtjs/no-global-random': 'error',
         '@mvtjs/no-module-state': 'error',
         '@mvtjs/no-control-names': 'error',
     },

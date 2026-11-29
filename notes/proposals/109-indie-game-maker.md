@@ -49,7 +49,7 @@ Maker's own UI, and whose widget design the Maker window's widgets follow),
 [057](../tasks/backlog/057-open-arcade-entries-in-the-playground.md),
 [059](../tasks/backlog/059-port-a-project-to-an-arcade-entry.md),
 [060](../tasks/backlog/060-architecture-rules-as-live-diagnostics.md) and
-[073](../tasks/backlog/073-models-take-their-random-source.md) (each a piece
+[073](../archive/073-models-take-their-random-source.md) (each a piece
 of this). Outside: [the Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)
 (its rule on claude.ai login), [T3 Code](https://github.com/pingdotgg/t3code)
 (the first agent adapter: its `t3 thread` command, its browser panel and its

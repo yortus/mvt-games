@@ -35,7 +35,7 @@ the open worktrees (`pixi-3d`, `timelines`, `studio`).
 [103](./103-timelines-animations-and-players.md) (timelines, animations and players),
 [107](../archive/107-complete-pixi-3d-jsx.md) (PixiJS 3D, in the `pixi-3d` worktree),
 [109](./109-indie-game-maker.md) (gamefab, whose users these docs are for),
-[073](../tasks/backlog/073-models-take-their-random-source.md) (models take their random source).
+[073](../archive/073-models-take-their-random-source.md) (models take their random source).
 
 | # | Decision or recommendation | Section |
 | --- | --- | --- |

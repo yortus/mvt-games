@@ -144,13 +144,12 @@ one that the restart deals. If the view kept showing the old board, this
 image would match the test of the game's start, and someone reviewing it
 would notice.
 
-The board dealt depends on random numbers, and Kwazy Cactii's game model
-doesn't take a random source of its own. Its board model does, but the game
-model doesn't pass one on. So this test leans on the safety net that
-[Keeping Images the Same](#keeping-images-the-same) describes: the test
-tool seeds `Math.random` the same way before every test. A game model
-that took a seeded `random` and passed it to its board wouldn't need
-that net.
+The board dealt depends on random numbers. Kwazy Cactii's game model
+receives a seeded `random` as an option, and passes it on to its board.
+Created without one, it's seeded with 1, the same in every test. So the
+restart deals the same board on every run. The test doesn't need the safety net that
+[Keeping Images the Same](#keeping-images-the-same) describes, where the
+test tool seeds `Math.random` the same way before every test.
 
 In [§](#try-seeded-boards), a board model that takes its random source
 deals three boards. The first two receive the same seed, and the third

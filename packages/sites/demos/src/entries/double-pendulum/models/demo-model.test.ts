@@ -1,13 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createDemoModel, type DemoModel } from './demo-model';
-
-afterEach(() => {
-    vi.restoreAllMocks();
-});
 
 describe('the double pendulum', () => {
     it('swings the same however its time is split into frames', () => {
-        vi.spyOn(Math, 'random').mockReturnValue(0.5);
         const short = createDemoModel();
         const long = createDemoModel();
         run(short, 4000, 16);

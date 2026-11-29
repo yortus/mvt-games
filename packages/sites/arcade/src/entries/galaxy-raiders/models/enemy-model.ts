@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import type { Random } from '@mvtjs/site-kit/random';
 import type { EnemyKind, EnemyPhase } from './common';
 
 // ---------------------------------------------------------------------------
@@ -46,6 +47,8 @@ export interface EnemyModelOptions {
     readonly playHeight: number;
     readonly getFormationOffsetX: () => number;
     readonly getFormationOffsetY: () => number;
+    /** Whether each dive fires. */
+    readonly random: Random;
 }
 
 // ---------------------------------------------------------------------------
@@ -65,6 +68,7 @@ export function createEnemyModel(options: EnemyModelOptions): EnemyModel {
         playHeight,
         getFormationOffsetX,
         getFormationOffsetY,
+        random,
     } = options;
 
     const state: {
@@ -142,7 +146,7 @@ export function createEnemyModel(options: EnemyModelOptions): EnemyModel {
             diveTimeline.to(state, { x: targetX, y: playHeight + 30, duration: d2, ease: 'none' }, t);
 
             // Maybe fire during the dive
-            if (Math.random() < fireChance) {
+            if (random.next() < fireChance) {
                 diveTimeline.call(
                     () => {
                         state.wantsToFire = true;

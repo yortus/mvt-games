@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { BASE_FIELD, DIGGER_SPAWN, FIELD_COLS, FIELD_ROWS, LEVELS } from '../data';
 import type { EnemyModel } from './enemy-model';
 import { createGameModel, type GameModel, type SavedGame } from './game-model';
@@ -8,11 +8,6 @@ const TICK_MS = 1000 / 60;
 const LONGEST_RUN_MS = 120_000;
 
 describe('GameModel: pumping', () => {
-    beforeEach(seedRandom);
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
     it('pumps a hooked creature once for each pump, and not for keeping the harpoon out', () => {
         const model = createModel();
         const hooked = hookCreature(model);
@@ -33,11 +28,6 @@ describe('GameModel: pumping', () => {
 });
 
 describe('GameModel: starting a new game', () => {
-    beforeEach(seedRandom);
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
     it('starts a new game asked for once the game is over, and drops one asked for during play', () => {
         const model = createModel();
         // The digger stands still on the surface until the creatures catch it
@@ -60,11 +50,6 @@ describe('GameModel: starting a new game', () => {
 });
 
 describe('GameModel: saving', () => {
-    beforeEach(seedRandom);
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
     it('saves nothing while the game is at its start, since resuming would only start it again', () => {
         const model = createModel();
         expect(model.save()).toBeUndefined();
@@ -157,15 +142,6 @@ describe('GameModel: saving', () => {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-/** Seeds the random numbers, so the creatures patrol the same way on every run. */
-function seedRandom(): void {
-    let state = 12345;
-    vi.spyOn(Math, 'random').mockImplementation(() => {
-        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-        return state / 4294967296;
-    });
-}
 
 function createModel(): GameModel {
     return createGameModel({

@@ -32,7 +32,7 @@ the puzzles' [shared parts](../../packages/sites/puzzles/src/shared/index.ts),
 the [originality rules](../../packages/sites/arcade/src/entries/README.md#originality),
 [087](./087-wall-maze-puzzle.md) (Minotaur's proposal),
 [094](./094-drags-on-a-grid.md) (`listenToPointer`),
-[073](../tasks/backlog/073-models-take-their-random-source.md) (models take their random source).
+[073](./073-models-take-their-random-source.md) (models take their random source).
 
 | # | Decision or recommendation | Section |
 | --- | --- | --- |

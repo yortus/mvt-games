@@ -2,6 +2,7 @@ export { noConditionalPoll } from './no-conditional-poll';
 export { noControlNames } from './no-control-names';
 export { noDeepImports } from './no-deep-imports';
 export { noEmDash } from './no-em-dash';
+export { noGlobalRandom } from './no-global-random';
 export { noInlineWatch } from './no-inline-watch';
 export { noModuleState } from './no-module-state';
 export { noNull } from './no-null';

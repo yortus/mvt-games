@@ -20,7 +20,7 @@ brought in line by tasks
 [071](../tasks/backlog/071-throw-on-broken-preconditions.md) (the
 precondition cleanup),
 [072](./072-update-and-refresh-method-names.md) and
-[073](../tasks/backlog/073-models-take-their-random-source.md).
+[073](./073-models-take-their-random-source.md).
 
 **Written:** 2026-10-06, against `tick-lite-api` at `1fe594d`, as 043.
 Moved onto `main` (2026-10-19) on the `principles-pages` branch, renumbered

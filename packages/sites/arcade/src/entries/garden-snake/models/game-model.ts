@@ -1,3 +1,4 @@
+import { createRandom, type Random } from '@mvtjs/site-kit/random';
 import { COLS, ROWS } from '../data';
 
 // ---------------------------------------------------------------------------
@@ -37,11 +38,24 @@ export interface GameModel {
 }
 
 // ---------------------------------------------------------------------------
+// Options
+// ---------------------------------------------------------------------------
+
+export interface GameModelOptions {
+    /**
+     * Where each berry grows. The same source, with the same turns, replays the same game.
+     * Absent, it's seeded with 1, so a test sees the same each time.
+     */
+    readonly random?: Random;
+}
+
+// ---------------------------------------------------------------------------
 // Factory
 // ---------------------------------------------------------------------------
 
 /** Starts a game with a short snake heading right, across the middle of the garden. */
-export function createGameModel(): GameModel {
+export function createGameModel(options: GameModelOptions = {}): GameModel {
+    const { random = createRandom({ seed: 1 }) } = options;
     const cells: Cell[] = [];
     const berry = { row: 0, col: 0 };
     let phase: GamePhase;
@@ -109,8 +123,8 @@ export function createGameModel(): GameModel {
     /** Moves the berry to a random cell the snake is not on. */
     function placeBerry(): void {
         do {
-            berry.row = Math.floor(Math.random() * ROWS);
-            berry.col = Math.floor(Math.random() * COLS);
+            berry.row = random.nextIndex(ROWS);
+            berry.col = random.nextIndex(COLS);
         } while (isSnakeAt(berry.row, berry.col, cells.length));
     }
 

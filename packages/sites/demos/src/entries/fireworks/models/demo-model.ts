@@ -1,3 +1,4 @@
+import { createRandom, type Random } from '@mvtjs/site-kit/random';
 import { SKY_WIDTH, WATER_Y } from '../data';
 
 // ---------------------------------------------------------------------------
@@ -36,11 +37,24 @@ export interface DemoModel {
 }
 
 // ---------------------------------------------------------------------------
+// Options
+// ---------------------------------------------------------------------------
+
+export interface DemoModelOptions {
+    /**
+     * When each rocket goes up, from where, and how its sparks fly. The same source puts on the same show.
+     * Absent, it's seeded with 1, so a test sees the same each time.
+     */
+    readonly random?: Random;
+}
+
+// ---------------------------------------------------------------------------
 // Factory
 // ---------------------------------------------------------------------------
 
 /** Starts the show, with the first rocket going up at once. */
-export function createDemoModel(): DemoModel {
+export function createDemoModel(options: DemoModelOptions = {}): DemoModel {
+    const { random = createRandom({ seed: 1 }) } = options;
     const rockets = Array.from({ length: 8 }, () => ({ x: 0, y: 0, ySpeed: 0, hue: 0, isFlying: false }));
     const sparks = Array.from({ length: 1200 }, () => ({ x: 0, y: 0, xSpeed: 0, ySpeed: 0, hue: 0, life: 0 }));
     let nextRocket = 0;
@@ -56,7 +70,7 @@ export function createDemoModel(): DemoModel {
             const dt = deltaMs / 1000;
             msToNextLaunch -= deltaMs;
             if (msToNextLaunch <= 0) {
-                msToNextLaunch += 250 + Math.random() * 600;
+                msToNextLaunch += random.between(250, 850);
                 launch();
             }
             for (let i = 0; i < rockets.length; i++) {
@@ -84,10 +98,10 @@ export function createDemoModel(): DemoModel {
     function launch(): void {
         const rocket = rockets[nextRocket];
         nextRocket = (nextRocket + 1) % rockets.length;
-        rocket.x = 2 + Math.random() * (SKY_WIDTH - 4);
+        rocket.x = random.between(2, SKY_WIDTH - 2);
         rocket.y = WATER_Y;
-        rocket.ySpeed = -(10.5 + Math.random() * 2.5);
-        rocket.hue = Math.random();
+        rocket.ySpeed = -random.between(10.5, 13);
+        rocket.hue = random.next();
         rocket.isFlying = true;
     }
 
@@ -97,12 +111,12 @@ export function createDemoModel(): DemoModel {
      */
     function burst(rocket: (typeof rockets)[number]): void {
         rocket.isFlying = false;
-        const size = 3 + Math.random() * 2;
+        const size = random.between(3, 5);
         for (let i = 0; i < SPARKS_PER_BURST; i++) {
             const spark = sparks[nextSpark];
             nextSpark = (nextSpark + 1) % sparks.length;
-            const angle = Math.random() * Math.PI * 2;
-            const speed = size * (0.35 + 0.65 * Math.sqrt(Math.random()));
+            const angle = random.next() * Math.PI * 2;
+            const speed = size * (0.35 + 0.65 * Math.sqrt(random.next()));
             spark.x = rocket.x;
             spark.y = rocket.y;
             spark.xSpeed = Math.cos(angle) * speed;

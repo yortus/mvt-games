@@ -1,3 +1,4 @@
+import { createRandom, type Random } from '@mvtjs/site-kit/random';
 import { CAVE_HEIGHT, SUB_X } from '../data';
 
 // ---------------------------------------------------------------------------
@@ -31,11 +32,24 @@ export interface GameModel {
 }
 
 // ---------------------------------------------------------------------------
+// Options
+// ---------------------------------------------------------------------------
+
+export interface GameModelOptions {
+    /**
+     * Where each run's cave bends. The same source digs the same caves.
+     * Absent, it's seeded with 1, so a test sees the same each time.
+     */
+    readonly random?: Random;
+}
+
+// ---------------------------------------------------------------------------
 // Factory
 // ---------------------------------------------------------------------------
 
 /** Starts a game with the submarine at the cave's mouth, waiting for the first rise. */
-export function createGameModel(): GameModel {
+export function createGameModel(options: GameModelOptions = {}): GameModel {
+    const { random = createRandom({ seed: 1 }) } = options;
     let phase: GamePhase;
     let distance: number;
     let best = 0;
@@ -82,8 +96,8 @@ export function createGameModel(): GameModel {
         y = CAVE_HEIGHT / 2;
         ySpeed = 0;
         // A new cave each run: its two bends start at new points in their waves
-        bendA = Math.random() * Math.PI * 2;
-        bendB = Math.random() * Math.PI * 2;
+        bendA = random.next() * Math.PI * 2;
+        bendB = random.next() * Math.PI * 2;
     }
 
     /** The middle of the cave: two waves added, swinging wider as the gap narrows. */

@@ -1,5 +1,5 @@
 import { assert } from '@mvtjs/utils';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ARENA_HEIGHT, ARENA_WIDTH } from '../data';
 import type { AsteroidModel } from './asteroid-model';
 import { AUTO_FIRE_INTERVAL_MS } from './model-constants';
@@ -10,18 +10,6 @@ const TICK_MS = 1000 / 60;
 const LONGEST_RUN_MS = 60_000;
 
 describe('GameModel: what it keeps for the views to hear', () => {
-    // Seed the random numbers, so the rocks start in the same places on every run
-    beforeEach(() => {
-        let state = 12345;
-        vi.spyOn(Math, 'random').mockImplementation(() => {
-            state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-            return state / 4294967296;
-        });
-    });
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
     it('fires on each beat while auto-firing, from the next update, and stops as it stops', () => {
         const model = createGameModel({ arenaWidth: ARENA_WIDTH, arenaHeight: ARENA_HEIGHT });
         model.isAutoFiring = true;
@@ -89,17 +77,6 @@ describe('GameModel: what it keeps for the views to hear', () => {
 });
 
 describe('GameModel: saving', () => {
-    beforeEach(() => {
-        let state = 12345;
-        vi.spyOn(Math, 'random').mockImplementation(() => {
-            state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-            return state / 4294967296;
-        });
-    });
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
     it('saves nothing while the game is on its first wave, since resuming would only start it again', () => {
         const model = createGameModel({ arenaWidth: ARENA_WIDTH, arenaHeight: ARENA_HEIGHT });
         expect(model.save()).toBeUndefined();

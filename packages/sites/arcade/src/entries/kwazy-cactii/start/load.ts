@@ -1,4 +1,5 @@
 import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
+import { createRandom } from '@mvtjs/site-kit/random';
 import { createGameModel } from '../models';
 import { GameView, SCREEN_WIDTH, SCREEN_HEIGHT } from '../views';
 import { GRID_ROWS, GRID_COLS, textures } from '../data';
@@ -24,6 +25,8 @@ export const load = definePixiLoader(async () => {
             const gameModel = createGameModel({
                 rowCount: GRID_ROWS,
                 colCount: GRID_COLS,
+                // A new seed each visit, so each visit's cactii are new ones
+                random: createRandom({ seed: Math.floor(Math.random() * 2 ** 32) }),
             });
 
             const gameView = GameView({ model: gameModel, sfx, controls });

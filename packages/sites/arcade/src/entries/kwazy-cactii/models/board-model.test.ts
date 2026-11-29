@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { advanceTime } from '@mvtjs/pixi';
+import { createRandom } from '@mvtjs/site-kit/random';
 import { createBoardModel } from './board-model';
 import type { BoardModel } from './board-model';
 import type { CactusCell } from './common';
@@ -11,21 +12,7 @@ import { EMPTY_CELL } from './common';
 
 /** Create a small 3x3 board for testing. */
 function makeBoard(rowCount = 3, colCount = 3): BoardModel {
-    return createBoardModel({ rowCount, colCount });
-}
-
-/**
- * A repeatable source of numbers from 0 to 1, so a test sees the same board
- * every run. It is mulberry32, which stays within 32-bit arithmetic.
- */
-function makeSeededRandom(seed: number): () => number {
-    let state = seed >>> 0;
-    return () => {
-        state = (state + 0x6D2B79F5) >>> 0;
-        let t = Math.imul(state ^ (state >>> 15), 1 | state);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+    return createBoardModel({ rowCount, colCount, random: createRandom({ seed: 1 }) });
 }
 
 /** Find two adjacent cells with different kinds that can be swapped. */
@@ -135,7 +122,7 @@ describe('BoardModel', () => {
 
         it('isSwapMatching says, as a swap starts, whether it makes a line', async () => {
             // A seeded board, so the swaps it offers are the same on every run
-            const board = createBoardModel({ random: makeSeededRandom(7) });
+            const board = createBoardModel({ random: createRandom({ seed: 7 }) });
             let sawMatching = false;
             let sawReversing = false;
             for (let r = 0; r < board.rowCount; r++) {

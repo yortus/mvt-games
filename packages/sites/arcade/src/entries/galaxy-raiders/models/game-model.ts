@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { createRandom, type Random } from '@mvtjs/site-kit/random';
 import { createRepeater } from '@mvtjs/utils';
 import type { WaveConfig } from '../data';
 import { ARENA_WIDTH, ARENA_HEIGHT } from '../data';
@@ -95,6 +96,12 @@ export interface SavedGame {
 
 export interface GameModelOptions {
     readonly waves: readonly WaveConfig[];
+    /**
+     * Which raider dives, which way it curves, and whether it fires. The same
+     * source, with the same moves from the player, replays the same game.
+     * Absent, it's seeded with 1, so a test plays the same game each time.
+     */
+    readonly random?: Random;
 }
 
 // ---------------------------------------------------------------------------
@@ -102,7 +109,7 @@ export interface GameModelOptions {
 // ---------------------------------------------------------------------------
 
 export function createGameModel(options: GameModelOptions): GameModel {
-    const { waves } = options;
+    const { waves, random = createRandom({ seed: 1 }) } = options;
     const playHeight = ARENA_HEIGHT;
     const shipStartX = ARENA_WIDTH / 2;
     const shipMinX = SHIP_HALF_WIDTH;
@@ -320,6 +327,7 @@ export function createGameModel(options: GameModelOptions): GameModel {
                     playHeight,
                     getFormationOffsetX: () => formationOffsetX,
                     getFormationOffsetY: () => formationOffsetY,
+                    random,
                 }),
             );
         }
@@ -412,11 +420,11 @@ export function createGameModel(options: GameModelOptions): GameModel {
         }
         if (candidateCount === 0) return;
 
-        let pick = (Math.random() * candidateCount) | 0;
+        let pick = random.nextIndex(candidateCount);
         for (let i = 0; i < enemies.length; i++) {
             if (enemies[i].isAlive && enemies[i].phase === 'formation') {
                 if (pick === 0) {
-                    const curveDir = Math.random() > 0.5 ? 1 : -1;
+                    const curveDir = random.next() > 0.5 ? 1 : -1;
                     enemies[i].startDive(ship.x, curveDir);
                     return;
                 }

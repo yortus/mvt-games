@@ -1138,7 +1138,7 @@ as they are now.
    takes no `random`, though its board model does, so its visual test
    depends on v-snap seeding `Math.random`, which Chapter 23 calls a
    safety net and not the fix. Task
-   [073](../tasks/backlog/073-models-take-their-random-source.md) covers
+   [073](./073-models-take-their-random-source.md) covers
    models taking their random source; add this model to it.
 6. **`for...of` on arrays.** `AGENTS.md`'s rule 5 says never to use it.
    Chapter 25 (rule H-loops) says it costs nothing in V8, and keeps the

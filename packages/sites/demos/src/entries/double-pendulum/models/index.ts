@@ -1,1 +1,1 @@
-export { createDemoModel, type DemoModel, type Playback } from './demo-model';
+export { createDemoModel, type DemoModel, type DemoModelOptions, type Playback } from './demo-model';

@@ -1,3 +1,4 @@
+import { createRandom, type Random } from '@mvtjs/site-kit/random';
 import type { CactusCell, CactusKind, GamePhase } from './common';
 import { ALL_CACTUS_KINDS } from './common';
 import { createBoardModel, type BoardModel } from './board-model';
@@ -53,6 +54,12 @@ export interface SavedGame {
 export interface GameModelOptions {
     readonly rowCount?: number;
     readonly colCount?: number;
+    /**
+     * Which cactus fills each cell. The same source, with the same swaps,
+     * replays the same game. Absent, it's seeded with 1, so a test plays the
+     * same game each time.
+     */
+    readonly random?: Random;
 }
 
 // ---------------------------------------------------------------------------
@@ -60,7 +67,8 @@ export interface GameModelOptions {
 // ---------------------------------------------------------------------------
 
 export function createGameModel(options: GameModelOptions = {}): GameModel {
-    let board = createBoardModel(options);
+    const boardOptions = { rowCount: options.rowCount, colCount: options.colCount, random: options.random ?? createRandom({ seed: 1 }) };
+    let board = createBoardModel(boardOptions);
     let gamePhase: GamePhase = 'playing';
     let clockMs = 0;
     /** The board as it stood before the swap now playing out, for a save made before it comes to rest. */
@@ -91,7 +99,7 @@ export function createGameModel(options: GameModelOptions = {}): GameModel {
         },
 
         reset(): void {
-            board = createBoardModel(options);
+            board = createBoardModel(boardOptions);
             clockMs = 0;
             gamePhase = 'playing';
         },
@@ -159,7 +167,7 @@ export function createGameModel(options: GameModelOptions = {}): GameModel {
                 if (!ALL_CACTUS_KINDS.includes(row[c] as CactusKind)) return undefined;
             }
         }
-        const loaded = createBoardModel({ ...options, startKinds: kinds as CactusKind[][], startScore: score });
+        const loaded = createBoardModel({ ...boardOptions, startKinds: kinds as CactusKind[][], startScore: score });
         const { cells, rowCount, colCount } = loaded;
         if (findMatches(cells, rowCount, colCount).length > 0 || !hasAvailableMove(cells, rowCount, colCount)) return undefined;
         return loaded;

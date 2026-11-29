@@ -29,7 +29,7 @@ pattern views a tracker would reuse),
 [the playground's share links](../../packages/sites/playground/src/runtime/share-links.ts),
 [076](../tasks/backlog/076-audio90-api-gaps.md) (gaps in the API, some of
 which the Studio needs filled),
-[073](../tasks/backlog/073-models-take-their-random-source.md) (models take
+[073](../archive/073-models-take-their-random-source.md) (models take
 their random source, which randomise and mutate need).
 
 | Decision | Recommendation | Section |

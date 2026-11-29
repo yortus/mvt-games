@@ -68,12 +68,13 @@ Read the sections you need, by anchor:
 
 ## Lint
 
-ESLint runs the first three on `models/` directories and `*-model.ts`
+ESLint runs the first four on `models/` directories and `*-model.ts`
 files in the sites, and the last row on every file:
 
 | Rule | Reports |
 | --- | --- |
 | `@mvtjs/no-wall-clock` | Timers, clock reads and auto-playing tweens |
+| `@mvtjs/no-global-random` | `Math.random`. A model receives a seeded `Random` as an option instead |
 | `@mvtjs/no-module-state` | Module-level `let` |
 | `@mvtjs/no-control-names` | Members named for a control (`firePressed`, `swipeCount`) |
 | `@mvtjs/no-conditional-poll`, `no-repeated-poll`, `no-unused-watch`, `no-inline-watch` | A watcher or reaction called behind a condition, twice in a step, never, or made and used in one expression |

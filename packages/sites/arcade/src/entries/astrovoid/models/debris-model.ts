@@ -1,3 +1,5 @@
+import type { Random } from '@mvtjs/site-kit/random';
+
 // ---------------------------------------------------------------------------
 // Interface
 // ---------------------------------------------------------------------------
@@ -41,14 +43,16 @@ export interface DebrisModelOptions {
     readonly maxSpeed?: number;
     /** Lifetime of each particle in milliseconds. */
     readonly lifetimeMs?: number;
+    /** Each particle's direction, speed, spin and length. */
+    readonly random: Random;
 }
 
 // ---------------------------------------------------------------------------
 // Factory
 // ---------------------------------------------------------------------------
 
-export function createDebrisModel(options: DebrisModelOptions = {}): DebrisModel {
-    const { count = 8, minSpeed = 30, maxSpeed = 120, lifetimeMs = 1500 } = options;
+export function createDebrisModel(options: DebrisModelOptions): DebrisModel {
+    const { count = 8, minSpeed = 30, maxSpeed = 120, lifetimeMs = 1500, random } = options;
 
     // Pre-allocate particle pool
     const pool: MutableParticle[] = [];
@@ -85,15 +89,15 @@ export function createDebrisModel(options: DebrisModelOptions = {}): DebrisModel
             const angleStep = (Math.PI * 2) / count;
             for (let i = 0; i < count; i++) {
                 const p = pool[i];
-                const dir = shipAngle + angleStep * i + (Math.random() - 0.5) * 0.6;
-                const speed = minSpeed + Math.random() * (maxSpeed - minSpeed);
+                const dir = shipAngle + angleStep * i + (random.next() - 0.5) * 0.6;
+                const speed = random.between(minSpeed, maxSpeed);
                 p.x = x;
                 p.y = y;
                 p.vx = Math.sin(dir) * speed;
                 p.vy = -Math.cos(dir) * speed;
-                p.angle = dir + Math.random() * Math.PI;
-                p.rotationSpeed = (Math.random() - 0.5) * 8;
-                p.length = 3 + Math.random() * 5;
+                p.angle = dir + random.next() * Math.PI;
+                p.rotationSpeed = (random.next() - 0.5) * 8;
+                p.length = random.between(3, 8);
                 p.isActive = true;
                 p.timer = 0;
             }
@@ -109,8 +113,8 @@ export function createDebrisModel(options: DebrisModelOptions = {}): DebrisModel
             const tSec = activeLifetimeMs * 0.001;
             for (let i = 0; i < count; i++) {
                 const p = pool[i];
-                const dir = shipAngle + angleStep * i + (Math.random() - 0.5) * 0.6;
-                const speed = minSpeed + Math.random() * (maxSpeed - minSpeed);
+                const dir = shipAngle + angleStep * i + (random.next() - 0.5) * 0.6;
+                const speed = random.between(minSpeed, maxSpeed);
                 // Start position: offset from target by travel distance
                 const offsetX = Math.sin(dir) * speed * tSec;
                 const offsetY = -Math.cos(dir) * speed * tSec;
@@ -119,9 +123,9 @@ export function createDebrisModel(options: DebrisModelOptions = {}): DebrisModel
                 // Velocity points inward toward target
                 p.vx = -Math.sin(dir) * speed;
                 p.vy = Math.cos(dir) * speed;
-                p.angle = dir + Math.random() * Math.PI;
-                p.rotationSpeed = (Math.random() - 0.5) * 8;
-                p.length = 3 + Math.random() * 5;
+                p.angle = dir + random.next() * Math.PI;
+                p.rotationSpeed = (random.next() - 0.5) * 8;
+                p.length = random.between(3, 8);
                 p.isActive = true;
                 p.timer = 0;
             }

@@ -8,6 +8,7 @@ rest are this repo's own conventions.
 | Rule | Preset | Reports |
 | --- | --- | --- |
 | `@mvtjs/no-wall-clock` | `architecture` | Timers (`setTimeout`, `setInterval`, `requestAnimationFrame`), clock reads (`Date.now()`, `new Date()`, `performance.now()`) and GSAP tweens made without `paused: true`. Apply it to model files |
+| `@mvtjs/no-global-random` | `architecture` | `Math.random`, called or passed on. A model receives a seeded random source as an option instead, so a game replays exactly and a test can fix the dice. Apply it to model files |
 | `@mvtjs/no-module-state` | `architecture` | `let` and `var` at module level, exported or not. Every model the file makes would share that state, in every game played on the same page. Apply it to model files |
 | `@mvtjs/no-control-names` | `architecture` | Members of interfaces and type literals named for a control or a gesture: `restartPressed`, `cellTapped`, `swipeCount`, `pressPlay`. A model takes what the player means, so name held state for what it does (`isThrusting`), and make a one-off command an action (`startNewRun()`). Apply it to model files |
 | `@mvtjs/no-em-dash` | `style` | Em-dashes in comments, strings, template literals and JSX text. Auto-fixes each to a hyphen |

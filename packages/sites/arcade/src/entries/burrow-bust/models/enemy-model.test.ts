@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createRandom } from '@mvtjs/site-kit/random';
 import { createEnemyModel } from './enemy-model';
 
 const FIELD = 12;
@@ -39,5 +40,6 @@ function createEnemy(start: { row: number; col: number }) {
         fieldCols: FIELD,
         isWalkable: (row, col) => row >= 0 && row < FIELD && col >= 0 && col < FIELD,
         chaseTarget: { row: FIELD - 1, col: FIELD - 1 },
+        random: createRandom({ seed: 1 }),
     });
 }

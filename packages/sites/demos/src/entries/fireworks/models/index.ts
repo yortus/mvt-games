@@ -1,1 +1,1 @@
-export { createDemoModel, type DemoModel, type Rocket, type Spark } from './demo-model';
+export { createDemoModel, type DemoModel, type DemoModelOptions, type Rocket, type Spark } from './demo-model';

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { WAVES } from '../data';
 import { createGameModel, type GameModel, type SavedGame } from './game-model';
 import { AUTO_FIRE_INTERVAL_MS } from './model-constants';
@@ -29,18 +29,6 @@ describe('GameModel', () => {
 });
 
 describe('GameModel: saving', () => {
-    // Seed the random numbers, so the raiders dive and fire the same way on every run
-    beforeEach(() => {
-        let state = 12345;
-        vi.spyOn(Math, 'random').mockImplementation(() => {
-            state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-            return state / 4294967296;
-        });
-    });
-    afterEach(() => {
-        vi.restoreAllMocks();
-    });
-
     it('saves nothing while the game is still at its start', () => {
         const model = createGameModel({ waves: WAVES });
         expect(model.save()).toBeUndefined();

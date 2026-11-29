@@ -64,8 +64,9 @@ export interface FlockModelOptions {
     /** Initial perception radius in metres. */
     readonly perceptionRadius: number;
     /**
-     * Seed for the random numbers used for initial placement and wander. Pass
-     * one for a reproducible simulation; defaults to a random seed.
+     * Seed for the random numbers used for initial placement and wander. The
+     * same seed gives the same simulation. Absent, it's 1, so a test sees the
+     * same flock each time.
      */
     readonly seed?: number;
 }
@@ -80,7 +81,7 @@ export function createFlockModel(options: FlockModelOptions): FlockModel {
     // The generator's state, in a typed array so that advancing it every boid,
     // every step, never boxes a number. Calling a `() => number` there instead
     // allocated a heap number per call: 3.2 KB per frame for 200 boids.
-    const randomState = new Uint32Array([options.seed ?? Math.random() * 4294967296]);
+    const randomState = new Uint32Array([options.seed ?? 1]);
 
     let separation = options.separation;
     let alignment = options.alignment;

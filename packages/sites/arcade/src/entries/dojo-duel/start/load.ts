@@ -1,4 +1,5 @@
 import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
+import { createRandom } from '@mvtjs/site-kit/random';
 import { createGameModel } from '../models';
 import { GameView, SCREEN_WIDTH, SCREEN_HEIGHT } from '../views';
 
@@ -18,7 +19,8 @@ export const load = definePixiLoader(async () => {
         arcadeControls: { showDpad: true, showPrimary: true, primaryLabel: 'Atk' },
 
         start({ stage, music, sfx, controls }): EntrySession {
-            const gameModel = createGameModel();
+            // A new seed each visit, so each visit's opponent fights a new way
+            const gameModel = createGameModel({ random: createRandom({ seed: Math.floor(Math.random() * 2 ** 32) }) });
             const gameView = GameView({ model: gameModel, music, sfx, controls });
             stage.addChild(gameView);
 

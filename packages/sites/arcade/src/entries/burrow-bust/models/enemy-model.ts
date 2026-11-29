@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import type { Random } from '@mvtjs/site-kit/random';
 import {
     type Direction,
     type EnemyKind,
@@ -64,6 +65,8 @@ export interface EnemyModelOptions {
     chaseTarget: { readonly row: number; readonly col: number };
     /** Called before entering ghosting - return false to deny (e.g. another enemy is already ghosting). */
     canStartGhosting?: () => boolean;
+    /** How long it patrols before it changes direction. */
+    random: Random;
 }
 
 // ---------------------------------------------------------------------------
@@ -92,6 +95,7 @@ export function createEnemyModel(options: EnemyModelOptions): EnemyModel {
         isWalkable,
         chaseTarget,
         canStartGhosting,
+        random,
     } = options;
 
     const state = {
@@ -457,7 +461,7 @@ export function createEnemyModel(options: EnemyModelOptions): EnemyModel {
                     }
                 }
                 if (!found) bestDir = state.direction;
-                state.patrolSwitchTimer = 2000 + Math.random() * 3000;
+                state.patrolSwitchTimer = random.between(2000, 5000);
             }
             else {
                 return state.direction;

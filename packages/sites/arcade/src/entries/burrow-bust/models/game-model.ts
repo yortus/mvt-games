@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { createRandom, type Random } from '@mvtjs/site-kit/random';
 import type { TileKind, DepthLayer, LevelConfig } from '../data';
 import { DEPTH_LAYERS } from '../data';
 import { createFieldModel, type FieldModel } from './field-model';
@@ -79,6 +80,11 @@ export interface GameModelOptions {
     fieldRows: number;
     baseLayout: readonly TileKind[];
     diggerSpawn: [number, number];
+    /**
+     * How the creatures patrol. The same source replays the same game.
+     * Absent, it's seeded with 1, so a test plays the same game each time.
+     */
+    random?: Random;
 }
 
 // ---------------------------------------------------------------------------
@@ -86,7 +92,7 @@ export interface GameModelOptions {
 // ---------------------------------------------------------------------------
 
 export function createGameModel(options: GameModelOptions): GameModel {
-    const { levels, fieldCols, fieldRows, baseLayout, diggerSpawn } = options;
+    const { levels, fieldCols, fieldRows, baseLayout, diggerSpawn, random = createRandom({ seed: 1 }) } = options;
 
     let gamePhase: GamePhase = 'playing';
     let levelIndex = 0;
@@ -284,6 +290,7 @@ export function createGameModel(options: GameModelOptions): GameModel {
                     isWalkable: (r, c) => fieldRef.isWalkable(r, c),
                     chaseTarget: digger,
                     canStartGhosting: () => !isAnyEnemyGhosting(),
+                    random,
                 }),
             );
         }

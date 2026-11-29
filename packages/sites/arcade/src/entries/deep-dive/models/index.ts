@@ -1,1 +1,1 @@
-export { createGameModel, type GameModel, type GamePhase } from './game-model';
+export { createGameModel, type GameModel, type GameModelOptions, type GamePhase } from './game-model';

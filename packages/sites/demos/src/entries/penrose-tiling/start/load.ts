@@ -20,7 +20,8 @@ export const load = defineElementLoader(async () => {
         kind: 'element',
         start({ element, takesInput }): ElementEntrySession {
             element.classList.add('penrose-tiling-host');
-            const model = createDemoModel({});
+            // A new seed each visit, so each visit's tilings are new ones
+            const model = createDemoModel({ seed: Math.floor(Math.random() * 2 ** 32) });
             const view = DemoView({ model, takesKeys: takesInput === true });
             element.append(view);
 

@@ -1,4 +1,5 @@
 import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
+import { createRandom } from '@mvtjs/site-kit/random';
 import { createGameModel } from '../models';
 import { GameView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../views';
 
@@ -22,7 +23,8 @@ export const load = definePixiLoader(async () => {
         },
 
         start({ stage, controls }): EntrySession {
-            const gameModel = createGameModel();
+            // A new seed each visit, so each visit's caves are new ones
+            const gameModel = createGameModel({ random: createRandom({ seed: Math.floor(Math.random() * 2 ** 32) }) });
             const gameView = GameView({ model: gameModel, controls });
             stage.addChild(gameView);
 

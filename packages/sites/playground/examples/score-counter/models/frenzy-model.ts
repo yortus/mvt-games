@@ -42,6 +42,12 @@ export interface FrenzyModelOptions {
     readonly width: number;
     /** The height of the play area, in world units. */
     readonly height: number;
+    /**
+     * Gives a number from 0 up to, but not including, 1, for where each
+     * target appears, how big it is and how long it stays. A seeded source
+     * gives the same targets every run, as a test wants.
+     */
+    readonly random: () => number;
 }
 
 // ---------------------------------------------------------------------------
@@ -49,7 +55,7 @@ export interface FrenzyModelOptions {
 // ---------------------------------------------------------------------------
 
 /** Creates a game with a score of 0 and two targets up. */
-export function createFrenzyModel({ width, height }: FrenzyModelOptions): FrenzyModel {
+export function createFrenzyModel({ width, height, random }: FrenzyModelOptions): FrenzyModel {
     let score = 0;
     let combo = 0;
     let msSinceHit = 0;
@@ -105,11 +111,11 @@ export function createFrenzyModel({ width, height }: FrenzyModelOptions): Frenzy
 
     function spawnTarget(): void {
         targets.push({
-            x: MARGIN + Math.random() * (width - 2 * MARGIN),
-            y: MARGIN + Math.random() * (height - 2 * MARGIN),
-            radius: MIN_RADIUS + Math.random() * RADIUS_RANGE,
+            x: MARGIN + random() * (width - 2 * MARGIN),
+            y: MARGIN + random() * (height - 2 * MARGIN),
+            radius: MIN_RADIUS + random() * RADIUS_RANGE,
             ageMs: 0,
-            lifespanMs: MIN_LIFESPAN_MS + Math.random() * LIFESPAN_RANGE_MS,
+            lifespanMs: MIN_LIFESPAN_MS + random() * LIFESPAN_RANGE_MS,
         });
     }
 }

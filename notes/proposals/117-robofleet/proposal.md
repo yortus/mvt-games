@@ -32,7 +32,7 @@ biggest game so far, about 5,500 lines),
 playtest notes pinned to a tick, tunables, cartridges),
 [110](../110-docs-for-makers-and-their-agents.md) (the docs pages this game
 should help write),
-[073](../../tasks/backlog/073-models-take-their-random-source.md) (models
+[073](../../archive/073-models-take-their-random-source.md) (models
 take their random source),
 [080](../080-audio80-voices-in-the-audio90.md) (one chip kind, which bears
 on the chip choice),

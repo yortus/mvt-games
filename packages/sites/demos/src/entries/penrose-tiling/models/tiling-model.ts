@@ -70,8 +70,9 @@ export interface TilingModel {
 /** Options for creating a {@link TilingModel}. */
 export interface TilingModelOptions {
     /**
-     * Seed for the random numbers that pick a random tiling. Pass one for
-     * tilings that come out the same each time; defaults to a random seed.
+     * Seed for the random numbers that pick a random tiling. The same seed
+     * gives the same tilings. Absent, it's 1, so a test sees the same tilings
+     * each time.
      */
     readonly seed?: number;
 }
@@ -83,7 +84,7 @@ export interface TilingModelOptions {
 /** Creates the Penrose tiling, holding still, with no tiles laid yet. */
 export function createTilingModel(options: TilingModelOptions): TilingModel {
     // The generator's state, in a typed array so that advancing it never boxes a number
-    const randomState = new Uint32Array([options.seed ?? Math.random() * 4294967296]);
+    const randomState = new Uint32Array([options.seed ?? 1]);
     const tiles = createMultigridTiles();
     const nextTiles = createMultigridTiles();
 

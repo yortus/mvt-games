@@ -216,7 +216,7 @@ export default tseslint.config(
             }],
         },
     },
-    // MVT's own rules (packages/internal/eslint-plugin), for models: no wall-clock time, no module state, no members named for a control
+    // MVT's own rules (packages/internal/eslint-plugin), for models: no wall-clock time, no global random source, no module state, no members named for a control
     {
         files: [
             'packages/sites/{site-kit,arcade,demos,puzzles}/src/**/models/**/*.{ts,tsx}', 'packages/sites/{site-kit,arcade,demos,puzzles}/src/**/*-model.ts',
@@ -231,6 +231,12 @@ export default tseslint.config(
     {
         files: ['packages/sites/**/views/**/*-model.ts', 'packages/sites/site-kit/src/input/**/*-view-model.ts'],
         rules: { '@mvtjs/no-control-names': 'off' },
+    },
+    // A view model is part of a view too, and a view may choose a look at random. A replay needs only the
+    // models' numbers to repeat
+    {
+        files: ['packages/sites/**/views/**/*-model.ts'],
+        rules: { '@mvtjs/no-global-random': 'off' },
     },
     // Using `watch`, `createReaction` and `createComputed` from @mvtjs/utils: each made one is used, none is
     // made and used in one expression, and each watcher is polled once, unconditionally, in each step. A test

@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { createRandom, type Random } from '@mvtjs/site-kit/random';
 import {
     type DefeatVariant,
     type FighterMove,
@@ -51,10 +52,23 @@ export interface GameModel {
 }
 
 // ---------------------------------------------------------------------------
+// Options
+// ---------------------------------------------------------------------------
+
+export interface GameModelOptions {
+    /**
+     * How the opponent fights. The same source, with the same moves from the player, replays the same match.
+     * Absent, it's seeded with 1, so a test sees the same each time.
+     */
+    readonly random?: Random;
+}
+
+// ---------------------------------------------------------------------------
 // Factory
 // ---------------------------------------------------------------------------
 
-export function createGameModel(): GameModel {
+export function createGameModel(options: GameModelOptions = {}): GameModel {
+    const { random = createRandom({ seed: 1 }) } = options;
     const player = createFighterModel({
         startX: FIGHTER_START_LEFT_X,
         startFacing: 'right',
@@ -70,7 +84,7 @@ export function createGameModel(): GameModel {
     });
 
     const matchModel = createMatchModel();
-    const ai: AiModel = createAiModel();
+    const ai: AiModel = createAiModel({ random });
 
     let gamePhase: GamePhase = 'round-intro';
     let roundTimeRemainingMs = ROUND_TIMER_MS;

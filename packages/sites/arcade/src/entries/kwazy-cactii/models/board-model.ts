@@ -1,6 +1,7 @@
 import type { BoardPhase, CactusCell, CactusKind } from './common';
 import { ALL_CACTUS_KINDS, EMPTY_CELL, createCell } from './common';
 import { GRID_ROWS, GRID_COLS, CACTUS_KIND_COUNT } from '../data';
+import type { Random } from '@mvtjs/site-kit/random';
 import type { DeepReadonly } from '@mvtjs/utils';
 import {
     SWAP_DURATION_MS,
@@ -71,8 +72,8 @@ export interface BoardModel {
 export interface BoardModelOptions {
     readonly rowCount?: number;
     readonly colCount?: number;
-    /** Custom random source (0-1). Defaults to `Math.random`. Useful for seeded testing. */
-    readonly random?: () => number;
+    /** Which cactus fills each cell, at the start and as the board refills. */
+    readonly random: Random;
     /**
      * The cactii to start with, as `startKinds[row][col]`, such as a saved
      * board's. It must fill the grid and hold no line. Without it, the board
@@ -87,10 +88,10 @@ export interface BoardModelOptions {
 // Factory
 // ---------------------------------------------------------------------------
 
-export function createBoardModel(options: BoardModelOptions = {}): BoardModel {
+export function createBoardModel(options: BoardModelOptions): BoardModel {
     const rowCount = options.rowCount ?? GRID_ROWS;
     const colCount = options.colCount ?? GRID_COLS;
-    const random = options.random ?? Math.random;
+    const { random } = options;
 
     // 2D row-major grid: cells[row][col].
     const cells: CactusCell[][] = [];
@@ -338,6 +339,6 @@ export function createBoardModel(options: BoardModelOptions = {}): BoardModel {
     // ---- Random ------------------------------------------------------------
 
     function randomKind(): CactusKind {
-        return ALL_CACTUS_KINDS[Math.floor(random() * CACTUS_KIND_COUNT)];
+        return ALL_CACTUS_KINDS[random.nextIndex(CACTUS_KIND_COUNT)];
     }
 }

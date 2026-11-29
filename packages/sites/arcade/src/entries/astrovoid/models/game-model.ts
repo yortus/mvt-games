@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { createRandom, type Random } from '@mvtjs/site-kit/random';
 import { createRepeater, createSlotList, type Slot, type SlotList } from '@mvtjs/utils';
 import {
     SHIP_ROTATION_SPEED,
@@ -117,6 +118,12 @@ export interface SavedGame {
 export interface GameModelOptions {
     readonly arenaWidth: number;
     readonly arenaHeight: number;
+    /**
+     * Where the rocks start and fly, and how the ship breaks up. The same
+     * source replays the same game. Absent, it's seeded with 1, so a test
+     * plays the same game each time.
+     */
+    readonly random?: Random;
 }
 
 // ---------------------------------------------------------------------------
@@ -124,7 +131,7 @@ export interface GameModelOptions {
 // ---------------------------------------------------------------------------
 
 export function createGameModel(options: GameModelOptions): GameModel {
-    const { arenaWidth, arenaHeight } = options;
+    const { arenaWidth, arenaHeight, random = createRandom({ seed: 1 }) } = options;
 
     let gamePhase: GamePhase = 'playing';
     /** Whether a shot was asked for since the last update. */
@@ -155,7 +162,7 @@ export function createGameModel(options: GameModelOptions): GameModel {
     const ship = buildShip();
     let bullets = buildBulletPool();
     const asteroids = createSlotList<AsteroidModel>();
-    const debrisModel = createDebrisModel({ lifetimeMs: DYING_DELAY_MS });
+    const debrisModel = createDebrisModel({ lifetimeMs: DYING_DELAY_MS, random });
 
     // Spawn first wave
     spawnWaveAsteroids(asteroidCountForWave(1));
@@ -301,11 +308,11 @@ export function createGameModel(options: GameModelOptions): GameModel {
     // ---- Random helpers ----------------------------------------------------
 
     function randomRange(min: number, max: number): number {
-        return min + Math.random() * (max - min);
+        return random.between(min, max);
     }
 
     function randomAngle(): number {
-        return Math.random() * Math.PI * 2;
+        return random.next() * Math.PI * 2;
     }
 
     // ---- Child construction ------------------------------------------------
@@ -353,8 +360,8 @@ export function createGameModel(options: GameModelOptions): GameModel {
             let ay: number;
             // Keep trying positions until outside safe radius from ship
             do {
-                ax = Math.random() * arenaWidth;
-                ay = Math.random() * arenaHeight;
+                ax = random.next() * arenaWidth;
+                ay = random.next() * arenaHeight;
             } while (distSq(ax, ay, ship.x, ship.y) < SPAWN_SAFE_RADIUS * SPAWN_SAFE_RADIUS);
             asteroids.insert(spawnAsteroid(ax, ay, 'large'));
             breaksLeft += BREAKS_BY_SIZE.large;
@@ -390,8 +397,8 @@ export function createGameModel(options: GameModelOptions): GameModel {
         let bestMinDist = -1;
 
         for (let attempt = 0; attempt < 50; attempt++) {
-            const cx = Math.random() * arenaWidth;
-            const cy = Math.random() * arenaHeight;
+            const cx = random.next() * arenaWidth;
+            const cy = random.next() * arenaHeight;
 
             let minDist = Infinity;
             for (let a = 0; a < asteroids.slots.length; a++) {

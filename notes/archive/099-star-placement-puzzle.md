@@ -30,7 +30,7 @@ the puzzles' [shared parts](../../packages/sites/puzzles/src/shared/index.ts),
 [A Puzzle's Day and Its Way In](../../packages/sites/arcade/src/entries/README.md#a-puzzles-day-and-its-way-in),
 the [originality rules](../../packages/sites/arcade/src/entries/README.md#originality),
 [087](./087-wall-maze-puzzle.md) (Minotaur's proposal, whose shape this follows),
-[073](../tasks/backlog/073-models-take-their-random-source.md) (models take their random source).
+[073](./073-models-take-their-random-source.md) (models take their random source).
 
 | # | Decision or recommendation | Section |
 | --- | --- | --- |
