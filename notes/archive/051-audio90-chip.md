@@ -26,7 +26,7 @@ makes once the work is deployed through main. The owner's listening
 passes kept the Audio90's sound, the fifteen tunes and Neon Monsoon's
 rescore. Section 17 records what was built, measured and changed. The
 loose ends, and open questions 3, 4, 5 and 8, are task
-[065](../tasks/backlog/065-audio90-follow-ons.md).
+[065](../tasks/backlog/065-sound-follow-ons.md).
 
 What was built:
 
@@ -80,7 +80,7 @@ are scaled from.
 
 **Related:**
 [045](../archive/045-sound-chip.md) (the Audio80; its sections 3, 4.3, 6 and 7 are the design this one extends, and its section 16.4 gives the rule for naming a second chip) -
-[048](../tasks/backlog/048-sound-follow-ons.md) (the Audio80's loose ends; its Sound Test entry is section 8.1 here) -
+[048](./048-sound-follow-ons.md) (the Audio80's loose ends; its Sound Test entry is section 8.1 here) -
 [034](../archive/034-neon-monsoon-bullet-hell.md) (Neon Monsoon, rescored in section 8.2) -
 [036](../archive/036-website-arcade.md) (the Arcade and its size budget) -
 [Using the Audio80](../../packages/libraries/audio/docs/using-the-audio80.md) -
@@ -2371,7 +2371,7 @@ before gzip. So the spike's doubt about bundling a second processor
 
 ### 17.5 Not done
 
-All in task [065](../tasks/backlog/065-audio90-follow-ons.md): Safari and
+All in task [065](../tasks/backlog/065-sound-follow-ons.md): Safari and
 iOS; open questions 3, 4, 5 and 8; the tracker's bar against the chip's
 lead; a search link that only a description matches; the
 `games-and-demos` benchmark, before and after; whether to name the Amiga in

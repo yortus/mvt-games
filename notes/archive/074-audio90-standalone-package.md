@@ -29,8 +29,8 @@ and the web that day.
 standalone package in this repo),
 [068](../archive/068-music-on-the-sound-cards-clock.md) (music on the sound card's
 clock, which changed the music player and the chip clock first),
-[065](../tasks/backlog/065-audio90-follow-ons.md) and
-[048](../tasks/backlog/048-sound-follow-ons.md) (sound loose ends),
+[065](../tasks/backlog/065-sound-follow-ons.md) and
+[048](./048-sound-follow-ons.md) (sound loose ends),
 [Sound and Music](../../packages/sites/docs/building-with-mvt/presenting-the-world/sound.md),
 [.changeset/config.json](../../.changeset/config.json).
 

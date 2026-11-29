@@ -16,9 +16,9 @@ can be done on its own, or dropped. Each change people would notice needs a
 changeset, an update to the guides, and, if it changes a sound, a song or
 sound added to the reference set (`src/reference-sounds.test-support.ts`).
 
-[065](065-audio90-follow-ons.md) holds the Arcade's follow-ons from building
-the Audio90, and [048](048-sound-follow-ons.md) the Audio80's. This task is
-the package's own.
+[065](065-sound-follow-ons.md) holds the sites' follow-ons from building
+both chips, including the Audio80's from the archived
+[048](../../archive/048-sound-follow-ons.md). This task is the package's own.
 
 ### Things a page can't do
 

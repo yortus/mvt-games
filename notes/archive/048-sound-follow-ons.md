@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | low        |
 | Created  | 2026-10-09 |
-| Updated  | 2026-10-18 |
+| Updated  | 2026-11-27 |
 
 ## Description
 
@@ -184,3 +184,9 @@ use the Audio80. That work belongs to 035.
   Kwazy Cactii's test no longer adds its whistles and crackles by hand.
 - **2026-10-18.** Revised the sound docs to teach MVT and leave the chips'
   API to the package, including what changes when a library owns the clock.
+- **2026-11-27.** Archived in a clean-up of the notes. Its two open items,
+  a slide over several rows and iOS's silent switch, moved to task 065,
+  which now holds both chips' follow-ons. Effects borrowing music voices
+  was settled by 074: the package's guides tell a game to make one chip for
+  music and one for effects, and the site passes every entry one of each.
+  The demoscene demo's music stays with proposal 035.
