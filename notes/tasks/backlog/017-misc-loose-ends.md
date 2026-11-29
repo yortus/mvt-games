@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-09-26 |
-| Updated  | 2026-11-27 |
+| Updated  | 2026-11-29 |
 
 ## Description
 
@@ -32,7 +32,7 @@ Settled questions that should not be reopened without new information are in
   - Crumb Chase, 2.1 KB to about 235 bytes. Measured first: 1.9 KB of it was
     the model, not the views. The mouse and the four cats each started a GSAP
     tween, and a `set`, for every one-tile step. Their moves are now a
-    `TileMove` (`packages/sites/arcade/src/games/crumb-chase/models/tile-move.ts`, with tests): a
+    `TileMove` (`packages/sites/arcade/src/entries/crumb-chase/models/tile-move.ts`, with tests): a
     straight slide advanced by `update(deltaMs)` that allocates nothing, with
     the same semantics (linear, starting from wherever the actor is, and no
     time carried from one move to the next). The model now allocates nothing
@@ -41,39 +41,6 @@ Settled questions that should not be reopened without new information are in
   To split a game's allocation between its update and its refresh, the
   `games-and-demos` case file's `frame` can be made to skip one of the two;
   that is how Crumb Chase's was found.
-
-- **Multi-line imports and exports, and no line length.** The preferred form
-  (2026-09-30) is single-line statements from one module, as few as stay
-  within the line length, splitting values and types into an `export` and an
-  `export type` line where that is enough:
-
-  ```ts
-  export { addReads, countTick, tickCounter } from '@mvtjs/utils';
-  export type { RefreshMethod, TickCounts, UpdateMethod } from '@mvtjs/utils';
-  ```
-
-  The files 022 changed were fixed by hand. Lint can enforce the rest:
-  `@stylistic/object-curly-newline` with `{ ExportDeclaration: 'never',
-  ImportDeclaration: 'never' }` bans line breaks inside the braces (its
-  auto-fix joins them onto one line), and `@stylistic/max-len` at 120
-  columns, the line length the code already keeps to (only 82 of about
-  43,000 source lines were longer), stops the join making long lines. No
-  stock rule splits values from types; that stays a style-guide convention.
-  Measured 2026-09-30 over `src`, `scripts` and `benchmarks`: 13 multi-line
-  exports (all in game and demo barrels), 36 multi-line imports, and 43
-  lines over 120 columns (ignoring strings, template literals, regular
-  expressions and URLs). Fix those, add both rules, and add the convention
-  to the style guide.
-
-  **Measured again 2026-10-18, over `packages/` (about 170,000 lines):**
-  the code no longer keeps to 120. `object-curly-newline` as above reports
-  372 multi-line imports and exports. Lines over each length, ignoring the
-  same things: 980 over 120 (in 389 files, 103 of them in
-  `utils/src/jsx/refresh-copies.ts`), 237 over 140 (152 files), 45 over 160
-  (31 files), 11 over 180, and 1 over 200. So the length to enforce needs
-  deciding first: 120 means rewrapping about a thousand lines, and 160
-  about fifty. Joining the multi-line imports waits on it, since a joined
-  import must fit too.
 
 - **`<List>` inside a list element wraps its items.** In a JSX body,
   `<ol><List items={...}>{(item) => <li ... />}</List></ol>` builds the items
@@ -87,21 +54,23 @@ Settled questions that should not be reopened without new information are in
   (`<List as="ol">`). It affects every renderer's `<List>`, so it is a design
   question for `@mvtjs/utils/jsx`, not a fix in the HTML target alone. Found
   building the fruit machine's wins list (033), which still has the wrapper:
-  `packages/sites/arcade/src/demos/fruit-machine/views/panel/wins-list-view.tsx`.
+  `packages/sites/demos/src/entries/fruit-machine/views/panel/wins-list-view.tsx`.
 
 - **Pixi's pooled `BatchableGraphics` keep `roundPixels`.** Found by 042's
-  spike (2026-10-07), in Pixi 8.21: `BatchableGraphics.reset()`
-  (`scene/graphics/shared/BatchableGraphics.mjs`) clears its renderable and
-  topology but not `roundPixels`, so a batch returned to `BigPool` by a
-  rounded graphic (a pixel-art entry, or `roundPixels` on the renderer)
-  rounds the next graphics context built from the pool. A smooth view's
-  curves then snap to whole pixels (one MSAA sample at rounded corners),
-  depending on what was drawn before it. The Arcade can hit it when a
-  smooth entry follows a pixel-art one in the same page. To do: report it
-  to Pixi with a minimal repro (draw a rounded `Graphics`, destroy it, then
-  draw a large smooth `roundRect` and compare with a fresh page), and
-  decide whether the site patches `reset` meanwhile as 042's harness does
-  (`packages/sites/arcade/visual-spike/setup.ts` on the `visual-tests` branch).
+  spike (2026-10-07) in Pixi 8.21, and still there in 8.23. Its `reset()`
+  (now in `scene/graphics/shared/AbstractBatchableGraphics.mjs`) clears the
+  renderable and topology, but not `roundPixels`. So a batch returned to
+  the pool by a rounded graphic (a pixel-art entry, or `roundPixels` on the
+  renderer) rounds the next graphics context built from the pool. A smooth
+  view's curves then snap to whole pixels (one MSAA sample at rounded
+  corners), depending on what was drawn before it. The sites can hit it
+  when a smooth entry follows a pixel-art one in the same page. v-snap
+  patches `reset` for its own pages (`patchPixiPools`, in
+  `packages/libraries/v-snap/src/pixi/pixi-views.ts`), but the sites don't.
+  To do: report it to Pixi with a minimal repro (draw a rounded `Graphics`,
+  destroy it, then draw a large smooth `roundRect` and compare with a fresh
+  page), and decide whether the site kit's Pixi stage patches `reset`
+  meanwhile, as v-snap does.
 
 ### Decide
 
@@ -121,10 +90,11 @@ Settled questions that should not be reopened without new information are in
   - section 7.5 (b): a stale cached method list, which would throw;
   - section 7.5 (c): an update method that no `updateView` call reaches, which
     would warn. This is the one that recovers most of what an explicit
-    `update` method's type used to say (027 section 12.3);
-  - section 7.6, item 2: a check of each method's result, catching a value
-    that is neither `undefined` nor `SKIP_DESCENDANTS` (a second copy of the
-    library, once the packages are published).
+    `update` method's type used to say (027 section 12.3).
+
+  Section 7.6's item 2, a check of each method's result to catch a second
+  copy of the library, isn't needed: `@mvtjs/utils` now throws as a second
+  copy loads (`packages/libraries/utils/src/one-copy.ts`).
 
   Each needs a cost check in dev against `refresh-view`, and a decision on how
   often it runs (027 section 9, items 10 and 11).
@@ -133,7 +103,7 @@ Settled questions that should not be reopened without new information are in
   input by polling a pressed flag in their update, so a press and release
   that both arrive between two updates leave no trace. Real presses almost
   always last longer than a frame, and the overlay now guards its own
-  (see Fix). A general fix would have each game's player input latch a
+  (see [017a](../../archive/017a-misc-loose-ends-done.md)). A general fix would have each game's player input latch a
   press until the model has seen it. Worth it only if short presses turn out
   to be a problem in practice.
 
@@ -242,23 +212,6 @@ Settled questions that should not be reopened without new information are in
   the boxing item above: the boids' record with getters also boxed numbers
   written to it.
 
-- **DOM churn costs 3-6% more since the tick API's storage.** In
-  `html-scene-passes`, the DOM's churn case measured 3-6% slower with the
-  private fields' defaults on `Element.prototype` (027 section 11.8, variant
-  C) than before; task 028 added nothing to it. Unexplained. The first suspect
-  is the per-node `visit()` call in rebuilds. Profile one churn frame in
-  headless Chrome before and after.
-
-- **Two slowdowns between the 2026-09-25 and 2026-10-02 saves, not yet
-  attributed.** The `scene-passes` churn case went from 91 to 127 µs while
-  its naive walk went from 36 to 29 µs, and falling sand's refresh scene pass
-  in `games-and-demos` from 120 to 159 µs. Between the two saves, Node went
-  from 22.11 to 26.10, Pixi from 8.16 to 8.21, and task 028 moved the scene
-  passes to the tick API. Task 028's scene counter is not the cause: the
-  commit before it measures the same (127 and 159-164 µs) in interleaved
-  runs. To attribute: run both cases on Node 22 and 26 at that commit, then
-  at the commit before 028's phases 1-4.
-
 - **An allocation budget check.** 011 dropped a lint rule against per-tick
   allocation, since lint cannot tell what runs every tick
   ([011](../../archive/011-multi-package-repo.md) section 12.8). Measuring
@@ -319,12 +272,9 @@ falling-sand demo. Each is a new variant, measured with
 - [ ] Fractional-number boxing explained, and fixed or recorded as a rule
 - [ ] Getter literals on per-item models measured, and fixed or recorded as a rule
 - [ ] 027's remaining dev checks each built or dropped
-- [ ] DOM churn cost since the tick API explained, or recorded
-- [ ] Churn and falling-sand slowdowns between the September and October saves attributed
 - [ ] 020's experiments each run, or dropped
 - [ ] An allocation budget check built, or dropped
 - [ ] Parked items each still parked, or moved into their own task
-- [ ] Import and export layout, and line length, enforced by lint
 - [ ] `<List>` builds list items straight into a list element, with no wrapper
 - [ ] 089's cheat sheet follow-ups each built or dropped, and F1 checked in Firefox and Safari
 - [x] The win banner's count scaled by `deltaMs` alone
@@ -422,3 +372,16 @@ falling-sand demo. Each is a new variant, measured with
   `deltaMs` of 0, and moved the card wall's `layout` on from `arcade-view.tsx`.
 - 2026-11-27: Archived 091 (the Perfmon's missed frames) and took in its
   checks in real browsers (Decide).
+- 2026-11-29: A clean-up of the notes.
+  - Dropped the import layout and line length item, since proposal 069
+    covers it in full. The measurements of 2026-09-30 and 2026-10-18 are in
+    this file's history, and 069 has its own.
+  - Dropped 027 section 7.6's item 2 (Decide), since `one-copy.ts` throws as
+    a second copy of `@mvtjs/utils` loads.
+  - Dropped the DOM churn cost and the two unattributed slowdowns
+    (Investigate). Both were measured on suites since renamed
+    (`html-scene-passes` and `scene-passes` are now `html-refresh-view` and
+    `refresh-view`), with Node and Pixi versions long replaced, so they can't
+    be attributed now. A new slowdown would be measured afresh.
+  - Brought the paths up to date (Crumb Chase, the fruit machine), and
+    checked the Pixi pool bug against Pixi 8.23, where it remains.
