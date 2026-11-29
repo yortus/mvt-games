@@ -72,7 +72,10 @@ A function attribute is read on every refresh; a plain value is set once.
   raycasts the pointer into the scene on each DOM pointer event, and
   dispatches the event on the nearest visible object under it, then on each
   of its ancestors, so an `onClick` attribute on a group receives clicks on
-  any mesh inside it.
+  any mesh inside it. It follows one press at a time, by its pointer's id, so
+  a second finger on a touch screen can't restart or end the first one's
+  press. A press the browser cancels, such as a touch it takes over to
+  scroll, doesn't dispatch a `click`.
 
 ## Keep one copy
 

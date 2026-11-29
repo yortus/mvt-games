@@ -16,8 +16,8 @@ function createCanvas() {
         },
         getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
     };
-    const send = (type: string, x: number, y: number): void => {
-        for (const listener of listeners[type] ?? []) listener({ clientX: x, clientY: y });
+    const send = (type: string, x: number, y: number, pointerId?: number): void => {
+        for (const listener of listeners[type] ?? []) listener({ clientX: x, clientY: y, pointerId });
     };
     return { canvas, send, listenerCount: () => Object.values(listeners).flat().length };
 }
@@ -141,6 +141,88 @@ describe('pointer picker', () => {
             press(t, [[51, 50]]);
 
             expect(t.heard).toEqual(['box:click']);
+        });
+    });
+
+    describe('when a press is cancelled', () => {
+        it("drops its click, and doesn't send a pointerup", () => {
+            const t = setup();
+            t.box.addEventListener('pointerup' as never, t.record('box') as never);
+            t.box.addEventListener('click' as never, t.record('box') as never);
+
+            t.send('pointerdown', 50, 50, 1);
+            t.send('pointercancel', 50, 50, 1);
+            t.send('click', 50, 50, 1); // Browsers don't send one, but it's dropped if they do
+
+            expect(t.heard).toEqual([]);
+        });
+
+        it("ignores another pointer's cancel", () => {
+            const t = setup();
+            t.box.addEventListener('click' as never, t.record('box') as never);
+
+            t.send('pointerdown', 50, 50, 1);
+            t.send('pointerdown', 50, 50, 2);
+            t.send('pointercancel', 50, 50, 2);
+            t.send('pointerup', 50, 50, 1);
+            t.send('click', 50, 50, 1);
+
+            expect(t.heard).toEqual(['box:click']);
+        });
+    });
+
+    describe('with two pointers', () => {
+        it('follows the first press: a second finger neither restarts nor ends it', () => {
+            const t = setup({ dragThreshold: 5 });
+            t.box.addEventListener('click' as never, t.record('box') as never);
+
+            t.send('pointerdown', 50, 50, 1);
+            t.send('pointermove', 60, 50, 1); // The first finger drags
+            t.send('pointerdown', 60, 50, 2); // Restarting the press here would forget the drag
+            t.send('pointerup', 60, 50, 2);
+            t.send('pointerup', 60, 50, 1);
+            t.send('click', 60, 50, 1);
+
+            expect(t.heard).toEqual([]);
+        });
+
+        it("doesn't count a second finger's moves towards the first one's drag", () => {
+            const t = setup({ dragThreshold: 5 });
+            t.box.addEventListener('click' as never, t.record('box') as never);
+
+            t.send('pointerdown', 50, 50, 1);
+            t.send('pointerdown', 50, 50, 2);
+            t.send('pointermove', 70, 50, 2);
+            t.send('pointerup', 70, 50, 2);
+            t.send('pointerup', 50, 50, 1);
+            t.send('click', 50, 50, 1);
+
+            expect(t.heard).toEqual(['box:click']);
+        });
+
+        it("still dispatches the second finger's own events", () => {
+            const t = setup();
+            t.box.addEventListener('pointerdown' as never, t.record('box') as never);
+            t.box.addEventListener('pointerup' as never, t.record('box') as never);
+
+            t.send('pointerdown', 50, 50, 1);
+            t.send('pointerdown', 50, 50, 2);
+            t.send('pointerup', 50, 50, 2);
+
+            expect(t.heard).toEqual(['box:pointerdown', 'box:pointerdown', 'box:pointerup']);
+        });
+
+        it('hovers with whichever pointer moves', () => {
+            const t = setup();
+            t.box.addEventListener('pointerover' as never, t.record('box') as never);
+            t.box.addEventListener('pointerout' as never, t.record('box') as never);
+
+            t.send('pointermove', 50, 50, 1);
+            t.send('pointerdown', 50, 50, 1);
+            t.send('pointermove', 1, 1, 2);
+            t.send('pointermove', 50, 50, 1);
+
+            expect(t.heard).toEqual(['box:pointerover', 'box:pointerout', 'box:pointerover']);
         });
     });
 

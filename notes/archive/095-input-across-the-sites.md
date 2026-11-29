@@ -15,7 +15,7 @@ it left open is in task
 [098](../tasks/active/098-input-follow-ons.md): Pixi 8's missing
 `pointercancel`, the playtests, and the open questions in section 10. The
 three.js picker is task
-[097](../tasks/backlog/097-three-pointer-picker-cancel-and-pointer-id.md).
+[097](./097-three-pointer-picker-cancel-and-pointer-id.md).
 How each step went follows. Step 1, the site kit's layout, is done. Step 2, the arcade controls on `listenToKeys`,
 is done, and found one more bug: `listenToKeys` released a hold as soon as
 one of its keys came up, though another of its keys was still down (←

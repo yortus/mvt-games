@@ -27,6 +27,12 @@ export interface PointerPickEvent {
 export interface PointerLike {
     readonly clientX: number;
     readonly clientY: number;
+    /**
+     * Which pointer sent the event: a mouse, a pen, or one finger. The picker
+     * follows one press at a time by its id. An event without one, such as a
+     * `click` in an older browser, counts as from the pointer it follows.
+     */
+    readonly pointerId?: number;
 }
 
 /** What the picker needs of the element the scene is drawn in: a canvas, usually. */
@@ -48,7 +54,7 @@ export interface PointerPickerOptions {
      * click. A press that moves further is a drag: its `click` is not
      * dispatched, so dragging the view (to turn a model, say) and letting go
      * over an object doesn't click it. Defaults to no limit: every DOM click
-     * is dispatched.
+     * is dispatched, except after a cancelled press.
      */
     readonly dragThreshold?: number;
 }
@@ -69,6 +75,13 @@ export interface PointerPicker {
  * on a group receives clicks on any mesh inside it. Moving onto and off
  * objects dispatches `pointerover` and `pointerout`.
  *
+ * The picker follows one press at a time: the pointer that pressed first,
+ * until it lifts or is cancelled. A second finger's events are still
+ * dispatched, but its press neither restarts nor ends the first one, and its
+ * moves don't count towards the first one's drag. A cancelled press, such as
+ * a touch the browser takes over to scroll, doesn't dispatch a `pointerup`
+ * or a `click`. Hover follows whichever pointer moves.
+ *
  * Raycasting uses each object's world matrix as last rendered, which is what
  * the pointer was over.
  */
@@ -78,16 +91,21 @@ export function createPointerPicker(options: PointerPickerOptions): PointerPicke
     const pointer = new Vector2();
     const hits: Intersection[] = [];
     let hovered: Object3D | undefined;
-    // Where the current press began, and whether it has moved too far to click
+    // The press being followed: which pointer, where it began, and whether its
+    // click is dropped, because it moved too far or was cancelled. The DOM sends
+    // `click` after `pointerup`, so the last press's pointer and whether its
+    // click is dropped are kept until then.
     let isPressed = false;
+    let pressPointerId: number | undefined;
     let pressX = 0;
     let pressY = 0;
-    let isDrag = false;
+    let isClickDropped = false;
 
     const listeners: Record<string, (event: PointerLike) => void> = {
         pointermove: onMove,
         pointerdown: onDown,
         pointerup: onUp,
+        pointercancel: onCancel,
         click: onClick,
         pointerleave: (event) => hover(undefined, event),
     };
@@ -101,28 +119,45 @@ export function createPointerPicker(options: PointerPickerOptions): PointerPicke
     };
 
     function onDown(event: PointerLike): void {
-        isPressed = true;
-        isDrag = false;
-        pressX = event.clientX;
-        pressY = event.clientY;
+        if (!isPressed) {
+            isPressed = true;
+            pressPointerId = event.pointerId;
+            isClickDropped = false;
+            pressX = event.clientX;
+            pressY = event.clientY;
+        }
         onButton('pointerdown', event);
     }
 
     function onUp(event: PointerLike): void {
-        noteMovement(event);
-        isPressed = false;
+        if (isPressed && isFollowed(event)) {
+            noteMovement(event);
+            isPressed = false;
+        }
         onButton('pointerup', event);
     }
 
-    /** A click after a drag is dropped. The DOM sends `click` after `pointerup`, so the drag is remembered until then. */
+    /** A cancelled press ends without a `pointerup`, and its click is dropped. */
+    function onCancel(event: PointerLike): void {
+        if (isPressed && isFollowed(event)) {
+            isPressed = false;
+            isClickDropped = true;
+        }
+    }
+
+    /** A click after a drag, or after a cancel, is dropped. A click from another pointer than the press's is dispatched as it is. */
     function onClick(event: PointerLike): void {
-        const wasDrag = isDrag;
-        isDrag = false;
-        if (!wasDrag) onButton('click', event);
+        if (!isFollowed(event)) {
+            onButton('click', event);
+            return;
+        }
+        const wasDropped = isClickDropped;
+        isClickDropped = false;
+        if (!wasDropped) onButton('click', event);
     }
 
     function onMove(event: PointerLike): void {
-        if (isPressed) noteMovement(event);
+        if (isPressed && isFollowed(event)) noteMovement(event);
         const hit = pick(event);
         hover(hit, event);
         if (hit !== undefined) dispatch('pointermove', hit.object, hit, event);
@@ -136,7 +171,12 @@ export function createPointerPicker(options: PointerPickerOptions): PointerPicke
     function noteMovement(event: PointerLike): void {
         const dx = event.clientX - pressX;
         const dy = event.clientY - pressY;
-        if (dx * dx + dy * dy > dragThreshold * dragThreshold) isDrag = true;
+        if (dx * dx + dy * dy > dragThreshold * dragThreshold) isClickDropped = true;
+    }
+
+    /** Whether `event` is from the pointer of the press being followed, or the last one. */
+    function isFollowed(event: PointerLike): boolean {
+        return event.pointerId === undefined || pressPointerId === undefined || event.pointerId === pressPointerId;
     }
 
     function hover(hit: Intersection | undefined, event: PointerLike): void {
