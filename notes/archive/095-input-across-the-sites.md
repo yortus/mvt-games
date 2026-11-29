@@ -12,7 +12,7 @@
 
 **Status:** finished, 2026-11-13. Every step in section 11 is done. What
 it left open is in task
-[098](../tasks/backlog/098-input-follow-ons.md): Pixi 8's missing
+[098](../tasks/active/098-input-follow-ons.md): Pixi 8's missing
 `pointercancel`, the playtests, and the open questions in section 10. The
 three.js picker is task
 [097](../tasks/backlog/097-three-pointer-picker-cancel-and-pointer-id.md).

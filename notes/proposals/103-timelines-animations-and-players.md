@@ -15,8 +15,9 @@
 > is one player in one view. Views that follow the model's progress use an
 > animation alone, with no state at all.
 
-**Status:** draft, for discussion. Nothing is built. The user has more changes
-in mind.
+**Status:** superseded by [115](./115-animation-as-data.md), which keeps
+this proposal's best ideas and replaces its design. This proposal is kept
+for its account of what the current tools cost (section 1.1).
 
 **Written:** 2026-11-20, against `vnext` at `2ef9c043`, from a design
 discussion that started from an outline of a stateless timeline (section 1.2).

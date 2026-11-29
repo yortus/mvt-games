@@ -21,7 +21,7 @@ against the Vite dev server, driven through the DevTools protocol.
 
 **Related:** [`src/demos/falling-sand/`](../../src/demos/falling-sand/README.md),
 [012 - Performance findings from the falling-sand demo](../proposals/012-falling-sand-performance-findings.md),
-[013 - Does the MVT architecture limit game performance?](../proposals/013-mvt-performance-ceiling.md)
+[013 - Does the MVT architecture limit game performance?](./013-mvt-performance-ceiling.md)
 (section 8 proposed this experiment),
 [`benchmarks/results/falling-sand-scaling.md`](../../benchmarks/results/falling-sand-scaling.md),
 [`benchmarks/results/reactivity.md`](../../benchmarks/results/reactivity.md).

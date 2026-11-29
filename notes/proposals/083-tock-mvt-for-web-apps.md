@@ -24,7 +24,7 @@ and JSX for the DOM, which Tock builds on),
 [the JSX base's design notes](../../packages/libraries/utils/src/jsx/design-notes.md)
 (sections 2-4 name the conditions under which context and cleanup scopes
 should be revisited, and an app framework meets both),
-[the Arcade's page](../../packages/sites/arcade/src/arcade/) (an app already
+[the Arcade's page](../../packages/sites/site-kit/src/arcade/) (an app already
 built with MVT: search, filters, routing, dialogs, forms, saved state),
 [013](../archive/013-mvt-performance-ceiling.md) (MVT's one inherent cost: reading
 every binding on every refresh),
@@ -300,7 +300,7 @@ the caret and break IME composition. The rule for form bindings:
 ### 5.5 Routing
 
 The URL is state, so it belongs in a model. The Arcade already does this
-([arcade-path.ts](../../packages/sites/arcade/src/arcade/models/arcade-path.ts),
+([arcade-path.ts](../../packages/sites/site-kit/src/arcade/models/arcade-path.ts),
 `followUrl`, `popstate`). `@mvtjs/app` offers a router model: routes as
 typed patterns, the current route and its params as queries, and
 `navigate(...)` as an action. A small piece of wiring keeps the model and

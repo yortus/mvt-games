@@ -8,7 +8,7 @@
 
 ## Description
 
-The work behind [022](../proposals/022-renderer-agnostic-jsx.md) (a
+The work behind [022](./022-renderer-agnostic-jsx.md) (a
 renderer-agnostic JSX base, generic scene passes, three.js and HTML renderers,
 a build-time precompiler, and the moves that shape `src/` as 011's packages)
 was done as one uncommitted change set of about 260 files. It lands as the

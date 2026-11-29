@@ -14,7 +14,9 @@ vnext. The `studio` worktree (`.claude/worktrees/studio`, at 7e70edfc)
 holds the sound designer, steps 1 to 6, with instruments added on
 2026-10-30, waiting on a playtest (step 7). It was made before the
 Arcade split into three sites. Its changes to the dev server, the deploy
-and the checks need redoing against the site kit before it can merge. Grown from [074](../archive/074-audio90-standalone-package.md)
+and the checks need redoing against the site kit before it can merge. On
+2026-11-29 the user chose to keep the proposal open and the worktree for
+later. Grown from [074](../archive/074-audio90-standalone-package.md)
 section 8, which left the Studio for a proposal of its own once `audio90`
 was published.
 
@@ -22,7 +24,7 @@ was published.
 
 **Related:**
 [audio90](../../packages/libraries/audio90/README.md) and its guides,
-[the Tune Tracker](../../packages/sites/arcade/src/entries/tune-tracker/) (the
+[the Tune Tracker](../../packages/sites/demos/src/entries/tune-tracker/) (the
 pattern views a tracker would reuse),
 [the playground's share links](../../packages/sites/playground/src/runtime/share-links.ts),
 [076](../tasks/backlog/076-audio90-api-gaps.md) (gaps in the API, some of

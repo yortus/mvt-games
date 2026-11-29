@@ -11,33 +11,30 @@
 > repo: no input, a model that is a clock and a script, and views that hold no
 > state at all, which makes pause, seek and thumbnails free.
 
-**Status:** built on a branch, and waiting on a decision. The
-`demoscene-demo` branch (pushed to origin, last changed 2026-10-06) holds
-steps 1 to 6, under the paths of its day
-(`packages/website/src/entries/demoscene/`). Reviews on that branch, in
-`notes/temp/demoscene-reviews/`, recommend against merging it. They
-suggest keeping it for reference, and rebuilding a smaller show of four
-parts, without the boot screen (too close to the original machine's) or
-the 3D vectors. The sound chip they asked for first has since landed.
-You still need to choose whether to rebuild it smaller or drop it. vnext
-doesn't hold any of it.
+**Status:** abandoned on 2026-11-29, at the user's word, and archived.
+The `demoscene-demo` branch (pushed to origin, last changed 2026-10-06)
+holds steps 1 to 6, under the paths of its day
+(`packages/website/src/entries/demoscene/`), and stays for reference.
+Reviews on that branch, in `notes/temp/demoscene-reviews/`, recommended
+against merging it, and suggested a smaller show of four parts instead.
+The user chose to drop the demo rather than rebuild it (section 12).
 
 **Written:** 2026-10-03, against `vnext` at `dd3ec54`. Checked against the demo
-registry ([`demo-entry.ts`](../../packages/sites/arcade/src/demos/demo-entry.ts),
-[`main.ts`](../../packages/sites/arcade/src/demos/main.ts)), the falling-sand pixel view, which
+registry (now [`arcade-entry.ts`](../../packages/sites/site-kit/src/entry-types/arcade-entry.ts),
+[`start-site-page.ts`](../../packages/sites/site-kit/src/arcade/start-site-page.ts)), the falling-sand pixel view, which
 this design copies for its texture upload, and the animation pages of the docs.
 Nothing has been spiked or measured; the performance figures in section 9 are
 estimates to be checked in step 1.
 
 **Related:**
-[`grain-pixels-view.ts`](../../packages/sites/arcade/src/demos/falling-sand/views/grain-pixels-view.ts) -
-[Complex Sequences](../../packages/sites/docs/building-with-mvt/animating-transitions/complex-sequences.md) -
-[Open-Ended Phases](../../packages/sites/docs/building-with-mvt/animating-transitions/open-ended-phases.md) -
-[Presentation State](../../packages/sites/docs/building-with-mvt/adding-visual-polish/presentation-state.md) -
-[Hot Paths](../../packages/sites/docs/building-with-mvt/performance/hot-paths.md) -
-[Originality](../../packages/sites/arcade/src/games/README.md#originality) (the rules this demo follows from day one) -
-[033](../tasks/backlog/033-fruit-machine-demo/task.md) (the other demo in the pipeline) -
-[026](../archive/026-demos-screen-for-every-renderer.md)
+[`grain-pixels-view.ts`](../../packages/sites/demos/src/entries/falling-sand/views/grain-pixels-view.ts) -
+[Complex Sequences](../../packages/sites/docs/chapters/18-growing-a-complex-view.md) -
+[Open-Ended Phases](../../packages/sites/docs/chapters/06-time-and-phases.md#open-ended-phases) -
+[Presentation State](../../packages/sites/docs/chapters/11-presentation-state.md) -
+[Hot Paths](../../packages/sites/docs/chapters/24-hot-paths.md) -
+[Originality](../../packages/sites/arcade/src/entries/README.md#originality) (the rules this demo follows from day one) -
+[033](./033-fruit-machine-demo/task.md) (the other demo in the pipeline) -
+[026](./026-demos-screen-for-every-renderer.md)
 
 ---
 
@@ -237,7 +234,7 @@ beat, and every position, angle, offset and fade level. The view owns the
 **rendering**: how a 1985 machine would draw that choreography, in its
 palette, at its resolution, within its limits.
 
-This also answers [Presentation State](../../packages/sites/docs/building-with-mvt/adding-visual-polish/presentation-state.md)'s
+This also answers [Presentation State](../../packages/sites/docs/chapters/11-presentation-state.md)'s
 question, "if the view were deleted, would the application still behave
 correctly?": for a show, the choreography is the behaviour.
 
@@ -401,7 +398,7 @@ they can be edited in a text editor and reviewed in a diff.
 ## 7. Originality
 
 This demo follows the games'
-[originality rules](../../packages/sites/arcade/src/games/README.md#originality) from the
+[originality rules](../../packages/sites/arcade/src/entries/README.md#originality) from the
 start: ideas and techniques are free; titles, artwork, character designs and
 music are not.
 
@@ -511,3 +508,14 @@ loops, preallocated arrays.
    benchmark; the README; the entry's description and techniques.
 7. **Later, separately:** music (section 8), stretch effects, the remastered
    view.
+
+## 12. Progress
+
+- 2026-10-06: Steps 1 to 6 built on the `demoscene-demo` branch, under
+  `packages/website/src/entries/demoscene/`, then reviewed there
+  (`notes/temp/demoscene-reviews/`). The reviews recommended against
+  merging it, and suggested keeping it for reference and rebuilding a
+  smaller show of four parts, without the boot screen (an originality
+  worry) or the 3D vectors.
+- 2026-11-29: Dropped at the user's word, rather than rebuilt, and
+  archived. The branch stays for reference.

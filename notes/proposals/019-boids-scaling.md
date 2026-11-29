@@ -16,10 +16,10 @@ kept. Nothing is implemented.
 **Written:** 2026-09-26. Measured on an Intel Core Ultra 9 185H, Node.js
 22.11, headless, timing the model's `update` alone.
 
-**Related:** [`flock-model.ts`](../../packages/sites/arcade/src/demos/boids/flock-model.ts),
-[`boids-view.ts`](../../packages/sites/arcade/src/demos/boids/boids-view.ts),
+**Related:** [`flock-model.ts`](../../packages/sites/demos/src/entries/boids/models/flock-model.ts),
+[`boids-view.ts`](../../packages/sites/demos/src/entries/boids/views/boids-view.ts),
 [017a](../archive/017a-misc-loose-ends-done.md) (the boids allocation fix),
-[Performance Measurements](../../packages/sites/docs/building-with-mvt/performance/measurements.md).
+[Performance Measurements](../../packages/sites/docs/appendices/c-measurements.md).
 
 ---
 

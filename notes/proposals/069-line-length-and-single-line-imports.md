@@ -21,7 +21,7 @@ rule added on the command line, and by scripts over every tracked `.ts`,
 [packages/internal/eslint-plugin/](../../packages/internal/eslint-plugin/README.md),
 [.editorconfig](../../.editorconfig),
 [.vscode/settings.json](../../.vscode/settings.json),
-[the style guide](../../packages/sites/docs/reference/style-guide.md),
+[the style guide](../../packages/sites/docs/working-in-this-repo/code-style.md),
 [skill-code-style.md](../../packages/sites/docs/ai-agents/skill-code-style.md),
 [AGENTS.md](../../AGENTS.md).
 
@@ -181,7 +181,7 @@ For each module, gather every name imported from it in the file. Then:
 Re-exports follow the same steps with `export` and `export type`.
 
 Here is what it does to the long import in
-[audio90-driver.ts](../../packages/libraries/audio90/src/music-player/audio90-driver.ts),
+`audio90-driver.ts` (since removed),
 which is 531 characters merged:
 
 ```ts

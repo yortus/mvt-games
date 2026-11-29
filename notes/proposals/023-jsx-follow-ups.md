@@ -6,7 +6,7 @@
 > context providers belong here. Its cheap items shipped as task
 > [021](../archive/021-jsx-and-teardown-quick-wins.md), and its largest idea,
 > sharing the runtime and the passes across renderers, is now proposal
-> [022](022-renderer-agnostic-jsx.md). This note records the rest, each with
+> [022](../archive/022-renderer-agnostic-jsx.md). This note records the rest, each with
 > what is known, what is not, and a recommendation. None is designed yet.
 
 **Status:** proposed. A collection of candidates, not a design. Each item
@@ -20,7 +20,7 @@ and `src/pixi-mvt/`, and the workshop's `main`, `solutions-and-extras` and
 **Related:** [021](../archive/021-jsx-and-teardown-quick-wins.md) (the part
 that shipped. The session listed 13 steps; 021 took 1, 5-7, 9 and 10, 022
 covers 13, and this note records 2-4, 8, 11 and 12) -
-[022](022-renderer-agnostic-jsx.md) (a renderer-agnostic JSX base; its
+[022](../archive/022-renderer-agnostic-jsx.md) (a renderer-agnostic JSX base; its
 section 2 appraises the workshop's `common-jsx` as spike 022a) -
 [src/mvt-utils/jsx/design-notes.md](../../packages/libraries/utils/src/jsx/design-notes.md) (settled
 decisions on context and cleanup scopes, and when to revisit them) -
@@ -145,7 +145,7 @@ start conflicting over the same keys.
 Things found in the workshop's copies during the comparison, worth telling
 whoever maintains them. Checked against this repo's Pixi (8.16.0); the
 workshop pins 8.8.1, whose source was not available to check.
-[022](022-renderer-agnostic-jsx.md) section 2.5 records more, from its own
+[022](../archive/022-renderer-agnostic-jsx.md) section 2.5 records more, from its own
 appraisal: getters called at construction, `destroy` replaced on each
 instance, and several HTML and three.js details. Send both lists together.
 
@@ -177,11 +177,11 @@ instance, and several HTML and three.js details. Send both lists together.
 
 - Steps 1, 5-7, 9 and 10 of the session's list shipped in 021.
 - Step 13, running the scene passes over other renderers' trees, is covered
-  by [022](022-renderer-agnostic-jsx.md) section 9.
+  by [022](../archive/022-renderer-agnostic-jsx.md) section 9.
 - The workshop's keyed `<For>`, which moves views on reorder to keep their
   state, is not wanted: this repo keeps per-item presentation state in a
   view model keyed by item id instead (004, and
-  [Presenting Collections](../../packages/sites/docs/building-with-mvt/presenting-the-world/collections.md)).
+  [Presenting Collections](../../packages/sites/docs/chapters/14-lists-and-switches.md)).
 - The workshop's per-node update methods, combined at construction, are not
   wanted either: the pixi-mvt `onUpdate` pass does the same job and also
   follows later changes to the tree.

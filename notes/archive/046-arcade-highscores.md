@@ -38,7 +38,7 @@ by a deployed spike, on the same day (section 4.6).
 [Architecture Rules](../../packages/docs/architecture/rules.md) -
 [Change Detection](../../packages/docs/building-with-mvt/reacting-to-changes/change-detection.md) -
 [045](045-sound-chip.md) (also adds to what the host gives a session; the two should agree on shape) -
-[034](../proposals/034-neon-monsoon-bullet-hell.md) (Neon Monsoon's seeded, replayable model, the first candidate for replay checks, section 8.3)
+[034](./034-neon-monsoon-bullet-hell.md) (Neon Monsoon's seeded, replayable model, the first candidate for replay checks, section 8.3)
 
 ---
 

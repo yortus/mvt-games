@@ -32,8 +32,8 @@ which replace the cabinet (`src/main.ts`, `src/cabinet/`), the demos gallery
 [`packages/website/src/entries/README.md`](../../packages/website/src/entries/README.md) (adding an
 entry, and the originality rules),
 [`@mvtjs/html`](../../packages/html/README.md) (the HTML JSX runtime),
-[034](../proposals/034-neon-monsoon-bullet-hell.md) and
-[035](../proposals/035-demoscene-demo.md) (the next two entries).
+[034](./034-neon-monsoon-bullet-hell.md) and
+[035](./035-demoscene-demo.md) (the next two entries).
 
 ## Summary
 

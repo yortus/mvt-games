@@ -11,7 +11,7 @@
 The JSX runtime generates each element's refresh method with `new Function`,
 which a Content Security Policy without `'unsafe-eval'` forbids. Such a page
 gets a closure fallback, measured 6-16x slower per bound element on Pixi
-([022](../proposals/022-renderer-agnostic-jsx.md) section 7.5.1), and the
+([022](./022-renderer-agnostic-jsx.md) section 7.5.1), and the
 opt-in build-time precompiler (022 section 7.6, `scripts/vite-plugin-jsx-precompile.ts`)
 exists to give those pages the fast path anyway.
 
@@ -190,7 +190,7 @@ not a header.
 
 ### Decision: option 4, one eval-free runtime
 
-Decided 2026-10-01, recorded in [022](../proposals/022-renderer-agnostic-jsx.md)
+Decided 2026-10-01, recorded in [022](./022-renderer-agnostic-jsx.md)
 section 7.7 and in the base's [design notes](../../src/mvt-utils/jsx/design-notes.md)
 section 7. The closures came within 1.1x to 1.3x of generated code on
 shapes of one class, faster across classes, and level in the games and

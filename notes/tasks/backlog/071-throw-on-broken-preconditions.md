@@ -21,7 +21,7 @@ The work is in sorting each guard into one of two cases:
   it a matching `can*` query (below), and throws with `assert` from
   `@mvtjs/utils` when it is broken. Callers that may hit the state in normal
   play (a tap racing a phase change) check the query first. The model is
-  [`fruit-machine-model.ts`](../../../packages/sites/arcade/src/entries/fruit-machine/models/fruit-machine-model.ts):
+  [`fruit-machine-model.ts`](../../../packages/sites/demos/src/entries/fruit-machine/models/fruit-machine-model.ts):
   `canSpin`, `canStop` and their asserts.
 - **Documented behaviour.** The call has a game meaning, and the game's rule
   is that nothing happens, such as pressing fire while the gun cools down.
@@ -81,7 +81,7 @@ code can link to the explanation.
 - Each "does nothing" case documented in the action's JSDoc.
 - Callers that relied on a quiet return, or repeated a precondition inline,
   now check the `can*` query.
-- The convention added to the [style guide](../../../packages/sites/docs/reference/style-guide.md)
+- The convention added to the [style guide](../../../packages/sites/docs/working-in-this-repo/code-style.md)
   and the [model skill](../../../packages/sites/docs/ai-agents/skill-mvt-model.md).
 - A test for each new throw.
 - `npm test`, `npm run lint` and `npm run build` pass, and every game still

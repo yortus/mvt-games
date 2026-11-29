@@ -30,7 +30,7 @@ already"). Loose ends are in [017](../tasks/backlog/017-misc-loose-ends.md).
 [`docs/reference/style-guide.md`](../../docs/reference/style-guide.md),
 [`eslint.config.js`](../../eslint.config.js),
 [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml),
-[the `Watch()` builder spike](../proposals/008-watch-builder-spike.md) (its prototype moves with `watch`),
+[the `Watch()` builder spike](./008-watch-builder-spike.md) (its prototype moves with `watch`),
 [031](./031-tick-api-in-mvt-terms.md) (the tick API's names, before the first publish).
 
 ---
@@ -198,7 +198,7 @@ section 13.2.
 
 | From | Notes |
 | --- | --- |
-| `src/mvt-utils/` | The scene-pass core ([022](../proposals/022-renderer-agnostic-jsx.md)), at `.` |
+| `src/mvt-utils/` | The scene-pass core ([022](./022-renderer-agnostic-jsx.md)), at `.` |
 | `src/mvt-utils/jsx/` | 022's renderer-agnostic JSX base, at `./jsx`: for renderer packages and authors of new JSX targets, not for views. Its `refresh-copies.ts` is generated, not checked in (by the package's own `scripts/generate-refresh-copies.ts`, task 025): the package's build must generate it first, and ship it |
 | `src/mvt-utils/watch.ts` | Moved from `src/common/` (2026-09-30), as were the rows below |
 | `src/mvt-utils/sequence.ts`, `sequence-reaction.ts` | |
@@ -206,7 +206,7 @@ section 13.2.
 | `src/mvt-utils/memoise-last.ts` | |
 | `src/mvt-utils/slot-list/` | |
 | `src/mvt-utils/type-utils.ts` | |
-| `src/mvt-utils/watch-builder.spike.ts` and its test | Moves with `watch`, still unexported, per [008](../proposals/008-watch-builder-spike.md) |
+| `src/mvt-utils/watch-builder.spike.ts` and its test | Moves with `watch`, still unexported, per [008](./008-watch-builder-spike.md) |
 | `src/mvt-utils/jsx/conformance/` | The conformance suite for JSX targets, at `./jsx/conformance`, with `vitest` an optional peer. 022 section 12 left this open beside a private package; exporting it was the smaller change, and phase 6 can still choose otherwise |
 | ~~Reactivity benchmarks~~ | Stay in `benchmarks/` (section 7) |
 
@@ -320,7 +320,7 @@ idea on any scene graph. When a second renderer arrives, these are the parts
 that may move into `@mvtjs/utils` behind a small host interface. Abstracting them before
 then would be guessing.
 
-*Since acted on:* [022](../proposals/022-renderer-agnostic-jsx.md) designed this against
+*Since acted on:* [022](./022-renderer-agnostic-jsx.md) designed this against
 three renderers. Its phase 1 split the JSX runtime into a base (`src/mvt-utils/jsx/`,
 with `<List>` and `<Switch>`) and Pixi's JSX target, and moved the scene-pass types to
 `src/mvt-utils/`; the generic tree walk is its phase 2. Its section 12 maps

@@ -11,7 +11,7 @@ Written 2026-09-26.
 
 **Related:** [MVT Architecture](../../packages/docs/architecture/index.md),
 [Architecture Rules](../../packages/docs/architecture/rules.md),
-[012 - Performance findings from the falling-sand demo](./012-falling-sand-performance-findings.md),
+[012 - Performance findings from the falling-sand demo](../proposals/012-falling-sand-performance-findings.md),
 [Performance Measurements](../../packages/docs/building-with-mvt/performance/measurements.md).
 
 ---
@@ -45,7 +45,7 @@ make too.
 
 | Kind | Source | Confidence |
 | --- | --- | --- |
-| Measured | This repo's benchmarks and profiles of the falling-sand demo, recorded in [012](./012-falling-sand-performance-findings.md): Intel Core Ultra 9 185H, headless V8 for the refresh pass, Chrome profiles for rendering | High, at 1,000-20,000 grains |
+| Measured | This repo's benchmarks and profiles of the falling-sand demo, recorded in [012](../proposals/012-falling-sand-performance-findings.md): Intel Core Ultra 9 185H, headless V8 for the refresh pass, Chrome profiles for rendering | High, at 1,000-20,000 grains |
 | Estimated | An analysis by an AI agent, given those measurements and asked to estimate compiled ports from runtime characteristics. Not verified by building anything | Stated per figure below; mostly low to medium |
 | Reasoned | This proposal's reading of the architecture spec, and section 6 on AAA scale | Unmeasured |
 
@@ -235,7 +235,7 @@ model-owns-state rule does not accommodate directly.
 | --- | --- | --- |
 | Measure the TypeScript view at 40-50k grains | Whether the extrapolation to 100k and 1M holds (section 4.1's weakest TypeScript figures) | Small: a larger grid in the `falling-sand-scaling` benchmark suite |
 | Prototype a flat-array view in TypeScript: read the model's arrays, write a `Float32Array`, draw one instanced mesh | The central claim that most of the cost is design, not language or architecture (estimated 1.5-4 ns per grain) | Medium: a custom Pixi mesh and shader |
-| Implement [012](./012-falling-sand-performance-findings.md) section 2 (cached methods in the pass loop) | How much of the faithful design's cost is recoverable without changing the design | Small to medium; prototype already measured |
+| Implement [012](../proposals/012-falling-sand-performance-findings.md) section 2 (cached methods in the pass loop) | How much of the faithful design's cost is recoverable without changing the design | Small to medium; prototype already measured |
 | Profile a native sprite batcher, or port the view to Rust or C++ | The compiled estimates in sections 4.1 and 4.2 | Large |
 
 ---

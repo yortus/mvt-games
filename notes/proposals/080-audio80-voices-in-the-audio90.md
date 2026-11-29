@@ -20,7 +20,7 @@ nothing measured yet.
 [the Audio90 synthesiser](../../packages/libraries/audio90/src/audio90/synthesiser/audio90-synthesiser.ts),
 [the shared cell grammar](../../packages/libraries/audio90/src/shared/notation/cell-grammar.ts),
 [the worklet's chip runner](../../packages/libraries/audio90/src/web/worklet/chip-runner.ts),
-[the Arcade's entry starters](../../packages/sites/arcade/src/entry-types/entry-starter.ts),
+[the Arcade's entry starters](../../packages/sites/site-kit/src/entry-types/entry-starter.ts),
 [076](../tasks/backlog/076-audio90-api-gaps.md) (gaps in the API),
 [077](./077-audio90-studio.md) (the Studio, whose sound designer would then
 design for one chip).

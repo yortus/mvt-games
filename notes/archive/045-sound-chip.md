@@ -97,8 +97,8 @@ figures are estimates until the spike.
 [Time Management](../../packages/docs/building-with-mvt/simulating-the-world/time-management.md) -
 [Hot Paths](../../packages/docs/building-with-mvt/performance/hot-paths.md) -
 [Originality](../../packages/website/src/entries/README.md#originality) -
-[035](../proposals/035-demoscene-demo.md) section 8 (music deferred to "an audio view", which this would provide) -
-[008](../proposals/008-watch-builder-spike.md) (`watch`, which audio views lean on) -
+[035](./035-demoscene-demo.md) section 8 (music deferred to "an audio view", which this would provide) -
+[008](./008-watch-builder-spike.md) (`watch`, which audio views lean on) -
 [042](042-visual-snapshot-tests.md) (visual snapshots; section 10.5 here is their audio cousin)
 
 ---
