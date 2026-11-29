@@ -4,33 +4,14 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-11-13 |
-| Updated  | 2026-11-13 |
+| Updated  | 2026-11-29 |
 
 ## Description
 
 What [095](../../archive/095-input-across-the-sites.md) left open, now that
-its steps are done. Its section 10 has the reasoning for each.
-
-### Pixi 8 never reports a cancelled pointer
-
-Pixi 8.21's event system adds no listener for the DOM's `pointercancel`
-(`EventSystem.mjs`). After a cancel, the browser sends no `pointerup`
-either. So the site kit's Pixi helpers that follow one pointer go on
-following a pointer that has gone. They are `listenToPointer`,
-`listenToPress` and the touch controls. Each then ignores new presses on its
-target until that pointer's id comes back, which on a touch screen it never
-does. Their own `pointercancel` handling never runs.
-
-The canvas sets `touch-action: none`, so the browser's own gestures can't
-cancel a touch. But the system can, as when a notification is pulled down.
-
-Two ways to fix it:
-
-- The entry host listens for `pointercancel` on its canvas, and passes it
-  on to Pixi as a `pointerupoutside`. Every Pixi helper is then fixed at
-  once. Check that Pixi's own tracking of the pointer is cleared too.
-- Each helper forgets the pointer it follows when a new press arrives and
-  the old pointer has sent nothing for a while. This is less exact.
+its steps are done. Its section 10 has the reasoning for each. The gap in
+Pixi 8's handling of a cancelled pointer was the first item, and it's
+fixed (see the progress log).
 
 ### Playtests
 
@@ -63,7 +44,10 @@ On a phone, over `npm run dev:https`, and on a desktop:
   not be reported, or a held Space would fire a shot.
 - **A check for relays during a frame.** A development-only check could
   warn when a model action is called inside the page's frame. It would need
-  a way to tell actions from queries. Task 093 may cover it.
+  a way to tell actions from queries. Task 093 proposes a lint rule for the
+  same mistake ("No relay or model action from a view's steps"), which sees
+  one file at a time. Decide whether the lint rule is enough, or whether a
+  check at run time is worth adding to 093 too.
 - **`shared/`'s name**, now that input has left it. It holds only the
   overlay and the pixel text view.
 - **A Gamepad API, and keys the visitor chooses.** Both read the arcade
@@ -99,3 +83,8 @@ On a phone, over `npm run dev:https`, and on a desktop:
   cancelled pointer isn't cleared: a later press overwrites it, so nothing
   visible goes wrong. `@mvtjs/pixi`'s JSX still offers `onPointerCancel`,
   which Pixi 8 never fires.
+- 2026-11-29: In a clean-up of the notes, took out the description of the
+  cancel gap, since it's fixed, and pointed the question about relays during
+  a frame at task 093's lint rule. Checked that the rest is still open:
+  `listenToElementPanZoom` still times taps with `event.timeStamp`, and the
+  site kit's `shared/` still holds only the overlay and the pixel text view.

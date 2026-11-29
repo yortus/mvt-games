@@ -8,18 +8,23 @@
 > development machine. This proposal records the evidence for each and what
 > should follow. None of it is implemented.
 
-**Status:** section 2 implemented (2026-09-28), in the generic scene-pass
-core that [022](./022-renderer-agnostic-jsx.md) phase 2 made of pixi-mvt's
-walk; see 2.4. Sections 3-5 are still proposed. Measured 2026-09-25; written
-2026-09-26.
+**Status:** sections 2 and 5 done, and sections 3 and 4 still proposed.
+Section 2 was implemented on 2026-09-28, in the generic walk that
+[022](../archive/022-renderer-agnostic-jsx.md) phase 2 made of pixi-mvt's
+(see 2.4). It lives on as the cached method lists in the view tick API.
+Section 5 was settled by keeping the GPU row, marked as indicative (see
+5.3). Measured 2026-09-25; written 2026-09-26.
 
-**Related:** [`src/mvt-utils/scene-passes.ts`](../../packages/libraries/utils/src/scene-passes.ts)
-(the walk, since 022 phase 2),
+**Related:** [`view-tick-api.ts`](../../packages/libraries/utils/src/view-tick-api/view-tick-api.ts)
+(the walk and its cached method lists, once `scene-passes.ts`),
 [`packages/internal/benchmarks/`](../../packages/internal/benchmarks/README.md),
-[Performance Measurements](../../packages/sites/docs/building-with-mvt/performance/measurements.md),
-[Hot Paths](../../packages/sites/docs/building-with-mvt/performance/hot-paths.md),
-[`src/pixi-mvt/frame-stats.ts`](../../packages/libraries/pixi/src/frame-stats.ts),
+[Appendix C, Measurements](../../packages/sites/docs/appendices/c-measurements.md),
+[Appendix D, Measuring Performance](../../packages/sites/docs/appendices/d-measuring-performance.md),
+[Chapter 24, Hot Paths](../../packages/sites/docs/chapters/24-hot-paths.md),
+[`gpu-timer.ts`](../../packages/libraries/pixi/src/gpu-timer.ts) (the GPU
+timing, once `frame-stats.ts`),
 [010 - Performance docs proposal](../archive/010-performance-docs-proposal.md).
+Paths in the sections below are the ones of their day.
 
 ---
 
@@ -306,6 +311,11 @@ instead of at `prerender` helped only slightly (median at rest 0.16 against
 
 ### 5.3 Decision needed
 
+**Settled by option 2.** The Perfmon keeps its GPU row. `GpuTimer`'s doc
+calls a render's time "an upper bound on the GPU's work, not a measure of
+it", and the Perfmon's explanation of the row says "It can be too high,
+because some drivers count time spent waiting."
+
 No WebGL-only method separates the scene's GPU work from the rest, as far as
 this investigation found. Choose one:
 
@@ -346,7 +356,11 @@ starts and ends is not the difference.
 
 | Item | Section | Status |
 | --- | --- | --- |
-| Cached methods in the pass loop, with the mid-pass counter | 2.3, 2.4 | Proposed; prototype measured |
-| Mixed-scene variant of the `scaling` suite, and its docs caveat | 3.2 | Proposed |
-| Render-group rebuild note in Hot Paths and Measurements | 4.2 | Proposed |
-| The perfmon's GPU row: drop, or mark indicative | 5.3 | Decision needed |
+| ~~Cached methods in the pass loop, with the mid-pass counter~~ | 2.3, 2.4 | Done 2026-09-28 |
+| Mixed-scene variant of the `scaling` suite, and its docs caveat in Appendix C | 3.2 | Proposed |
+| Render-group rebuild note in Chapter 24 and Appendix C | 4.2 | Proposed |
+| ~~The perfmon's GPU row: drop, or mark indicative~~ | 5.3 | Kept, marked indicative |
+
+Checked 2026-11-29: the `scaling` suite still has one scene of identical
+containers, Appendix C's "Scaling with Scene Size" has no best-case caveat,
+and the docs don't mention render groups.
