@@ -152,7 +152,6 @@ deleted.
 
 | # | Task | Priority | Created |
 | --- | --- | --- | --- |
-| 098 | [Input Follow-Ons](tasks/active/098-input-follow-ons.md) | medium | 2026-11-13 |
 
 ### Backlog
 
@@ -179,6 +178,7 @@ deleted.
 | 090 | [The Book: Follow-Ons](tasks/backlog/090-book-follow-ons.md) | low | 2026-11-01 |
 | 093 | [Enforce the Tick Rules](tasks/backlog/093-enforce-the-tick-rules.md) | low | 2026-11-07 |
 | 097 | [`@mvtjs/three`'s Pointer Picker: a Cancel, and One Pointer](tasks/backlog/097-three-pointer-picker-cancel-and-pointer-id.md) | low | 2026-11-13 |
+| 098 | [Input Follow-Ons](tasks/backlog/098-input-follow-ons.md) | medium | 2026-11-13 |
 | 105 | [The Puzzles' Game Model, Undo and Seeds, in Shared](tasks/backlog/105-puzzle-models-in-shared.md) | low | 2026-11-20 |
 | 111 | [Publish `@mvtjs/pixi-3d`](tasks/backlog/111-publish-pixi-3d.md) | low | 2026-11-22 |
 | 112 | [An HTML `PixiCanvasView`](tasks/backlog/112-html-pixi-canvas-view.md) | low | 2026-11-22 |

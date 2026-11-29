@@ -88,3 +88,6 @@ On a phone, over `npm run dev:https`, and on a desktop:
   a frame at task 093's lint rule. Checked that the rest is still open:
   `listenToElementPanZoom` still times taps with `event.timeStamp`, and the
   site kit's `shared/` still holds only the overlay and the pixel text view.
+- 2026-11-29: Moved back to the backlog. Only the cancel gap was worked
+  on, and what's left waits on the owner: the playtests and the open
+  questions.
