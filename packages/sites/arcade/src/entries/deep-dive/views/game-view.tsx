@@ -90,7 +90,7 @@ export function GameView(bindings: GameViewBindings): Container {
                     />
                 )}
             </List>
-            <graphics onRefresh={drawCave} />
+            <graphics onRefresh={refreshCave} />
             <graphics x={SUB_X * SCALE} y={() => model.y * SCALE} rotation={() => model.ySpeed * 0.04} ref={drawSub} />
             <text text={distanceText} x={8} y={6} style={HUD_STYLE} />
             <text text={bestText} x={SCREEN_WIDTH - 8} y={6} anchorX={1} style={HUD_STYLE} />
@@ -121,7 +121,7 @@ export function GameView(bindings: GameViewBindings): Container {
     }
 
     /** The rock above and below, traced along the part of the cave in view, with kelp growing from the floor. */
-    function drawCave(g: Graphics): void {
+    function refreshCave(g: Graphics): void {
         const start = model.distance;
         g.clear();
         traceRock(g, start, model.ceilingAt, -SCALE);

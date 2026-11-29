@@ -51,7 +51,7 @@ export function QuickOpenView(bindings: QuickOpenViewBindings): Element {
                         value={bindings.query}
                         onInput={(event) => bindings.onQueryTyped?.((event.target as HTMLInputElement).value)}
                         onKeyDown={onKeyDown}
-                        onRefresh={focusIfDue}
+                        onRefresh={refreshFocus}
                     />
                     <ul class="quick-open-matches">
                         <List items={bindings.matches}>
@@ -64,7 +64,7 @@ export function QuickOpenView(bindings: QuickOpenViewBindings): Element {
     );
 
     /** Focuses the field once the dialog shows. It runs after the wrapper's step, and after the dialog is shown, since a hidden field cannot take the focus. */
-    function focusIfDue(input: Element): void {
+    function refreshFocus(input: Element): void {
         if (!isFocusDue) return;
         isFocusDue = false;
         (input as HTMLInputElement).focus();

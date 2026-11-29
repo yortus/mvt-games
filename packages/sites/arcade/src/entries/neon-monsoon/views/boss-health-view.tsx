@@ -42,7 +42,7 @@ export function BossHealthView(bindings: BossHealthViewBindings): Container {
     let shownFraction = bindings.healthFraction();
 
     return (
-        <container visible={bindings.isShown} y={BAR_Y} onUpdate={slide}>
+        <container visible={bindings.isShown} y={BAR_Y} onUpdate={update}>
             <sprite texture={Texture.WHITE} x={BAR_X} width={barWidth} height={BAR_HEIGHT} tint={0x2a1430} />
             <sprite
                 texture={Texture.WHITE}
@@ -62,7 +62,7 @@ export function BossHealthView(bindings: BossHealthViewBindings): Container {
         </container>
     );
 
-    function slide(deltaMs: number): void {
+    function update(deltaMs: number): void {
         const target = bindings.healthFraction();
         // Rises at once (a new attack), falls smoothly (damage).
         shownFraction = target > shownFraction

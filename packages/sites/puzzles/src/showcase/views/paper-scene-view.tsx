@@ -80,7 +80,7 @@ export function PaperSceneView(bindings: PaperSceneViewBindings): Container3D {
     const turningFront = (): number => (isForward() ? 2 * model.spread : 2 * model.spread - 2);
 
     return (
-        <group onRefresh={keepNearbyPages} onDestroyed={releasePages} owns={[edges, pile]}>
+        <group onRefresh={refreshPages} onDestroyed={releasePages} owns={[edges, pile]}>
             <PaperCameraView
                 centreX={() => findReadingCentre(model, viewWidth())}
                 screenInPlay={() => (model.puzzleInPlay === undefined ? undefined : puzzleScreens[model.spread])}
@@ -118,7 +118,7 @@ export function PaperSceneView(bindings: PaperSceneViewBindings): Container3D {
      * Destroys the pages far from the spread open, and while reading,
      * prints one page of the spreads either side, if any is still to print.
      */
-    function keepNearbyPages(): void {
+    function refreshPages(): void {
         const first = 2 * model.spread - 3;
         const last = 2 * model.spread + 2;
         for (let index = 0; index <= lastPage; index++) {

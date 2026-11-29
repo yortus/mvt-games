@@ -102,6 +102,7 @@ for one.
 | Predicates | `is`, `has` or `can`, as for booleans | `isNoteInRange`, `hasShield` |
 | Factories | `create` + the noun it makes | `createScoreModel` |
 | Reactions | The effect, then its trigger | `playPumpSoundWhenInflationRises` |
+| A view's update and refresh methods | `update` and `refresh`, or either one followed by what it updates or refreshes | `update`, `updateTrail`, `refreshCursor` |
 
 ```ts
 // ✅ Preferred - reads as an action
@@ -117,6 +118,15 @@ A [reaction](../chapters/09-noticing-changes.md#reactions-do-something-when-a-va
 is named for what it does, then when: `playPumpSoundWhenInflationRises`,
 `updateTextureWhenPhaseChanges`, never `playPump`. A sound's name says
 `Sound`, and a visual's names what it changes.
+
+A view's update and refresh methods are named with the tick's two verbs.
+Then you can tell from a function's name alone which step it runs in.
+Keep `update` for the update step, which moves presentation state on by
+`deltaMs`, and `refresh` for the refresh step, which writes the output. A
+refresh method named `updateBanner` says the opposite of what it does.
+There's one exception. A refresh method that acts only when something
+changes, such as a reaction, is named as a reaction is, for its effect
+and then its trigger (`redrawFaceWhenColorChanges`).
 
 Three kinds of function keep noun names, because they stand for something
 other than an action. A view (`HudView`) is a thing on screen. A query

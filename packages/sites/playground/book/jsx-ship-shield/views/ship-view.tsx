@@ -42,7 +42,7 @@ export function ShipView(bindings: ShipViewBindings): Container {
     let shieldAngle = 0;
 
     return (
-        <container x={bindings.x} y={bindings.y} onUpdate={turnShield}>
+        <container x={bindings.x} y={bindings.y} onUpdate={update}>
             <sprite texture={shipTexture} anchor={0.5} />
             <sprite
                 texture={shieldTexture}
@@ -54,7 +54,7 @@ export function ShipView(bindings: ShipViewBindings): Container {
         </container>
     );
 
-    function turnShield(deltaMs: number): void {
+    function update(deltaMs: number): void {
         shieldAngle = (shieldAngle + (deltaMs / SHIELD_TURN_MS) * TURN) % TURN;
     }
 }

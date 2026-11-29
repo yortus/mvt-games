@@ -38,11 +38,11 @@ export function CreditDisplayView(bindings: CreditDisplayViewBindings): Object3D
             material={kit.own(new MeshBasicMaterial({ map: texture }))}
             y={bindings.y}
             z={FRONT_Z + 0.01}
-            onRefresh={repaint}
+            onRefresh={refresh}
         />
     );
 
-    function repaint(): void {
+    function refresh(): void {
         const paid = bindings.paid();
         if (paid === shownPaid) return;
         shownPaid = paid;

@@ -63,20 +63,20 @@ export function EntryTransitionView(bindings: EntryTransitionViewBindings): Elem
 
     return (
         // The stage's step is on a wrapper that is never hidden, so it puts the stage back as the transition ends
-        <div class="transition-layer" onRefresh={drawStage}>
+        <div class="transition-layer" onRefresh={refreshStage}>
             <div class="transition" visible={() => transition.phase !== 'idle'} aria-hidden="true">
-                <div class="transition-backdrop" onRefresh={drawBackdrop} />
+                <div class="transition-backdrop" onRefresh={refreshBackdrop} />
                 <div
                     class={() => (bindings.isPixelArt() ? 'transition-picture is-pixel-art' : 'transition-picture')}
-                    onRefresh={drawPicture}
+                    onRefresh={refreshPicture}
                 >
-                    <div class="transition-image" onRefresh={drawImage}>
+                    <div class="transition-image" onRefresh={refreshImage}>
                         <img src={bindings.thumbnail} alt="" visible={() => !showsFrame()} />
-                        <div class="transition-frame" onRefresh={drawFrame} />
+                        <div class="transition-frame" onRefresh={refreshFrame} />
                     </div>
-                    <div class="transition-progress" visible={() => transition.isWaiting} onRefresh={drawProgress} />
+                    <div class="transition-progress" visible={() => transition.isWaiting} onRefresh={refreshProgress} />
                 </div>
-                <div class="transition-glow" onRefresh={drawGlow} />
+                <div class="transition-glow" onRefresh={refreshGlow} />
             </div>
         </div>
     );
@@ -85,13 +85,13 @@ export function EntryTransitionView(bindings: EntryTransitionViewBindings): Elem
         return picture.showsEntryFrame && bindings.frame() !== undefined;
     }
 
-    function drawBackdrop(backdrop: Element): void {
+    function refreshBackdrop(backdrop: Element): void {
         if (transition.backdropOpacity === drawnBackdrop) return;
         drawnBackdrop = transition.backdropOpacity;
         (backdrop as HTMLElement).style.opacity = String(drawnBackdrop);
     }
 
-    function drawPicture(element: Element): void {
+    function refreshPicture(element: Element): void {
         const style = (element as HTMLElement).style;
         if (picture.x !== drawnX || picture.y !== drawnY || picture.tilt !== drawnTilt
             || picture.scaleX !== drawnScaleX || picture.scaleY !== drawnScaleY) {
@@ -129,7 +129,7 @@ export function EntryTransitionView(bindings: EntryTransitionViewBindings): Elem
     }
 
     /** The whole picture, behind the window: placed relative to the window's corner. */
-    function drawImage(image: Element): void {
+    function refreshImage(image: Element): void {
         const style = (image as HTMLElement).style;
         const x = picture.frameX - picture.x;
         const y = picture.frameY - picture.y;
@@ -147,7 +147,7 @@ export function EntryTransitionView(bindings: EntryTransitionViewBindings): Elem
     }
 
     /** The tube's white-hot line, over the play area's centre, as it powers on or off. */
-    function drawGlow(element: Element): void {
+    function refreshGlow(element: Element): void {
         const style = (element as HTMLElement).style;
         if (glow.opacity !== drawnGlowOpacity) {
             drawnGlowOpacity = glow.opacity;
@@ -165,12 +165,12 @@ export function EntryTransitionView(bindings: EntryTransitionViewBindings): Elem
     }
 
     /** The bar's light runs along it as the wait goes on. */
-    function drawProgress(bar: Element): void {
+    function refreshProgress(bar: Element): void {
         const offset = (transition.waitedMs / PROGRESS_PERIOD_MS) % 1;
         (bar as HTMLElement).style.backgroundPositionX = `${(offset * 200).toFixed(1)}%`;
     }
 
-    function drawFrame(holder: Element): void {
+    function refreshFrame(holder: Element): void {
         const frame = picture.showsEntryFrame ? bindings.frame() : undefined;
         if (frame === drawnFrame) return;
         drawnFrame = frame;
@@ -179,7 +179,7 @@ export function EntryTransitionView(bindings: EntryTransitionViewBindings): Elem
     }
 
     /** Squashes the stage about the play area's centre while the entry powers on, and leaves it as it was after. */
-    function drawStage(): void {
+    function refreshStage(): void {
         const style = stage.style;
         const powering = transition.stage;
         if (!powering.isTransformed) {

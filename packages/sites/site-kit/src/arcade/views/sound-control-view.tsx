@@ -65,7 +65,7 @@ export function SoundControlView(bindings: SoundControlViewBindings): Element {
                 step="1"
                 valueAsNumber={() => toStep(volume())}
                 aria-valuetext={spokenText}
-                onRefresh={showFill}
+                onRefresh={refreshFill}
                 onInput={(event) => {
                     bindings.onVolumeChanged?.((event.currentTarget as HTMLInputElement).valueAsNumber / STEPS);
                 }}
@@ -84,7 +84,7 @@ export function SoundControlView(bindings: SoundControlViewBindings): Element {
     }
 
     /** Sets `--fill` to the thumb's place, which the stylesheet colours the track up to. */
-    function showFill(slider: HTMLInputElement): void {
+    function refreshFill(slider: HTMLInputElement): void {
         const step = toStep(volume());
         if (step === shownStep) return;
         shownStep = step;

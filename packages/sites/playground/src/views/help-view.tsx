@@ -43,7 +43,7 @@ export function HelpView(bindings: HelpViewBindings): Element {
         // The wrapper is never hidden, so it sees the dialog close and open again
         <div class="help-layer" onRefresh={queueFocusWhenOpened}>
             <div class="help" visible={bindings.isOpen} onPointerDown={onBackdropPressed} onKeyDown={onKeyDown}>
-                <div class="help-panel" role="dialog" aria-modal="true" aria-label="Help" tabIndex={-1} onRefresh={focusIfDue}>
+                <div class="help-panel" role="dialog" aria-modal="true" aria-label="Help" tabIndex={-1} onRefresh={refreshFocus}>
                     <div class="help-head">
                         <h2 class="help-title" text="Welcome to the playground" />
                         <button type="button" class="help-close" text="Close" onClick={() => bindings.onClosed?.()} />
@@ -55,7 +55,7 @@ export function HelpView(bindings: HelpViewBindings): Element {
     );
 
     /** Focuses the dialog once it shows, so Escape closes it, and the keys scroll it. */
-    function focusIfDue(panel: Element): void {
+    function refreshFocus(panel: Element): void {
         if (!isFocusDue) return;
         isFocusDue = false;
         (panel as HTMLElement).focus();

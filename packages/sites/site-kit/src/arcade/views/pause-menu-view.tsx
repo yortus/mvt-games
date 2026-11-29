@@ -70,17 +70,17 @@ export function PauseMenuView(bindings: PauseMenuViewBindings): Element {
     const question = bindings.restartQuestion ?? (() => undefined);
     const isConfirming = (): boolean => question() !== undefined;
     // Enter resumes, or, while a restart waits to be confirmed, cancels
-    const focusResume = focusOnOpen({
+    const focusResumeWhenOpened = focusOnOpen({
         isOpen: () => bindings.isOpen() && !isConfirming(),
         target: (layer) => layer.querySelector<HTMLElement>('.pause-resume') ?? undefined,
     });
-    const focusCancel = focusOnOpen({
+    const focusCancelWhenConfirming = focusOnOpen({
         isOpen: () => bindings.isOpen() && isConfirming(),
         target: (layer) => layer.querySelector<HTMLElement>('.pause-cancel') ?? undefined,
     });
-    const focusOnChange = (layer: Element): void => {
-        focusResume(layer);
-        focusCancel(layer);
+    const refreshFocus = (layer: Element): void => {
+        focusResumeWhenOpened(layer);
+        focusCancelWhenConfirming(layer);
     };
     let panel: HTMLElement | undefined;
     // The row of choices, and the question's row, which shows in its place
@@ -92,7 +92,7 @@ export function PauseMenuView(bindings: PauseMenuViewBindings): Element {
         // The steps are on a wrapper that is never hidden, so they see the menu close
         <div
             class="pause-layer"
-            onRefresh={focusOnChange}
+            onRefresh={refreshFocus}
             onDestroyed={() => window.removeEventListener('keydown', onKeyDown)}
         >
             <div class="pause-menu" visible={bindings.isOpen}>

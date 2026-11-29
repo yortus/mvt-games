@@ -75,7 +75,7 @@ export function ReferenceView(bindings: ReferenceViewBindings): Element {
                         onInput={(event) => {
                             model.query = (event.target as HTMLInputElement).value;
                         }}
-                        onRefresh={focusIfDue}
+                        onRefresh={refreshFocus}
                     />
                     <button type="button" class="reference-close" title="Close the cheat sheet (Esc)" aria-label="Close the cheat sheet" text="×" onClick={() => bindings.onClosed?.()} />
                 </div>
@@ -141,7 +141,7 @@ export function ReferenceView(bindings: ReferenceViewBindings): Element {
     }
 
     /** Focuses the search field once the cheat sheet shows. It runs after the wrapper's step, since a hidden field can't take the focus. */
-    function focusIfDue(input: Element): void {
+    function refreshFocus(input: Element): void {
         if (!isFocusDue) return;
         isFocusDue = false;
         (input as HTMLInputElement).focus();

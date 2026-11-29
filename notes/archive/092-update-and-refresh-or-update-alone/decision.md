@@ -25,7 +25,7 @@ before relying on them.
 [Appendix A](../../../packages/sites/docs/appendices/a-mvt-on-one-page.md) ·
 [001](../001-mvt-plugin-rework-plan.md) section 3.5 ·
 [027](../027-mvt-method-names.md) ·
-[task 072](../../tasks/backlog/072-update-and-refresh-method-names.md)
+[task 072](../072-update-and-refresh-method-names.md)
 
 | Question | Answer | Section |
 | --- | --- | --- |
@@ -607,7 +607,7 @@ Done with this record:
 Still open:
 
 - Nothing enforces these rules yet: [task 093](../../tasks/backlog/093-enforce-the-tick-rules.md).
-- The naming clean-up in [task 072](../../tasks/backlog/072-update-and-refresh-method-names.md).
+- The naming clean-up in [task 072](../072-update-and-refresh-method-names.md).
 
 ## 13. Running the Spike Again
 

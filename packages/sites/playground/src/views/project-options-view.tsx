@@ -68,7 +68,7 @@ export function ProjectOptionsView(bindings: ProjectOptionsViewBindings): Elemen
                             ref={(input) => {
                                 field = input as HTMLInputElement;
                             }}
-                            onRefresh={focusIfDue}
+                            onRefresh={refreshFocus}
                         />
                         <button type="button" class="options-rename" text="Rename" onClick={rename} />
                     </div>
@@ -100,7 +100,7 @@ export function ProjectOptionsView(bindings: ProjectOptionsViewBindings): Elemen
     );
 
     /** Focuses the name, chosen, in its own step, once the dialog shows it. */
-    function focusIfDue(input: Element): void {
+    function refreshFocus(input: Element): void {
         if (!isFocusDue) return;
         isFocusDue = false;
         (input as HTMLInputElement).focus();

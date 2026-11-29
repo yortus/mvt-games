@@ -40,7 +40,7 @@ export function LeverView(bindings: LeverViewBindings): Object3D {
             y={LEVER_Y}
             z={LEVER_Z}
             rotationX={leverAngle}
-            onUpdate={advance}
+            onUpdate={update}
             onClick={() => bindings.onPulled?.()}
             onPointerOver={() => bindings.onHoverChanged?.(true)}
             onPointerOut={() => bindings.onHoverChanged?.(false)}
@@ -56,7 +56,7 @@ export function LeverView(bindings: LeverViewBindings): Object3D {
         </group>
     );
 
-    function advance(deltaMs: number): void {
+    function update(deltaMs: number): void {
         const spinCount = bindings.spinCount();
         if (spinCount !== previousSpinCount) {
             previousSpinCount = spinCount;

@@ -122,14 +122,14 @@ function RangeView(bindings: RangeViewBindings): Element {
                 onInput={(event) => {
                     bindings.onValueInput((event.currentTarget as HTMLInputElement).valueAsNumber);
                 }}
-                onRefresh={showFill}
+                onRefresh={refreshFill}
             />
             <span class="range-value" text={bindings.value} />
         </div>
     );
 
     /** Sets `--fill` to the thumb's place, which the stylesheet colours the track up to. */
-    function showFill(slider: HTMLInputElement): void {
+    function refreshFill(slider: HTMLInputElement): void {
         const value = bindings.value();
         if (value === shownValue) return;
         shownValue = value;

@@ -30,14 +30,14 @@ export function WinBannerView(bindings: WinBannerViewBindings): Container {
     const amountText = createComputed({ watch: () => Math.round(shownAmount), compute: formatWin });
 
     return (
-        <container x={SCREEN_WIDTH / 2} y={BANNER_Y} visible={bindings.isShown} onUpdate={countUp}>
+        <container x={SCREEN_WIDTH / 2} y={BANNER_Y} visible={bindings.isShown} onUpdate={update}>
             <graphics ref={drawBanner} />
             <text text={amountText} y={-9} anchor={0.5} style={AMOUNT_STYLE} />
             <text text={bindings.caption} y={17} anchor={0.5} style={CAPTION_STYLE} />
         </container>
     );
 
-    function countUp(deltaMs: number): void {
+    function update(deltaMs: number): void {
         const amount = bindings.amount();
         // A new spin clears the win: start again from nothing
         if (amount < shownAmount) shownAmount = 0;

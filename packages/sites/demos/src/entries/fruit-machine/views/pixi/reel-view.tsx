@@ -35,7 +35,7 @@ export function ReelView(bindings: ReelViewBindings): Container {
     let isBlurred = false;
 
     return (
-        <container onRefresh={place}>
+        <container onRefresh={refreshPosition}>
             {SLOTS.map((slot) => (
                 <sprite
                     anchor={0.5}
@@ -49,7 +49,7 @@ export function ReelView(bindings: ReelViewBindings): Container {
         </container>
     );
 
-    function place(): void {
+    function refreshPosition(): void {
         const position = bindings.position();
         const whole = Math.floor(position);
         topIndex = ((whole % strip.length) + strip.length) % strip.length;

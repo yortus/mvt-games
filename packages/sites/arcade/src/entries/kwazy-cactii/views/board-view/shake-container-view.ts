@@ -40,7 +40,7 @@ export function ShakeContainerView(bindings: ShakeContainerViewBindings): Contai
     content.position.set(centreX, centreY);
     view.addChild(content);
 
-    const updateShake = createSequenceTracker(bindings.matchSequence, {
+    const refresh = createSequenceTracker(bindings.matchSequence, {
         shake: {
             inactive: () => content.position.set(centreX, centreY),
             active: (progress) => {
@@ -69,7 +69,7 @@ export function ShakeContainerView(bindings: ShakeContainerViewBindings): Contai
         },
     });
 
-    setRefresh(view, updateShake);
+    setRefresh(view, refresh);
     return Object.assign(view, { content });
 }
 

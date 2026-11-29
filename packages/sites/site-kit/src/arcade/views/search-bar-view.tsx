@@ -70,7 +70,7 @@ export function SearchBarView(bindings: SearchBarViewBindings): Element {
     let input: HTMLInputElement | undefined;
 
     return (
-        <div class="search" onRefresh={settle}>
+        <div class="search" onRefresh={refreshSuggestions}>
             <div class={() => (isFocused ? 'search-box has-focus' : 'search-box')} ref={keepFocusOnPress} onClick={focusFromBox}>
                 {/* One slot for each tag that could be chosen, filled in the order they were */}
                 {chips.map((_chip, position) => (
@@ -158,7 +158,7 @@ export function SearchBarView(bindings: SearchBarViewBindings): Element {
      * are suggested, and so which groups show, whether the list is open, and
      * which suggestion is highlighted.
      */
-    function settle(): void {
+    function refreshSuggestions(): void {
         const words = typedWords();
         let isAnySuggested = false;
         hasSuggestionIn.fill(false);
@@ -202,8 +202,8 @@ export function SearchBarView(bindings: SearchBarViewBindings): Element {
     }
 
     function onKeyDown(e: KeyboardEvent): void {
-        // The text may have changed since the frame's settling, as it is typed
-        settle();
+        // The text may have changed since the frame's refresh, as it is typed
+        refreshSuggestions();
         switch (e.key) {
             case 'ArrowDown':
             case 'ArrowUp': {

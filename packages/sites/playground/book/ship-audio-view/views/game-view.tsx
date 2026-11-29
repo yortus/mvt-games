@@ -39,14 +39,14 @@ export function GameView({ model, sfx, width, height }: GameViewBindings): Conta
         >
             <text text="Move to steer, and click to fire." x={16} y={12} style={HINT_STYLE} />
             <graphics x={() => model.rockX} y={() => model.rockY} ref={(g) => drawRock(g, model.rockRadius)} />
-            <graphics onRefresh={drawShots} />
+            <graphics onRefresh={refreshShots} />
             <graphics x={() => model.shipX} y={model.shipY} visible={() => model.isAlive} ref={drawShip} />
             <text text="Ship lost!" x={width / 2} y={height / 2} anchor={0.5} visible={() => !model.isAlive} style={LOST_STYLE} />
             <ShipAudioView sfx={sfx} shotsFired={() => model.shotsFired} isAlive={() => model.isAlive} />
         </container>
     );
 
-    function drawShots(g: Graphics): void {
+    function refreshShots(g: Graphics): void {
         g.clear();
         const shots = model.shots;
         for (let i = 0; i < shots.length; i++) g.circle(shots[i].x, shots[i].y, 4);

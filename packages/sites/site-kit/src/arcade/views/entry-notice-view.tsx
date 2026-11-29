@@ -37,7 +37,7 @@ export interface EntryNoticeViewBindings {
  * visitor presses a button. It starts unticked each time the notice opens.
  */
 export function EntryNoticeView(bindings: EntryNoticeViewBindings): Element {
-    const focusContinue = focusOnOpen({
+    const focusContinueWhenOpened = focusOnOpen({
         isOpen: bindings.isOpen,
         target: (layer) => layer.querySelector<HTMLElement>('.entry-notice-continue') ?? undefined,
     });
@@ -48,7 +48,7 @@ export function EntryNoticeView(bindings: EntryNoticeViewBindings): Element {
 
     return (
         // The focus step is on a wrapper that is never hidden, so it sees the notice close
-        <div class="entry-notice-layer" onRefresh={focusContinue} onDestroyed={() => window.removeEventListener('keydown', onKeyDown)}>
+        <div class="entry-notice-layer" onRefresh={focusContinueWhenOpened} onDestroyed={() => window.removeEventListener('keydown', onKeyDown)}>
             <div class="entry-notice" visible={bindings.isOpen}>
                 <section
                     class="entry-notice-panel"

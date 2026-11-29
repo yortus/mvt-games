@@ -325,14 +325,14 @@ function RangeView(bindings: RangeViewBindings): Element {
                 onInput={(event) => {
                     bindings.onValueInput((event.currentTarget as HTMLInputElement).valueAsNumber);
                 }}
-                onRefresh={showFill}
+                onRefresh={refreshFill}
             />
             <span class="tiling-range-value" text={bindings.text} />
         </div>
     );
 
     /** Sets `--fill` to the thumb's place, which the stylesheet colours the track up to. */
-    function showFill(slider: HTMLInputElement): void {
+    function refreshFill(slider: HTMLInputElement): void {
         const halfPercent = Math.round(((bindings.value() - min) / (max - min)) * 200);
         if (halfPercent === shownHalfPercent) return;
         shownHalfPercent = halfPercent;

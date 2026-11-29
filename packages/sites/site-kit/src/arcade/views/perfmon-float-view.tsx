@@ -56,7 +56,7 @@ export function PerfmonFloatView(bindings: PerfmonFloatViewBindings): Element {
             class="perfmon-float"
             visible={bindings.isOpen}
             ref={listenToDrags}
-            onRefresh={place}
+            onRefresh={refresh}
             onDestroyed={() => {
                 window.removeEventListener('resize', keepInView);
                 stopDragging?.();
@@ -67,7 +67,7 @@ export function PerfmonFloatView(bindings: PerfmonFloatViewBindings): Element {
     );
 
     /** Writes where the panel was dragged to, once it has been, and whether it is being dragged now. */
-    function place(e: HTMLElement): void {
+    function refresh(e: HTMLElement): void {
         const isDragging = drag !== undefined;
         if (isDragging !== isDragDrawn) {
             isDragDrawn = isDragging;

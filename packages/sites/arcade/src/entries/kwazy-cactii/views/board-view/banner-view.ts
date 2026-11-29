@@ -45,7 +45,7 @@ export function BannerView(bindings: BannerViewBindings): Container {
     banner.position.set(BOARD_WIDTH_PX * 0.5, BOARD_HEIGHT_PX * 0.5);
     view.addChild(banner);
 
-    const updateBanner = createSequenceTracker(bindings.matchSequence, {
+    const refresh = createSequenceTracker(bindings.matchSequence, {
         bannerIn: {
             entering: () => {
                 const cascade = bindings.cascadeStep();
@@ -91,7 +91,7 @@ export function BannerView(bindings: BannerViewBindings): Container {
         },
     });
 
-    setRefresh(view, updateBanner);
+    setRefresh(view, refresh);
     return view;
 }
 

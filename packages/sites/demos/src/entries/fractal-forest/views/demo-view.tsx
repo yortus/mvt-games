@@ -83,7 +83,7 @@ function TreeView(bindings: TreeViewBindings): Container {
 
     return (
         <container x={() => tree.x * PIXELS_PER_UNIT} y={HORIZON + (1 - tree.distance) * ROWS_DEPTH} alpha={bindings.presence}>
-            <graphics onRefresh={drawBranches} />
+            <graphics onRefresh={refreshBranches} />
             <List items={tree.leaves}>
                 {(leaf) => <LeafView leaf={leaf} kind={() => tree.leafKind} unit={unit} swayAt={swayAt} />}
             </List>
@@ -91,7 +91,7 @@ function TreeView(bindings: TreeViewBindings): Container {
     );
 
     /** Each branch from its base to as far as it has grown, bent with the wind, unless nothing has changed since it was last drawn. */
-    function drawBranches(g: Graphics): void {
+    function refreshBranches(g: Graphics): void {
         let growth = 0;
         for (let i = 0; i < tree.branches.length; i++) growth += tree.branches[i].growth;
         if (sway === 0 && growth === drawnGrowth) return;
@@ -146,11 +146,11 @@ function LeafView(bindings: LeafViewBindings): Container {
             scale={() => (leaf().size * unit) / PIXELS_PER_UNIT}
             alpha={() => leaf().remains}
             tint={() => LEAF_SHADES[Math.round(leaf().turn * (LEAF_SHADES.length - 1))]}
-            onRefresh={drawShape}
+            onRefresh={refreshShape}
         />
     );
 
-    function drawShape(g: Graphics): void {
+    function refreshShape(g: Graphics): void {
         if (kind() === drawnKind) return;
         drawnKind = kind();
         g.clear().poly(LEAF_SHAPES[drawnKind]).fill(0xffffff);

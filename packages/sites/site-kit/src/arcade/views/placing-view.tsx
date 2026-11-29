@@ -48,7 +48,7 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
     const watcher = watch({ placing: bindings.placing });
     const scoreText = createComputed({ watch: bindings.score, compute: (score) => String(score) });
     const placeText = createComputed({ watch: bindings.rank, compute: (rank) => `${formatRank(rank ?? 999)} PLACE` });
-    const focusPanel = focusOnOpen({
+    const focusPanelWhenOpened = focusOnOpen({
         isOpen: () => bindings.placing() !== 'none',
         target: (layer) => layer.querySelector<HTMLElement>('.placing-panel') ?? undefined,
     });
@@ -58,7 +58,7 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
 
     return (
         // The focus step is on a wrapper that is never hidden, so it sees the panel close
-        <div class="placing-layer" onUpdate={update} onRefresh={focusPanel} onDestroyed={() => window.removeEventListener('keydown', onKeyDown)}>
+        <div class="placing-layer" onUpdate={update} onRefresh={focusPanelWhenOpened} onDestroyed={() => window.removeEventListener('keydown', onKeyDown)}>
             <div class="placing" visible={() => bindings.placing() !== 'none'}>
                 <section class="placing-panel" role="dialog" aria-modal="true" aria-label="New highscore" tabIndex={-1}>
                     <div class="placing-ask" visible={isAsking}>

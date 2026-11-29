@@ -26,7 +26,7 @@ export function FlashOverlayView(bindings: FlashOverlayViewBindings): Container 
     flash.alpha = 0;
     view.addChild(flash);
 
-    const updateFlash = createSequenceTracker(bindings.matchSequence, {
+    const refresh = createSequenceTracker(bindings.matchSequence, {
         flash: {
             inactive: () => { flash.alpha = 0; },
             active: (progress) => {
@@ -40,7 +40,7 @@ export function FlashOverlayView(bindings: FlashOverlayViewBindings): Container 
         },
     });
 
-    setRefresh(view, updateFlash);
+    setRefresh(view, refresh);
     return view;
 }
 

@@ -72,14 +72,14 @@ export function EntryInfoView(bindings: EntryInfoViewBindings): Element {
     let tab: InfoTab = 'description';
     let tabFor: ArcadeEntry | undefined;
     // The keyboard starts on Play
-    const focusPlay = focusOnOpen({
+    const focusPlayWhenOpened = focusOnOpen({
         isOpen: () => entry() !== undefined,
         target: (layer) => layer.querySelector<HTMLElement>('.info-play') ?? undefined,
     });
 
     return (
         // The focus step is on a wrapper that is never hidden, so it sees the panel close
-        <div class="info-layer" onUpdate={startOnFirstTab} onRefresh={focusPlay}>
+        <div class="info-layer" onUpdate={update} onRefresh={focusPlayWhenOpened}>
             <div
                 class={() => (isOverEntry() ? 'info-backdrop is-over-entry' : 'info-backdrop')}
                 visible={() => entry() !== undefined}
@@ -198,7 +198,7 @@ export function EntryInfoView(bindings: EntryInfoViewBindings): Element {
     }
 
     /** Shows the first tab as the panel opens on an entry: How to Play, over the entry, where it has some. */
-    function startOnFirstTab(): void {
+    function update(): void {
         if (entry() === tabFor) return;
         tabFor = entry();
         tab = isOverEntry() && isTabShown('how-to-play') ? 'how-to-play' : 'description';

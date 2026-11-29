@@ -43,7 +43,7 @@ export function ShareView(bindings: ShareViewBindings): Element {
         // The wrapper is never hidden, so it sees the dialog close and open again
         <div class="share-layer" onRefresh={queueFocusWhenOpened}>
             <div class="share" visible={isOpen} onPointerDown={onBackdropPressed} onKeyDown={onKeyDown}>
-                <div class="share-panel" role="dialog" aria-modal="true" aria-label="Share" tabIndex={-1} onRefresh={focusIfDue}>
+                <div class="share-panel" role="dialog" aria-modal="true" aria-label="Share" tabIndex={-1} onRefresh={refreshFocus}>
                     <div class="share-head">
                         <h2 class="share-title" text="Share" />
                         <button type="button" class="share-close" text="Close" onClick={() => bindings.onClosed?.()} />
@@ -88,7 +88,7 @@ export function ShareView(bindings: ShareViewBindings): Element {
      * its buttons. Its Copy button cannot take the focus itself: it is off
      * until the link is made. A hidden element cannot take the focus either.
      */
-    function focusIfDue(panel: Element): void {
+    function refreshFocus(panel: Element): void {
         if (!isFocusDue) return;
         isFocusDue = false;
         (panel as HTMLElement).focus();

@@ -19,7 +19,7 @@ the pages were checked again against `vnext` (2026-10-21). The code is
 brought in line by tasks
 [071](../tasks/backlog/071-throw-on-broken-preconditions.md) (the
 precondition cleanup),
-[072](../tasks/backlog/072-update-and-refresh-method-names.md) and
+[072](./072-update-and-refresh-method-names.md) and
 [073](../tasks/backlog/073-models-take-their-random-source.md).
 
 **Written:** 2026-10-06, against `tick-lite-api` at `1fe594d`, as 043.

@@ -134,13 +134,13 @@ function CardView(bindings: CardViewBindings): Container {
             hitArea={new Rectangle(0, 0, CARD_W, CARD_H)}
             onPointerTap={() => bindings.onPressed?.()}
         >
-            <graphics onRefresh={redrawFaceOnColorChange} />
+            <graphics onRefresh={redrawFaceWhenColorChanges} />
             <text text={bindings.label} x={CARD_W / 2} y={CARD_H / 2} anchor={0.5} style={LABEL_STYLE} />
         </container>
     );
 
     /** The card's face depends on its color, so it is redrawn when the slot's card changes color. */
-    function redrawFaceOnColorChange(g: Graphics): void {
+    function redrawFaceWhenColorChanges(g: Graphics): void {
         const color = bindings.color();
         if (color === drawnColor) return;
         drawnColor = color;

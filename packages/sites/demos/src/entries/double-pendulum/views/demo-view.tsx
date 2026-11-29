@@ -33,11 +33,11 @@ export function DemoView(bindings: DemoViewBindings): Container {
     const isPlayback = (playback: Playback) => () => model.playback === playback;
 
     return (
-        <container onUpdate={recordTrail}>
+        <container onUpdate={updateTrail}>
             <graphics ref={(g) => g.rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).fill(0x101820)} />
             {/* Everything that swings, from the pivot. Each arm carries its bob at its end. The second hangs from the first, drawn below its bob. */}
             <container x={SCREEN_WIDTH / 2} y={175}>
-                <graphics onRefresh={drawTrail} />
+                <graphics onRefresh={refreshTrail} />
                 <container rotation={() => -model.angle1}>
                     <graphics y={arm1} rotation={() => model.angle1 - model.angle2} ref={(g) => drawArm(g, arm2, TRAIL_COLOR)} />
                     <graphics ref={(g) => drawArm(g, arm1, 0xf2a541)} />
@@ -60,7 +60,7 @@ export function DemoView(bindings: DemoViewBindings): Container {
     }
 
     /** Adds the lower bob's position to the trail when the swing has moved, and clears it for a new swing. */
-    function recordTrail(): void {
+    function updateTrail(): void {
         if (model.time === trailTime) return;
         if (model.time < trailTime) trailCount = 0;
         trailTime = model.time;
@@ -71,7 +71,7 @@ export function DemoView(bindings: DemoViewBindings): Container {
     }
 
     /** The trail, oldest first, each piece fainter the older it is. */
-    function drawTrail(g: Graphics): void {
+    function refreshTrail(g: Graphics): void {
         g.clear();
         for (let i = 1; i < trailCount; i++) {
             const from = (trailNext - trailCount + i - 1 + TRAIL_LENGTH) % TRAIL_LENGTH;

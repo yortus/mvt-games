@@ -54,7 +54,7 @@ export function SolidGrainPixelsView(bindings: SolidGrainPixelsViewBindings): Co
     let isChanged = true;
 
     const sprite = new Sprite(texture);
-    setRefresh(sprite, uploadIfChanged);
+    setRefresh(sprite, refresh);
 
     createRoot((dispose) => {
         sprite.on('destroyed', () => {
@@ -96,7 +96,7 @@ export function SolidGrainPixelsView(bindings: SolidGrainPixelsViewBindings): Co
         isChanged = true;
     }
 
-    function uploadIfChanged(): void {
+    function refresh(): void {
         if (!isChanged) return;
         isChanged = false;
         source.update();

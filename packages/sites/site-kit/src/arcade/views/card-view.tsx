@@ -106,7 +106,7 @@ export function CardView(bindings: CardViewBindings): Element {
             data-entry={entry.id}
             // Its colour from the theme's palette, light enough for its dark title, and from the Arcade's, which every theme has
             style={`--candy: var(--theme-candy-${look.color}); --arcade-candy: var(--arcade-candy-${look.color})`}
-            onRefresh={place}
+            onRefresh={refresh}
             onContextMenu={(e) => e.preventDefault()}
         >
             <h3 class="card-name" title={entry.name}>
@@ -150,7 +150,7 @@ export function CardView(bindings: CardViewBindings): Element {
     );
 
     /** Moves the card to its place on the card wall, fits its photo to its width, and marks it lifted, selected or the Tab stop. */
-    function place(card: Element): void {
+    function refresh(card: Element): void {
         const style = (card as HTMLElement).style;
         const x = bindings.x();
         const y = bindings.y();

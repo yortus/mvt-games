@@ -123,7 +123,7 @@ export function TankView(bindings: TankViewBindings): Container {
                     visible={() => (isPointerOver || bindings.isPouring()) && !bindings.isFlipping()}
                     x={() => pointerX}
                     y={() => pointerY}
-                    onRefresh={redrawBrushRing}
+                    onRefresh={refreshBrushRing}
                 />
                 <graphics ref={(g) => drawGlass(g, width, height)} />
             </container>
@@ -180,7 +180,7 @@ export function TankView(bindings: TankViewBindings): Container {
     // --- Brush ring ---------------------------------------------------------
 
     /** Redrawn only when the tool, and so the brush radius, changes. */
-    function redrawBrushRing(g: Graphics): void {
+    function refreshBrushRing(g: Graphics): void {
         const radius = bindings.brushRadius() * cellSize;
         if (radius === drawnRadius) return;
         drawnRadius = radius;

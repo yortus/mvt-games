@@ -94,7 +94,7 @@ export function PlaygroundView(bindings: PlaygroundViewBindings): Element {
                     />
                 ))}
             </nav>
-            <div class={workspaceClass} ref={writeAllSizes} onRefresh={writeSizes}>
+            <div class={workspaceClass} ref={writeAllSizes} onRefresh={refreshSizes}>
                 <FileListView
                     paths={() => model.paths}
                     activePath={() => model.activePath}
@@ -324,7 +324,7 @@ export function PlaygroundView(bindings: PlaygroundViewBindings): Element {
     }
 
     /** Writes the panes' sizes to the CSS, as each changes. */
-    function writeSizes(workspace: Element): void {
+    function refreshSizes(workspace: Element): void {
         const { filesWidth, runWidth, consoleHeight } = sizes.poll();
         const style = (workspace as HTMLElement).style;
         if (filesWidth.changed) style.setProperty('--files-width', `${filesWidth.current}px`);

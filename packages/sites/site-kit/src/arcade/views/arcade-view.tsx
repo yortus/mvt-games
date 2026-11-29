@@ -285,7 +285,7 @@ export function ArcadeView(bindings: ArcadeViewBindings): Element {
         <div
             class="arcade"
             onUpdate={update}
-            onRefresh={drawPage}
+            onRefresh={refreshPage}
             onDestroyed={stopListening}
         >
             {head}
@@ -499,7 +499,7 @@ export function ArcadeView(bindings: ArcadeViewBindings): Element {
     }
 
     /** Writes what the Arcade sets on the whole page: the scroll lock, the runner's turn, the theme, and the showcase mode. */
-    function drawPage(): void {
+    function refreshPage(): void {
         lockScroll();
         drawTurn();
         drawTheme();

@@ -28,7 +28,7 @@ export function TerminalView(bindings: TerminalViewBindings): Element {
     return (
         <section class="terminal" aria-label="Terminal" onUpdate={viewModel.update} onClick={focusInput}>
             <div class="terminal-screen" ref={(el) => { screen = el; }}>
-                <pre class="terminal-transcript" text={() => viewModel.transcript} onRefresh={scrollToEnd} />
+                <pre class="terminal-transcript" text={() => viewModel.transcript} onRefresh={refreshScroll} />
                 <pre class="terminal-live" visible={() => viewModel.liveText !== ''} text={() => viewModel.liveText} />
                 <div class="terminal-prompt">
                     <span class="terminal-caret" text={() => (viewModel.isBusy ? '' : '>')} />
@@ -48,7 +48,7 @@ export function TerminalView(bindings: TerminalViewBindings): Element {
     );
 
     /** Keeps the newest output in sight: scrolls to the end whenever the transcript grows. */
-    function scrollToEnd(): void {
+    function refreshScroll(): void {
         const transcript = viewModel.transcript;
         if (transcript === shownTranscript || screen === undefined) return;
         shownTranscript = transcript;

@@ -29,7 +29,7 @@ export interface ResumeOfferViewBindings {
  * restarts, as they do in the pause menu.
  */
 export function ResumeOfferView(bindings: ResumeOfferViewBindings): Element {
-    const focusResume = focusOnOpen({
+    const focusResumeWhenOpened = focusOnOpen({
         isOpen: bindings.isOpen,
         target: (layer) => layer.querySelector<HTMLElement>('.resume-offer-resume') ?? undefined,
     });
@@ -38,7 +38,7 @@ export function ResumeOfferView(bindings: ResumeOfferViewBindings): Element {
 
     return (
         // The focus step is on a wrapper that is never hidden, so it sees the offer close
-        <div class="resume-offer-layer" onRefresh={focusResume} onDestroyed={() => window.removeEventListener('keydown', onKeyDown)}>
+        <div class="resume-offer-layer" onRefresh={focusResumeWhenOpened} onDestroyed={() => window.removeEventListener('keydown', onKeyDown)}>
             <div class="resume-offer" visible={bindings.isOpen}>
                 <section class="resume-offer-panel" role="dialog" aria-modal="true" aria-labelledby="resume-offer-title">
                     <h2 id="resume-offer-title" class="resume-offer-title" text="Welcome back" />

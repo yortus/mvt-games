@@ -32,7 +32,7 @@ export function DialogView(bindings: DialogViewBindings): Element {
 
     return (
         // The wrapper is never hidden, so it sees each dialog come
-        <div class="dialog-layer" onRefresh={noteOpening}>
+        <div class="dialog-layer" onRefresh={resetFieldWhenOpened}>
             <div class="dialog" visible={() => dialog() !== undefined} onPointerDown={onBackdropPressed} onKeyDown={onKeyDown}>
                 <div class="dialog-panel" role="dialog" aria-modal="true" aria-label={() => dialog()?.title ?? ''} tabIndex={-1}>
                     <h2 class="dialog-title" text={() => dialog()?.title ?? ''} />
@@ -64,7 +64,7 @@ export function DialogView(bindings: DialogViewBindings): Element {
     );
 
     /** Fills the field with a new dialog's answer, and has the dialog take the focus. */
-    function noteOpening(): void {
+    function resetFieldWhenOpened(): void {
         if (!watcher.poll().shown.increased) return;
         if (field !== undefined) field.value = dialog()?.value ?? '';
         isFocusDue = true;

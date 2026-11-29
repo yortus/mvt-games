@@ -64,7 +64,7 @@ export function MatchEffectsView(bindings: MatchEffectsViewBindings): Container 
     });
     popupTextContainer.addChild(popupText);
 
-    const updateEffects = createSequenceTracker(bindings.matchSequence, {
+    const refresh = createSequenceTracker(bindings.matchSequence, {
         dust: {
             inactive: () => {
                 for (let i = 0; i < DUST_POOL_SIZE; i++) {
@@ -182,7 +182,7 @@ export function MatchEffectsView(bindings: MatchEffectsViewBindings): Container 
         },
     });
 
-    setRefresh(view, updateEffects);
+    setRefresh(view, refresh);
     return view;
 
     function computeMatchCentre(matchedCells: readonly Readonly<CactusCell>[]): { x: number; y: number } {

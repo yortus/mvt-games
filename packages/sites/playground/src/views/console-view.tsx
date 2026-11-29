@@ -28,7 +28,7 @@ export function ConsoleView(bindings: ConsoleViewBindings): Element {
 
     return (
         <section class="console" aria-label="Console">
-            <ol class="console-lines" onRefresh={keepNewestInView}>
+            <ol class="console-lines" onRefresh={refreshScroll}>
                 <List items={bindings.entries}>
                     {(entry) => {
                         const placeLabel = createPlaceLabeller();
@@ -54,7 +54,7 @@ export function ConsoleView(bindings: ConsoleViewBindings): Element {
         if (location !== undefined) bindings.onPlaceChosen?.(location);
     }
 
-    function keepNewestInView(lines: Element): void {
+    function refreshScroll(lines: Element): void {
         if (watcher.poll().count.increased) lines.scrollTop = lines.scrollHeight;
     }
 }

@@ -45,7 +45,7 @@ export function WinPathView(bindings: WinPathViewBindings): Container {
                     visible={() => !bindings.isLitAt(reel, row)}
                 />
             ))}
-            <graphics onRefresh={redrawPath} />
+            <graphics onRefresh={refreshPath} />
             {cells.map(({ reel, row }) => (
                 <graphics
                     x={cellCenterX(reel)}
@@ -59,7 +59,7 @@ export function WinPathView(bindings: WinPathViewBindings): Container {
     );
 
     /** Redrawn only when the step shows a different way. */
-    function redrawPath(g: Graphics): void {
+    function refreshPath(g: Graphics): void {
         const rows = bindings.pathRows();
         if (rows === drawnRows) return;
         drawnRows = rows;

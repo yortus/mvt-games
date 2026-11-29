@@ -53,7 +53,7 @@ export function ProjectsView(bindings: ProjectsViewBindings): Element {
         // The wrapper is never hidden, so it sees the dialog close and open again
         <div class="projects-layer" onRefresh={queueFocusWhenOpened}>
             <div class="projects" visible={bindings.isOpen} onPointerDown={onBackdropPressed} onKeyDown={onKeyDown}>
-                <div class="projects-panel" role="dialog" aria-modal="true" aria-label="Projects" onRefresh={focusIfDue}>
+                <div class="projects-panel" role="dialog" aria-modal="true" aria-label="Projects" onRefresh={refreshFocus}>
                     <div class="projects-head">
                         <h2 class="projects-title" text="Projects" />
                         <button type="button" class="projects-close" text="Close" onClick={() => bindings.onClosed?.()} />
@@ -109,7 +109,7 @@ export function ProjectsView(bindings: ProjectsViewBindings): Element {
     );
 
     /** Focuses the dialog once it shows, so Escape closes it. A hidden element cannot take the focus. */
-    function focusIfDue(panel: Element): void {
+    function refreshFocus(panel: Element): void {
         if (!isFocusDue) return;
         isFocusDue = false;
         panel.querySelector<HTMLElement>('.projects-new-menu')?.focus();

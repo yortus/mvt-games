@@ -180,7 +180,7 @@ by the structure.
 
 **CQS.** Two walks give the whole view tree a command phase and then a query
 phase, so every `onUpdate` runs before any getter reads what it moved on. This
-fuel gauge's getters run after `ease`, with no `deltaMs`, and never while the
+fuel gauge's getters run after `update`, with no `deltaMs`, and never while the
 gauge is hidden:
 
 ```tsx
@@ -188,13 +188,13 @@ export function FuelGaugeView(bindings: FuelGaugeViewBindings): Container {
     let shownFuel = bindings.fuel();
 
     return (
-        <container visible={bindings.isShown} onUpdate={ease}>
+        <container visible={bindings.isShown} onUpdate={update}>
             <sprite texture={barTexture} width={() => shownFuel * BAR_WIDTH} />
             <sprite texture={lowTexture} visible={() => shownFuel < LOW_FUEL} />
         </container>
     );
 
-    function ease(deltaMs: number): void {
+    function update(deltaMs: number): void {
         const follow = 1 - Math.exp(-deltaMs / EASE_MS);
         shownFuel += (bindings.fuel() - shownFuel) * follow;
     }
@@ -209,11 +209,11 @@ from the tick before:
 
 ```tsx
 <container alpha={() => shownAlpha}>
-    <sprite texture={glowTexture} onUpdate={fadeIn} />
+    <sprite texture={glowTexture} onUpdate={updateGlow} />
 </container>
 ```
 
-Here the container's `alpha` stays one tick behind `fadeIn`. Putting `onUpdate`
+Here the container's `alpha` stays one tick behind `updateGlow`. Putting `onUpdate`
 on the top element avoids it, as most views do, but a one-step design doesn't
 warn you when you don't.
 

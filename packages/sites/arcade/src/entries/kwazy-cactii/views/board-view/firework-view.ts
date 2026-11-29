@@ -46,7 +46,7 @@ export function FireworkView(bindings: FireworkViewBindings): Container {
     let centreX = 0;
     let centreY = 0;
 
-    const updateFirework = createSequenceTracker(bindings.matchSequence, {
+    const refresh = createSequenceTracker(bindings.matchSequence, {
         fireworkLaunch: {
             entering: () => {
                 const cascade = bindings.cascadeStep();
@@ -127,7 +127,7 @@ export function FireworkView(bindings: FireworkViewBindings): Container {
         },
     });
 
-    setRefresh(view, updateFirework);
+    setRefresh(view, refresh);
     return view;
 }
 
