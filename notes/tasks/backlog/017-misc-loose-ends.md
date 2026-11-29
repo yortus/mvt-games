@@ -103,16 +103,19 @@ Settled questions that should not be reopened without new information are in
   input by polling a pressed flag in their update, so a press and release
   that both arrive between two updates leave no trace. Real presses almost
   always last longer than a frame, and the overlay now guards its own
-  (see [017a](../../archive/017a-misc-loose-ends-done.md)). A general fix would have each game's player input latch a
-  press until the model has seen it. Worth it only if short presses turn out
-  to be a problem in practice.
+  (see [017a](../../archive/017a-misc-loose-ends-done.md)). A general fix
+  would have each game's player input latch a press until the model has
+  seen it. Worth it only if short presses turn out to be a problem in
+  practice.
 
 - **Hot path rules that cost nothing in V8.** The `hot-path-rules` suite
   found that `for...of` over an array and returning a `[col, row]` tuple cost
-  nothing extra. The docs' Hot Paths page keeps both rules and says why, but
-  `AGENTS.md` critical rule 5 still bans `for...of` outright. Keep, soften, or
-  drop? From [010](../../archive/010-performance-docs-proposal.md) section 9,
-  step 7.
+  nothing extra. Appendix C reports that measurement. Chapter 24 (Hot Paths)
+  keeps both rules and says why, and rule H-loops in Appendix A asks for an
+  index loop. But `AGENTS.md` critical rule 5 still bans `for...of`
+  outright. Make them agree: keep, soften, or drop? From
+  [010](../../archive/010-performance-docs-proposal.md) section 9, step 7,
+  and task 090, which asked the same.
 
 - **Benchmarks in browsers, with rendering included.** Everything so far is V8
   under Node with nothing rendered. See `packages/internal/benchmarks/README.md`, "What is
@@ -385,3 +388,5 @@ falling-sand demo. Each is a new variant, measured with
     be attributed now. A new slowdown would be measured afresh.
   - Brought the paths up to date (Crumb Chase, the fruit machine), and
     checked the Pixi pool bug against Pixi 8.23, where it remains.
+- 2026-11-29: Took in task 090's `for...of` item, the same question, with
+  its pointers to Appendix A's rule H-loops and Appendix C.

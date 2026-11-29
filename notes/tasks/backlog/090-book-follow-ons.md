@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | low        |
 | Created  | 2026-11-01 |
-| Updated  | 2026-11-01 |
+| Updated  | 2026-11-29 |
 
 ## Description
 
@@ -36,14 +36,13 @@ dropped.
   model exposes a progress for each phase (`swapProgress`, `matchProgress`,
   `settleProgress`), the shape the chapter advises against. Move the board
   to one `progress`, and then simplify Chapter 6's example, or leave it.
-- **`for...of` on arrays.** `AGENTS.md`'s rule 5 says never to use it.
-  Appendix C measures it as taking no extra time or memory, and rule
-  H-loops (Appendix A, taught in Chapter 24) asks for an index loop. Make
-  them agree, one way or the other.
-- **The book's length.** It's about 106,500 words, up from 97,000 at the
-  end of the restructure, with Chapter 1, Appendix H and the conclusion
-  added. Chapters 18, 9 and 14 are the longest, at 4,000 to 4,700 words
-  each. Decide whether a tightening pass is wanted.
+- **The book's length.** It was about 106,500 words when this task was
+  written, up from 97,000 at the end of the restructure, with Chapter 1,
+  Appendix H and the conclusion added. A plain count of the Preface,
+  chapters and appendices, code included, gave about 111,000 on
+  2026-11-29. Chapters 18, 9 and 14 are still the longest chapters, at
+  about 4,000 to 5,200 words each by that count. Decide whether a
+  tightening pass is wanted.
 
 ### Small fixes
 
@@ -72,8 +71,8 @@ dropped.
   embed now loads only its own example's files, so measure again first. If
   the first load should shrink, the TypeScript transpiler could load only on
   Edit, with the examples transpiled at build time.
-- **A speed control in the embed.** The examples about time (Chapters 5
-  and 6) would gain from slowing the run, as the playground can.
+- ~~**A speed control in the embed.**~~ Done: the embed has the
+  playground's play controls, speeds included (`embed-view.tsx`).
 - **Projects that tick their own views.** The playground updates the whole
   stage with the real frame time after the project's `update`. So
   `book/pause-and-slow-motion` (Chapter 5) hides its game layer from that
@@ -108,3 +107,8 @@ dropped.
 - **2026-11-01.** Created from 075's section 13.1 as 075 was archived. Its
   items for the merge, Part IV's place, Kwazy Cactii's random source
   (already in task 073) and publishing the PDF were done.
+- **2026-11-29.** A clean-up of the notes. The embed's speed control was
+  already built, so it's struck through. The `for...of` item moved to task
+  017, which held the same question. The book's length is counted again.
+  The rest was checked and is still open, Chapter 6's note on Kwazy
+  Cactii's progress values included.
