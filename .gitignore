@@ -41,3 +41,10 @@ packages/libraries/audio90/package.repo.json
 *.sln
 *.sw?
 .vitest/
+
+# Each proprietary game is a clone of a private repo of its own, at
+# packages/games/<id>/, which this repo never tracks (proposal 118). Only the
+# folders listed after the first line are part of this repo. A public game
+# that stands alone gets a line of its own here
+/packages/games/*
+!/packages/games/game-kit/

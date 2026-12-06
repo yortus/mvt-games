@@ -3,11 +3,11 @@
 > What the three sites share: the Arcade, the Demos and the Puzzles. Each
 > site is a small package that lists its own entries. Everything else is
 > here: the page they all run, its card wall and showcase, the highscores,
-> and the build. It's built on [the game kit](../game-kit/README.md), which
+> and the build. It's built on [the game kit](../../games/game-kit/README.md), which
 > holds what any game needs, whether a site lists it or not: its input, the
 > host that runs it, and the views that games share.
 
-**Related:** [The game kit](../game-kit/README.md) ·
+**Related:** [The game kit](../../games/game-kit/README.md) ·
 [The page](./src/arcade/README.md) ·
 [Adding an Entry](../arcade/src/entries/README.md) ·
 [The highscores Worker](./highscores-worker/README.md)

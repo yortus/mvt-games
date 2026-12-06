@@ -35,9 +35,9 @@
 | [`views/placing-view.tsx`](./views/placing-view.tsx), [`highscore-table-view.tsx`](./views/highscore-table-view.tsx) | The prompt for a player's initials when their score places, and a game's highscore table, in the pixel font |
 | [`views/resume-offer-view.tsx`](./views/resume-offer-view.tsx) | The offer to resume a game the visitor left part way through, or to restart it |
 | [`views/entry-notice-view.tsx`](./views/entry-notice-view.tsx) | An entry's notice: what the visitor should know before they play it, with a box to not show it again |
-| [The game kit's `storage/`](../../../game-kit/src/storage/) | `LocalStore`: what the page keeps in the browser between visits, read and written without ever throwing |
+| [The game kit's `storage/`](../../../../games/game-kit/src/storage/) | `LocalStore`: what the page keeps in the browser between visits, read and written without ever throwing |
 | [`views/*-audio-view.ts`](./views/) | The views that play the Arcade's own sounds and the pause menu's previews of the volumes. They load on the visitor's first press |
-| [The game kit's `runner/`](../../../game-kit/src/runner/) | The entry host, which runs one entry of any renderer |
+| [The game kit's `runner/`](../../../../games/game-kit/src/runner/) | The entry host, which runs one entry of any renderer |
 
 The rest are smaller views (the marquee, the info panel, the About note) and
 their helpers.
@@ -77,7 +77,7 @@ Which state belongs to the model, and which to the views?
   entries whose notices they asked not to see again, and whether a saved
   game is offered for resuming. The page saves the settings, the favourites
   and the hidden notices in `localStorage`, through a `LocalStore`
-  (the game kit's [`storage/`](../../../game-kit/src/storage/)), whenever they change, and reads them back
+  (the game kit's [`storage/`](../../../../games/game-kit/src/storage/)), whenever they change, and reads them back
   on load. A started entry stands still while it is revealed. An entry with
   a notice (`ArcadeEntry.notice`) also stands still while the notice shows
   (`isNoticeShown`), until the visitor goes on or leaves. It runs once both
@@ -195,7 +195,7 @@ updateView(document.body, deltaMs);   // the Arcade's views, its tools in the si
 refreshView(document.body);
 ```
 
-The entry host (the game kit's [`runner/entry-host.ts`](../../../game-kit/src/runner/entry-host.ts)) runs
+The entry host (the game kit's [`runner/entry-host.ts`](../../../../games/game-kit/src/runner/entry-host.ts)) runs
 an entry of either kind. A Pixi entry draws on a stage the host owns, whose
 ticker the loop steps; an `element` entry (three.js, Pixi and HTML, or any
 mix) gives the host the roots of its views, and the host updates and
@@ -432,7 +432,7 @@ deliberate:
   stylesheet. The entry never knows. Pixi finds the pointer from the
   canvas's box in the page, which a turn breaks, so the entry host maps the
   pointer through the turn itself
-  (the game kit's [`runner/pixi-stage.ts`](../../../game-kit/src/runner/pixi-stage.ts)). That is why only
+  (the game kit's [`runner/pixi-stage.ts`](../../../../games/game-kit/src/runner/pixi-stage.ts)). That is why only
   entries at a fixed size on the host's Pixi stage are turned. An entry that
   lays itself out says so in its listing (`laysItselfOut`), so the page knows
   before its code loads. The way in floats the polaroid to the play area

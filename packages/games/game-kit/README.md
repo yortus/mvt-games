@@ -5,10 +5,10 @@
 > starter and session, the types of the sound chips its views play on, a
 > seeded random source, storage in the visitor's browser, the Pixi views
 > that games share, and the pixel glyphs. The three sites share
-> [the site kit](../site-kit/README.md), which is built on this one.
+> [the site kit](../../sites/site-kit/README.md), which is built on this one.
 
-**Related:** [The site kit](../site-kit/README.md) ·
-[Adding an Entry](../arcade/src/entries/README.md)
+**Related:** [The site kit](../../sites/site-kit/README.md) ·
+[Adding an Entry](../../sites/arcade/src/entries/README.md)
 
 ## What Is Here
 

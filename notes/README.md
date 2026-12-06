@@ -64,7 +64,7 @@ entries, most of `scripts/` (its `main.ts` became `start-site-page.ts`, and
 `#shared` and the other aliases became `@mvtjs/site-kit/shared` and so on,
 and `#sudoku-digger` became `@mvtjs/puzzles/sudoku-generator`. On
 2026-12-06 (118), what any game needs moved out of the site kit into
-`packages/sites/game-kit/`: `src/device/`, `src/input/`, `src/pixel-glyphs/`,
+`packages/games/game-kit/`: `src/device/`, `src/input/`, `src/pixel-glyphs/`,
 `src/random/`, `src/runner/`, `src/shared/`, `src/sound/`, `src/storage/`,
 `src/entry-types/entry-starter.ts`, and the spritesheet plugin, pixel art
 and texture scripts from `scripts/`. Their imports became

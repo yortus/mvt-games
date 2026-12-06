@@ -59,7 +59,7 @@ export default defineConfig({
         vsnap({ root: resolve(ROOT, 'packages/sites/arcade'), viteConfig: './vite.config.ts' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/demos'), viteConfig: './vite.config.ts', name: 'visual-demos' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/puzzles'), viteConfig: './vite.config.ts', name: 'visual-puzzles' }),
-        vsnap({ root: resolve(ROOT, 'packages/sites/game-kit'), name: 'visual-game-kit' }),
+        vsnap({ root: resolve(ROOT, 'packages/games/game-kit'), name: 'visual-game-kit' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/site-kit'), name: 'visual-site-kit' }),
         // The playground's, which need nothing beyond this config
         vsnap({ root: resolve(ROOT, 'packages/sites/playground'), name: 'visual-playground' }),

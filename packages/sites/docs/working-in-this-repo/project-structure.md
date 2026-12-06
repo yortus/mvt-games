@@ -16,8 +16,17 @@
 The repository is an npm workspace. Six of its packages are published to
 npm: four libraries under the `@mvtjs` scope, the sound chips as
 `audio90`, and the visual testing package as `v-snap`. The rest are
-private: the three sites and their kit, the playground, the docs, the lint rules, the
-benchmarks and the checks.
+private: the three sites, the game kit and the site kit, the playground,
+the docs, the lint rules, the benchmarks and the checks.
+
+The root `package.json` lists its workspaces folder by folder, rather than
+as `packages/*/*`. That's because `packages/games/` can also hold
+proprietary games. Each one is a clone of a private repo of its own, which
+this repo never tracks (`.gitignore` leaves out everything in
+`packages/games/` but the game kit). A proprietary game must never become a
+workspace, or `npm install` would write its name into the lockfile. The
+checks' `tracked-workspaces.test.ts` fails if the lockfile ever names a
+folder that git doesn't track.
 
 ```
 packages/
@@ -29,11 +38,12 @@ packages/
 │   ├── html/            @mvtjs/html: the view tick API for DOM elements, its JSX runtime, and a Perfmon view
 │   ├── audio90/         audio90, on npm: the Audio80 and Audio90 sound chips, their tracker notation and sequencer; guides in docs/
 │   └── v-snap/          v-snap, on npm: visual snapshot tests for canvas and HTML views, as Vitest projects
+├── games/               The game kit, and games that stand alone. A proprietary game is a clone of a private repo of its own here, which this repo never tracks
+│   └── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not
 ├── sites/               What gets deployed
 │   ├── arcade/          @mvtjs/arcade (private): the Arcade, the arcade games' site (Vite)
 │   ├── demos/           @mvtjs/demos (private): the Demos' site (Vite)
 │   ├── puzzles/         @mvtjs/puzzles (private): the Puzzles' site (Vite)
-│   ├── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not
 │   ├── site-kit/        @mvtjs/site-kit (private): what the three sites share, and the Cloudflare Worker that keeps the highscore tables
 │   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the book's pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
 │   └── docs/            @mvtjs/docs (private): the book, and the pages for working in this repo (VitePress)
@@ -72,13 +82,13 @@ packages/sites/<site>/
 ```
 
 The code that entries share is in two kits, each laid out by area. The game
-kit, `packages/sites/game-kit/`, holds what any game needs, whether a site
+kit, `packages/games/game-kit/`, holds what any game needs, whether a site
 lists it or not: its input, the host that runs it, and the views that games
 share. An entry imports each folder by the package's name, as
 `@mvtjs/game-kit/shared`:
 
 ```
-packages/sites/game-kit/src/
+packages/games/game-kit/src/
 ├── device/              What the visitor's device supports, such as touch
 ├── input/               Input that doesn't need a renderer: the arcade controls the entry host creates for a game, the keyboard, taps and drags over a grid, taps and holds on keys, pans and zooms, and a pointer followed over a DOM element
 │   └── pixi/            Input on a Pixi stage: a pointer followed over a container, a button that shows its hold, and the touch, swipe and drag views
@@ -185,10 +195,10 @@ public API.
 | `models/` | Model interfaces, options types, factory functions, domain types | `ScoreModel`, `createScoreModel`, `Direction`, `TileKind` |
 | `views/`  | View functions, bindings interfaces                       | `HudView`, `HudViewBindings`                              |
 | `packages/libraries/utils/src/` | Renderer-agnostic helpers and models          | `watch`, `createReaction`, `createComputed`, `createSlotList`, `createSequence`, `createMetronome`, `assert` |
-| `packages/sites/game-kit/src/shared/` | The views games share                            | `OverlayView`, `PixelTextView` |
+| `packages/games/game-kit/src/shared/` | The views games share                            | `OverlayView`, `PixelTextView` |
 | `packages/sites/site-kit/src/showcase/` | What a site's showcase is built from        | `createWalkerModel`, `createLiveEntriesHost`, `frameScreen`, `placeScreen`, `WalkerCameraView`, `LiveScreenView`, `LiveElementView`, `fitShowcaseWidth` |
-| `packages/sites/game-kit/src/input/pixi/` | Input on a Pixi stage                  | `listenToPointer`, `listenToDragZoom`, `listenToPress`, `SwipeInputView`, `DragInputView`, `TouchInputView` |
-| `packages/sites/game-kit/src/storage/` | What the page keeps in the browser between visits | `LocalStore`, `createLocalStore`, `createMemoryStore` |
+| `packages/games/game-kit/src/input/pixi/` | Input on a Pixi stage                  | `listenToPointer`, `listenToDragZoom`, `listenToPress`, `SwipeInputView`, `DragInputView`, `TouchInputView` |
+| `packages/games/game-kit/src/storage/` | What the page keeps in the browser between visits | `LocalStore`, `createLocalStore`, `createMemoryStore` |
 
 ::: info Data directories are not MVT layers
 Game modules typically include a `data/` directory for static constants (arena

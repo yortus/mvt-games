@@ -327,7 +327,7 @@ directly.
 
 `load()` loads the entry's assets and returns a **starter**: how to start the
 entry, and how the host should run it. Its types are in
-[`entry-types/`](../../../game-kit/src/entry-types/entry-starter.ts). An entry drawn with Pixi
+[`entry-types/`](../../../../games/game-kit/src/entry-types/entry-starter.ts). An entry drawn with Pixi
 returns a `pixi` starter, and draws on a stage the host owns. The entry
 makes its `load` with `definePixiLoader`, which types it for the chip its
 starter plays on, if any (see [Sound](#sound)):

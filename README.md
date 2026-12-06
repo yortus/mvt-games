@@ -99,11 +99,12 @@ packages/
 │   ├── html/            The view tick API for DOM elements, and its JSX runtime
 │   └── audio90/         The Audio80 and Audio90 sound chips, their tracker notation and sequencer
 │   └── v-snap/          Visual snapshot tests for canvas and HTML views, as Vitest projects
+├── games/               The game kit, and games that stand alone
+│   └── game-kit/        What any game needs: input, the entry host, shared views (private)
 ├── sites/
 │   ├── arcade/          The Arcade's site: its games (private)
 │   ├── demos/           The Demos' site (private)
 │   ├── puzzles/         The Puzzles' site (private)
-│   ├── game-kit/        What any game needs: input, the entry host, shared views (private)
 │   ├── site-kit/        What the three share: the page, the card wall, highscores, the build (private)
 │   ├── playground/      An editor in the browser that runs small MVT projects (private)
 │   └── docs/            The documentation (VitePress, private)
@@ -117,7 +118,7 @@ packages/sites/<site>/src/
 └── entries/             Its entries, one directory each, and the catalogue
     └── <id>/            Self-contained entry (start/, data/, models/, views/)
 
-packages/sites/game-kit/src/
+packages/games/game-kit/src/
 ├── entry-types/         How an entry starts
 ├── input/               Input, with and without a renderer
 ├── runner/              The entry host, which runs one entry of any renderer, and the page's sound

@@ -9,7 +9,7 @@
 
 - **Models** - own all state and domain logic; advance only via `update(deltaMs)`
 - **Views** - read state through a `bindings` interface; refresh every frame via `refresh()`. Views may hold cosmetic presentation state for transitions that the model doesn't track; such views gain an `update(deltaMs)` step. Complex presentation logic can be extracted into a view model (an internal detail of the view). In this repo, a view sets its `update` and `refresh` steps on its container with `setUpdate(view, update)` and `setRefresh(view, refresh)`, from `@mvtjs/pixi` (and `@mvtjs/three`, `@mvtjs/html`, `@mvtjs/pixi-3d`)
-- **Ticker** - drives the loop each frame: `model.update(deltaMs)` then `view.update(deltaMs)` (views with state) then `view.refresh()` then renderer draws. One turn is a **tick**: the ticker ticks the models, then the views. In this repo: each site's page (`startSitePage`, in `packages/sites/site-kit/src/arcade/start-site-page.ts`) runs one loop for itself and the entry it is running. An entry session's `update(deltaMs)` advances only its models, then the entry host (`packages/sites/game-kit/src/runner/`) calls `updateView(app.stage, deltaMs)`, which calls every update method in the stage, then `refreshView(app.stage)`, which calls every refresh method, parents first. Views never forward these calls to their children. The host decides when to pause: `updateView` skips a paused entry's container
+- **Ticker** - drives the loop each frame: `model.update(deltaMs)` then `view.update(deltaMs)` (views with state) then `view.refresh()` then renderer draws. One turn is a **tick**: the ticker ticks the models, then the views. In this repo: each site's page (`startSitePage`, in `packages/sites/site-kit/src/arcade/start-site-page.ts`) runs one loop for itself and the entry it is running. An entry session's `update(deltaMs)` advances only its models, then the entry host (`packages/games/game-kit/src/runner/`) calls `updateView(app.stage, deltaMs)`, which calls every update method in the stage, then `refreshView(app.stage)`, which calls every refresh method, parents first. Views never forward these calls to their children. The host decides when to pause: `updateView` skips a paused entry's container
 - **Bindings** - plain object bridging view and model: query bindings read state (a function called every refresh, or a fixed value read once), relay bindings (`on*`) report input, usually what the player did, and fire outside the frame
 
 Full reference: [Chapter 2, Why MVT](packages/sites/docs/chapters/02-why-mvt.md) -
@@ -20,7 +20,11 @@ Full reference: [Chapter 2, Why MVT](packages/sites/docs/chapters/02-why-mvt.md)
 
 An npm workspace: four libraries published under `@mvtjs`, the sound
 chips `audio90` and the visual testing package `v-snap`, each published on
-its own, and private packages for everything else.
+its own, and private packages for everything else. The root `package.json`
+lists its workspaces folder by folder, because `packages/games/` can also
+hold proprietary games, which this repo never tracks and which must never
+become workspaces (a check fails if the lockfile names one). See
+[Project Structure](packages/sites/docs/working-in-this-repo/project-structure.md#directory-layout).
 
 ```
 packages/
@@ -32,11 +36,12 @@ packages/
 │   ├── html/            @mvtjs/html: the view tick API for DOM elements, its JSX runtime, and a Perfmon view
 │   ├── audio90/         audio90, on npm: the Audio80 and Audio90 sound chips, their tracker notation and sequencer; guides in docs/
 │   └── v-snap/          v-snap, on npm: visual snapshot tests for canvas and HTML views, as Vitest projects
+├── games/               The game kit, and games that stand alone. A proprietary game is a clone of a private repo of its own here, at games/<id>/, which this repo never tracks and npm never treats as a workspace
+│   └── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not: input, the entry host, the starter types, sound chip types, seeded randomness, storage, the Pixi views games share, the pixel glyphs, and scripts/ (the spritesheet plugin, pixel art, the texture scripts' runner)
 ├── sites/               What gets deployed
 │   ├── arcade/          @mvtjs/arcade (private): the arcade games' site (Vite): its page, its entries, their texture scripts. Its build also writes the site's root
 │   ├── demos/           @mvtjs/demos (private): the demos' site, the same shape
 │   ├── puzzles/         @mvtjs/puzzles (private): the puzzles' site, the same shape
-│   ├── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not: input, the entry host, the starter types, sound chip types, seeded randomness, storage, the Pixi views games share, the pixel glyphs, and scripts/ (the spritesheet plugin, pixel art, the texture scripts' runner)
 │   ├── site-kit/        @mvtjs/site-kit (private): what the three sites share, built on the game kit: the page, the card wall, the showcase, highscores, thumbnails, the Vite config and plugins, scripts/ (the one dev server, thumbnails, the pixel font), highscores-worker/ (the Cloudflare Worker that keeps the highscore tables)
 │   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the book's pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
 │   └── docs/            @mvtjs/docs (private): the book, and the pages for working in this repo (VitePress): index.md (the Preface), chapters/, appendices/, working-in-this-repo/, ai-agents/ (the skills, not published)
@@ -65,7 +70,7 @@ packages/sites/<site>/              arcade, demos or puzzles
 ```
 
 ```
-packages/sites/game-kit/src/       What any game uses, imported as @mvtjs/game-kit/<folder>
+packages/games/game-kit/src/       What any game uses, imported as @mvtjs/game-kit/<folder>
 ├── device/              What the visitor's device supports, such as touch
 ├── input/               Input that needs no renderer: the arcade controls the entry host creates for a game (createArcadeControls, ARCADE_CONTROL_KEYS), the keyboard for the entries that listen to it themselves (listenToKeys), taps and drags over a grid (createGridGesturesViewModel), taps and holds on a row of keys (createPressGesturesViewModel), pans and zooms over an element (listenToElementPanZoom), and one pointer followed over a DOM element (listenToElementPointer)
 │   └── pixi/            Input on a Pixi stage, imported as @mvtjs/game-kit/input/pixi: listenToPointer (one pointer followed over a Pixi container), listenToDragZoom (drags, pinches and the wheel over a Pixi container, as for moving a 3D camera), listenToPress (a button that shows when it is held), and the touch, swipe and drag views

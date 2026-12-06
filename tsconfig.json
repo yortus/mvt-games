@@ -13,7 +13,7 @@
         { "path": "./packages/libraries/audio90/scripts" },
         { "path": "./packages/libraries/v-snap" },
         { "path": "./packages/internal/eslint-plugin" },
-        { "path": "./packages/sites/game-kit" },
+        { "path": "./packages/games/game-kit" },
         { "path": "./packages/sites/site-kit" },
         { "path": "./packages/sites/arcade" },
         { "path": "./packages/sites/demos" },
