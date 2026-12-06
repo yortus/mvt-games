@@ -6,6 +6,7 @@
     "exports": {
         "./device": "./src/device/index.ts",
         "./entry-types": "./src/entry-types/index.ts",
+        "./game-page": "./src/game-page/index.ts",
         "./input": "./src/input/index.ts",
         "./input/pixi": "./src/input/pixi/index.ts",
         "./pixel-glyphs": "./src/pixel-glyphs/index.ts",
@@ -15,7 +16,9 @@
         "./sound": "./src/sound/index.ts",
         "./storage": "./src/storage/index.ts",
         "./vite": "./scripts/index.ts",
-        "./pixel-art": "./scripts/pixel-art.ts"
+        "./pixel-art": "./scripts/pixel-art.ts",
+        "./vsnap": "./vsnap.config.ts",
+        "./tsconfig.game.json": "./tsconfig.game.json"
     },
     "imports": {
         "#input/pixi": "./src/input/pixi/index.ts",
@@ -33,11 +36,12 @@
         "@types/glob": "^8.1.0",
         "@types/node": "^26.6.3",
         "@types/pngjs": "^6.0.5",
+        "@vitejs/plugin-basic-ssl": "^2.3.0",
         "glob": "^13.0.6",
         "pngjs": "^7.0.0",
         "tsx": "^4.21.0",
+        "v-snap": "*",
         "vite": "^8.3.2",
-        "vitest": "^5.0.1",
-        "v-snap": "*"
+        "vitest": "^5.0.1"
     }
 }

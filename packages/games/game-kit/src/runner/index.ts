@@ -6,3 +6,4 @@ export {
 } from './headless';
 export { createPageSound, type PageSound, type PageSoundOptions, type SoundSettings } from './page-sound';
 export { fitPlayArea, type PlayArea, type PlayAreaOptions } from './play-area';
+export { MAX_STEP_MS } from './max-step-ms';

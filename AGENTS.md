@@ -75,6 +75,7 @@ packages/games/game-kit/src/       What any game uses, imported as @mvtjs/game-k
 ├── input/               Input that needs no renderer: the arcade controls the entry host creates for a game (createArcadeControls, ARCADE_CONTROL_KEYS), the keyboard for the entries that listen to it themselves (listenToKeys), taps and drags over a grid (createGridGesturesViewModel), taps and holds on a row of keys (createPressGesturesViewModel), pans and zooms over an element (listenToElementPanZoom), and one pointer followed over a DOM element (listenToElementPointer)
 │   └── pixi/            Input on a Pixi stage, imported as @mvtjs/game-kit/input/pixi: listenToPointer (one pointer followed over a Pixi container), listenToDragZoom (drags, pinches and the wheel over a Pixi container, as for moving a 3D camera), listenToPress (a button that shows when it is held), and the touch, swipe and drag views
 ├── entry-types/         How an entry starts: the starters, the sessions and their loaders (definePixiLoader, defineElementLoader)
+├── game-page/           startGamePage: a standalone game on a page of its own, with pausing (Escape) and muting (M). The game keeps its own saves
 ├── runner/              The entry host, which runs one entry of any renderer in the MVT order, and the page's sound
 ├── pixel-glyphs/        The pixel glyphs: every printable ASCII character as rows of cells, which entries draw their own way
 ├── random/              The seeded random source models take (createRandom), the same sequence for the same seed

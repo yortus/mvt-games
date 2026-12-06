@@ -5,7 +5,7 @@ import { assert, type MetricKind, type PerformanceMeter, watch } from '@mvtjs/ut
 import type { EntryLauncher, EntrySession, EntryStarter, PlayRect } from '@mvtjs/game-kit/entry-types';
 import type { ArcadeEntry } from '../entry-types';
 import { isHandheldDevice, isTouchDevice } from '@mvtjs/game-kit/device';
-import { createEntryHost, createPageSound, type EntryHost } from '@mvtjs/game-kit/runner';
+import { createEntryHost, createPageSound, type EntryHost, MAX_STEP_MS } from '@mvtjs/game-kit/runner';
 import { createLocalStore } from '@mvtjs/game-kit/storage';
 import {
     type ArcadeSoundSettings,
@@ -571,8 +571,6 @@ export function startSitePage(site: SiteConfig): void {
     // Internals
     // ---------------------------------------------------------------------------
 
-    /** The longest step the loop takes, in milliseconds. A longer gap, such as a hidden tab's, is clamped to it. */
-    const MAX_STEP_MS = 50;
     /**
      * How often a game playing is saved, in milliseconds of play. A save is a
      * small JSON string written to `localStorage`, so it costs little. A crash

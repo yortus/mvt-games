@@ -93,6 +93,7 @@ packages/games/game-kit/src/
 ├── input/               Input that doesn't need a renderer: the arcade controls the entry host creates for a game, the keyboard, taps and drags over a grid, taps and holds on keys, pans and zooms, and a pointer followed over a DOM element
 │   └── pixi/            Input on a Pixi stage: a pointer followed over a container, a button that shows its hold, and the touch, swipe and drag views
 ├── entry-types/         How an entry starts: the starters, the sessions and their loaders
+├── game-page/           A standalone game on a page of its own: the game, and pausing and muting it
 ├── runner/              The entry host, which runs one entry of any renderer in the MVT order, and the page's sound
 ├── pixel-glyphs/        The pixel glyphs: every printable ASCII character as rows of cells, which entries draw their own way
 ├── random/              The seeded random source models take: the same seed always gives the same sequence

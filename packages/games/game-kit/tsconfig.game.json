@@ -1,0 +1,7 @@
+{
+    // What a standalone game's tsconfig.json extends, by the kit's package
+    // name: "@mvtjs/game-kit/tsconfig.game.json". It sets no `include`, which
+    // resolves from the file that sets it, so the game's own file includes
+    // its `src` and its config files.
+    "extends": "../../../tsconfig.base.json"
+}
