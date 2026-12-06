@@ -13,11 +13,16 @@
 > mvt-games when they are ready. Each game deploys from its own repo to
 > GitHub Pages, as a standalone page that isn't linked from the sites.
 
-**Status:** stage 0 done on 2026-12-06: the spike says go (section 15,
-stage 0, records what it found). Stage 1, the `game-kit` split, done the
-same day on the `game-kit` branch, from `vnext`, not yet merged, with
-`game-kit` at `packages/games/game-kit/`. Stage 2, standalone support in
-`game-kit`, done the same day on that branch. The rest isn't built yet. Its questions were settled on 2026-12-06 (section 14).
+**Status:** finished and archived on 2026-12-06, with stages 0 to 6 done.
+Stage 0, the spike, said go (section 15, stage 0, records what it found).
+Stages 1 to 5 split `game-kit` out of `site-kit`, at
+`packages/games/game-kit/`, gave it standalone support, taught mvt-games to
+find the games, added the reusable workflows, and moved Robofleet into a
+private repo of its own under its real name, all merged into `vnext`. In
+stage 6, the game deployed to its test path, `demo/`, from its own repo.
+Stages 7 and 8 wait until they're wanted, in
+[task 119](../tasks/backlog/119-proprietary-games-follow-ons.md). Its
+questions were settled on 2026-12-06 (section 14).
 
 **Written:** 2026-12-06, on the `robofleet` branch at `1b5a8806` (from
 `vnext` at `88341527`), against `site-kit`'s runner, input and Vite
@@ -27,7 +32,7 @@ entry as they stand.
 
 **Related:**
 117 (Robofleet, the first proprietary game, whose design moved to its own repo with it),
-[109](./109-indie-game-maker.md) (gamefab, which needs a game kit and a
+[109](../proposals/109-indie-game-maker.md) (gamefab, which needs a game kit and a
 headless runner that can be used outside the sites),
 [the site kit](../../packages/sites/site-kit/) and [the game kit](../../packages/games/game-kit/) (section 3's split),
 [the entry host](../../packages/games/game-kit/src/runner/entry-host.ts),
@@ -1051,18 +1056,23 @@ until stage 5 replaces the one and stage 6 the other. The
    the user to commit on its own. Robofleet was never in `vnext`'s arcade,
    since its listing stayed out of the public half, so this is 117's folder
    and its row in the notes index. 118 no longer links to it.
-8. **(you)** Clone the game into `packages/games/<id>/` in your main
-   checkout, and work there from now on.
-9. Delete the local `robofleet` branch and its worktree.
+8. ~~**(you)** Clone the game into `packages/games/<id>/` in your main
+   checkout, and work there from now on.~~ Done 2026-12-06.
+9. ~~Delete the local `robofleet` branch and its worktree.~~ Done
+   2026-12-06, with the `game-kit` branch and its worktree.
 
 **Stage 6: deploy the game to `demo/`** (section 9.1). Releasing it at
 its repo's own path is a later step, once it's ready:
 
-1. **(you)** In the game repo's settings, set Pages' source to GitHub
-   Actions.
-2. **(you)** Run the deploy workflow from the Actions tab, then play the
+1. ~~**(you)** In the game repo's settings, set Pages' source to GitHub
+   Actions.~~ Done 2026-12-06.
+2. ~~**(you)** Run the deploy workflow from the Actions tab, then play the
    game at `yortus.com/<repo>/demo/`. Check that `yortus.com/<repo>/`
-   itself finds nothing.
+   itself finds nothing.~~ Done 2026-12-06: the game deployed and plays.
+
+Stages 7 and 8 moved to
+[task 119](../tasks/backlog/119-proprietary-games-follow-ons.md) as 118 was
+archived.
 
 **Stage 7, when wanted:** a frozen `demo/` beside an obscure test page
 (section 9.3). Frozen pages in the deploy workflow, a way to freeze one,
