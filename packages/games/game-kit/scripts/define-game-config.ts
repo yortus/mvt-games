@@ -18,7 +18,7 @@ import { createBaseViteConfig } from './base-vite-config.ts';
 // ---------------------------------------------------------------------------
 
 export interface GameConfigOptions {
-    /** The game's id, which names its folder: `robofleet`, say. */
+    /** The game's id, which names its folder: `my-game`, say. */
     readonly id: string;
     /** The game's folder: the one its `vite.config.ts` is in. */
     readonly root: string;
