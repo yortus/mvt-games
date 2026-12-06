@@ -11,7 +11,10 @@
  * Each site has its own Vite dev server, made from its own config, the one
  * its build uses, and mounted on this server under its own path, its Vite
  * base: `/arcade/`, `/puzzles/`, `/demos/`, `/playground/`, and `/docs/`,
- * which is VitePress's, which is Vite underneath. Their updates to the page,
+ * which is VitePress's, which is Vite underneath. Each standalone game in
+ * `packages/games/` is mounted the same way, at `/<id>/`, with its editor
+ * pages, if it has any, at `/<id>/src/tools/<tool>/`. No site links to a
+ * game. Their updates to the page,
  * as files change, share this server's WebSockets: each Vite takes only the
  * ones at its own base. The site's root, `/`, sends the visitor on to the
  * arcade, as the root's page does live.
@@ -26,8 +29,9 @@ import { createServer as createHttpServer, type IncomingMessage, type Server, ty
 import { createServer as createHttpsServer } from 'node:https';
 import { connect } from 'node:net';
 import { networkInterfaces } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import process from 'node:process';
+import { findGameDirs } from '@mvtjs/game-kit/vite';
 import { getCertificate } from '@vitejs/plugin-basic-ssl';
 import { createServer as createViteServer, type ViteDevServer } from 'vite';
 import { createServer as createVitePressServer } from 'vitepress';
@@ -50,14 +54,9 @@ interface Site {
 }
 
 const SITES: readonly Site[] = [
-    ...['arcade', 'puzzles', 'demos', 'playground'].map((name) => ({
-        name,
-        create: (hmrServer: Server) => createViteServer({
-            configFile: join(SITES_DIR, name, 'vite.config.ts'),
-            server: { middlewareMode: true, ws: { server: hmrServer } },
-            configLoader: 'bundle',
-        }),
-    })),
+    ...['arcade', 'puzzles', 'demos', 'playground'].map((name) => createViteSite(name, join(SITES_DIR, name))),
+    // The standalone games, each named for its folder, its id
+    ...findGameDirs().map((dir) => createViteSite(basename(dir), dir)),
     {
         name: 'docs',
         // VitePress makes its server again when its config changes, which the
@@ -71,6 +70,18 @@ const SITES: readonly Site[] = [
         ),
     },
 ];
+
+/** A site or game whose Vite config is in `dir`. */
+function createViteSite(name: string, dir: string): Site {
+    return {
+        name,
+        create: (hmrServer: Server) => createViteServer({
+            configFile: join(dir, 'vite.config.ts'),
+            server: { middlewareMode: true, ws: { server: hmrServer } },
+            configLoader: 'bundle',
+        }),
+    };
+}
 
 /** The first site's page, where the root sends visitors. */
 const HOME_PATH = '/arcade/';

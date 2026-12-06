@@ -10,9 +10,14 @@
 // copies before 0.5 use too, across the emitted JavaScript in `dist/`.
 // `npm run build` runs it after building the sites and the playground;
 // `npm run check:one-copy-of-utils` runs it alone, once they are built.
+//
+// Given a folder, it checks that folder alone, as one build: a standalone
+// game's `dist/`, say, which `npm run build:game` checks this way.
+// `npm run check:one-copy-of-utils -- <folder>` takes the folder relative to
+// where you run it.
 
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 
@@ -23,7 +28,10 @@ import process from 'node:process';
 /** What each copy's guard writes once, and no other module does. */
 const MARKER = 'mvtjs:copies';
 
-const dist = fileURLToPath(new URL('../../../../dist/', import.meta.url));
+// npm runs this in the checks' own folder, and says where it was run from
+const runFrom = process.env.INIT_CWD ?? process.cwd();
+const folder = process.argv[2] === undefined ? undefined : resolve(runFrom, process.argv[2]);
+const dist = folder ?? fileURLToPath(new URL('../../../../dist/', import.meta.url));
 const sites: readonly { readonly name: string; readonly dir: string; readonly skip: readonly string[] }[] = [
     // Each is built into a folder of its own in `dist/`
     { name: 'the arcade', dir: join(dist, 'arcade'), skip: [] },
@@ -31,16 +39,17 @@ const sites: readonly { readonly name: string; readonly dir: string; readonly sk
     { name: 'the puzzles', dir: join(dist, 'puzzles'), skip: [] },
     { name: 'the playground', dir: join(dist, 'playground'), skip: [] },
 ];
+const builds = folder === undefined ? sites : [{ name: relative(runFrom, folder).split(sep).join('/') || folder, dir: folder, skip: [] }];
 
 const problems: string[] = [];
-for (const site of sites) {
+for (const site of builds) {
     const holders: string[] = [];
     let count = 0;
     for (const file of listScripts(site.dir, site.skip)) {
         const found = readFileSync(file, 'utf8').split(MARKER).length - 1;
         if (found === 0) continue;
         count += found;
-        holders.push(`${file.slice(dist.length)} (${found})`);
+        holders.push(`${relative(dist, file).split(sep).join('/')} (${found})`);
     }
     if (count !== 1) problems.push(`${site.name} holds ${count} copies of @mvtjs/utils, not 1: ${holders.join(', ') || 'none found'}`);
     else console.log(`${site.name}: one copy of @mvtjs/utils, in ${holders[0]}`);
@@ -48,7 +57,8 @@ for (const site of sites) {
 
 if (problems.length > 0) {
     for (const problem of problems) console.error(`One copy of @mvtjs/utils: ${problem}`);
-    console.error('Build the site first (`npm run build`). Two copies throw as the page loads: see "Keep one copy" in @mvtjs/utils\'s README.');
+    const buildFirst = folder === undefined ? 'Build the site first (`npm run build`).' : 'Build it first.';
+    console.error(`${buildFirst} Two copies throw as the page loads: see "Keep one copy" in @mvtjs/utils's README.`);
     process.exit(1);
 }
 

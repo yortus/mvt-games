@@ -1,8 +1,9 @@
 import { globSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { defaultClientConditions, defaultServerConditions } from 'vite';
 import { configDefaults, defineConfig } from 'vitest/config';
 import { vsnap } from 'v-snap/vitest';
+import { findGameDirs } from '@mvtjs/game-kit/vite';
 
 const ROOT = import.meta.dirname;
 
@@ -42,6 +43,7 @@ const DOM_TESTS = globSync('packages/**/*.test.{ts,tsx}', { cwd: ROOT })
 // `visual-html` for the arcade, `visual-demos-*`, `visual-puzzles-*`,
 // `visual-game-kit-*` and `visual-site-kit-*` for the demos, the puzzles,
 // the game kit and the site kit,
+// `visual-<id>-*` for each standalone game in packages/games/, if there are any,
 // `visual-playground-html` for the playground,
 // and `visual-library-html` for the HTML library's views. They bring
 // v-snap's reporter with them. The plugins also leave the visual tests out of
@@ -61,6 +63,10 @@ export default defineConfig({
         vsnap({ root: resolve(ROOT, 'packages/sites/puzzles'), viteConfig: './vite.config.ts', name: 'visual-puzzles' }),
         vsnap({ root: resolve(ROOT, 'packages/games/game-kit'), name: 'visual-game-kit' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/site-kit'), name: 'visual-site-kit' }),
+        // Each standalone game's, built with its own Vite config, as a site's
+        // are. A game kept in a private repo is there only in a checkout that
+        // has cloned it, so this repo's own CI never sees one
+        ...findGameDirs().map((dir) => vsnap({ root: dir, viteConfig: './vite.config.ts', name: `visual-${basename(dir)}` })),
         // The playground's, which need nothing beyond this config
         vsnap({ root: resolve(ROOT, 'packages/sites/playground'), name: 'visual-playground' }),
         // The HTML library's, for the views it offers, such as its Perfmon

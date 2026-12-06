@@ -104,6 +104,7 @@ const BOOK: readonly SidebarGroup[] = [
             'working-in-this-repo/writing-guide',
             'working-in-this-repo/code-style',
             'working-in-this-repo/project-structure',
+            'working-in-this-repo/proprietary-games',
         ],
     },
 ];

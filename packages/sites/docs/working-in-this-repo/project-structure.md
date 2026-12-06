@@ -7,7 +7,8 @@
 
 **Related:** [Code Style](code-style.md) ·
 [MVT on One Page](../appendices/a-mvt-on-one-page.md) ·
-[Writing Guide](writing-guide.md)
+[Writing Guide](writing-guide.md) ·
+[Proprietary Games](proprietary-games.md)
 
 ---
 
@@ -26,7 +27,8 @@ this repo never tracks (`.gitignore` leaves out everything in
 `packages/games/` but the game kit). A proprietary game must never become a
 workspace, or `npm install` would write its name into the lockfile. The
 checks' `tracked-workspaces.test.ts` fails if the lockfile ever names a
-folder that git doesn't track.
+folder that git doesn't track. [Proprietary Games](proprietary-games.md)
+says how you work on one.
 
 ```
 packages/

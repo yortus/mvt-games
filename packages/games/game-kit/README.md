@@ -25,7 +25,7 @@
 | [`src/pixel-glyphs/`](./src/pixel-glyphs/) | Every printable character as rows of cells, which entries draw their own way | `@mvtjs/game-kit/pixel-glyphs` |
 | [`src/storage/`](./src/storage/) | What the page keeps in the visitor's browser between visits | `@mvtjs/game-kit/storage` |
 | [`src/device/`](./src/device/) | What the visitor's device supports, such as touch | `@mvtjs/game-kit/device` |
-| [`scripts/`](./scripts/) | `defineGameConfig`, the Vite config a standalone game exports, `createBaseViteConfig`, which it and the sites' config build on, their plugins (`spritesheetPlugin`, `dataFilesPlugin`), `parsePixelArt`, for a texture script, and `generate-textures.ts`, which runs a package's texture scripts | `@mvtjs/game-kit/vite` and `@mvtjs/game-kit/pixel-art` |
+| [`scripts/`](./scripts/) | `defineGameConfig`, the Vite config a standalone game exports, `createBaseViteConfig`, which it and the sites' config build on, their plugins (`spritesheetPlugin`, `dataFilesPlugin`), `parsePixelArt`, for a texture script, and `generate-textures.ts`, which runs a package's texture scripts. Also `findGameDirs`, which finds the standalone games in `packages/games/`, and the scripts behind the root's `typecheck`, `build:game`, `dev:game` and `proprietary` | `@mvtjs/game-kit/vite` and `@mvtjs/game-kit/pixel-art` |
 | [`tsconfig.game.json`](./tsconfig.game.json), [`vsnap.config.ts`](./vsnap.config.ts) | The presets that a standalone game's `tsconfig.json` and `vsnap.config.ts` start from. The second is also the kit's own v-snap config | `@mvtjs/game-kit/tsconfig.game.json` and `@mvtjs/game-kit/vsnap` |
 
 Inside the kit, `#shared`, `#pixel-glyphs` and `#input/pixi` are aliases for
@@ -69,6 +69,11 @@ export default config;
 
 The game is served at `/my-game/`, and built into its own `dist/`. A deploy
 sets `GAME_BASE_URL` to serve it somewhere else, such as `/my-repo/demo/`.
+In this repo, a game lives in `packages/games/<id>/`, where the root's
+scripts find it: `npm run dev:game -- <id>` serves it, and
+`npm run build:game -- <id>` builds it. A proprietary game is a clone of a
+private repo there. See
+[Proprietary Games](../../sites/docs/working-in-this-repo/proprietary-games.md).
 On the page, Escape pauses the game, and M turns the sound off, which the
 page remembers.
 

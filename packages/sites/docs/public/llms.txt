@@ -101,7 +101,7 @@ and models never change while views update or refresh.
   troubleshooting (F), the API cheat sheets (G), and MVT beyond the
   web (H)
 - packages/sites/docs/working-in-this-repo/ - code style, project structure,
-  and the writing guide
+  proprietary games, and the writing guide
 - packages/sites/docs/ai-agents/ - task-specific skills files for agents
   (not published), which link into the book
 - packages/libraries/audio90/docs/ - guides to the Audio80 and Audio90 sound chips and their tracker music

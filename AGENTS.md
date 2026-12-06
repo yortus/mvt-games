@@ -37,7 +37,7 @@ packages/
 │   ├── audio90/         audio90, on npm: the Audio80 and Audio90 sound chips, their tracker notation and sequencer; guides in docs/
 │   └── v-snap/          v-snap, on npm: visual snapshot tests for canvas and HTML views, as Vitest projects
 ├── games/               The game kit, and games that stand alone. A proprietary game is a clone of a private repo of its own here, at games/<id>/, which this repo never tracks and npm never treats as a workspace
-│   └── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not: input, the entry host, the starter types, sound chip types, seeded randomness, storage, the Pixi views games share, the pixel glyphs, and scripts/ (the spritesheet plugin, pixel art, the texture scripts' runner)
+│   └── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not: input, the entry host, the starter types, sound chip types, seeded randomness, storage, the Pixi views games share, the pixel glyphs, startGamePage (a standalone game's page), and scripts/ (defineGameConfig and the base Vite config, the spritesheet and data files plugins, pixel art, the texture scripts' runner, findGameDirs and the games' scripts)
 ├── sites/               What gets deployed
 │   ├── arcade/          @mvtjs/arcade (private): the arcade games' site (Vite): its page, its entries, their texture scripts. Its build also writes the site's root
 │   ├── demos/           @mvtjs/demos (private): the demos' site, the same shape
@@ -137,6 +137,15 @@ Full reference: [Project Structure](packages/sites/docs/working-in-this-repo/pro
 - **ArcadeModel** - the search, the tags chosen, and which entry is launching, playing or paused. **ArcadeView** - the card wall, and the transition into and out of an entry. The page (`startSitePage`) starts and stops sessions as the model's phase changes
 - To add a game, demo or puzzle: create `packages/sites/<site>/src/entries/<id>/` with its own data/models/views and `start/`, add it to that site's `catalogue.ts`, and follow the [originality rules](packages/sites/arcade/src/entries/README.md#originality). See [Adding an Entry](packages/sites/arcade/src/entries/README.md)
 
+## Proprietary Games
+
+- **Where** - a game kept in a private repo of its own, with no licence, cloned into `packages/games/<id>/` (`npm run proprietary -- clone <repo-url>`). `.gitignore` leaves out every folder there but `game-kit`. It is never an npm workspace: it finds its packages in the root `node_modules`, and may use only what this repo installs
+- **What it holds** - its `src/` (with `start/load.ts`, an entry's starter, and `main.ts`, which calls `startGamePage`), its notes, `index.html`, and config files of a few lines each that use the game kit's presets. See [the game kit's README](packages/games/game-kit/README.md#a-standalone-game)
+- **Tools** - `findGameDirs()` finds the games, and the dev server, `npm run typecheck`, the test run (a `visual-<id>-*` project for each game's visual tests) and lint all cover them. This repo's CI never sees one
+- **Keep it quiet** - never write a proprietary game's name, or anything from its repo, in this repo: code, notes, docs, commit messages or pull requests. This repo's rules apply inside a game's folder too, and a game's own AGENTS.md adds to them
+
+See [Proprietary Games](packages/sites/docs/working-in-this-repo/proprietary-games.md).
+
 ## Key Conventions
 
 - **Barrel imports only** - never import past a directory's `index.ts`, and never import your own or an ancestor's (`.`, `..`): import the file directly; enforced by ESLint `@mvtjs/no-deep-imports` and `no-restricted-imports`. Between packages, import the package name (`@mvtjs/pixi`, `@mvtjs/utils/jsx`): its `exports` are its barrel
@@ -165,9 +174,12 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 
 | Command                | Purpose                       |
 | ---------------------- | ----------------------------- |
-| `npm run dev`          | One dev server at :5173 for everything: each site's Vite (arcade, demos, puzzles, playground, and VitePress's docs) mounted under its own path. It starts nothing if the port is in use. One site alone: `npm run dev -w @mvtjs/demos` |
+| `npm run dev`          | One dev server at :5173 for everything: each site's Vite (arcade, demos, puzzles, playground, and VitePress's docs) mounted under its own path, and each standalone game's at `/<id>/`. It starts nothing if the port is in use. One site alone: `npm run dev -w @mvtjs/demos` |
 | `npm run dev:https`    | The same, over HTTPS, with a self-signed certificate, so a phone on the network gets sound |
 | `npm run build`        | Type-check + production build |
+| `npm run typecheck`    | Type-check alone: `tsc -b`, then each standalone game with its own `tsconfig.json` |
+| `npm run build:game -- <id>` / `npm run dev:game -- <id>` | Build one standalone game (type-check, build into its `dist/`, check one copy of `@mvtjs/utils`) / serve it alone |
+| `npm run proprietary -- clone <repo-url>` | Clone a proprietary game into `packages/games/<id>/`; `worktree <id> <branch>` adds a worktree of it inside a worktree of this repo |
 | `npm run build:playground` | Build the playground alone, into `dist/playground/` |
 | `npm run print -w @mvtjs/docs` | Typeset the book as a PDF, `dist/docs/building-web-games-with-mvt.pdf`, from the built site (run `npm run build` first), with Paged.js in Playwright's headless browser. The deploy prints it too, and publishes it beside the docs |
 | `npm run lint`         | Check lint and formatting     |
@@ -258,7 +270,7 @@ this repo. The reading order is in `packages/sites/docs/.vitepress/book.ts`.
 | [Preface](packages/sites/docs/index.md) | What the book teaches, who it's for, and MVT in a paragraph |
 | [Chapters](packages/sites/docs/chapters/) | `01-games-in-the-browser.md` to `34-using-the-principles.md`, in seven parts, then `conclusion.md`: MVT taught once, in reading order, each idea in one chapter (its home). Part VII is the eight principles, a chapter each, introduced by [Chapter 25](packages/sites/docs/chapters/25-the-eight-principles.md) |
 | [Appendices](packages/sites/docs/appendices/) | [A, MVT on One Page](packages/sites/docs/appendices/a-mvt-on-one-page.md) (every rule), B Glossary, C Measurements, D Measuring Performance, E Timelines with GSAP, F Troubleshooting, G API Cheat Sheets, H MVT Beyond the Web |
-| [Working in This Repo](packages/sites/docs/working-in-this-repo/) | [Code Style](packages/sites/docs/working-in-this-repo/code-style.md), [Project Structure](packages/sites/docs/working-in-this-repo/project-structure.md), and the [Writing Guide](packages/sites/docs/working-in-this-repo/writing-guide.md) (the voice for all prose, and each idea's home) |
+| [Working in This Repo](packages/sites/docs/working-in-this-repo/) | [Code Style](packages/sites/docs/working-in-this-repo/code-style.md), [Project Structure](packages/sites/docs/working-in-this-repo/project-structure.md), [Proprietary Games](packages/sites/docs/working-in-this-repo/proprietary-games.md), and the [Writing Guide](packages/sites/docs/working-in-this-repo/writing-guide.md) (the voice for all prose, and each idea's home) |
 | [Agent skills](packages/sites/docs/ai-agents/index.md) | The skills files above (not published) |
 
 ## Tech Stack
