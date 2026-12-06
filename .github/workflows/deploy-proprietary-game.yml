@@ -1,0 +1,148 @@
+name: Deploy a proprietary game
+
+# A reusable workflow, which a proprietary game's own repo calls from its
+# deploy workflow, at a commit of this repo: the same commit as its CI calls
+# proprietary-game-ci.yml at. It builds the game's pages, and deploys them
+# to the game repo's own GitHub Pages site, which appears at
+# yortus.com/<repo>/.
+#
+# Anyone can guess that path from the repo's name. So until the game is
+# released, it deploys only to pages below it, such as yortus.com/<repo>/demo/,
+# and nothing is served at yortus.com/<repo>/ itself. Every page asks search
+# engines to leave it out (noindex). A page at the repo's own path needs
+# `release: true`, and a page below it needs a storage prefix of its own, so
+# its saves keep clear of the released game's. The build refuses anything
+# else, so a slip in the game's deploy workflow fails the deploy, rather than
+# publishing the game early. Each deploy replaces the whole Pages site.
+#
+# The game's repo calls it like this, and is started by hand, from its
+# Actions tab. Its Pages source must be "GitHub Actions" (Settings, Pages):
+#
+#     on:
+#         workflow_dispatch:
+#     concurrency:
+#         group: pages
+#         cancel-in-progress: false
+#     permissions:
+#         contents: read
+#         pages: write
+#         id-token: write
+#     jobs:
+#         deploy:
+#             uses: yortus/mvt-games/.github/workflows/deploy-proprietary-game.yml@<commit>
+#             with:
+#                 id: <id>
+#                 pages: '[{ "path": "demo/", "storagePrefix": "<id>-demo:" }]'
+#
+# Each page has a path below the repo's own, ending in a slash, or "" for the
+# repo's own path, and a storage prefix, which every key it keeps in the
+# visitor's browser storage starts with. All of yortus.com shares one
+# origin, and so one browser storage. The pages are a JSON string, since a
+# reusable workflow's inputs are strings, numbers and booleans.
+#
+# The caller sets the concurrency, so that one deploy waits for another. A
+# group named both here and in the caller would wait on itself.
+
+on:
+    workflow_call:
+        inputs:
+            id:
+                description: The game's id, which names its folder in packages/games/
+                type: string
+                required: true
+            pages:
+                description: 'The pages to build, as JSON, such as [{ "path": "demo/", "storagePrefix": "<id>-demo:" }]'
+                type: string
+                required: true
+            release:
+                description: Whether this deploy releases the game, which allows a page at the repo's own path, listed by search engines
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        name: Build the pages
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            # For the run's identity token, which names the commit of this repo
+            id-token: write
+        env:
+            ID: ${{ inputs.id }}
+        steps:
+            - name: Check the game's id
+              run: |
+                  if [[ ! "$ID" =~ ^[a-z0-9][a-z0-9-]*$ ]] || [ "$ID" = game-kit ]; then
+                      echo "::error::$ID isn't a game's id: an id is lower-kebab-case, and names the game's folder in packages/games/"
+                      exit 1
+                  fi
+
+            # As proprietary-game-ci.yml finds it: the commit in the caller's
+            # uses: line, from the run's identity token
+            - name: Find the commit of mvt-games to build against
+              id: pin
+              run: |
+                  token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=mvt-games" | jq -r .value)
+                  claims=$(python3 -c 'import sys, base64; p = sys.argv[1].split(".")[1]; p += "=" * (-len(p) % 4); print(base64.urlsafe_b64decode(p).decode())' "$token")
+                  ref=$(jq -r .job_workflow_ref <<< "$claims")
+                  commit=$(jq -r .job_workflow_sha <<< "$claims")
+                  echo "Called as $ref, at $commit"
+                  echo "repository=${ref%%/.github/*}" >> "$GITHUB_OUTPUT"
+                  echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+            - name: Check out mvt-games at that commit
+              uses: actions/checkout@v7
+              with:
+                  repository: ${{ steps.pin.outputs.repository }}
+                  ref: ${{ steps.pin.outputs.commit }}
+
+            - name: Check out the game inside it
+              uses: actions/checkout@v7
+              with:
+                  path: packages/games/${{ inputs.id }}
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .node-version
+                  cache: npm
+
+            - run: npm ci
+
+            # Each page is type-checked, built for its own base and storage
+            # prefix, and checked for one copy of @mvtjs/utils, then put in the
+            # folder of its path. The build refuses pages that would publish the
+            # game early, before it builds any
+            - name: Build the pages
+              env:
+                  GAME_REPO: ${{ github.repository }}
+                  GAME_PAGES: ${{ inputs.pages }}
+                  GAME_RELEASE: ${{ inputs.release }}
+              run: npx tsx packages/games/game-kit/scripts/build-game-pages.ts "$ID" site
+
+            # The checks that need no browser. CI runs the visual tests
+            - name: Lint
+              run: npx eslint "packages/games/$ID"
+
+            - name: Unit tests
+              run: npx vitest run -p unit -p unit-isolated "packages/games/$ID/"
+
+            - uses: actions/upload-pages-artifact@v5
+              with:
+                  path: site
+
+    deploy:
+        name: Deploy to Pages
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            pages: write
+            id-token: write
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - id: deployment
+              uses: actions/deploy-pages@v5

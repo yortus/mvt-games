@@ -1,0 +1,127 @@
+name: A proprietary game's checks
+
+# A reusable workflow, which a proprietary game's own repo calls from its CI
+# workflow, at a commit of this repo. A proprietary game keeps its code in a
+# private repo, and lives in packages/games/<id>/ in a checkout of this one
+# (packages/sites/docs/working-in-this-repo/proprietary-games.md). This
+# workflow puts it there, then checks it: lint, the type-check, and its unit,
+# slow and visual tests. It checks the game alone, since this repo at that
+# commit has passed its own checks.
+#
+# The game's repo calls it like this, with its own id, and the commit of
+# this repo to build against, which is the game's one pin:
+#
+#     permissions:
+#         contents: read
+#         id-token: write
+#     jobs:
+#         ci:
+#             uses: yortus/mvt-games/.github/workflows/proprietary-game-ci.yml@<commit>
+#             with:
+#                 id: <id>
+#
+# The run, and its logs, belong to the game's repo, so they stay private.
+# The steps are all here, in public.
+
+on:
+    workflow_call:
+        inputs:
+            id:
+                description: The game's id, which names its folder in packages/games/
+                type: string
+                required: true
+
+permissions:
+    contents: read
+
+jobs:
+    check:
+        name: Check the game
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            # For the run's identity token, which names the commit of this repo
+            id-token: write
+        env:
+            ID: ${{ inputs.id }}
+        steps:
+            - name: Check the game's id
+              run: |
+                  if [[ ! "$ID" =~ ^[a-z0-9][a-z0-9-]*$ ]] || [ "$ID" = game-kit ]; then
+                      echo "::error::$ID isn't a game's id: an id is lower-kebab-case, and names the game's folder in packages/games/"
+                      exit 1
+                  fi
+
+            # The commit this workflow was called at, in the uses: line. The run's
+            # identity token names it, in its job_workflow_sha claim, beside
+            # job_workflow_ref, which names this repo. The github context has no
+            # such value: github.workflow_sha is the caller's commit, in the game's
+            # repo. So this repo is checked out at the same commit as the workflow
+            # that checks it, and the two can't disagree.
+            - name: Find the commit of mvt-games to build against
+              id: pin
+              run: |
+                  token=$(curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=mvt-games" | jq -r .value)
+                  claims=$(python3 -c 'import sys, base64; p = sys.argv[1].split(".")[1]; p += "=" * (-len(p) % 4); print(base64.urlsafe_b64decode(p).decode())' "$token")
+                  ref=$(jq -r .job_workflow_ref <<< "$claims")
+                  commit=$(jq -r .job_workflow_sha <<< "$claims")
+                  echo "Called as $ref, at $commit"
+                  echo "repository=${ref%%/.github/*}" >> "$GITHUB_OUTPUT"
+                  echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+            - name: Check out mvt-games at that commit
+              uses: actions/checkout@v7
+              with:
+                  repository: ${{ steps.pin.outputs.repository }}
+                  ref: ${{ steps.pin.outputs.commit }}
+
+            - name: Check out the game inside it
+              uses: actions/checkout@v7
+              with:
+                  path: packages/games/${{ inputs.id }}
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .node-version
+                  cache: npm
+
+            # mvt-games' packages. The game isn't a workspace, and finds them here
+            - run: npm ci
+
+            - name: Lint
+              run: npx eslint "packages/games/$ID"
+
+            - name: Type-check
+              run: npx tsc -p "packages/games/$ID"
+
+            - name: Where Playwright keeps its browser
+              id: playwright
+              run: |
+                  echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
+                  echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
+              working-directory: packages/libraries/v-snap
+
+            - uses: actions/cache@v6
+              with:
+                  path: ${{ runner.temp }}/ms-playwright
+                  key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+
+            # As visual.yml installs it: no --with-deps, since the runner has the
+            # libraries the browser needs, and the harness draws or blanks all text
+            - name: Playwright's headless shell
+              run: npx playwright install chromium-headless-shell
+              working-directory: packages/libraries/v-snap
+
+            # Every project's tests, filtered to the game's folder: its unit and
+            # slow tests, and its visual tests, in its visual-<id>-* projects
+            - name: Tests
+              run: npx vitest run "packages/games/$ID/"
+
+            # A visual test whose actual image no longer matches its reference
+            # image fails, and its actual and diff images are kept for the reviewer
+            - uses: actions/upload-artifact@v7
+              if: failure()
+              with:
+                  name: visual-${{ inputs.id }}
+                  path: .vitest/vsnap/
+                  if-no-files-found: ignore
