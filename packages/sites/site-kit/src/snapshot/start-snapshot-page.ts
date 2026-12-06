@@ -1,4 +1,4 @@
-import { Application, TextureSource } from 'pixi.js';
+import { Application, TextureSource, TextureStyle } from 'pixi.js';
 import { startElementEntry } from '@mvtjs/game-kit/entry-types';
 import { type ArcadeEntry, thumbnailCropOf } from '../entry-types';
 import { advanceHeadless, createHeadlessControls, createHeadlessSound, findThumbnailAdvanceMs, startPixiHeadless, waitForLayout } from '@mvtjs/game-kit/runner';
@@ -76,6 +76,8 @@ async function start(entry: ArcadeEntry, root: HTMLElement): Promise<void> {
         starter.fitTo?.(entry.screenWidth, entry.screenHeight);
         const isPixelArt = starter.pixelArt ?? false;
         TextureSource.defaultOptions.scaleMode = isPixelArt ? 'nearest' : 'linear';
+        // Pixi's texture pool, which lends textures each frame, reads the style's default instead
+        TextureStyle.defaultOptions.scaleMode = isPixelArt ? 'nearest' : 'linear';
         const app = new Application();
         await app.init({
             width: starter.screenWidth,

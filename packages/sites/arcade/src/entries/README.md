@@ -83,17 +83,27 @@ packages/sites/arcade/src/entries/breakout/
 │   ├── ball-model.ts     Ball position, velocity, bouncing
 │   ├── paddle-model.ts   Paddle position, and the way it is steered
 │   └── game-model.ts     Root model - composes children
-└── views/
-    ├── index.ts           Barrel - re-exports GameView and view constants
-    ├── view-constants.ts  View-only constants (pixel sizes, HUD layout)
-    ├── game-view.ts       Top-level view - wires child views
-    ├── ball-view.ts       Ball renderer
-    ├── paddle-view.ts     Paddle renderer
-    └── brick-view.ts      Brick renderer
+├── views/
+│   ├── index.ts           Barrel - re-exports GameView and view constants
+│   ├── view-constants.ts  View-only constants (pixel sizes, HUD layout)
+│   ├── game-view.ts       Top-level view - wires child views
+│   ├── ball-view.ts       Ball renderer
+│   ├── paddle-view.ts     Paddle renderer
+│   └── brick-view.ts      Brick renderer
+└── tools/                 Optional: dev-only editor pages, one folder each
 ```
 
 `start/` is the same in every entry. Everything else is the entry's own: a
-small demo may have only `models/` and `views/`. A view whose body is
+small demo may have only `models/` and `views/`.
+
+A bigger game can keep editors for its own data in `tools/`, such as a
+level editor. Each is a page with its own `index.html`,
+which `npm run dev` serves and a build leaves out, since a build includes
+only the site's own page. A page saves its data file by posting the
+file's new text to `<base>__data/<name>`. The site lists each file that
+may be saved, by name, in `dataFiles` in its `vite.config.ts`, and only
+the dev server accepts the post. Keep the data in a format the game
+checks as it loads, such as JSON with a parser beside it. A view whose body is
 written in JSX is a `.tsx` file instead; see Step 3.
 
 Note: The `data/` directory is a practical organisational choice, not an MVT
@@ -750,6 +760,13 @@ export const CATALOGUE: readonly ArcadeEntry[] = [
     breakoutEntry,
 ];
 ```
+
+A game that will take a while to build can be listed in dev builds only.
+Add it to `IN_DEVELOPMENT` in the same file instead. Dev builds include
+`npm run dev`, the tests and the thumbnail script, so you can play it, test
+it and take its thumbnail as usual, but a production build leaves it out.
+It needs no cabinet in the showcase yet. When it's ready, move it into
+`CATALOGUE`'s own list, and give it a cabinet.
 
 A site's showcase holds its entries too, in an order chosen by hand. For a
 game, give it a cabinet in the Arcade Hall, in

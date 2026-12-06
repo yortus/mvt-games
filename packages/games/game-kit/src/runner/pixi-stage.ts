@@ -1,4 +1,4 @@
-import { Application, Container, Graphics, TextureSource } from 'pixi.js';
+import { Application, Container, Graphics, TextureSource, TextureStyle } from 'pixi.js';
 import { createGpuTimer, type GpuTimer, keepReleasedTextTextures, refreshView, setRefresh, setUpdate, SKIP_DESCENDANTS, updateView } from '@mvtjs/pixi';
 import { TouchInputView } from '#input/pixi';
 import type { ArcadeControls } from '../input';
@@ -226,8 +226,11 @@ export async function createPixiStage(options: PixiStageOptions): Promise<PixiSt
         start(next, startOptions, isClear) {
             starter = next;
             isClearSession = isClear;
-            // This applies to the textures the entry makes as it starts, such as text
+            // This applies to the textures the entry makes as it starts, such as text. Pixi's texture pool
+            // reads the style's default instead, as it lends textures each frame, so that's set too. A
+            // pixel-art entry's 3D scene, drawn at fewer texels, is stretched from one of those
             TextureSource.defaultOptions.scaleMode = isPixelArt ? 'nearest' : 'linear';
+            TextureStyle.defaultOptions.scaleMode = isPixelArt ? 'nearest' : 'linear';
             // The stage outlives each entry, so each entry's colour is set as it starts
             app.renderer.background.color = next.backgroundColor ?? DEFAULT_BACKGROUND_COLOR;
             app.renderer.background.alpha = isClear ? 0 : 1;

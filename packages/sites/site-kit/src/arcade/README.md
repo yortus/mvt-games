@@ -420,7 +420,10 @@ deliberate:
   R and X) are not events on any one element, and the JSX runtime has no
   attribute for `window`. The views that need them add a listener and remove
   it in `onDestroyed` (`arcade-view.tsx`, `about-view.tsx`,
-  `pause-menu-view.tsx`, and `card-wall-effect-view.ts` for `resize`).
+  `pause-menu-view.tsx`, and `card-wall-effect-view.ts` for `resize`). An
+  entry's keys (`listenToKeys`) are heard first, in the capture phase. So
+  an entry that takes Escape, as a game may in a menu of its own, keeps the
+  page from pausing, since `stepBack` leaves a key the entry has handled.
 - **The transition writes to the runner's stage.** The screen powering on
   squashes the entry's own picture, which is in the stage element the entry
   host owns. `drawStage` ([`entry-transition-view.tsx`](./views/entry-transition-view.tsx))

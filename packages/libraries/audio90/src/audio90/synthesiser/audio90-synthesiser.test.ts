@@ -203,6 +203,21 @@ describe('the Audio90 synthesiser', () => {
             expect(levels.map((level) => level > loud / 2)).toEqual([true, true, false, false, true, true, false, false, true, true, false, false, true, true, false, false]);
         });
 
+        it('opens and shuts a square LFO\'s gate without a click', () => {
+            const rig = createRig();
+            rig.tempo(120);
+            rig.noteOn(0, rig.instrument({ ...FM_SINE, lfoShape: LFO_SQUARE, lfoBeats: 0.5, lfoVolume: 1 }), 69);
+            const { left } = rig.render(1000);
+            // A 440 Hz sine moves at most 6% of its peak from one sample to the next. A gate that jumps would move far more
+            let peak = 0;
+            let biggestStep = 0;
+            for (let i = 1; i < left.length; i++) {
+                peak = Math.max(peak, Math.abs(left[i]));
+                biggestStep = Math.max(biggestStep, Math.abs(left[i] - left[i - 1]));
+            }
+            expect(biggestStep).toBeLessThan(peak * 0.08);
+        });
+
         it('holds an LFO timed in beats at a tempo of 0, as for a song held still', () => {
             const rig = createRig();
             rig.tempo(0);

@@ -43,7 +43,7 @@ describe('SwipeInputView', () => {
         const { view, onSwiped, onTapped } = makeView();
         view.emit('pointerdown', touch(1, 100, 100));
         view.emit('pointerup', touch(1, 103, 101));
-        expect(onTapped).toHaveBeenCalledTimes(1);
+        expect(onTapped).toHaveBeenCalledExactlyOnceWith(103, 101);
         expect(onSwiped).not.toHaveBeenCalled();
     });
 

@@ -66,7 +66,8 @@ packages/sites/<site>/              arcade, demos or puzzles
             ├── start/   entry.ts (what its card shows), details.ts (the long text, loaded after the first paint), load.ts (the code, imported on launch), thumbnail.webp (its card's picture), share.png (its link preview's picture)
             ├── data/    Static data and configuration constants
             ├── models/  State & domain logic + domain types
-            └── views/   Presentation (Pixi, PixiJS 3D, three.js or HTML)
+            ├── views/   Presentation (Pixi, PixiJS 3D, three.js or HTML)
+            └── tools/   Optional: dev-only editor pages for the entry's data, which `npm run dev` serves and a build leaves out. A page saves a data file through the site's `dataFiles` (`defineSiteConfig`)
 ```
 
 ```

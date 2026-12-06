@@ -38,6 +38,11 @@ export interface KeysOptions<H extends string> {
  *
  * A focused slider or button keeps the keys it uses itself, such as the
  * arrows and Space. So does an open dialog, such as the page's pause menu.
+ *
+ * It hears each key before the page does, and a key it takes is marked as
+ * handled (`preventDefault`). So an entry that takes Escape, such as to go
+ * back in a menu of its own, keeps the page from pausing on it, while
+ * `isActive` says it takes keys.
  */
 export function listenToKeys<H extends string>(options: KeysOptions<H>): () => void {
     const { pressed, repeating, held } = options;
@@ -47,11 +52,12 @@ export function listenToKeys<H extends string>(options: KeysOptions<H>): () => v
     const holdCounts = new Map<H, number>();
     const isHeld = (hold: H): boolean => (holdCounts.get(hold) ?? 0) > 0;
 
-    window.addEventListener('keydown', onKeyDown);
+    // In the capture phase, so it hears a key before the page's own listeners on the window
+    window.addEventListener('keydown', onKeyDown, { capture: true });
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', releaseAll);
     return () => {
-        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keydown', onKeyDown, { capture: true });
         window.removeEventListener('keyup', onKeyUp);
         window.removeEventListener('blur', releaseAll);
         // A view may stop listening as it is destroyed, during a frame, so

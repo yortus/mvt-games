@@ -34,7 +34,7 @@ exports[`the reference set > AUDIO90_FM_PIANO sounds as it did, audible and uncl
 
 exports[`the reference set > AUDIO90_FM_WAVES_AND_FEEDBACK sounds as it did, audible and unclipped 1`] = `"1a234cf5"`;
 
-exports[`the reference set > AUDIO90_GATED sounds as it did, audible and unclipped 1`] = `"c4b51149"`;
+exports[`the reference set > AUDIO90_GATED sounds as it did, audible and unclipped 1`] = `"6dc24455"`;
 
 exports[`the reference set > AUDIO90_KICK sounds as it did, audible and unclipped 1`] = `"1e3b1005"`;
 
@@ -48,11 +48,11 @@ exports[`the reference set > AUDIO90_REVERSED_STAB sounds as it did, audible and
 
 exports[`the reference set > AUDIO90_SAMPLED_STAB sounds as it did, audible and unclipped 1`] = `"25672ce1"`;
 
-exports[`the reference set > AUDIO90_SONG_CONSOLE sounds as it did, audible and unclipped 1`] = `"046e8191"`;
+exports[`the reference set > AUDIO90_SONG_CONSOLE sounds as it did, audible and unclipped 1`] = `"32e003ef"`;
 
-exports[`the reference set > AUDIO90_SONG_SAMPLER sounds as it did, audible and unclipped 1`] = `"1fee343f"`;
+exports[`the reference set > AUDIO90_SONG_SAMPLER sounds as it did, audible and unclipped 1`] = `"453c1b70"`;
 
-exports[`the reference set > AUDIO90_SONG_STUDIO sounds as it did, audible and unclipped 1`] = `"afbb2eb6"`;
+exports[`the reference set > AUDIO90_SONG_STUDIO sounds as it did, audible and unclipped 1`] = `"22645adc"`;
 
 exports[`the reference set > AUDIO90_SUPERSAW sounds as it did, audible and unclipped 1`] = `"bae6dbc8"`;
 

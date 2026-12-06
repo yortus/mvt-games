@@ -643,10 +643,11 @@ export function ArcadeView(bindings: ArcadeViewBindings): Element {
      * pause menu, pauses or resumes the entry playing (a game or a
      * demo, alike), or leaves one still on its way in. Not while a score
      * places, while an entry's notice shows, or while a saved game is
-     * offered: their views have the keys then.
+     * offered: their views have the keys then. Nor when the entry took the
+     * key itself, as one may to go back in a menu of its own.
      */
     function stepBack(e: KeyboardEvent): void {
-        if (highscores.placing !== 'none' || model.isNoticeShown || model.isResumeOffered) return;
+        if (e.defaultPrevented || highscores.placing !== 'none' || model.isNoticeShown || model.isResumeOffered) return;
         if (model.infoEntry !== undefined) closeInfo();
         else if (model.isRestartRequested) model.cancelRestart();
         else if (model.phase === 'playing') model.isPaused = !model.isPaused;

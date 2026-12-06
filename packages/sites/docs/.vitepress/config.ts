@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 import { createSidebar, fillSectionReferences, numberExperiments, numberHeadings, PRINTED_BOOK_FILE, toBookTitle, writeRedirects } from './book';
+import { deferSearchIndexPlugin } from './defer-search-index-plugin';
 import { createSearchRender } from './search-render';
 
 // BASE_URL from CI is the repo root (e.g. /mvt-games/).
@@ -92,6 +93,9 @@ export default withMermaid(defineConfig({
     // (Arcade, Playground) that bypass VitePress's SPA router, and
     // __SITE_ORIGIN__ so a printed page can say where it is online.
     vite: {
+        // The dev server builds the search index when the search box first
+        // opens, so it starts seconds sooner
+        plugins: [deferSearchIndexPlugin()],
         define: {
             __SITE_ROOT__: JSON.stringify(repoBase),
             __SITE_ORIGIN__: JSON.stringify(siteOrigin),

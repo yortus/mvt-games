@@ -46,6 +46,22 @@ describe('listenToKeys', () => {
         expect(event.defaultPrevented).toBe(true);
     });
 
+    it("hears a key before the page's own listener on the window, which sees it taken, though the page listened first", () => {
+        let isTakenFirst = false;
+        const listenAsThePage = (event: KeyboardEvent): void => {
+            isTakenFirst = event.defaultPrevented;
+        };
+        window.addEventListener('keydown', listenAsThePage);
+        try {
+            setup();
+            send('keydown', 'c', document.body);
+        }
+        finally {
+            window.removeEventListener('keydown', listenAsThePage);
+        }
+        expect(isTakenFirst).toBe(true);
+    });
+
     it('reports a repeating key each time it repeats', () => {
         const { calls } = setup();
         send('keydown', ',');

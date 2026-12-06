@@ -215,8 +215,11 @@ export function createAudio90Synthesiser(options: Audio90SynthesiserOptions): Au
     // The sound's pan for this note, which a step row can change, and the channel's, which lasts across notes
     const notePan = new Float64Array(V);
     const channelPan = new Float64Array(V);
+    // The gains the pan gives each side, as the controls last set them, and the gains heard, which move to them sample by sample
     const panL = new Float64Array(V);
     const panR = new Float64Array(V);
+    const heardPanL = new Float64Array(V);
+    const heardPanR = new Float64Array(V);
     // Each voice's pan as its controls last set it, for a scope
     const voicePan = new Float64Array(V);
     // The sound's sends, the channel's, and their sum, which the samples read
@@ -238,7 +241,9 @@ export function createAudio90Synthesiser(options: Audio90SynthesiserOptions): Au
     const lfoRandom = new Float64Array(V);
     const lfoSeed = new Int32Array(V);
     const lfoAmounts = new Float64Array(V * LFO_TARGETS);
+    // The gain the LFO sets, and the gain heard, which moves to it sample by sample, so a square LFO doesn't click
     const lfoGain = new Float64Array(V);
+    const heardLfoGain = new Float64Array(V);
     const voiceL = new Float64Array(V);
     const voiceR = new Float64Array(V);
 
@@ -350,6 +355,7 @@ export function createAudio90Synthesiser(options: Audio90SynthesiserOptions): Au
     // The stereo width heard, and the width it moves to, which `reset` leaves alone
     const width = Float64Array.of(1, 1);
     const widthCoef = 1 - Math.exp(-1 / (WIDTH_SMOOTHING_S * sampleRate));
+    const gainCoef = 1 - Math.exp(-1 / (GAIN_SMOOTHING_S * sampleRate));
     // The fade on the whole output, and its gain now
     const fade = createFade({ sampleRate });
     const fadeGain = fade.gain;
@@ -964,6 +970,12 @@ export function createAudio90Synthesiser(options: Audio90SynthesiserOptions): Au
             const at = v * SEND_COUNT + i;
             sends[at] = Math.min(1, soundSends[at] + channelSends[at]);
         }
+        // A voice that is silent, such as one starting a note, can't click, so its gains go straight to their targets
+        if (envLevel[v * ENVS_PER_VOICE] === 0) {
+            heardLfoGain[v] = lfoGain[v];
+            heardPanL[v] = panL[v];
+            heardPanR[v] = panR[v];
+        }
     }
 
     // ---- Samples ---------------------------------------------------------------------
@@ -1009,19 +1021,24 @@ export function createAudio90Synthesiser(options: Audio90SynthesiserOptions): Au
                 envelopes.step(amp + ENV_MOD);
                 const isEffect = soundId[v] >= 0;
                 const accent = isAccented[v] === 1 ? 1 + ACCENT_GAIN * accentAmount[v] : 1;
-                let g = envLevel[amp] * noteVolume[v] * soundVolume[v] * stepVolume[v] * accent * lfoGain[v] * VOICE_GAIN;
+                // The LFO's gain and the pan's change only every `CONTROL_SAMPLES` samples, and a square or random LFO
+                // jumps. A jump in gain is a click, so the gains heard move to them over a couple of milliseconds
+                if (heardLfoGain[v] !== lfoGain[v]) heardLfoGain[v] = moveGain(heardLfoGain[v], lfoGain[v]);
+                if (heardPanL[v] !== panL[v]) heardPanL[v] = moveGain(heardPanL[v], panL[v]);
+                if (heardPanR[v] !== panR[v]) heardPanR[v] = moveGain(heardPanR[v], panR[v]);
+                let g = envLevel[amp] * noteVolume[v] * soundVolume[v] * stepVolume[v] * accent * heardLfoGain[v] * VOICE_GAIN;
                 if (!isEffect && v !== pumpVoice) g *= fx[FX_PUMP];
                 let l: number;
                 let r: number;
                 if (isStereo[v] === 1) {
                     // A stereo voice's copies are spread already. Its pan leans the whole of it, and leaves it as it is at the centre
-                    l = voiceL[v] * g * panL[v] * Math.SQRT2;
-                    r = voiceR[v] * g * panR[v] * Math.SQRT2;
+                    l = voiceL[v] * g * heardPanL[v] * Math.SQRT2;
+                    r = voiceR[v] * g * heardPanR[v] * Math.SQRT2;
                 }
                 else {
                     const x = voiceL[v] * g;
-                    l = x * panL[v];
-                    r = x * panR[v];
+                    l = x * heardPanL[v];
+                    r = x * heardPanR[v];
                 }
                 if (scopeAt >= 0) scope![v * SCOPE_POINTS + scopeAt] = (l + r) * SCOPE_GAIN;
                 if (scopeAt === 0) scope![SCOPE_PANS + v] = voicePan[v];
@@ -1073,6 +1090,12 @@ export function createAudio90Synthesiser(options: Audio90SynthesiserOptions): Au
             right[s] = r * fadeGain[0];
         }
         counters[COUNTER_SAMPLES] += count;
+    }
+
+    /** A gain heard, moved one sample on towards its target, landing on it once it's close. */
+    function moveGain(heard: number, target: number): number {
+        const next = heard + (target - heard) * gainCoef;
+        return Math.abs(target - next) < GAIN_SNAP ? target : next;
     }
 
     /** Writes one sample of FM voice `v` into `voiceL`. Operators only modulate lower-numbered ones, so the highest goes first. */
@@ -1427,10 +1450,13 @@ export function createAudio90Synthesiser(options: Audio90SynthesiserOptions): Au
             isAccented[v] = 0;
             unison[v] = 0;
             lfoGain[v] = 1;
+            heardLfoGain[v] = 1;
             lfoSeed[v] = LFO_SEED + v * 104729;
             noiseState[v] = NOISE_SEED + v * 7919;
             panL[v] = Math.SQRT1_2;
             panR[v] = Math.SQRT1_2;
+            heardPanL[v] = Math.SQRT1_2;
+            heardPanR[v] = Math.SQRT1_2;
         }
         channelSends.fill(0);
         soundSends.fill(0);
@@ -1533,6 +1559,13 @@ const LADDER_MAX_FEEDBACK = 4;
 const WIDTH_SMOOTHING_S = 0.01;
 /** How close the width heard must come to its target before it lands on it. */
 const WIDTH_SNAP = 1e-6;
+/**
+ * The time constant of a voice's LFO gain and pan gains as they change, in seconds. Short enough that a square LFO
+ * still gates sharply, settling in about 10 ms, but long enough that no edge clicks.
+ */
+const GAIN_SMOOTHING_S = 0.002;
+/** How close a gain heard must come to its target before it lands on it. */
+const GAIN_SNAP = 1e-6;
 // Each width's place in `width`
 const WIDTH_NOW = 0;
 const WIDTH_TARGET = 1;

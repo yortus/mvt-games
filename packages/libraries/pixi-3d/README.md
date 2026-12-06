@@ -73,8 +73,9 @@ renders.
   buttons drawn on it.
 - **`ScreenAnchorView`** places a 2D view over a point in the scene, such
   as a name tag over a car. The 2D view stays crisp, and draws over the
-  scene. Its `Scene3DView` places it after refreshing the scene, so it
-  follows the camera's position in the current frame.
+  scene. It reads its point in its own refresh, after any list it's in has
+  refreshed, and its `Scene3DView` places it again after refreshing the
+  scene, so it follows the camera's position in the current frame.
 
 ## Elements
 

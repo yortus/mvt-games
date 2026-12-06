@@ -31,6 +31,74 @@ describe('ScreenAnchorView', () => {
         refreshView(stage);
         expect(anchor.visible).toBe(false);
     });
+
+    it('leaves its point unread while it is out of the scene\'s tree, as in a list\'s slot past the list\'s end', () => {
+        let reads = 0;
+        const { stage, anchor } = createScene(() => {
+            reads++;
+            return { x: 0, y: 0, z: 0 };
+        });
+        // A slot holding the anchor, as a list builds it, detached from the stage with the anchor still inside
+        const slot = new Container();
+        slot.addChild(anchor);
+        stage.addChild(slot);
+        refreshView(stage);
+        expect(reads).toBe(1);
+
+        stage.removeChild(slot);
+        refreshView(stage);
+        expect(reads).toBe(1);
+    });
+
+    it('leaves its point unread in the frame a list drops its slot, though the scene refreshes before the list', () => {
+        // A list of one robot, after the scene in the tree, whose slot holds an anchor following the robot
+        const robots: { x: number; y: number; z: number }[] = [{ x: 0, y: 0, z: 0 }];
+        const { stage, anchor } = createScene(() => {
+            if (robots.length === 0) throw new Error('read a point the list has dropped');
+            return robots[0];
+        });
+        const list = new Container();
+        const slot = new Container();
+        stage.removeChild(anchor);
+        slot.addChild(anchor);
+        list.addChild(slot);
+        stage.addChild(list);
+        // As a list does, it drops the slot past its end in its own refresh
+        setRefresh(list, () => {
+            if (robots.length === 0 && slot.parent !== null) list.removeChild(slot);
+        });
+        refreshView(stage);
+        expect(anchor.x).toBeCloseTo(150);
+
+        robots.length = 0;
+        expect(() => refreshView(stage)).not.toThrow();
+    });
+
+    it('follows this frame\'s camera when it comes before the scene in the tree, as well as after it', () => {
+        const point = { x: 0, y: 0, z: 0 };
+        const { stage, camera, anchor } = createScene(() => point);
+        stage.removeChild(anchor);
+        stage.addChildAt(anchor, 0);
+        let cameraX = 0;
+        moveCameraInRefresh(camera, () => cameraX);
+        refreshView(stage);
+        expect(anchor.x).toBeCloseTo(150);
+        cameraX = 4;
+        refreshView(stage);
+        expect(anchor.x).toBeLessThan(150);
+    });
+
+    it('leaves its own refresh step free for the caller', () => {
+        const point = { x: 0, y: 0, z: 0 };
+        const { stage, anchor } = createScene(() => point);
+        let refreshes = 0;
+        setRefresh(anchor, () => {
+            refreshes++;
+        });
+        refreshView(stage);
+        expect(refreshes).toBe(1);
+        expect(anchor.x).toBeCloseTo(150);
+    });
 });
 
 // ---------------------------------------------------------------------------

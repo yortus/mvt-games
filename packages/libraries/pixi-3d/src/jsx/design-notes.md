@@ -138,8 +138,18 @@ updates and refreshes it in its own steps.
 ## Anchors
 
 A `ScreenAnchorView` sits beside the `View3D` in the 2D tree, and the walk
-refreshes siblings in no fixed order. So the anchor can't place itself,
-because it might read the camera before the scene's camera view has moved
-it. Instead, it registers with its scene, and `Scene3DView` places it right
-after refreshing the scene. It uses `View3D.worldToScreen`, which returns
-Pixi's global coordinates.
+refreshes siblings in no fixed order. So the anchor may refresh before the
+scene's camera view has moved the camera, or after it. It's placed twice.
+A node inside the anchor reads its point in its own refresh step, and
+places the anchor with the camera as it is then. The anchor also registers
+with its scene, and `Scene3DView` places it again right after refreshing
+the scene, with the point the anchor read. Whichever comes last uses this
+frame's camera.
+
+The scene never reads an anchor's point. An anchor's own refresh runs only
+after every view above it, so a list has dropped a slot past its end
+before the anchor in it could read what the slot followed. The scene's
+refresh has no such order: it once read the point of an anchor whose list
+had shrunk but not yet refreshed, and so read a robot that was gone.
+Placing uses `View3D.worldToScreen`, which returns Pixi's global
+coordinates.

@@ -20,8 +20,8 @@ export interface SwipeInputViewBindings {
     swipeDistance: number;
     /** The player swiped `direction`, the direction the slide mostly went. */
     onSwiped?: (direction: SwipeDirection) => void;
-    /** The player tapped, touching and letting go without sliding. */
-    onTapped?: () => void;
+    /** The player tapped, touching and letting go without sliding, at `x` and `y` in the view's own pixels, where they let go. */
+    onTapped?: (x: number, y: number) => void;
     /** The player let go, after a swipe or a tap, for a game that steers only while a finger stays down. */
     onLifted?: () => void;
 }
@@ -76,7 +76,7 @@ export function SwipeInputView(bindings: SwipeInputViewBindings): Container {
                 // A quick flick may slide its whole way between two moves
                 const direction = findDirection(x - startX, y - startY);
                 if (direction !== undefined) onSwiped?.(direction);
-                else onTapped?.();
+                else onTapped?.(x, y);
             }
             onLifted?.();
         },

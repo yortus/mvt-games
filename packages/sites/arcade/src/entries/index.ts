@@ -1,1 +1,1 @@
-export { CATALOGUE, findEntry } from './catalogue';
+export { CATALOGUE, findEntry, IN_DEVELOPMENT } from './catalogue';

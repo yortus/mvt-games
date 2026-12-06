@@ -46,6 +46,13 @@ const SITES_DIR = resolve(import.meta.dirname, '..', '..');
 const PORT = Number(process.argv[process.argv.indexOf('--port') + 1]) || 5173;
 const isHttps = process.argv.includes('--https');
 
+// Vite warns, as it loads a config, about each import that its future
+// `configLoader: 'native'` couldn't load, such as one without a file
+// extension. This repo leaves extensions off its imports on purpose, so the
+// warning only hides the output that matters. Turning it off also skips the
+// check itself, which reads every file the configs import.
+process.env.VITE_CONFIG_NATIVE_IGNORE_WARNING ??= 'true';
+
 interface Site {
     /** Its name, for the output. */
     readonly name: string;
@@ -101,11 +108,12 @@ if (await isPortInUse(PORT)) {
 const server = isHttps
     ? createHttpsServer(await httpsOptions(), handle)
     : createHttpServer(handle);
-for (const site of SITES) await mount(site);
+// The sites start side by side, because each site's server stands alone
+await Promise.all(SITES.map(mount));
 server.listen(PORT, () => {
     const scheme = isHttps ? 'https' : 'http';
     console.log(`\nEvery site on one server, at ${scheme}://localhost:${PORT}${HOME_PATH}`);
-    for (const [name, { base }] of mounted) console.log(`  ${name.padEnd(10)} ${scheme}://localhost:${PORT}${base}`);
+    for (const { name } of SITES) console.log(`  ${name.padEnd(10)} ${scheme}://localhost:${PORT}${mounted.get(name)?.base}`);
     for (const address of networkAddresses()) console.log(`  on the network: ${scheme}://${address}:${PORT}${HOME_PATH}`);
     console.log('Ctrl+C stops it.\n');
 });

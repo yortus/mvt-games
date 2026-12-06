@@ -17,8 +17,18 @@ import { entry as neonMonsoonEntry } from './neon-monsoon';
 // ---------------------------------------------------------------------------
 
 /**
+ * Games still being built. They're listed in dev builds only, which include
+ * `npm run dev`, the tests and the thumbnail script, so you can play and test
+ * them there. A production build leaves them out. They have no cabinet in
+ * the showcase yet. When one is ready, move it into `CATALOGUE`'s own list,
+ * and give it a cabinet.
+ */
+export const IN_DEVELOPMENT: readonly ArcadeEntry[] = [];
+
+/**
  * Every game the arcade site lists, in no particular order: its page shows them
- * by name. Only metadata: each entry's code loads when it starts.
+ * by name. Only metadata: each entry's code loads when it starts. A dev build
+ * lists the games still being built too, after the rest.
  */
 export const CATALOGUE: readonly ArcadeEntry[] = [
     neonMonsoonEntry,
@@ -33,6 +43,7 @@ export const CATALOGUE: readonly ArcadeEntry[] = [
     deepDiveEntry,
     gardenSnakeEntry,
     chicaneEntry,
+    ...(import.meta.env.DEV ? IN_DEVELOPMENT : []),
 ];
 
 /** The entry with `id`, if there is one. */
