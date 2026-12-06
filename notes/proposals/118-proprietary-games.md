@@ -1016,8 +1016,8 @@ until stage 5 replaces the one and stage 6 the other. The
    `git filter-repo` came from pip.
 5. ~~Make it standalone in its repo (section 12.2, step 3), and check that
    lint, the type-check, the unit tests and `test:visual` pass in mvt-games.~~
-   Made 2026-12-06, in a clone at `packages/games/<id>/`, for the user to
-   commit. Beyond section 12.2's list:
+   Done 2026-12-06, in a clone at `packages/games/<id>/`, and committed by
+   the user. Beyond section 12.2's list:
    - Its imports of `site-kit` became `game-kit`'s, since everything it
      used had moved there.
    - The long text in `details.ts`, its description and how to play,
@@ -1027,7 +1027,10 @@ until stage 5 replaces the one and stage 6 the other. The
      (section 4.2). It loads the save as it starts, which takes the place
      of the arcade's offer to resume.
    - The editor pages' addresses in the notes became the game's own.
-   - Its workflows pin the stage 4 commit, until the public half is pushed.
+   - Its workflows pin the public half's commit, once `vnext` had it.
+   - Six of its notes linked to 117 by climbing out of the game's folder.
+     In an mvt-games checkout, the climb could land on an old copy of 117,
+     so the links looked fine. They point at the game's own copy now.
 
    Checked: `tsc -p`, lint, and all 54 test files, whose 13 reference
    images were identical under the game kit's preset. The build has one
@@ -1035,8 +1038,14 @@ until stage 5 replaces the one and stage 6 the other. The
    on Escape, and its notes board loaded, with no errors. An editor page's
    save went through the dev server. With the game cloned in, mvt-games'
    type-check, lint and unit tests pass, and cover it.
-6. Give it its real name, in a commit of its own (section 12.3), and
-   check the title card and any reference image that changes.
+6. ~~Give it its real name, in a commit of its own (section 12.3), and
+   check the title card and any reference image that changes.~~ Done
+   2026-12-06, by the game's notes card 156. The short form names the
+   browser storage keys and the editor pages' bar, and the full name the
+   titles, the title card and the prose. The data files lost their prefix.
+   The notes kept the working title only in dated entries. No reference
+   image changed, since none shows the title card. In a browser, the longer
+   title fits the card. The game's lint, type-check and tests pass.
 7. ~~Remove Robofleet from the arcade on `vnext`, and delete proposal 117
    there in a new commit.~~ Made 2026-12-06, with step 1's changes, for
    the user to commit on its own. Robofleet was never in `vnext`'s arcade,
