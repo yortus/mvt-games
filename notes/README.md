@@ -62,7 +62,14 @@ share moved to `packages/sites/site-kit/`: the Arcade's `src/arcade/`,
 entries, most of `scripts/` (its `main.ts` became `start-site-page.ts`, and
 `run-dev-servers.ts` became `run-dev-server.ts`), and `highscores-worker/`.
 `#shared` and the other aliases became `@mvtjs/site-kit/shared` and so on,
-and `#sudoku-digger` became `@mvtjs/puzzles/sudoku-generator`.
+and `#sudoku-digger` became `@mvtjs/puzzles/sudoku-generator`. On
+2026-12-06 (118), what any game needs moved out of the site kit into
+`packages/sites/game-kit/`: `src/device/`, `src/input/`, `src/pixel-glyphs/`,
+`src/random/`, `src/runner/`, `src/shared/`, `src/sound/`, `src/storage/`,
+`src/entry-types/entry-starter.ts`, and the spritesheet plugin, pixel art
+and texture scripts from `scripts/`. Their imports became
+`@mvtjs/game-kit/<folder>`, and `@mvtjs/site-kit/pixel-art` became
+`@mvtjs/game-kit/pixel-art`.
 
 A document is a single file (`NNN-short-name.md`), or a folder
 (`NNN-short-name/`) when it needs more than one file; a task folder's main file

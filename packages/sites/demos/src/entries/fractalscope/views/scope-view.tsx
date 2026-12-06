@@ -1,5 +1,5 @@
 /** @jsxImportSource @mvtjs/html */
-import { listenToKeys } from '@mvtjs/site-kit/input';
+import { listenToKeys } from '@mvtjs/game-kit/input';
 import { FRACTAL_KINDS } from '../data';
 import type { ScopeModel } from '../models';
 import { FractalCanvasView } from './fractal-canvas-view';

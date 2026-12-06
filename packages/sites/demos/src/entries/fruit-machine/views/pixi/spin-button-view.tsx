@@ -1,6 +1,6 @@
 /** @jsxImportSource @mvtjs/pixi */
 import type { Container, Graphics } from 'pixi.js';
-import { listenToPress } from '@mvtjs/site-kit/input/pixi';
+import { listenToPress } from '@mvtjs/game-kit/input/pixi';
 import { FONT_FAMILY, WHITE } from './pixi-layout';
 
 // ---------------------------------------------------------------------------

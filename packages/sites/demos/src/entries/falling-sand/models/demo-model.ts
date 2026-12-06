@@ -4,7 +4,7 @@ import {
 import {
     BRUSH_RADIUS, FLIP_DURATION_MS, MAX_STEPS_PER_UPDATE, POUR_FALL_SPEED, SPRAY_GRAINS_PER_STEP, STEP_MS,
 } from './model-constants';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { addStartingScene } from './starting-scene';
 
 // ---------------------------------------------------------------------------

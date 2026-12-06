@@ -1,5 +1,5 @@
 import { CanvasSource, Texture } from 'pixi.js';
-import { createRandom, type Random } from '@mvtjs/site-kit/random';
+import { createRandom, type Random } from '@mvtjs/game-kit/random';
 import { writeDate } from '../../shared';
 import { DATELINE_HEIGHT, GUTTER, MASTHEAD_HEIGHT, PAPER_NAME, PUZZLE_TITLE_HEIGHT, TOP_MARGIN } from '../data';
 import type { PageBlock, PageLayout, PaperLayout } from '../models';

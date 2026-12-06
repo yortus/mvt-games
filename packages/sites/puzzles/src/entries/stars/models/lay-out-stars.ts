@@ -1,4 +1,4 @@
-import type { Random } from '@mvtjs/site-kit/random';
+import type { Random } from '@mvtjs/game-kit/random';
 import { EMPTY, STAR } from './cell-states';
 import { type StarGrid, STARS_PER_LINE } from './star-grid';
 

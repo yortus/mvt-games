@@ -2,7 +2,7 @@
 
 import type { Container } from 'pixi.js';
 import { setUpdate } from '@mvtjs/pixi';
-import { createPressGesturesViewModel } from '@mvtjs/site-kit/input';
+import { createPressGesturesViewModel } from '@mvtjs/game-kit/input';
 import { ACCENT_COLOR, ButtonView, HOLD_RING_RADIUS, HoldRingView } from '../../../shared';
 import { hasDigit } from '../generator';
 import { findKeyLeft } from './puzzle-layout';

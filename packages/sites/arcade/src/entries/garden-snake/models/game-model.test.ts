@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRandom, type Random } from '@mvtjs/site-kit/random';
+import { createRandom, type Random } from '@mvtjs/game-kit/random';
 import { COLS, ROWS } from '../data';
 import { createGameModel, type GameModel } from './game-model';
 

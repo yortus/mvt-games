@@ -1,6 +1,6 @@
 import { Container, Rectangle } from 'pixi.js';
 import { setRefresh } from '@mvtjs/pixi';
-import { listenToPointer } from '@mvtjs/site-kit/input/pixi';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 
 // ---------------------------------------------------------------------------
 // Bindings

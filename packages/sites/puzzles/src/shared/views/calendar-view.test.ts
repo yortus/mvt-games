@@ -3,7 +3,7 @@ import { Container, EventBoundary, FederatedPointerEvent, Text, updateRenderGrou
 // Pixi's hit testing, which the event boundary does, needs its events added to every container
 import 'pixi.js/events';
 import { refreshView } from '@mvtjs/pixi';
-import { createMemoryStore } from '@mvtjs/site-kit/storage';
+import { createMemoryStore } from '@mvtjs/game-kit/storage';
 import { createDailyCalendar, createDailyRecords, toDayNumber } from '../models';
 import { CalendarView } from './calendar-view';
 import { DAY_PITCH, DAY_SIZE, DAYS_Y, MARGIN } from './view-constants';

@@ -1,7 +1,7 @@
 import { Container, Graphics, Rectangle, Text } from 'pixi.js';
 import { setRefresh, setUpdate } from '@mvtjs/pixi';
-import type { GridGesturesViewModel } from '@mvtjs/site-kit/input';
-import { listenToPointer } from '@mvtjs/site-kit/input/pixi';
+import type { GridGesturesViewModel } from '@mvtjs/game-kit/input';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { watch } from '@mvtjs/utils';
 import { CLASH_CELL_COLOR, CLASH_COLOR, DIM_TEXT_COLOR, FONT_FAMILY, INK_COLOR, NUMBER_TEXTS } from '../../../shared';
 import { type ClueState, findEndSide, GIVEN_DRY, isGivenRiver, RIVER, type RiverPuzzle, traceRiver } from '../models';

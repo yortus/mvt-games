@@ -1,4 +1,4 @@
-import type { Random } from '@mvtjs/site-kit/random';
+import type { Random } from '@mvtjs/game-kit/random';
 import type { DrawnRiver } from './draw-river';
 import { findEndSide, findGivenPiece, NO_GIVEN } from './given-pieces';
 import type { RiverSolver, RiverTechnique } from './river-solver';

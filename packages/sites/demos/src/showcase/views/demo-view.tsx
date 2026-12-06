@@ -2,10 +2,11 @@
 
 import type { Container, Texture } from 'pixi.js';
 import { Scene3DView } from '@mvtjs/pixi-3d';
-import { isTouchDevice } from '@mvtjs/site-kit/device';
-import type { ArcadeEntry, PlayRect } from '@mvtjs/site-kit/entry-types';
-import { type ArcadeControls, describeControl } from '@mvtjs/site-kit/input';
-import { ArcadeControlsInputView } from '@mvtjs/site-kit/input/pixi';
+import { isTouchDevice } from '@mvtjs/game-kit/device';
+import type { PlayRect } from '@mvtjs/game-kit/entry-types';
+import type { ArcadeEntry } from '@mvtjs/site-kit/entry-types';
+import { type ArcadeControls, describeControl } from '@mvtjs/game-kit/input';
+import { ArcadeControlsInputView } from '@mvtjs/game-kit/input/pixi';
 import { type LiveEntry, LookDragView, placeScreen, type ScreenPlacement, ShowcaseHudView } from '@mvtjs/site-kit/showcase';
 import { FIELD_OF_VIEW, PAINTING_HEIGHT_ABOVE_FLOOR, PAINTING_MAX_HEIGHT, PAINTING_MAX_WIDTH } from '../data';
 import type { DemoModel } from '../models';

@@ -1,6 +1,6 @@
 import { Assets, type Container, type Texture } from 'pixi.js';
-import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
-import { createArcadeControls } from '@mvtjs/site-kit/input';
+import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
+import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { createLiveEntriesHost, fitShowcaseWidth } from '@mvtjs/site-kit/showcase';
 import { ATTRACT_GAME_OVER_MS, ATTRACT_START_DISTANCE, ATTRACT_STOP_DISTANCE, CABINET_ENTRIES, MAX_ATTRACT_GAMES } from '../data';
 import { createGameModel } from '../models';

@@ -1,6 +1,7 @@
 import { Application, TextureSource } from 'pixi.js';
-import { type ArcadeEntry, startElementEntry, thumbnailCropOf } from '../entry-types';
-import { advanceHeadless, createHeadlessControls, createHeadlessSound, findThumbnailAdvanceMs, startPixiHeadless, waitForLayout } from '../runner';
+import { startElementEntry } from '@mvtjs/game-kit/entry-types';
+import { type ArcadeEntry, thumbnailCropOf } from '../entry-types';
+import { advanceHeadless, createHeadlessControls, createHeadlessSound, findThumbnailAdvanceMs, startPixiHeadless, waitForLayout } from '@mvtjs/game-kit/runner';
 
 // This is the snapshot page (`snapshot.html`), which each site has, with
 // its own entries. Only `scripts/generate-thumbnails.ts` uses it. The dev server serves it, and the

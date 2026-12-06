@@ -33,6 +33,7 @@ packages/
 │   ├── arcade/          @mvtjs/arcade (private): the Arcade, the arcade games' site (Vite)
 │   ├── demos/           @mvtjs/demos (private): the Demos' site (Vite)
 │   ├── puzzles/         @mvtjs/puzzles (private): the Puzzles' site (Vite)
+│   ├── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not
 │   ├── site-kit/        @mvtjs/site-kit (private): what the three sites share, and the Cloudflare Worker that keeps the highscore tables
 │   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the book's pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
 │   └── docs/            @mvtjs/docs (private): the book, and the pages for working in this repo (VitePress)
@@ -70,27 +71,39 @@ packages/sites/<site>/
             └── views/   Presentation and user-input handling
 ```
 
-Everything the sites share is in the site kit, `packages/sites/site-kit/`,
-laid out by area. A site imports each folder by its package name, as
-`@mvtjs/site-kit/shared`:
+The code that entries share is in two kits, each laid out by area. The game
+kit, `packages/sites/game-kit/`, holds what any game needs, whether a site
+lists it or not: its input, the host that runs it, and the views that games
+share. An entry imports each folder by the package's name, as
+`@mvtjs/game-kit/shared`:
 
 ```
-packages/sites/site-kit/src/
-├── arcade/              The page each site runs, in HTML JSX: model, views, its own sounds, its styles, and the page's loop (start-site-page.ts)
+packages/sites/game-kit/src/
 ├── device/              What the visitor's device supports, such as touch
 ├── input/               Input that doesn't need a renderer: the arcade controls the entry host creates for a game, the keyboard, taps and drags over a grid, taps and holds on keys, pans and zooms, and a pointer followed over a DOM element
 │   └── pixi/            Input on a Pixi stage: a pointer followed over a container, a button that shows its hold, and the touch, swipe and drag views
-├── entry-types/         What an entry is: ArcadeEntry, its tags, the starters and sessions
-├── highscores/          The highscore tables' rules, and the page's stores. The Worker that keeps the tables is in ../highscores-worker/
+├── entry-types/         How an entry starts: the starters, the sessions and their loaders
 ├── runner/              The entry host, which runs one entry of any renderer in the MVT order, and the page's sound
 ├── pixel-glyphs/        The pixel glyphs: every printable ASCII character as rows of cells, which entries draw their own way
 ├── random/              The seeded random source models take: the same seed always gives the same sequence
 ├── shared/              The Pixi views entries share: the overlay and pixel text
-├── showcase/            What a site's showcase is built from: the walker, the host that runs entries on screens, the screen framing, and the 3D views. Its README is the guide to building one
 ├── sound/               The chip types views play on
+└── storage/             What the page keeps in the visitor's browser between visits: settings, favourites, saved games
+```
+
+The site kit, `packages/sites/site-kit/`, holds what the three sites share,
+built on the game kit: the page they all run, their card wall and showcase,
+and the highscore tables. A site imports it the same way, as
+`@mvtjs/site-kit/arcade`:
+
+```
+packages/sites/site-kit/src/
+├── arcade/              The page each site runs, in HTML JSX: model, views, its own sounds, its styles, and the page's loop (start-site-page.ts)
+├── entry-types/         What a site lists about an entry: ArcadeEntry, its tags and its long text
+├── highscores/          The highscore tables' rules, and the page's stores. The Worker that keeps the tables is in ../highscores-worker/
+├── showcase/            What a site's showcase is built from: the walker, the host that runs entries on screens, the screen framing, and the 3D views. Its README is the guide to building one
 ├── snapshot/            The page `generate-thumbnails` photographs each entry on
-├── testing/             The checks every site's catalogue passes
-└── storage/             What the site keeps in the visitor's browser between visits: settings, favourites, saved games
+└── testing/             The checks every site's catalogue passes
 ```
 
 The playground is laid out by what each part does. Its examples and
@@ -172,10 +185,10 @@ public API.
 | `models/` | Model interfaces, options types, factory functions, domain types | `ScoreModel`, `createScoreModel`, `Direction`, `TileKind` |
 | `views/`  | View functions, bindings interfaces                       | `HudView`, `HudViewBindings`                              |
 | `packages/libraries/utils/src/` | Renderer-agnostic helpers and models          | `watch`, `createReaction`, `createComputed`, `createSlotList`, `createSequence`, `createMetronome`, `assert` |
-| `packages/sites/site-kit/src/shared/` | The site's shared views                          | `OverlayView`, `PixelTextView` |
+| `packages/sites/game-kit/src/shared/` | The views games share                            | `OverlayView`, `PixelTextView` |
 | `packages/sites/site-kit/src/showcase/` | What a site's showcase is built from        | `createWalkerModel`, `createLiveEntriesHost`, `frameScreen`, `placeScreen`, `WalkerCameraView`, `LiveScreenView`, `LiveElementView`, `fitShowcaseWidth` |
-| `packages/sites/site-kit/src/input/pixi/` | Input on a Pixi stage                  | `listenToPointer`, `listenToDragZoom`, `listenToPress`, `SwipeInputView`, `DragInputView`, `TouchInputView` |
-| `packages/sites/site-kit/src/storage/` | What the site keeps in the browser between visits | `LocalStore`, `createLocalStore`, `createMemoryStore` |
+| `packages/sites/game-kit/src/input/pixi/` | Input on a Pixi stage                  | `listenToPointer`, `listenToDragZoom`, `listenToPress`, `SwipeInputView`, `DragInputView`, `TouchInputView` |
+| `packages/sites/game-kit/src/storage/` | What the page keeps in the browser between visits | `LocalStore`, `createLocalStore`, `createMemoryStore` |
 
 ::: info Data directories are not MVT layers
 Game modules typically include a `data/` directory for static constants (arena
@@ -375,13 +388,20 @@ The rules above apply inside each package. Between packages:
   from either.
   `@mvtjs/utils` is imported directly for its helpers: `watch`, tweens,
   sequences, slot lists, the metronome.
+- **The game kit never imports the site kit.** The site kit is built on
+  the game kit, so their imports go one way only. A game can then use the
+  game kit without the page, its card wall or its highscores. The game
+  kit's `package.json` doesn't list the site kit, so
+  `import/no-extraneous-dependencies` reports an import of it. Each name
+  belongs to one kit: the site kit doesn't export the game kit's names
+  again.
 - **The playground stands alone.** It is a package of its own,
   `packages/sites/playground/`, and doesn't share any code with the
   sites. It imports only the libraries, as the projects it runs do.
 
-The sites import the kit by its name: its shared views as
-`@mvtjs/site-kit/shared`, and the pixel glyphs that entries set their text
-in as `@mvtjs/site-kit/pixel-glyphs`. Inside the kit, they are aliases
+The sites import the kits by their names: the shared views as
+`@mvtjs/game-kit/shared`, and the pixel glyphs that entries set their text
+in as `@mvtjs/game-kit/pixel-glyphs`. Inside the game kit, they are aliases
 (`#shared`, `#pixel-glyphs`, `#input/pixi`) that its `package.json` defines.
 What needs a renderer sits in a folder named for it, inside the area it
 belongs to, such as `input/pixi/`, so a folder the page imports before its

@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { advanceTime, refreshView } from '@mvtjs/pixi';
-import { createMemoryStore } from '@mvtjs/site-kit/storage';
+import { createMemoryStore } from '@mvtjs/game-kit/storage';
 import { PAPER_COLOR, toDayNumber } from '../../../../shared';
 import { createGameModel, type GameModel, PASSAGE, playShowcase } from '../../models';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../view-constants';

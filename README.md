@@ -103,7 +103,8 @@ packages/
 │   ├── arcade/          The Arcade's site: its games (private)
 │   ├── demos/           The Demos' site (private)
 │   ├── puzzles/         The Puzzles' site (private)
-│   ├── site-kit/        What the three share: the page, the entry host, shared views, the build (private)
+│   ├── game-kit/        What any game needs: input, the entry host, shared views (private)
+│   ├── site-kit/        What the three share: the page, the card wall, highscores, the build (private)
 │   ├── playground/      An editor in the browser that runs small MVT projects (private)
 │   └── docs/            The documentation (VitePress, private)
 └── internal/
@@ -116,9 +117,13 @@ packages/sites/<site>/src/
 └── entries/             Its entries, one directory each, and the catalogue
     └── <id>/            Self-contained entry (start/, data/, models/, views/)
 
+packages/sites/game-kit/src/
+├── entry-types/         How an entry starts
+├── input/               Input, with and without a renderer
+├── runner/              The entry host, which runs one entry of any renderer, and the page's sound
+└── shared/              The shared views (overlay, pixel text)
+
 packages/sites/site-kit/src/
 ├── arcade/              The page each site runs (HTML JSX)
-├── entry-types/         What an entry is, and how it starts
-├── runner/              The entry host, which runs one entry of any renderer, and the page's sound
-└── shared/              The shared views (overlay, input, pixel text)
+└── entry-types/         What a site lists about an entry
 ```

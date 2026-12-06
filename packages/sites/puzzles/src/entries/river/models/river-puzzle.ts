@@ -1,4 +1,4 @@
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { drawRiver } from './draw-river';
 import { findGivens } from './find-givens';
 import { NO_GIVEN } from './given-pieces';

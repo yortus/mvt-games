@@ -12,7 +12,7 @@
  */
 
 import { PNG } from 'pngjs';
-import { FIRST_GLYPH_CODE, GLYPH_COLUMNS, GLYPH_ROWS, PIXEL_GLYPHS } from '@mvtjs/site-kit/pixel-glyphs';
+import { FIRST_GLYPH_CODE, GLYPH_COLUMNS, GLYPH_ROWS, PIXEL_GLYPHS } from '@mvtjs/game-kit/pixel-glyphs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 

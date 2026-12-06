@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { createRandom, type Random } from '@mvtjs/site-kit/random';
+import { createRandom, type Random } from '@mvtjs/game-kit/random';
 import { createRepeater } from '@mvtjs/utils';
 import type { WaveConfig } from '../data';
 import { ARENA_WIDTH, ARENA_HEIGHT } from '../data';

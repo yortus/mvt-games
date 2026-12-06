@@ -1,6 +1,6 @@
 import { createScope, prepareAudio90Samples } from 'audio90';
 import { INSTRUMENT_NAMES, SAMPLES, TUNES } from '#tunes';
-import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
+import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
 import { textures } from '../data';
 import { createDemoModel } from '../models';
 import { createPixelFont, DemoView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../views';

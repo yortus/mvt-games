@@ -1,4 +1,4 @@
-import { createRandom, type Random } from '@mvtjs/site-kit/random';
+import { createRandom, type Random } from '@mvtjs/game-kit/random';
 import type { CactusCell, CactusKind, GamePhase } from './common';
 import { ALL_CACTUS_KINDS } from './common';
 import { createBoardModel, type BoardModel } from './board-model';

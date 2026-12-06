@@ -1,7 +1,7 @@
 import { createHeadlessAudio90 } from 'audio90/headless';
 import { advanceTime } from '@mvtjs/pixi';
 import { canvasTest } from 'v-snap';
-import { createArcadeControls } from '@mvtjs/site-kit/input';
+import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { BOSS_ATTACKS, type StageEvent, textures } from '../../data';
 import { createGameModel, type GameModel } from '../../models';
 import { GameView } from '../game-view';

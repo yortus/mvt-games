@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
-import type { ArcadeControls } from '@mvtjs/site-kit/input';
-import { ArcadeControlsInputView } from '@mvtjs/site-kit/input/pixi';
+import type { ArcadeControls } from '@mvtjs/game-kit/input';
+import { ArcadeControlsInputView } from '@mvtjs/game-kit/input/pixi';
 import type { DemoModel } from '../models';
 import { TrackerView, type TrackerViewBindings } from './tracker-view';
 

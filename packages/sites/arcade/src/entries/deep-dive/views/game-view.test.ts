@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { updateView } from '@mvtjs/pixi';
-import { createArcadeControls } from '@mvtjs/site-kit/input';
+import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { createGameModel } from '../models';
 import { GameView } from './game-view';
 

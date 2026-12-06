@@ -6,10 +6,10 @@
     "dependencies": {
         "@mvtjs/arcade": "*",
         "@mvtjs/demos": "*",
+        "@mvtjs/game-kit": "*",
         "@mvtjs/html": "^0.10.0",
         "@mvtjs/pixi": "^0.10.0",
         "@mvtjs/pixi-3d": "*",
-        "@mvtjs/site-kit": "*",
         "@mvtjs/three": "^0.10.0",
         "@mvtjs/utils": "^0.10.0",
         "@pixi/3d": "0.1.0",

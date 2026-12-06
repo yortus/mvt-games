@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { refreshView, updateView } from '@mvtjs/html';
-import type { ArcadeEntry, EntryDetails, EntryStarter } from '../../entry-types';
+import type { EntryStarter } from '@mvtjs/game-kit/entry-types';
+import type { ArcadeEntry, EntryDetails } from '../../entry-types';
 import type { HighscoreRow } from '../../highscores';
 import { EntryInfoView } from './entry-info-view';
 

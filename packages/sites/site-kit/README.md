@@ -2,10 +2,13 @@
 
 > What the three sites share: the Arcade, the Demos and the Puzzles. Each
 > site is a small package that lists its own entries. Everything else is
-> here: the page they all run, the host that runs an entry, the views entries
-> share, the highscores, and the build.
+> here: the page they all run, its card wall and showcase, the highscores,
+> and the build. It's built on [the game kit](../game-kit/README.md), which
+> holds what any game needs, whether a site lists it or not: its input, the
+> host that runs it, and the views that games share.
 
-**Related:** [The page](./src/arcade/README.md) ·
+**Related:** [The game kit](../game-kit/README.md) ·
+[The page](./src/arcade/README.md) ·
 [Adding an Entry](../arcade/src/entries/README.md) ·
 [The highscores Worker](./highscores-worker/README.md)
 
@@ -14,27 +17,19 @@
 | Where | What | A site imports it as |
 | --- | --- | --- |
 | [`src/arcade/`](./src/arcade/README.md) | The page each site runs: its model, its views, its styles, and its loop | `@mvtjs/site-kit/arcade`, and `@mvtjs/site-kit/site-page` for `startSitePage` |
-| [`src/entry-types/`](./src/entry-types/) | What an entry is, and how it starts | `@mvtjs/site-kit/entry-types` |
-| [`src/runner/`](./src/runner/) | The entry host, which runs one entry of any renderer, and the page's sound | `@mvtjs/site-kit/runner` |
-| [`src/shared/`](./src/shared/) | The Pixi views entries share: the overlay and pixel text | `@mvtjs/site-kit/shared` |
-| [`src/input/pixi/`](./src/input/pixi/) | Input on a Pixi stage: `listenToPointer`, `listenToDragZoom`, `listenToPress`, and the touch, swipe and drag views | `@mvtjs/site-kit/input/pixi` |
-| [`src/sound/`](./src/sound/) | The chip types views play on, `MusicChip` and `SfxChip` | `@mvtjs/site-kit/sound` |
-| [`src/pixel-glyphs/`](./src/pixel-glyphs/) | Every printable character as rows of cells, which entries draw their own way | `@mvtjs/site-kit/pixel-glyphs` |
+| [`src/entry-types/`](./src/entry-types/) | What a site lists about an entry: `ArcadeEntry`, its tags and its long text. How an entry starts is in the game kit | `@mvtjs/site-kit/entry-types` |
 | [`src/highscores/`](./src/highscores/) | The highscore tables' rules, and the page's stores | `@mvtjs/site-kit/highscores` |
-| [`src/storage/`](./src/storage/), [`src/device/`](./src/device/), [`src/input/`](./src/input/) | What the page keeps between visits, what the device supports, and input with no renderer: the arcade controls, the keyboard, taps and drags over a grid, taps and holds on keys, pans and zooms, and a pointer followed over a DOM element | `@mvtjs/site-kit/storage` and so on |
 | [`src/snapshot/`](./src/snapshot/) | The page `generate-thumbnails` photographs each entry on | `@mvtjs/site-kit/snapshot` |
 | [`src/testing/`](./src/testing/) | `describeCatalogue`: the checks every site's catalogue passes | `@mvtjs/site-kit/testing` |
-| [`scripts/`](./scripts/) | `defineSiteConfig`, which each site's `vite.config.ts` exports, its plugins, the one dev server, and the thumbnail, texture and pixel-font scripts | `@mvtjs/site-kit/vite` |
+| [`scripts/`](./scripts/) | `defineSiteConfig`, which each site's `vite.config.ts` exports, its plugins, the one dev server, and the thumbnail and pixel-font scripts | `@mvtjs/site-kit/vite` |
 | [`highscores-worker/`](./highscores-worker/README.md) | The Cloudflare Worker that keeps the highscore tables | |
 
-Inside the kit, `#shared`, `#highscores`, `#pixel-glyphs` and `#input/pixi`
-are aliases for its own folders, which its `package.json` defines.
+Inside the kit, `#highscores` is an alias for its own folder, which its
+`package.json` defines.
 
-What needs a renderer sits in a folder named for it, inside the area it
-belongs to: `input/` needs none, and `input/pixi/` needs Pixi. The page
-imports `input/`, `sound/` and `device/` before its first paint, so they
-must never import a renderer, and the home page budget check fails if one
-does.
+The page imports the game kit's `input/`, `sound/` and `device/` before its
+first paint. They never import a renderer, and the home page budget check
+fails if one does.
 
 ## A Site
 

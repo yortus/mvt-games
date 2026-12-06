@@ -2,7 +2,7 @@
 
 import { type Container, type Graphics, Rectangle } from 'pixi.js';
 import { createComputed } from '@mvtjs/utils';
-import { listenToPress } from '@mvtjs/site-kit/input/pixi';
+import { listenToPress } from '@mvtjs/game-kit/input/pixi';
 import { type GrainStorageKind, TANK_SIZES, type TankSizeKind, type ToolKind } from '../models';
 import { lookUpShade } from './grain-colors';
 import type { GrainsViewKind } from './tank-view';

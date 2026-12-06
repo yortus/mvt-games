@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { EMPTY, STAR, UNKNOWN } from './cell-states';
 import { growRegions } from './grow-regions';
 import { layOutStars } from './lay-out-stars';

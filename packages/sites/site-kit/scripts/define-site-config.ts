@@ -18,7 +18,7 @@ import { firstPaintThemeHtml } from './first-paint-theme.ts';
 import { siteNavHtml } from './site-nav.ts';
 import { entryFactsPlugin } from './vite-plugin-entry-facts.ts';
 import { entryPagesPlugin } from './vite-plugin-entry-pages.ts';
-import { spritesheetPlugin } from './vite-plugin-spritesheet.ts';
+import { spritesheetPlugin } from '@mvtjs/game-kit/vite';
 
 // ---------------------------------------------------------------------------
 // Options

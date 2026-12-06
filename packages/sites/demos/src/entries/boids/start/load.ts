@@ -1,4 +1,4 @@
-import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
+import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
 import { createDemoModel } from '../models';
 import { CHECKBOX_HEIGHT, DemoView, PANEL_PADDING, SLIDER_SPACING, SLIDER_WIDTH } from '../views';
 

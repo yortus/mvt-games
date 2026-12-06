@@ -1,6 +1,6 @@
 import { setRefresh } from '@mvtjs/html';
 import { watch } from '@mvtjs/utils';
-import type { MusicChip, SfxChip } from '../../sound';
+import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
 import { SFX_PREVIEW, MUSIC_PREVIEW } from '../sounds';
 
 // ---------------------------------------------------------------------------

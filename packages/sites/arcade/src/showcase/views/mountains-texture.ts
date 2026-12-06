@@ -1,5 +1,5 @@
 import { Texture } from 'pixi.js';
-import { createRandom, type Random } from '@mvtjs/site-kit/random';
+import { createRandom, type Random } from '@mvtjs/game-kit/random';
 
 // ---------------------------------------------------------------------------
 // Options

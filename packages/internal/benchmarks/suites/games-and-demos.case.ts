@@ -1,10 +1,8 @@
 import { Container } from 'pixi.js';
 import { findEntry as findGame } from '@mvtjs/arcade/entries';
 import { findEntry as findDemo } from '@mvtjs/demos/entries';
-import {
-    type PixiEntryStarter, type SessionChips, type SoundChipFinder, type SoundChipKind, startPixiEntry,
-} from '@mvtjs/site-kit/entry-types';
-import { type ArcadeControls, createArcadeControls } from '@mvtjs/site-kit/input';
+import { type PixiEntryStarter, type SessionChips, type SoundChipFinder, type SoundChipKind, startPixiEntry } from '@mvtjs/game-kit/entry-types';
+import { type ArcadeControls, createArcadeControls } from '@mvtjs/game-kit/input';
 import { hasRefresh, hasUpdate, refreshView, updateView } from '@mvtjs/pixi';
 import { createHeadlessAudio80, createHeadlessAudio90 } from 'audio90/headless';
 import { allocationPerFrame, gcDuring, readParams, report } from '../harness/measure';

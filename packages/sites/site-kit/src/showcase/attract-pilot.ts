@@ -1,5 +1,5 @@
-import type { ArcadeControls } from '../input';
-import { createRandom } from '../random';
+import type { ArcadeControls } from '@mvtjs/game-kit/input';
+import { createRandom } from '@mvtjs/game-kit/random';
 
 // ---------------------------------------------------------------------------
 // Interface

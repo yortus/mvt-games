@@ -2,7 +2,7 @@
 
 import { type Container3D, CubeGeometry, Material3D } from '@pixi/3d';
 import type { Texture } from 'pixi.js';
-import type { PlayRect } from '@mvtjs/site-kit/entry-types';
+import type { PlayRect } from '@mvtjs/game-kit/entry-types';
 import type { ScreenPlacement } from '@mvtjs/site-kit/showcase';
 import { PAGE_HEIGHT, PAGE_WIDTH } from '../data';
 import type { GameModel } from '../models';

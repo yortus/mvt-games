@@ -3,12 +3,12 @@
 import { type Container, Graphics } from 'pixi.js';
 import { createComputed } from '@mvtjs/utils';
 import { List } from '@mvtjs/pixi';
-import { isTouchDevice } from '@mvtjs/site-kit/device';
-import type { ArcadeControls } from '@mvtjs/site-kit/input';
-import { ArcadeControlsInputView, DragInputView } from '@mvtjs/site-kit/input/pixi';
-import { OverlayView } from '@mvtjs/site-kit/shared';
-import type { MusicChip, SfxChip } from '@mvtjs/site-kit/sound';
-import { describeControl } from '@mvtjs/site-kit/input';
+import { isTouchDevice } from '@mvtjs/game-kit/device';
+import type { ArcadeControls } from '@mvtjs/game-kit/input';
+import { ArcadeControlsInputView, DragInputView } from '@mvtjs/game-kit/input/pixi';
+import { OverlayView } from '@mvtjs/game-kit/shared';
+import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
+import { describeControl } from '@mvtjs/game-kit/input';
 import { ARENA_WIDTH, textures } from '../data';
 import type { GameModel, GamePhase } from '../models';
 import { AudioView } from './audio-view';

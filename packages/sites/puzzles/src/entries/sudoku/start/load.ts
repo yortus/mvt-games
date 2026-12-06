@@ -1,5 +1,5 @@
-import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
-import { createLocalStore, createMemoryStore } from '@mvtjs/site-kit/storage';
+import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
+import { createLocalStore, createMemoryStore } from '@mvtjs/game-kit/storage';
 import { PAPER_COLOR, toDayNumber } from '../../../shared';
 import { loadSudokuGenerator, type SudokuGenerator } from '../generator';
 import { createGameModel, playShowcase, type GameModel } from '../models';

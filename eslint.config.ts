@@ -166,7 +166,7 @@ export default tseslint.config(
         },
     },
     {
-        files: ['packages/sites/{site-kit,arcade,demos,puzzles}/src/**/*.{ts,tsx}', 'packages/sites/playground/src/**/*.{ts,tsx}', PLAYGROUND_EXAMPLES],
+        files: ['packages/sites/{game-kit,site-kit,arcade,demos,puzzles}/src/**/*.{ts,tsx}', 'packages/sites/playground/src/**/*.{ts,tsx}', PLAYGROUND_EXAMPLES],
         rules: {
             'no-restricted-imports': ['error', { patterns: [OWN_BARREL_IMPORT], paths: [VIEW_TICK_API_FROM_RENDERER] }],
         },
@@ -219,17 +219,17 @@ export default tseslint.config(
     // MVT's own rules (packages/internal/eslint-plugin), for models: no wall-clock time, no global random source, no module state, no members named for a control
     {
         files: [
-            'packages/sites/{site-kit,arcade,demos,puzzles}/src/**/models/**/*.{ts,tsx}', 'packages/sites/{site-kit,arcade,demos,puzzles}/src/**/*-model.ts',
+            'packages/sites/{game-kit,site-kit,arcade,demos,puzzles}/src/**/models/**/*.{ts,tsx}', 'packages/sites/{game-kit,site-kit,arcade,demos,puzzles}/src/**/*-model.ts',
             'packages/sites/playground/src/**/models/**/*.{ts,tsx}', 'packages/sites/playground/src/**/*-model.ts',
             'packages/sites/playground/{examples,book,starters}/**/models/**/*.{ts,tsx}', 'packages/sites/playground/{examples,book,starters}/**/*-model.ts',
         ],
         ignores: ['**/*.test.{ts,tsx}'],
         ...mvt.configs.architecture,
     },
-    // A view model is part of a view, which is where a control's keys and presses are handled. The site kit's
+    // A view model is part of a view, which is where a control's keys and presses are handled. The game kit's
     // input view models are shared by entries' views
     {
-        files: ['packages/sites/**/views/**/*-model.ts', 'packages/sites/site-kit/src/input/**/*-view-model.ts'],
+        files: ['packages/sites/**/views/**/*-model.ts', 'packages/sites/game-kit/src/input/**/*-view-model.ts'],
         rules: { '@mvtjs/no-control-names': 'off' },
     },
     // A view model is part of a view too, and a view may choose a look at random. A replay needs only the
@@ -287,7 +287,7 @@ export default tseslint.config(
             'packages/libraries/three/src/object3d-mixin.ts',
             'packages/libraries/pixi-3d/src/container3d-mixin.ts',
             'packages/sites/site-kit/scripts/vite-plugin-entry-pages.ts',
-            'packages/sites/site-kit/scripts/vite-plugin-spritesheet.ts',
+            'packages/sites/game-kit/scripts/vite-plugin-spritesheet.ts',
             'packages/sites/playground/scripts/vite-plugin-library-types.ts',
             'packages/sites/playground/scripts/vite-plugin-reference-sheets.ts',
             'packages/libraries/audio90/src/web/worklet/register-chip-processor.ts',

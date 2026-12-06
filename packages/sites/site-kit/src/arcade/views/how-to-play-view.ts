@@ -1,7 +1,7 @@
 import { setRefresh } from '@mvtjs/html';
-import type { DeviceKind } from '../../device';
+import type { DeviceKind } from '@mvtjs/game-kit/device';
 import type { ArcadeControlInput, ControlButton, ControlGesture, ControlInput, ControlKey, ControlRow, HowToPlay } from '../../entry-types';
-import { ARCADE_CONTROL_KEYS, type ArcadeControl, describeKey } from '../../input';
+import { ARCADE_CONTROL_KEYS, type ArcadeControl, describeKey } from '@mvtjs/game-kit/input';
 
 // ---------------------------------------------------------------------------
 // Bindings

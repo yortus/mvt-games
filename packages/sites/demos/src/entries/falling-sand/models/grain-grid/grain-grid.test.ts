@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGrainGrid, type GrainGrid, type GrainStorageKind } from './grain-grid';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 
 // ---------------------------------------------------------------------------
 // Helpers

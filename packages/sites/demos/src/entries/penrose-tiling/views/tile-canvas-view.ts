@@ -1,6 +1,6 @@
 import { onDestroyed, setRefresh } from '@mvtjs/html';
 import { watch } from '@mvtjs/utils';
-import { listenToElementPanZoom } from '@mvtjs/site-kit/input';
+import { listenToElementPanZoom } from '@mvtjs/game-kit/input';
 import type { TileSet } from '../models';
 import type { ColorMode } from './color-mode';
 import type { PaletteName } from './palette-name';

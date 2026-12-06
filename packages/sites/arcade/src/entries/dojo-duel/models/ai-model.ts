@@ -1,4 +1,4 @@
-import type { Random } from '@mvtjs/site-kit/random';
+import type { Random } from '@mvtjs/game-kit/random';
 import type { FighterModel } from './fighter-model';
 import type { Facing, FighterMove, MoveKind } from '../data';
 import { ARENA_MIN_X, ARENA_MAX_X } from '../data';

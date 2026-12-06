@@ -1,4 +1,4 @@
-import type { Random } from '@mvtjs/site-kit/random';
+import type { Random } from '@mvtjs/game-kit/random';
 import { BOAT, WATER } from './cell-states';
 import type { HarbourGrid } from './harbour-grid';
 

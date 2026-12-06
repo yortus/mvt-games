@@ -1,5 +1,5 @@
 /** @jsxImportSource @mvtjs/html */
-import { listenToKeys } from '@mvtjs/site-kit/input';
+import { listenToKeys } from '@mvtjs/game-kit/input';
 import { SYMMETRIES } from '../data';
 import type { DemoModel } from '../models';
 import { COLOR_MODES } from './color-mode';

@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { setRefresh } from '@mvtjs/pixi';
 import { createReaction, increased } from '@mvtjs/utils';
-import type { SfxChip } from '@mvtjs/site-kit/sound';
+import type { SfxChip } from '@mvtjs/game-kit/sound';
 import { TICK, TOCK } from '../data';
 
 // ---------------------------------------------------------------------------

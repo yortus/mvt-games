@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { advanceTime } from '@mvtjs/pixi';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { createBoardModel } from './board-model';
 import type { BoardModel } from './board-model';
 import type { CactusCell } from './common';

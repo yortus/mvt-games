@@ -3,8 +3,8 @@
 import { type Container, Rectangle } from 'pixi.js';
 import { createComputed } from '@mvtjs/utils';
 import { Scene3DView } from '@mvtjs/pixi-3d';
-import { listenToDragZoom } from '@mvtjs/site-kit/input/pixi';
-import type { SfxChip } from '@mvtjs/site-kit/sound';
+import { listenToDragZoom } from '@mvtjs/game-kit/input/pixi';
+import type { SfxChip } from '@mvtjs/game-kit/sound';
 import { MAX_TURNS_PER_SECOND } from '../data';
 import type { DemoModel } from '../models';
 import { AudioView } from './audio-view';

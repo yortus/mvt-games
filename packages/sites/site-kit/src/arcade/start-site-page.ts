@@ -2,10 +2,11 @@ import { ENTRY_FACTS } from 'virtual:entry-facts';
 import { createFetchHighscoreStore, createMemoryHighscoreStore, GAMES, type HighscoreStore } from '../highscores';
 import { refreshView, updateView } from '@mvtjs/html';
 import { assert, type MetricKind, type PerformanceMeter, watch } from '@mvtjs/utils';
-import type { ArcadeEntry, EntryLauncher, EntrySession, EntryStarter, PlayRect } from '../entry-types';
-import { isHandheldDevice, isTouchDevice } from '../device';
-import { createEntryHost, createPageSound, type EntryHost } from '../runner';
-import { createLocalStore } from '../storage';
+import type { EntryLauncher, EntrySession, EntryStarter, PlayRect } from '@mvtjs/game-kit/entry-types';
+import type { ArcadeEntry } from '../entry-types';
+import { isHandheldDevice, isTouchDevice } from '@mvtjs/game-kit/device';
+import { createEntryHost, createPageSound, type EntryHost } from '@mvtjs/game-kit/runner';
+import { createLocalStore } from '@mvtjs/game-kit/storage';
 import {
     type ArcadeSoundSettings,
     createArcadeModel,

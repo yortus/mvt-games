@@ -1,4 +1,4 @@
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { UNKNOWN } from './cell-states';
 import { findGivens } from './find-givens';
 import { growRegions } from './grow-regions';

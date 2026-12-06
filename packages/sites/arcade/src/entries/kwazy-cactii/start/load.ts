@@ -1,5 +1,5 @@
-import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { createGameModel } from '../models';
 import { GameView, SCREEN_WIDTH, SCREEN_HEIGHT } from '../views';
 import { GRID_ROWS, GRID_COLS, textures } from '../data';

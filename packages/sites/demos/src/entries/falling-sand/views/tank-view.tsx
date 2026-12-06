@@ -1,7 +1,7 @@
 /** @jsxImportSource @mvtjs/pixi */
 
 import { type Container, type Graphics, Rectangle } from 'pixi.js';
-import { listenToPointer } from '@mvtjs/site-kit/input/pixi';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import type { Grains } from '../models';
 import { GrainPixelsView } from './grain-pixels-view';
 import { GrainSpritesView } from './grain-sprites-view';

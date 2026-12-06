@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { setRefresh, setUpdate } from '@mvtjs/pixi';
-import { createRandom } from '@mvtjs/site-kit/random';
-import type { SfxChip } from '@mvtjs/site-kit/sound';
+import { createRandom } from '@mvtjs/game-kit/random';
+import type { SfxChip } from '@mvtjs/game-kit/sound';
 import { createReaction } from '@mvtjs/utils';
 import { BIRD_CALL, BIRD_CHIRP, BIRD_TRILL, RIVER_BABBLE, RIVER_RUSH } from '../data';
 

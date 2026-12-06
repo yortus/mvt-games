@@ -2,7 +2,7 @@ import type { Container } from 'pixi.js';
 import { createHeadlessAudio80, createHeadlessAudio90, type HeadlessAudio80, type HeadlessAudio90 } from 'audio90/headless';
 import { refreshView, updateView, type View } from '@mvtjs/html';
 import {
-    type ArcadeEntry, type EntrySession, type EntryStarter, type PixiEntryStarter, type SoundChipFinder,
+    type EntrySession, type EntryStarter, type PixiEntryStarter, type SoundChipFinder,
     type SessionChips, type SoundChipKind, startPixiEntry,
 } from '../entry-types';
 import { type ArcadeControls, createArcadeControls } from '../input';
@@ -24,8 +24,12 @@ export interface HeadlessSound {
 // ---------------------------------------------------------------------------
 
 export interface StartPixiHeadlessOptions {
-    readonly entry: ArcadeEntry;
-    /** The entry's starter, which `ArcadeEntry.load` returns. */
+    /**
+     * The entry's play area, as its card lists it, such as a site's
+     * `ArcadeEntry`. An entry that lays itself out (`fitTo`) is fitted to it.
+     */
+    readonly entry: { readonly screenWidth: number; readonly screenHeight: number };
+    /** The entry's starter, which its `load` returns. */
     readonly starter: PixiEntryStarter;
     /** The bare container that the entry adds its view to. */
     readonly stage: Container;

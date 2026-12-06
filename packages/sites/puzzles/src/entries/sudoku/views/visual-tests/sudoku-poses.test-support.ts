@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { advanceTime, refreshView } from '@mvtjs/pixi';
-import { createMemoryStore } from '@mvtjs/site-kit/storage';
+import { createMemoryStore } from '@mvtjs/game-kit/storage';
 import { PAPER_COLOR, toDayNumber } from '../../../../shared';
 import { loadSudokuGenerator } from '../../generator';
 import { createGameModel, findPuzzleSeed, GENERATOR_LEVELS, playShowcase, type GameModel } from '../../models';

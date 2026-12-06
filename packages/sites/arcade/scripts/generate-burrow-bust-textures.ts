@@ -10,7 +10,7 @@
 import { PNG } from 'pngjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parsePixelArt } from '@mvtjs/site-kit/pixel-art';
+import { parsePixelArt } from '@mvtjs/game-kit/pixel-art';
 
 // ---------------------------------------------------------------------------
 // Output directory

@@ -1,0 +1,43 @@
+{
+    "name": "@mvtjs/game-kit",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "exports": {
+        "./device": "./src/device/index.ts",
+        "./entry-types": "./src/entry-types/index.ts",
+        "./input": "./src/input/index.ts",
+        "./input/pixi": "./src/input/pixi/index.ts",
+        "./pixel-glyphs": "./src/pixel-glyphs/index.ts",
+        "./random": "./src/random/index.ts",
+        "./runner": "./src/runner/index.ts",
+        "./shared": "./src/shared/index.ts",
+        "./sound": "./src/sound/index.ts",
+        "./storage": "./src/storage/index.ts",
+        "./vite": "./scripts/index.ts",
+        "./pixel-art": "./scripts/pixel-art.ts"
+    },
+    "imports": {
+        "#input/pixi": "./src/input/pixi/index.ts",
+        "#shared": "./src/shared/index.ts",
+        "#pixel-glyphs": "./src/pixel-glyphs/index.ts"
+    },
+    "dependencies": {
+        "@mvtjs/html": "^0.10.0",
+        "@mvtjs/pixi": "^0.10.0",
+        "@mvtjs/utils": "^0.10.0",
+        "audio90": "^0.8.0",
+        "pixi.js": "^8.23.0"
+    },
+    "devDependencies": {
+        "@types/glob": "^8.1.0",
+        "@types/node": "^26.6.3",
+        "@types/pngjs": "^6.0.5",
+        "glob": "^13.0.6",
+        "pngjs": "^7.0.0",
+        "tsx": "^4.21.0",
+        "vite": "^8.3.2",
+        "vitest": "^5.0.1",
+        "v-snap": "*"
+    }
+}

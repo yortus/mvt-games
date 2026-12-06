@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Container, FederatedPointerEvent } from 'pixi.js';
 import { updateView } from '@mvtjs/pixi';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { createDemoModel } from '../models';
 import { DemoView } from './demo-view';
 

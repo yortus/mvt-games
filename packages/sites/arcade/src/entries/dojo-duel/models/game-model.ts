@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { createRandom, type Random } from '@mvtjs/site-kit/random';
+import { createRandom, type Random } from '@mvtjs/game-kit/random';
 import {
     type DefeatVariant,
     type FighterMove,

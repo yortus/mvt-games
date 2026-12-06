@@ -1,7 +1,7 @@
 /** @jsxImportSource @mvtjs/html */
 import { PerfmonView } from '@mvtjs/html';
 import type { MetricKind, PerformanceMetrics } from '@mvtjs/utils';
-import { listenToElementPointer } from '../../input';
+import { listenToElementPointer } from '@mvtjs/game-kit/input';
 
 // The meter goes with the panel, so the page loads it with the panel, the
 // first time the Perfmon opens (`loadPerfmon`), and its first load holds neither

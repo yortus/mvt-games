@@ -2,7 +2,7 @@
 
 import type { Container } from 'pixi.js';
 import { createComputed, createReaction, increased } from '@mvtjs/utils';
-import { PixelTextView } from '@mvtjs/site-kit/shared';
+import { PixelTextView } from '@mvtjs/game-kit/shared';
 
 // ---------------------------------------------------------------------------
 // Bindings

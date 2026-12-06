@@ -1,6 +1,6 @@
 import { BufferImageSource, Container, Sprite, Text, Texture } from 'pixi.js';
 import { setRefresh, setUpdate } from '@mvtjs/pixi';
-import { listenToPointer } from '@mvtjs/site-kit/input/pixi';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { COLS, ROWS } from '../data';
 import type { DemoModel, CoralPattern } from '../models';
 

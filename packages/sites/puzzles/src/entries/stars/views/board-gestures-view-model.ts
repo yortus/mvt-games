@@ -1,4 +1,4 @@
-import { createGridGesturesViewModel } from '@mvtjs/site-kit/input';
+import { createGridGesturesViewModel } from '@mvtjs/game-kit/input';
 
 // ---------------------------------------------------------------------------
 // Interface

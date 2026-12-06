@@ -1,6 +1,6 @@
 import { Camera3D } from '@pixi/3d';
 import { setRefresh, setUpdate, type ValueOrGetter } from '@mvtjs/pixi-3d';
-import type { PlayRect } from '../entry-types';
+import type { PlayRect } from '@mvtjs/game-kit/entry-types';
 import { frameScreen, type ScreenFraming } from './frame-screen';
 import type { ScreenPlacement } from './place-screen';
 

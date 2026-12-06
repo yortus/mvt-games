@@ -56,7 +56,7 @@ import {
     TALLY_MS,
     WARNING_MS,
 } from './model-constants';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { createScoreModel, type ScoreModel } from './score-model';
 import { createShipModel, type ShipModel } from './ship-model';
 import { createStageModel, type StageModel } from './stage-model';

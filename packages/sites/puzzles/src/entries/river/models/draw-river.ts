@@ -1,4 +1,4 @@
-import type { Random } from '@mvtjs/site-kit/random';
+import type { Random } from '@mvtjs/game-kit/random';
 import { DRY, RIVER } from './river-states';
 import { DOWN, LEFT, RIGHT, UP, type ValleyGrid } from './valley-grid';
 

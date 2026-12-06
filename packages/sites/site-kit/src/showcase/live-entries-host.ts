@@ -1,10 +1,8 @@
 import { Container, TextureSource } from 'pixi.js';
 import { createHeadlessAudio80, createHeadlessAudio90 } from 'audio90/headless';
-import {
-    type ArcadeEntry, type ElementEntrySession, type ElementEntryStarter, type EntryLauncher, type EntrySession, type EntryStarter, type PlayRect, type SessionChips,
-    type SoundChipFinder, type SoundChipKind, startElementEntry, startPixiEntry,
-} from '../entry-types';
-import { type ArcadeControls, createArcadeControls } from '../input';
+import { type ElementEntrySession, type ElementEntryStarter, type EntryLauncher, type EntrySession, type EntryStarter, type PlayRect, type SessionChips, type SoundChipFinder, type SoundChipKind, startElementEntry, startPixiEntry } from '@mvtjs/game-kit/entry-types';
+import { type ArcadeEntry } from '../entry-types';
+import { type ArcadeControls, createArcadeControls } from '@mvtjs/game-kit/input';
 import { type AttractPilot, createAttractPilot } from './attract-pilot';
 import './showcase.css';
 

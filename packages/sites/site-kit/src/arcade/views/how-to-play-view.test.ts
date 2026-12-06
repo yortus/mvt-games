@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import { refreshView } from '@mvtjs/html';
-import type { DeviceKind } from '../../device';
+import type { DeviceKind } from '@mvtjs/game-kit/device';
 import type { ControlRow } from '../../entry-types';
-import { ARCADE_CONTROL_KEYS, describeKey } from '../../input';
+import { ARCADE_CONTROL_KEYS, describeKey } from '@mvtjs/game-kit/input';
 import { HowToPlayView } from './how-to-play-view';
 
 describe('HowToPlayView', () => {

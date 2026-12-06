@@ -1,7 +1,7 @@
 import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { createPointerPicker, destroyObject } from '@mvtjs/three';
 import { destroyElement } from '@mvtjs/html';
-import { defineElementLoader, type ElementEntrySession } from '@mvtjs/site-kit/entry-types';
+import { defineElementLoader, type ElementEntrySession } from '@mvtjs/game-kit/entry-types';
 import { createDemoModel } from '../models';
 import { DemoView } from '../views';
 import '../boids-3d.css';

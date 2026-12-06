@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryStore } from '@mvtjs/site-kit/storage';
+import { createMemoryStore } from '@mvtjs/game-kit/storage';
 import { CALENDAR_SLOTS, createDailyCalendar, type DailyCalendar } from './daily-calendar';
 import { createDailyRecords, type DailyRecords } from './daily-records';
 import { toDayNumber } from './day-numbers';

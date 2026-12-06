@@ -327,13 +327,13 @@ directly.
 
 `load()` loads the entry's assets and returns a **starter**: how to start the
 entry, and how the host should run it. Its types are in
-[`entry-types/`](../../../site-kit/src/entry-types/entry-starter.ts). An entry drawn with Pixi
+[`entry-types/`](../../../game-kit/src/entry-types/entry-starter.ts). An entry drawn with Pixi
 returns a `pixi` starter, and draws on a stage the host owns. The entry
 makes its `load` with `definePixiLoader`, which types it for the chip its
 starter plays on, if any (see [Sound](#sound)):
 
 ```ts
-import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
+import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
 import { createGameModel } from '../models';
 import { GameView, SCREEN_WIDTH, SCREEN_HEIGHT } from '../views';
 import { textures } from '../data';
@@ -400,7 +400,7 @@ layout, such as `{ showDpad: true }`. If your own view handles touch, use
 `'keys-only'`, and the host doesn't draw any.
 
 Your game's top-level view wires the controls, with
-`ArcadeControlsInputView` from `@mvtjs/site-kit/input/pixi`. Its relays are
+`ArcadeControlsInputView` from `@mvtjs/game-kit/input/pixi`. Its relays are
 named for the controls, such as `onPrimaryButtonChanged`. The wiring is
 where you say what each one means. Give the model the meaning, never the
 control. A control held to steer sets state named for what it does, such
@@ -433,7 +433,7 @@ thumbnail is set up, so the picture shows the game in action, as Galaxy
 Raiders' does.
 
 On a touch screen, choose the controls that suit how your game steers. Each
-one is a shared view from `@mvtjs/site-kit/input/pixi`, so the same gesture feels the same in
+one is a shared view from `@mvtjs/game-kit/input/pixi`, so the same gesture feels the same in
 every game:
 
 - **Swipe** (`SwipeInputView`), for a game on a grid, where the player keeps
@@ -460,11 +460,11 @@ A game played by drawing or picking on a board, such as Minotaur, Sudoku
 or Kwazy Cactii, takes taps and drags over its own grid. Two shared pieces
 handle them, so every board follows a finger the same way:
 
-- `listenToPointer`, from `@mvtjs/site-kit/input/pixi`, follows one finger or
+- `listenToPointer`, from `@mvtjs/game-kit/input/pixi`, follows one finger or
   the mouse over your board's container, from a press until it lets go, and
   gives you its positions in the container's pixels. A second finger can't
   take a drag over.
-- `createGridGesturesViewModel`, from `@mvtjs/site-kit/input`, takes those
+- `createGridGesturesViewModel`, from `@mvtjs/game-kit/input`, takes those
   positions in cells, and reports taps and steps from cell to cell (or
   corner to corner, for lines drawn between cells). A fast drag steps
   through every cell it skips, and a drag reaches a cell only near its
@@ -479,24 +479,24 @@ A button in your own view, such as one on a toolbar, fires on a tap, with
 `onPointerTap`. It fires as the finger lets go over the button. So a finger
 that lands on it by mistake can slide off, and nothing happens. A button
 that sinks or dips while it is held uses `listenToPress`, from
-`@mvtjs/site-kit/input/pixi`, instead. It fires on a tap too, and returns
+`@mvtjs/game-kit/input/pixi`, instead. It fires on a tap too, and returns
 `isHeld`, which your view's refresh reads to show the hold. A control that
 is held, such as the d-pad, reports as it goes down instead.
 
 A few more shared pieces cover other gestures:
 
-- `createPressGesturesViewModel`, from `@mvtjs/site-kit/input`, tells a tap
+- `createPressGesturesViewModel`, from `@mvtjs/game-kit/input`, tells a tap
   on a key from a hold, as Sudoku's keypad does. Your view passes it each
   pointer's events, and moves it on in its update step, so the hold is
   timed in game time.
-- `listenToElementPointer`, from `@mvtjs/site-kit/input`, follows one finger
+- `listenToElementPointer`, from `@mvtjs/game-kit/input`, follows one finger
   or the mouse over a DOM element, as `listenToPointer` does over a Pixi
   container. It's for an entry drawn in the DOM, or on a canvas of its own,
   as the Fruit Machine's cabinet is.
-- `listenToElementPanZoom`, from `@mvtjs/site-kit/input`, turns drags,
+- `listenToElementPanZoom`, from `@mvtjs/game-kit/input`, turns drags,
   pinches, twists, the wheel and double taps over a DOM element into pans
   and zooms, as Penrose Tiling and Fractalscope do.
-- `listenToDragZoom`, from `@mvtjs/site-kit/input/pixi`, does much the
+- `listenToDragZoom`, from `@mvtjs/game-kit/input/pixi`, does much the
   same over a Pixi container, with drags, pinches and the wheel, such as
   for moving a camera round a 3D scene. The entry host keeps a trackpad's
   pinch from zooming the page.
@@ -554,7 +554,7 @@ export const load = definePixiLoader(async () => {
 ```
 
 A view takes the chips it plays on as bindings, typed `MusicChip<'audio80'>`
-and `SfxChip<'audio80'>`, from `@mvtjs/site-kit/sound`. They have only what a view
+and `SfxChip<'audio80'>`, from `@mvtjs/game-kit/sound`. They have only what a view
 plays with, such as `play` and `stop`. Pausing the chips and their volumes
 are the host's.
 
@@ -691,7 +691,7 @@ export const details: EntryDetails = {
   puzzle. Name the arcade controls, not their keys. The panel then shows the
   keys from the controls' table, so How to play can't name a key that does
   nothing. Text in your game can do the same with `describeControl`, from
-  `@mvtjs/site-kit/input`:
+  `@mvtjs/game-kit/input`:
   `` `Press ${describeControl('restart')} to restart` ``. Its `touchInputs`
   work on a touch screen only: the touch controls the host draws (`'joystick'`,
   `{ button: 'Fire' }`), and the gestures your game takes only there, such

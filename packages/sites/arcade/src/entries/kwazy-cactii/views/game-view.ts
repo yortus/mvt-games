@@ -1,10 +1,10 @@
 import { Container } from 'pixi.js';
-import { isTouchDevice } from '@mvtjs/site-kit/device';
-import type { ArcadeControls } from '@mvtjs/site-kit/input';
-import { ArcadeControlsInputView } from '@mvtjs/site-kit/input/pixi';
-import { OverlayView } from '@mvtjs/site-kit/shared';
-import type { SfxChip } from '@mvtjs/site-kit/sound';
-import { describeControl } from '@mvtjs/site-kit/input';
+import { isTouchDevice } from '@mvtjs/game-kit/device';
+import type { ArcadeControls } from '@mvtjs/game-kit/input';
+import { ArcadeControlsInputView } from '@mvtjs/game-kit/input/pixi';
+import { OverlayView } from '@mvtjs/game-kit/shared';
+import type { SfxChip } from '@mvtjs/game-kit/sound';
+import { describeControl } from '@mvtjs/game-kit/input';
 import type { GameModel } from '../models';
 import { GRID_ROWS, GRID_COLS } from '../data';
 import { AudioView } from './audio-view';

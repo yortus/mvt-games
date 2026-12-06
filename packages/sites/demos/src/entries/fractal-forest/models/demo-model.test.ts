@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { createDemoModel, type DemoModel } from './demo-model';
 
 describe('the fractal forest', () => {

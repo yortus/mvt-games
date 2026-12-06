@@ -1,5 +1,6 @@
 import type { HighscoreStore } from '../../highscores';
-import type { ArcadeEntry, EntryDetails, EntryFacts, EntryStarter } from '../../entry-types';
+import type { EntryStarter } from '@mvtjs/game-kit/entry-types';
+import type { ArcadeEntry, EntryDetails, EntryFacts } from '../../entry-types';
 import { LAUNCH_MS, REVEAL_MS } from '../data';
 import { type ArcadeQuery, parseArcadeQuery } from './arcade-query';
 import { createHighscoresModel, type HighscoresModel } from './highscores-model';

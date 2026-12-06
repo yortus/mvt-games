@@ -2,8 +2,9 @@
 
 import { destroyElement, Match, Switch } from '@mvtjs/html';
 import { assert, createReaction, type MetricKind, type PerformanceMetrics, watch } from '@mvtjs/utils';
-import type { MusicChip, SfxChip } from '../../sound';
-import type { ArcadeEntry, EntryDetails, EntryStarter } from '../../entry-types';
+import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
+import type { EntryStarter } from '@mvtjs/game-kit/entry-types';
+import type { ArcadeEntry, EntryDetails } from '../../entry-types';
 import type { ArcadeModel, ThemeKind } from '../models';
 import { SITE_THEMES, type SiteConfig } from '../site-config';
 import { AboutView } from './about-view';

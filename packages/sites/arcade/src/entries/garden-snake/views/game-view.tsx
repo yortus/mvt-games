@@ -3,11 +3,11 @@
 import type { Container, Graphics } from 'pixi.js';
 import { List } from '@mvtjs/pixi';
 import { createComputed } from '@mvtjs/utils';
-import { isTouchDevice } from '@mvtjs/site-kit/device';
-import type { ArcadeControls } from '@mvtjs/site-kit/input';
-import { ArcadeControlsInputView, SwipeInputView } from '@mvtjs/site-kit/input/pixi';
-import { OverlayView } from '@mvtjs/site-kit/shared';
-import { describeControl } from '@mvtjs/site-kit/input';
+import { isTouchDevice } from '@mvtjs/game-kit/device';
+import type { ArcadeControls } from '@mvtjs/game-kit/input';
+import { ArcadeControlsInputView, SwipeInputView } from '@mvtjs/game-kit/input/pixi';
+import { OverlayView } from '@mvtjs/game-kit/shared';
+import { describeControl } from '@mvtjs/game-kit/input';
 import { COLS, ROWS } from '../data';
 import type { GameModel } from '../models';
 

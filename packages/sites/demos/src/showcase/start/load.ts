@@ -1,5 +1,5 @@
 import { Assets, type Texture } from 'pixi.js';
-import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
+import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
 import { createLiveEntriesHost, fitShowcaseWidth } from '@mvtjs/site-kit/showcase';
 import { GALLERY_ENTRIES, LIVE_OVER_MS, LIVE_START_DISTANCE, LIVE_STOP_DISTANCE, MAX_LIVE_PAINTINGS } from '../data';
 import { createDemoModel } from '../models';

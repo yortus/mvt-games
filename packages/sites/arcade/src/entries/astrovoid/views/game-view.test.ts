@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createHeadlessAudio80 } from 'audio90/headless';
-import { createArcadeControls } from '@mvtjs/site-kit/input';
+import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { ARENA_HEIGHT, ARENA_WIDTH } from '../data';
 import { createGameModel } from '../models';
 import { GameView } from './game-view';

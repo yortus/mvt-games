@@ -1,7 +1,7 @@
 /** @jsxImportSource @mvtjs/pixi */
 
 import { type Container, type FederatedPointerEvent, Rectangle } from 'pixi.js';
-import { listenToPointer } from '@mvtjs/site-kit/input/pixi';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { createComputed } from '@mvtjs/utils';
 import { CALENDAR_SLOTS, type DailyCalendar } from '../models';
 import { ButtonView } from './button-view';

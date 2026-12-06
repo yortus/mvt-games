@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryStore } from '@mvtjs/site-kit/storage';
+import { createMemoryStore } from '@mvtjs/game-kit/storage';
 import { type Demo, toDayNumber } from '../../../shared';
 import { findDayFrame } from './find-day-frame';
 import { findPuzzleSeed } from './find-puzzle-seed';

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { canvasTest } from 'v-snap';
 import { advanceTime } from '@mvtjs/pixi';
 import { destroyAndFindLeaks } from '@mvtjs/pixi-3d';
-import { createArcadeControls } from '@mvtjs/site-kit/input';
+import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { GALLERY_ENTRIES, HANGING_SPOTS, START_X, START_Z, VIEW_DISTANCE, WALK_SPEED } from '../../data';
 import { createDemoModel, type DemoModel } from '../../models';
 import { DemoView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../demo-view';

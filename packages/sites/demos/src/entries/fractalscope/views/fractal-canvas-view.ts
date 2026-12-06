@@ -1,6 +1,6 @@
 import { onDestroyed, setRefresh } from '@mvtjs/html';
 import { watch } from '@mvtjs/utils';
-import { listenToElementPanZoom } from '@mvtjs/site-kit/input';
+import { listenToElementPanZoom } from '@mvtjs/game-kit/input';
 import type { FractalKind, ScopeSetting } from '../data';
 import type { PaletteName } from './palette-name';
 import type { EscapeGrid } from './picture';

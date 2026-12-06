@@ -1,4 +1,4 @@
-import type { PlayRect } from '../entry-types';
+import type { PlayRect } from '@mvtjs/game-kit/entry-types';
 import type { ScreenPlacement } from './place-screen';
 
 // ---------------------------------------------------------------------------

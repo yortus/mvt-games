@@ -1,6 +1,6 @@
 import { advanceTime } from '@mvtjs/pixi';
 import { canvasTest } from 'v-snap';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { createDemoModel } from '../../models';
 import { DemoView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../demo-view';
 

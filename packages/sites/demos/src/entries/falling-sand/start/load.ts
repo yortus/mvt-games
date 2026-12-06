@@ -1,5 +1,5 @@
 import type { Container } from 'pixi.js';
-import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
+import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
 import { createDemoModel, TANK_SIZES } from '../models';
 import { DEFAULT_VARIANTS, type DemoVariants, formatVariants, parseVariants } from '../variants';
 import { DemoView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../views';

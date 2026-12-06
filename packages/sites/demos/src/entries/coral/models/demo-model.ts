@@ -1,4 +1,4 @@
-import type { Random } from '@mvtjs/site-kit/random';
+import type { Random } from '@mvtjs/game-kit/random';
 import { COLS, ROWS } from '../data';
 
 // ---------------------------------------------------------------------------

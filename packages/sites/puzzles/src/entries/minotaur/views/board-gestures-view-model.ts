@@ -1,4 +1,4 @@
-import { createGridGesturesViewModel, type GridGesturesViewModel } from '@mvtjs/site-kit/input';
+import { createGridGesturesViewModel, type GridGesturesViewModel } from '@mvtjs/game-kit/input';
 import type { EdgeMark, MazeGrid } from '../models';
 
 // ---------------------------------------------------------------------------

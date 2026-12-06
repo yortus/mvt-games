@@ -1,6 +1,6 @@
 import { Container, type FederatedPointerEvent } from 'pixi.js';
 import { advanceTime, refreshView } from '@mvtjs/pixi';
-import { createMemoryStore } from '@mvtjs/site-kit/storage';
+import { createMemoryStore } from '@mvtjs/game-kit/storage';
 import { toDayNumber } from '../../../../shared';
 import { createGameModel, type GameModel, playShowcase } from '../../models';
 import { layOutPicture } from '../picture-layout';

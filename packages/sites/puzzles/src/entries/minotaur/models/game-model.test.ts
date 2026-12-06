@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryStore } from '@mvtjs/site-kit/storage';
+import { createMemoryStore } from '@mvtjs/game-kit/storage';
 import { toDayNumber } from '../../../shared';
 import { PASSAGE } from './edge-states';
 import { describeMaze } from './puzzle-save';

@@ -1,5 +1,5 @@
-import type { ArcadeControl } from '../input';
-import type { EntryStarter } from './entry-starter';
+import type { ArcadeControl } from '@mvtjs/game-kit/input';
+import type { EntryStarter } from '@mvtjs/game-kit/entry-types';
 
 // ---------------------------------------------------------------------------
 // Interface

@@ -16,9 +16,10 @@
         "dev:https": "vite --host --mode https",
         "build": "vite build",
         "generate-thumbnails": "tsx ../site-kit/scripts/generate-thumbnails.ts",
-        "generate-textures": "tsx ../site-kit/scripts/generate-textures.ts"
+        "generate-textures": "tsx ../game-kit/scripts/generate-textures.ts"
     },
     "dependencies": {
+        "@mvtjs/game-kit": "*",
         "@mvtjs/html": "^0.10.0",
         "@mvtjs/pixi": "^0.10.0",
         "@mvtjs/pixi-3d": "*",

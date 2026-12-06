@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import { setRefresh } from '@mvtjs/pixi';
-import type { SfxChip } from '@mvtjs/site-kit/sound';
+import type { SfxChip } from '@mvtjs/game-kit/sound';
 import { watch } from '@mvtjs/utils';
 import { CALLED, CLASHED, MOORED, RUBBED, SOLVED, TOOTED, UNDONE, WATERED } from '../data';
 

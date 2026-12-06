@@ -3,7 +3,8 @@
 import type { Container3D } from '@pixi/3d';
 import type { Texture } from 'pixi.js';
 import type { ValueOrGetter } from '@mvtjs/pixi-3d';
-import type { ArcadeEntry, PlayRect } from '@mvtjs/site-kit/entry-types';
+import type { PlayRect } from '@mvtjs/game-kit/entry-types';
+import type { ArcadeEntry } from '@mvtjs/site-kit/entry-types';
 import { type LiveEntry, type ScreenPlacement, WalkerCameraView } from '@mvtjs/site-kit/showcase';
 import type { GameModel } from '../models';
 import { EYE_HEIGHT, FIELD_OF_VIEW, FINAL_DEPTH } from '../data';

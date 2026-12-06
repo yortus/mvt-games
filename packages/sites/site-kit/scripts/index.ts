@@ -4,4 +4,3 @@
 export { defineSiteConfig, type SiteConfigOptions } from './define-site-config.ts';
 export { entryFactsPlugin } from './vite-plugin-entry-facts.ts';
 export { entryPagesPlugin } from './vite-plugin-entry-pages.ts';
-export { spritesheetPlugin } from './vite-plugin-spritesheet.ts';

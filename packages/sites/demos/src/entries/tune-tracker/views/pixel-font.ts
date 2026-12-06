@@ -1,5 +1,5 @@
 import { Container, Rectangle, Sprite, Texture } from 'pixi.js';
-import { FIRST_GLYPH_CODE, GLYPH_COLUMNS, GLYPH_ROWS, LAST_GLYPH_CODE } from '@mvtjs/site-kit/pixel-glyphs';
+import { FIRST_GLYPH_CODE, GLYPH_COLUMNS, GLYPH_ROWS, LAST_GLYPH_CODE } from '@mvtjs/game-kit/pixel-glyphs';
 
 // The Tune Tracker's pixel font, cut from the sheet that
 // `scripts/generate-tune-tracker-textures.ts` draws, and the rows of glyphs

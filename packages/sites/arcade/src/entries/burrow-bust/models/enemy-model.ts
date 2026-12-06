@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import type { Random } from '@mvtjs/site-kit/random';
+import type { Random } from '@mvtjs/game-kit/random';
 import {
     type Direction,
     type EnemyKind,

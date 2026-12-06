@@ -1,4 +1,4 @@
-import type { LocalStore } from '@mvtjs/site-kit/storage';
+import type { LocalStore } from '@mvtjs/game-kit/storage';
 import { toCalendarDate, toDayNumber } from './day-numbers';
 
 // ---------------------------------------------------------------------------

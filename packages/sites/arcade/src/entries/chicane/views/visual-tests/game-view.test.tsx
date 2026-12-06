@@ -1,6 +1,6 @@
 import { advanceTime } from '@mvtjs/pixi';
 import { canvasTest } from 'v-snap';
-import { createArcadeControls } from '@mvtjs/site-kit/input';
+import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { COUNTDOWN_MS } from '../../data';
 import { createGameModel, type GameModel, PLAYER_SHOOTER } from '../../models';
 import { GameView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../game-view';

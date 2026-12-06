@@ -1,4 +1,4 @@
-import type { Random } from '@mvtjs/site-kit/random';
+import type { Random } from '@mvtjs/game-kit/random';
 import { UNKNOWN } from './cell-states';
 import { findGivenPiece, NO_GIVEN } from './given-pieces';
 import type { HarbourGrid } from './harbour-grid';

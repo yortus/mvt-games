@@ -1,6 +1,6 @@
-import { definePixiLoader, type EntrySession } from '@mvtjs/site-kit/entry-types';
-import { isTouchDevice } from '@mvtjs/site-kit/device';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
+import { isTouchDevice } from '@mvtjs/game-kit/device';
+import { createRandom } from '@mvtjs/game-kit/random';
 import { createGameModel } from '../models';
 import { GameView, SCREEN_WIDTH, SCREEN_HEIGHT } from '../views';
 import { ARENA_WIDTH, ARENA_HEIGHT } from '../data';

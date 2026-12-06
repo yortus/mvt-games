@@ -1,6 +1,6 @@
 import { Container3D, FlatMaterial, IcosahedronGeometry, Mesh3D } from '@pixi/3d';
 import { ownResources, setRefresh } from '@mvtjs/pixi-3d';
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 
 // ---------------------------------------------------------------------------
 // Bindings

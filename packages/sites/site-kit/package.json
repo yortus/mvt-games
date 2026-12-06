@@ -5,31 +5,18 @@
     "type": "module",
     "exports": {
         "./arcade": "./src/arcade/index.ts",
-        "./device": "./src/device/index.ts",
         "./entry-types": "./src/entry-types/index.ts",
         "./highscores": "./src/highscores/index.ts",
-        "./input": "./src/input/index.ts",
-        "./input/pixi": "./src/input/pixi/index.ts",
-        "./pixel-glyphs": "./src/pixel-glyphs/index.ts",
-        "./random": "./src/random/index.ts",
-        "./runner": "./src/runner/index.ts",
-        "./shared": "./src/shared/index.ts",
         "./showcase": "./src/showcase/index.ts",
         "./site-config": "./src/arcade/site-config.ts",
         "./site-page": "./src/arcade/start-site-page.ts",
         "./snapshot": "./src/snapshot/index.ts",
-        "./sound": "./src/sound/index.ts",
-        "./storage": "./src/storage/index.ts",
         "./testing": "./src/testing/index.ts",
         "./virtual-entry-facts": "./src/virtual-entry-facts.d.ts",
-        "./vite": "./scripts/index.ts",
-        "./pixel-art": "./scripts/pixel-art.ts"
+        "./vite": "./scripts/index.ts"
     },
     "imports": {
-        "#highscores": "./src/highscores/index.ts",
-        "#input/pixi": "./src/input/pixi/index.ts",
-        "#shared": "./src/shared/index.ts",
-        "#pixel-glyphs": "./src/pixel-glyphs/index.ts"
+        "#highscores": "./src/highscores/index.ts"
     },
     "scripts": {
         "generate-pixel-font": "tsx scripts/generate-pixel-font.ts",
@@ -39,6 +26,7 @@
         "highscores:types": "wrangler types -c highscores-worker/wrangler.toml --include-env=false highscores-worker/worker-configuration.d.ts"
     },
     "dependencies": {
+        "@mvtjs/game-kit": "*",
         "@mvtjs/html": "^0.10.0",
         "@mvtjs/pixi": "^0.10.0",
         "@mvtjs/pixi-3d": "*",
@@ -48,11 +36,9 @@
         "pixi.js": "^8.23.0"
     },
     "devDependencies": {
-        "@types/glob": "^8.1.0",
         "@types/node": "^26.6.3",
         "@types/pngjs": "^6.0.5",
         "@vitejs/plugin-basic-ssl": "^2.3.0",
-        "glob": "^13.0.6",
         "pngjs": "^7.0.0",
         "tsx": "^4.21.0",
         "vite": "^8.3.2",

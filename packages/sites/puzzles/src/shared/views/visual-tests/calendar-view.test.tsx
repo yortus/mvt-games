@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { advanceTime } from '@mvtjs/pixi';
-import { createMemoryStore } from '@mvtjs/site-kit/storage';
+import { createMemoryStore } from '@mvtjs/game-kit/storage';
 import { canvasTest } from 'v-snap';
 import { createDailyCalendar, createDailyRecords, type DailyCalendar, type DailyRecords, toDayNumber } from '../../models';
 import { CalendarView } from '../calendar-view';

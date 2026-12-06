@@ -2,7 +2,7 @@
 
 import { Container, type Graphics, Rectangle } from 'pixi.js';
 import { setRefresh, setUpdate } from '@mvtjs/pixi';
-import { listenToPointer } from '@mvtjs/site-kit/input/pixi';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import type { GlassWindow } from '../models';
 import { mixColours } from './board-drawing';
 import { type BoardShapes, createBoardShapes } from './board-shapes';

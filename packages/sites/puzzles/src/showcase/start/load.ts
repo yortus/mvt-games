@@ -1,5 +1,5 @@
 import { Assets, type Texture } from 'pixi.js';
-import { definePixiLoader, type EntrySession, type EntryStarter, type PlayRect } from '@mvtjs/site-kit/entry-types';
+import { definePixiLoader, type EntrySession, type EntryStarter, type PlayRect } from '@mvtjs/game-kit/entry-types';
 import { createLiveEntriesHost, fitShowcaseWidth } from '@mvtjs/site-kit/showcase';
 import { toDayNumber } from '../../shared';
 import { PUZZLE_ENTRIES, TURN_MS } from '../data';

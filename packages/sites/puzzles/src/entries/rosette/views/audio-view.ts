@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { setRefresh, setUpdate } from '@mvtjs/pixi';
 import { watch } from '@mvtjs/utils';
-import type { SfxChip } from '@mvtjs/site-kit/sound';
+import type { SfxChip } from '@mvtjs/game-kit/sound';
 import { LOCKED, SOLVED, SWAPPED, UNDONE } from '../data';
 import { FLY_MS } from './view-constants';
 

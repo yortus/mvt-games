@@ -1,11 +1,11 @@
 /** @jsxImportSource @mvtjs/pixi */
 
 import type { Container } from 'pixi.js';
-import { isTouchDevice } from '@mvtjs/site-kit/device';
-import { type ArcadeControls, describeControl } from '@mvtjs/site-kit/input';
-import { ArcadeControlsInputView, SwipeInputView } from '@mvtjs/site-kit/input/pixi';
-import { OverlayView } from '@mvtjs/site-kit/shared';
-import type { MusicChip, SfxChip } from '@mvtjs/site-kit/sound';
+import { isTouchDevice } from '@mvtjs/game-kit/device';
+import { type ArcadeControls, describeControl } from '@mvtjs/game-kit/input';
+import { ArcadeControlsInputView, SwipeInputView } from '@mvtjs/game-kit/input/pixi';
+import { OverlayView } from '@mvtjs/game-kit/shared';
+import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
 import { List } from '@mvtjs/pixi';
 import { FIELD_ROWS, FIELD_COLS, DEPTH_LAYERS } from '../data';
 import { TILE_SIZE } from './view-constants';

@@ -1,7 +1,7 @@
 /** @jsxImportSource @mvtjs/html */
 import { List } from '@mvtjs/html';
 import { createComputed } from '@mvtjs/utils';
-import { detectDeviceKind } from '../../device';
+import { detectDeviceKind } from '@mvtjs/game-kit/device';
 import type { HighscoreRow } from '../../highscores';
 import type { ArcadeEntry, EntryDetails, EntryFacts, Inspiration } from '../../entry-types';
 import { type HighscoresStatus, TAG_GROUPS, tagValuesOf } from '../models';

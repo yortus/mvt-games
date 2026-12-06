@@ -1,4 +1,4 @@
-import { FIRST_GLYPH_CODE, GLYPH_BASELINE_ROWS, GLYPH_COLUMNS, GLYPH_ROWS, PIXEL_GLYPHS } from '#pixel-glyphs';
+import { FIRST_GLYPH_CODE, GLYPH_BASELINE_ROWS, GLYPH_COLUMNS, GLYPH_ROWS, PIXEL_GLYPHS } from '@mvtjs/game-kit/pixel-glyphs';
 import type { PixelFontOptions } from './pixel-font.ts';
 import { join } from 'node:path';
 

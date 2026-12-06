@@ -1,4 +1,4 @@
-import type { Random } from '@mvtjs/site-kit/random';
+import type { Random } from '@mvtjs/game-kit/random';
 import { TREE_RADIUS, TREE_SPACING } from '../data';
 import { isCircleTouchingCar } from './is-circle-touching-car';
 import type { Track, TrackPlace } from './track';

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { advanceTime } from '@mvtjs/html';
 import { createMemoryHighscoreStore, type HighscoreStore } from '../../highscores';
-import type { ArcadeEntry, EntryDetails, EntryFacts, EntryStarter, EntryTag } from '../../entry-types';
+import type { EntryStarter } from '@mvtjs/game-kit/entry-types';
+import type { ArcadeEntry, EntryDetails, EntryFacts, EntryTag } from '../../entry-types';
 import { LAUNCH_MS, REVEAL_MS } from '../data';
 import { createArcadeModel, type ArcadeModelOptions } from './arcade-model';
 import { DEFAULT_SOUND_SETTINGS } from './sound-settings';

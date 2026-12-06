@@ -14,8 +14,9 @@ import { Container } from 'pixi.js';
 import { onTestFinished } from 'vitest';
 import { canvasTest } from 'v-snap';
 import type { PixiImageOptions } from 'v-snap/pixi';
-import type { ArcadeEntry, PixiEntryStarter } from '@mvtjs/site-kit/entry-types';
-import { advanceHeadless, createHeadlessControls, createHeadlessSound, findThumbnailAdvanceMs, startPixiHeadless } from '@mvtjs/site-kit/runner';
+import type { PixiEntryStarter } from '@mvtjs/game-kit/entry-types';
+import type { ArcadeEntry } from '@mvtjs/site-kit/entry-types';
+import { advanceHeadless, createHeadlessControls, createHeadlessSound, findThumbnailAdvanceMs, startPixiHeadless } from '@mvtjs/game-kit/runner';
 import { showcase } from '../../showcase';
 import { CATALOGUE } from '../catalogue';
 

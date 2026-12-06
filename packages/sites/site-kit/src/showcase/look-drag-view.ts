@@ -1,6 +1,6 @@
 import { Container, type FederatedPointerEvent, Point, Rectangle } from 'pixi.js';
 import { setRefresh, type ValueOrGetter } from '@mvtjs/pixi';
-import { listenToPointer } from '#input/pixi';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 
 // ---------------------------------------------------------------------------
 // Bindings

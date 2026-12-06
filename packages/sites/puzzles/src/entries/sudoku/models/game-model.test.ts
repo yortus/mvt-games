@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMemoryStore, type LocalStore } from '@mvtjs/site-kit/storage';
+import { createMemoryStore, type LocalStore } from '@mvtjs/game-kit/storage';
 import { PUZZLE_LEVELS, toDayNumber } from '../../../shared';
 import { loadSudokuGenerator } from '../generator';
 import { FIRST_DAY, STARTING_LEVEL } from './model-constants';

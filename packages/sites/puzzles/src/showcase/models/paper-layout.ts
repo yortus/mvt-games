@@ -1,4 +1,4 @@
-import { createRandom, type Random } from '@mvtjs/site-kit/random';
+import { createRandom, type Random } from '@mvtjs/game-kit/random';
 import {
     BOTTOM_MARGIN, COLUMN_COUNT, DATELINE_HEIGHT, FIRST_EDITION_DAY, GUTTER, HEADLINES, LEAD_HEADLINES, MASTHEAD_HEIGHT, PAGE_HEIGHT, PAGE_WIDTH,
     PUZZLE_COLUMNS, PUZZLE_TITLE_HEIGHT, SIDE_MARGIN, TOP_MARGIN,

@@ -9,8 +9,8 @@
 
 import { onTestFinished } from 'vitest';
 import { htmlTest } from 'v-snap';
-import { type ElementEntryStarter, startElementEntry } from '@mvtjs/site-kit/entry-types';
-import { advanceHeadless, createHeadlessControls, createHeadlessSound, findThumbnailAdvanceMs, waitForLayout } from '@mvtjs/site-kit/runner';
+import { type ElementEntryStarter, startElementEntry } from '@mvtjs/game-kit/entry-types';
+import { advanceHeadless, createHeadlessControls, createHeadlessSound, findThumbnailAdvanceMs, waitForLayout } from '@mvtjs/game-kit/runner';
 import { CATALOGUE } from '../catalogue';
 
 /**

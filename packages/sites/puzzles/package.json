@@ -15,6 +15,7 @@
         "generate-thumbnails": "tsx ../site-kit/scripts/generate-thumbnails.ts"
     },
     "dependencies": {
+        "@mvtjs/game-kit": "*",
         "@mvtjs/pixi": "^0.10.0",
         "@mvtjs/pixi-3d": "*",
         "@mvtjs/site-kit": "*",

@@ -1,6 +1,6 @@
 /** @jsxImportSource @mvtjs/three */
 import type { Object3D } from 'three';
-import { listenToElementPointer } from '@mvtjs/site-kit/input';
+import { listenToElementPointer } from '@mvtjs/game-kit/input';
 import { ROW_COUNT } from '../../data';
 import type { FruitMachineModel } from '../../models';
 import type { SymbolArt } from '../art';

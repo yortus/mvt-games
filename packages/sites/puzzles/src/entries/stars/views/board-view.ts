@@ -1,6 +1,6 @@
 import { Container, Graphics, Rectangle } from 'pixi.js';
 import { setRefresh, setUpdate } from '@mvtjs/pixi';
-import { listenToPointer } from '@mvtjs/site-kit/input/pixi';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { watch } from '@mvtjs/utils';
 import { CARD_COLOR, CLASH_CELL_COLOR, CLASH_COLOR, INK_COLOR, PENCIL_COLOR, SOLVED_COLOR, SOLVED_GLOW_COLOR, THIN_LINE_COLOR } from '../../../shared';
 import type { CellMark, GroupState, StarPuzzle } from '../models';

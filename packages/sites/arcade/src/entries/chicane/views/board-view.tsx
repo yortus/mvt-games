@@ -1,7 +1,7 @@
 /** @jsxImportSource @mvtjs/pixi */
 
 import type { Container } from 'pixi.js';
-import { PixelTextView } from '@mvtjs/site-kit/shared';
+import { PixelTextView } from '@mvtjs/game-kit/shared';
 import { createComputed } from '@mvtjs/utils';
 import { LAPS } from '../data';
 import type { GamePhase } from '../models';

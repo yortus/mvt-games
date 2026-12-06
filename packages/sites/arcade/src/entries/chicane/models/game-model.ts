@@ -1,4 +1,4 @@
-import { createRandom } from '@mvtjs/site-kit/random';
+import { createRandom } from '@mvtjs/game-kit/random';
 import {
     BUMP_SPEED,
     COUNTDOWN_MS,

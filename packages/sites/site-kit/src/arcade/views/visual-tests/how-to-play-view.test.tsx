@@ -1,6 +1,6 @@
 import { htmlTest } from 'v-snap';
 import '../../arcade.css';
-import type { DeviceKind } from '../../../device';
+import type { DeviceKind } from '@mvtjs/game-kit/device';
 import type { HowToPlay } from '../../../entry-types';
 import { HowToPlayView } from '../how-to-play-view';
 import { wearTheme } from './wear-theme.test-support';
