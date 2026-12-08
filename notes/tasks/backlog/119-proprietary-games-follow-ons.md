@@ -90,3 +90,6 @@ Start it when the game's owner wants a demo that stops changing.
   kit (`src/perfmon/`), with the layout it needs in a stylesheet of its
   own. A game adds it to its own page, and the page measures its frames
   while `isMeasured` is on.
+- `listenToKeys` no longer starts a hold from the repeats of a key that
+  was pressed while a dialog was open. A key that closed a pause menu, and
+  was still down a moment later, reached the game as a new press.

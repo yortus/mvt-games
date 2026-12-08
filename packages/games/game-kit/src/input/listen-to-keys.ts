@@ -38,6 +38,8 @@ export interface KeysOptions<H extends string> {
  *
  * A focused slider or button keeps the keys it uses itself, such as the
  * arrows and Space. So does an open dialog, such as the page's pause menu.
+ * A key that closes a dialog can still be down afterwards. It doesn't
+ * start a hold until it's pressed again, so it never reaches the game.
  *
  * It hears each key before the page does, and a key it takes is marked as
  * handled (`preventDefault`). So an entry that takes Escape, such as to go
@@ -72,7 +74,9 @@ export function listenToKeys<H extends string>(options: KeysOptions<H>): () => v
         const heldKey = findKey(held, event.key);
         if (heldKey !== undefined) {
             event.preventDefault();
-            if (keysDown.has(heldKey)) return;
+            // A hold starts with a press. A key that was pressed while a dialog was open is still down as the dialog
+            // closes, and its repeats don't start a hold
+            if (keysDown.has(heldKey) || event.repeat) return;
             keysDown.add(heldKey);
             const hold = held[heldKey];
             const count = holdCounts.get(hold) ?? 0;

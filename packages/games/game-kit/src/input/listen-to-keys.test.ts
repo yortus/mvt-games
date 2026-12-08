@@ -89,6 +89,24 @@ describe('listenToKeys', () => {
         expect(held).toEqual([true, false]);
     });
 
+    it('doesn\'t start a hold for a key that was pressed while a dialog was open, until the key is pressed again', () => {
+        const { held } = setup();
+        const dialog = document.createElement('div');
+        dialog.setAttribute('aria-modal', 'true');
+        // The test page lays nothing out, so the dialog says that it shows
+        dialog.getClientRects = () => [new DOMRect()] as unknown as DOMRectList;
+        document.body.append(dialog);
+        send('keydown', 'ArrowLeft');
+        dialog.remove();
+
+        send('keydown', 'ArrowLeft', window, { repeat: true });
+        expect(held).toEqual([]);
+
+        send('keyup', 'ArrowLeft');
+        send('keydown', 'ArrowLeft');
+        expect(held).toEqual([true]);
+    });
+
     it('keeps a hold while any of its keys is down', () => {
         const { held } = setup();
         send('keydown', 'ArrowLeft');
