@@ -10,7 +10,7 @@ import { type ArcadeModel, createArcadeModel } from '../models';
 import type { SiteConfig } from '../site-config';
 import { ArcadeView } from './arcade-view';
 import type { LivePreview } from './live-preview';
-import { createPerformanceMeter, PerfmonFloatView } from './perfmon-float-view';
+import { createPerformanceMeter, PerfmonFloatView } from '@mvtjs/game-kit/perfmon';
 import { NO_RECT } from './rect';
 
 describe('ArcadeView', () => {

@@ -1,5 +1,4 @@
-import type { PerformanceMeter, PerformanceMeterOptions } from '@mvtjs/utils';
-import type { PerfmonFloatViewBindings } from './perfmon-float-view';
+import type { PerformanceMeter, PerformanceMeterOptions, PerfmonFloatViewBindings } from '@mvtjs/game-kit/perfmon';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -24,6 +23,6 @@ export interface Perfmon {
  * parts.
  */
 export async function loadPerfmon(): Promise<Perfmon> {
-    const { PerfmonFloatView, createPerformanceMeter } = await import('./perfmon-float-view');
+    const { PerfmonFloatView, createPerformanceMeter } = await import('@mvtjs/game-kit/perfmon');
     return { PerfmonFloatView, createPerformanceMeter };
 }

@@ -1,0 +1,128 @@
+/* The kit's plain page view: the pause button, the note that the sound is
+   off, and the pause menu. Only `GamePageView` uses these rules. */
+.game-page-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    font: 16px/1.5 system-ui, sans-serif;
+    color: #e8e8f0;
+}
+
+/* The views hide an element with the `hidden` attribute, which a `display`
+   set here would override */
+.game-page-layer [hidden] {
+    display: none;
+}
+
+/* The pause button's two bars are drawn here, so the button doesn't need a font or a picture */
+.game-page-pause {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 60%);
+    opacity: 0.6;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.game-page-pause::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 11px;
+    width: 4px;
+    height: 14px;
+    background: #e8e8f0;
+    box-shadow: 6px 0 0 #e8e8f0;
+}
+
+.game-page-pause:hover,
+.game-page-pause:focus-visible {
+    opacity: 1;
+}
+
+.game-page-muted {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    margin: 0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 60%);
+    font-size: 13px;
+}
+
+.game-page-paused {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 70%);
+    pointer-events: auto;
+}
+
+.game-page-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 260px;
+    max-width: calc(100% - 16px);
+    max-height: calc(100% - 16px);
+    overflow-y: auto;
+    padding: 12px 16px;
+    border: 1px solid #3a3a4c;
+    border-radius: 6px;
+    background: #14141c;
+    text-align: center;
+}
+
+.game-page-menu p {
+    margin: 0;
+}
+
+.game-page-heading {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+}
+
+.game-page-menu button {
+    padding: 6px 10px;
+    border: 1px solid #3a3a4c;
+    border-radius: 4px;
+    background: #22222e;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.game-page-menu button:hover,
+.game-page-menu button:focus-visible {
+    border-color: #9ee0ff;
+}
+
+.game-page-volume {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    text-align: left;
+}
+
+.game-page-volume input {
+    width: 120px;
+    accent-color: #9ee0ff;
+}
+
+.game-page-note {
+    font-size: 12px;
+    color: #9a9aac;
+}

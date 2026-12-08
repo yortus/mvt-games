@@ -1,5 +1,5 @@
 /* A standalone game's page: the game fills the window, on black, with the
-   page's own layer over it. */
+   views that the game adds over it. */
 html,
 body {
     height: 100%;
@@ -19,50 +19,10 @@ body {
     inset: 0;
 }
 
-.game-page-layer {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    font: 16px/1.5 system-ui, sans-serif;
-    color: #e8e8f0;
-}
-
-/* The views hide an element with the `hidden` attribute, which a `display`
-   set here would override */
-.game-page-layer [hidden] {
-    display: none;
-}
-
-.game-page-muted {
-    position: absolute;
-    top: 8px;
-    right: 12px;
-    margin: 0;
-    padding: 2px 8px;
-    border-radius: 4px;
-    background: rgb(0 0 0 / 60%);
-    font-size: 13px;
-}
-
-.game-page-paused {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: rgb(0 0 0 / 70%);
-    text-align: center;
-    pointer-events: auto;
-    cursor: pointer;
-}
-
-.game-page-paused p {
-    margin: 4px 16px;
-}
-
-.game-page-heading {
-    font-size: 28px;
-    font-weight: bold;
-    letter-spacing: 0.08em;
+/* The Perfmon's panel looks the same over every game, whatever the game's own look */
+.game-page .perfmon-float .mvt-perfmon {
+    /* Opaque, so the game under it never shows through its figures */
+    --mvt-perfmon-background: #14141c;
+    border: 1px solid #3a3a4c;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 60%);
 }

@@ -1437,14 +1437,13 @@ html.is-runner-turned .runner-sound-hint {
 
 /*
  * Dropped from the right end of the nav, or of the runner's bar, which has
- * the same height: over the card wall, its panels, and the entry playing
+ * the same height: over the card wall, its panels, and the entry playing.
+ * The panel brings the rest of its layout, and how it drags, with it
+ * (`perfmon-float.css`, in the game kit)
  */
 .perfmon-float {
-    position: fixed;
     top: calc(var(--site-nav-height, 48px) + 8px);
-    right: 8px;
     z-index: 9998;
-    width: 240px;
 }
 /*
  * Over the entry, while the runner is open, and still under its bar. The
@@ -1458,20 +1457,7 @@ html.is-runner-turned .runner-sound-hint {
     border: 1px solid var(--site-nav-border);
     box-shadow: var(--theme-shadow-float);
 }
-/*
- * It is dragged from anywhere on it, so a finger's drag moves it rather than
- * scrolling the page. The explanation's text still scrolls
- */
-.perfmon-float .mvt-perfmon {
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-}
-.perfmon-float.is-dragging .mvt-perfmon { cursor: grabbing; }
-.perfmon-float .mvt-perfmon-info-body { cursor: auto; touch-action: pan-y; }
 .perfmon-float .mvt-perfmon-titlebar { color: var(--site-nav-text); }
-/* Once dragged, the view places it by its left and top */
-.perfmon-float.is-moved { right: auto; }
 /* With the runner turned, it drops from the turned screen's top right, as the sound's hint does */
 html.is-runner-turned .perfmon-float {
     top: calc(100dvh - 8px);

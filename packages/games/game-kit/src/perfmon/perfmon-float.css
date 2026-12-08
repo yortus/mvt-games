@@ -1,0 +1,29 @@
+/*
+ * The floating Perfmon: fixed over the page, near the window's top right
+ * corner. Where it first sits is written with `:where`, which never outranks
+ * a rule of the page's own, so a page moves it with a plain
+ * `.perfmon-float` rule, whichever stylesheet loads first.
+ */
+:where(.perfmon-float) {
+    top: 8px;
+    right: 8px;
+    z-index: 9998;
+    width: 240px;
+}
+
+.perfmon-float { position: fixed; }
+
+/*
+ * It is dragged from anywhere on it, so a finger's drag moves it rather than
+ * scrolling the page. The explanation's text still scrolls
+ */
+.perfmon-float .mvt-perfmon {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+.perfmon-float.is-dragging .mvt-perfmon { cursor: grabbing; }
+.perfmon-float .mvt-perfmon-info-body { cursor: auto; touch-action: pan-y; }
+
+/* Once dragged, the view places it by its left and top */
+.perfmon-float.is-moved { right: auto; }

@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | low        |
 | Created  | 2026-12-06 |
-| Updated  | 2026-12-06 |
+| Updated  | 2026-12-08 |
 
 ## Description
 
@@ -51,13 +51,6 @@ Start it when the game's owner wants a demo that stops changing.
 
 ### Loose ends
 
-- A standalone game can't bring its own pause menu and sound controls.
-  `startGamePage` always draws its own overlay on Escape, and its own mute
-  on M, which may not suit a game's look. It needs an option to leave
-  pausing and the sound's controls to the game, with a way for the game to
-  pause the host and set the volumes. Found in the first game's playtest,
-  2026-12-06.
-
 - No `tsconfig.json` covers the kits' `scripts/` folders. The game kit's
   and the site kit's include only `src` and `vsnap.config.ts`, so
   `npm run typecheck` never checks `defineGameConfig`, `defineSiteConfig`,
@@ -78,3 +71,22 @@ Start it when the game's owner wants a demo that stops changing.
 
 - Created from 118's stages 7 and 8 as 118 was archived, with the two
   loose ends its last session noted.
+
+### 2026-12-08
+
+- Done: the loose end from the first game's playtest, that a standalone
+  game couldn't bring its own pause menu and sound controls. The first cut
+  kept pausing and the sound's settings in the kit's page, with the game
+  passing only a view. The user asked for the opposite shape, so the kit
+  decides as little as it can: `startGamePage` now only runs the game (the
+  entry host, the page's sound and the loop), and returns a `GamePage`
+  that the game's `main.ts` builds the rest of its page on. The game's
+  starter is unchanged, so it still runs as an entry on a site.
+- The kit's plain settings and pause menu are a part that a game may use,
+  in `src/game-page/plain/`, with an import path of their own, so a game
+  that builds its own doesn't load them. They gained a pause button, for
+  touch screens, and a volume each for the music and the sound effects.
+- The sites' floating Perfmon panel moved from the site kit into the game
+  kit (`src/perfmon/`), with the layout it needs in a stylesheet of its
+  own. A game adds it to its own page, and the page measures its frames
+  while `isMeasured` is on.

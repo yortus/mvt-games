@@ -15,7 +15,9 @@
 | Where | What | An entry imports it as |
 | --- | --- | --- |
 | [`src/entry-types/`](./src/entry-types/) | How an entry starts: its starter, its session, and the loaders that make them (`definePixiLoader`, `defineElementLoader`) | `@mvtjs/game-kit/entry-types` |
-| [`src/game-page/`](./src/game-page/) | `startGamePage`, which runs a standalone game on a page of its own: the game in an entry host, and pausing and muting it | `@mvtjs/game-kit/game-page` |
+| [`src/game-page/`](./src/game-page/) | `startGamePage`, which runs a standalone game on a page of its own: the entry host, the page's sound and the loop. The game builds the rest of its page on what it returns | `@mvtjs/game-kit/game-page` |
+| [`src/game-page/plain/`](./src/game-page/plain/) | The kit's plain settings and pause menu for a game's page (`createGamePageModel`, `GamePageView`), for a game that doesn't build its own | `@mvtjs/game-kit/game-page/plain` |
+| [`src/perfmon/`](./src/perfmon/) | The Perfmon's floating panel, which the visitor can drag about, and its meter. The sites' page imports it the first time its Perfmon opens, and a game adds it to its own page | `@mvtjs/game-kit/perfmon` |
 | [`src/runner/`](./src/runner/) | The entry host, which runs one entry of any renderer in the MVT order, the page's sound, starting an entry headless, for tests and thumbnails, and the longest step every page's loop takes | `@mvtjs/game-kit/runner` |
 | [`src/input/`](./src/input/) | Input that needs no renderer: the arcade controls, the keyboard, taps and drags over a grid, taps and holds on a row of keys, pans and zooms over an element, and one pointer followed over a DOM element | `@mvtjs/game-kit/input` |
 | [`src/input/pixi/`](./src/input/pixi/) | Input on a Pixi stage: `listenToPointer`, `listenToDragZoom`, `listenToPress`, and the touch, swipe and drag views | `@mvtjs/game-kit/input/pixi` |
@@ -40,9 +42,14 @@ page starts it:
 ```ts
 // src/main.ts
 import { startGamePage } from '@mvtjs/game-kit/game-page';
+import { createGamePageModel, GamePageView } from '@mvtjs/game-kit/game-page/plain';
 import { load } from './start';
 
-void startGamePage({ id: 'my-game', starter: await load() });
+const page = startGamePage({ starter: await load() });
+// The kit's plain pause menu and sound settings. Build your own in place of these two lines, if you like
+const model = createGamePageModel({ page, id: 'my-game' });
+page.element.append(GamePageView({ model }));
+await page.ready;
 ```
 
 Its config files are a few lines each:
@@ -74,8 +81,89 @@ scripts find it: `npm run dev:game -- <id>` serves it, and
 `npm run build:game -- <id>` builds it. A proprietary game is a clone of a
 private repo there. See
 [Proprietary Games](../../sites/docs/working-in-this-repo/proprietary-games.md).
-On the page, Escape pauses the game, and M turns the sound off, which the
-page remembers.
+
+### Building the Page
+
+`startGamePage` only runs the game. It makes the entry host, the page's
+sound and the loop, and returns them as a `GamePage`. It doesn't draw a
+pause menu, handle a key or keep a setting. Your `main.ts` builds the rest
+of the page on what it returns, so each part is yours to use, to replace or
+to leave out.
+
+A `GamePage` has these:
+
+- `element` is the page's element, which holds the game. Append your own
+  HTML views to it, and they show over the game. The page updates and
+  refreshes them each frame, whether the game is paused or not.
+- `isPaused` is whether the game stands still. While it's paused, its
+  models, its views' update steps and its sound chips all stop.
+- `sound` is the page's sound. Set `sound.isMuted` and `sound.settings`,
+  which holds a volume for the music and one for the sound effects.
+  `sound.pageSfx` is the page's own chip, an Audio80. It plays on while the
+  game is paused, so it suits a menu's sounds, such as a beep as the volume
+  changes.
+- `playRect` is where the game's play area shows in the window. A pixel art
+  game divides its width by the play area's own width. The result is the
+  size of one of the game's pixels on the page.
+- `isMeasured` turns the page's measuring of each frame on and off, for a
+  Perfmon. `metrics` is what it measured.
+- `ready` resolves once the game has loaded and started.
+
+`startGamePage` returns the page at once, before the game has loaded. So
+you set the sound and add your views before the game's first frame.
+
+Set `isPaused` and the sound from your event handlers, such as a key's or a
+button's. The page doesn't keep a setting between visits. Keep what you
+like with `createLocalStore`, from `@mvtjs/game-kit/storage`.
+
+The kit has two parts to build with, and you can use either without the
+other:
+
+- **The plain settings and pause menu**, from
+  `@mvtjs/game-kit/game-page/plain`. `createGamePageModel` holds whether
+  the game is paused, whether the sound is off, a volume each for the
+  music and the sound effects, and whether the Perfmon is open. It sets
+  each change on the page, and keeps the sound's settings between visits.
+  `GamePageView` draws a pause button in a corner and a pause menu with a
+  slider for each volume. Escape pauses, and M turns the sound off.
+- **The Perfmon's panel**, `PerfmonFloatView`, from
+  `@mvtjs/game-kit/perfmon`. It's the floating panel of how fast the page
+  runs that the sites have.
+
+To draw the pause menu in your game's look, write your own model and view
+in place of the plain ones. Your model decides which settings the game has,
+such as one volume, and where they are kept:
+
+```ts
+// src/main.ts
+const hasPerfmon = import.meta.env.DEV;
+const page = startGamePage({ starter: await load() });
+const model = createPageModel({ page, hasPerfmon });
+page.element.append(PageView({ model, playRect: () => page.playRect, sfx: page.sound.pageSfx }));
+
+// The panel's code is loaded only on a page that offers it
+if (hasPerfmon) {
+    const { PerfmonFloatView } = await import('@mvtjs/game-kit/perfmon');
+    page.element.append(PerfmonFloatView({
+        isOpen: () => page.isMeasured,
+        metrics: () => page.metrics,
+        unmeasured: () => page.unmeasuredMetrics,
+        infoNote: 'Drag this panel to move it. To close it, use the pause menu.',
+    }));
+}
+await page.ready;
+```
+
+Your view handles the page's keys too, so it decides which key pauses. Mark
+the menu's element as a modal dialog (`aria-modal="true"`). While a modal
+dialog shows, `listenToKeys` leaves every key to it. Add a way to pause on
+a touch screen as well, such as a button, since a touch screen doesn't have
+an Escape key.
+
+One thing stays out of your game's own views. The two chips that a starter
+receives leave out `pause` and the volume, because the same starter also
+runs as an entry on a site, where the site's page sets them. On your own
+page, you set them on `page.sound` and `page.isPaused`.
 
 ### Saving the Game
 

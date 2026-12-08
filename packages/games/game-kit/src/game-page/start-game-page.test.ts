@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ElementEntryStarter } from '../entry-types';
+import { createGamePageModel, type GamePageModel, GamePageView } from './plain';
 import { type GamePage, startGamePage } from './start-game-page';
 
 let page: GamePage | undefined;
@@ -21,9 +22,38 @@ afterEach(() => {
 });
 
 describe('startGamePage', () => {
+    it('keeps a pause that was set while the game loaded', async () => {
+        const game = createFakeGame();
+        page = startGamePage({ starter: game.starter });
+        page.isPaused = true;
+        await page.ready;
+        playFrames(5);
+
+        expect(game.playedMs).toBe(0);
+
+        page.isPaused = false;
+        playFrames(5);
+        expect(game.playedMs).toBeGreaterThan(0);
+    });
+
+    it('measures its frames only while it is measured', async () => {
+        page = startGamePage({ starter: createFakeGame().starter });
+        await page.ready;
+        expect(page.metrics).toBeUndefined();
+
+        page.isMeasured = true;
+        playFrames(2);
+        expect(page.metrics).toBeDefined();
+
+        page.isMeasured = false;
+        expect(page.metrics).toBeUndefined();
+    });
+});
+
+describe('a page with the kit\'s plain settings and view', () => {
     it('pauses on Escape, and leaves an Escape that the game took to the game', async () => {
         const game = createFakeGame();
-        page = await startGamePage({ id: ID, starter: game.starter });
+        ({ page } = await startPlainPage(game.starter));
         playFrames(2);
 
         pressKey('Escape');
@@ -41,17 +71,20 @@ describe('startGamePage', () => {
         expect(game.playedMs).toBe(playedMs);
     });
 
-    it('remembers that the player turned the sound off', async () => {
-        page = await startGamePage({ id: ID, starter: createFakeGame().starter });
+    it('sets the sound as the player left it on their last visit', async () => {
+        const first = await startPlainPage(createFakeGame().starter);
+        page = first.page;
+        playFrames(1);
         expect(isMutedNoteShown()).toBe(false);
 
+        first.model.sfxVolume = 0.2;
         pressKey('m');
-        playFrames(1);
         page.destroy();
-        page = await startGamePage({ id: ID, starter: createFakeGame().starter });
+        ({ page } = await startPlainPage(createFakeGame().starter));
         playFrames(1);
 
         expect(isMutedNoteShown()).toBe(true);
+        expect(page.sound.settings.sfxVolume).toBe(0.2);
     });
 });
 
@@ -81,6 +114,15 @@ function createFakeGame(): { readonly playedMs: number; readonly starter: Elemen
         },
         starter,
     };
+}
+
+/** Starts a page for `starter` with the kit's plain settings and view, as a game with no look of its own builds it. */
+async function startPlainPage(starter: ElementEntryStarter): Promise<{ readonly page: GamePage; readonly model: GamePageModel }> {
+    const started = startGamePage({ starter });
+    const model = createGamePageModel({ page: started, id: ID });
+    started.element.append(GamePageView({ model }));
+    await started.ready;
+    return { page: started, model };
 }
 
 function playFrames(count: number): void {

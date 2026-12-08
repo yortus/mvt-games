@@ -1,11 +1,12 @@
 /** @jsxImportSource @mvtjs/html */
 import { PerfmonView } from '@mvtjs/html';
 import type { MetricKind, PerformanceMetrics } from '@mvtjs/utils';
-import { listenToElementPointer } from '@mvtjs/game-kit/input';
+import { listenToElementPointer } from '../input';
+import './perfmon-float.css';
 
-// The meter goes with the panel, so the page loads it with the panel, the
-// first time the Perfmon opens (`loadPerfmon`), and its first load holds neither
-export { createPerformanceMeter } from '@mvtjs/utils';
+// The meter goes with the panel. A page that loads the panel the first time
+// the Perfmon opens loads the meter then too, so its first load includes neither
+export { createPerformanceMeter, type PerformanceMeter, type PerformanceMeterOptions } from '@mvtjs/utils';
 
 // ---------------------------------------------------------------------------
 // Bindings
@@ -19,6 +20,18 @@ export interface PerfmonFloatViewBindings {
     readonly metrics: () => PerformanceMetrics | undefined;
     /** The metrics that can't be measured as things stand, shown as n/a. */
     readonly unmeasured: () => readonly MetricKind[];
+    /**
+     * What the explanation says first, about the panel on this page, such as
+     * how to move it and how to close it. Read once.
+     */
+    readonly infoNote: string;
+    /**
+     * How far down the window the panel can't be dragged above, in CSS
+     * pixels, such as the height of a bar across the top of the page. It is
+     * read as the panel is dragged, and as the window changes size. Defaults
+     * to 0, the window's top.
+     */
+    readonly minTop?: () => number;
 }
 
 // ---------------------------------------------------------------------------
@@ -27,13 +40,12 @@ export interface PerfmonFloatViewBindings {
 
 /**
  * The Perfmon, in a panel with a title bar, floating over the page. It first
- * drops from the right end of the nav. The visitor can drag it from anywhere
- * on it but its buttons, with a mouse or a finger, anywhere in the window
- * below the nav, and it stays where they leave it, kept in view as the window
- * changes size. It sits under the nav, and the runner's bar, so their menus
- * drop in front of it.
- * The explanation's text is left to scroll, rather than drag. The gauge in the
- * nav, or in the runner's bar, opens and closes it.
+ * sits near the window's top right corner, or wherever the page's stylesheet
+ * places `.perfmon-float`. The visitor can drag it from anywhere on it but
+ * its buttons, with a mouse or a finger, anywhere in the window below
+ * `minTop`, and it stays where they leave it, kept in view as the window
+ * changes size. The explanation's text is left to scroll, rather than drag.
+ * The page opens and closes it, and says how in `infoNote`.
  */
 export function PerfmonFloatView(bindings: PerfmonFloatViewBindings): Element {
     // Presentation state: where the visitor has dragged the panel, its left
@@ -49,7 +61,7 @@ export function PerfmonFloatView(bindings: PerfmonFloatViewBindings): Element {
     let stopDragging: (() => void) | undefined;
     window.addEventListener('resize', keepInView);
 
-    const panel = PerfmonView({ metrics: bindings.metrics, unmeasured: bindings.unmeasured, title: 'Performance', infoNote: NOTE });
+    const panel = PerfmonView({ metrics: bindings.metrics, unmeasured: bindings.unmeasured, title: 'Performance', infoNote: bindings.infoNote });
 
     return (
         <div
@@ -109,8 +121,8 @@ export function PerfmonFloatView(bindings: PerfmonFloatViewBindings): Element {
     /**
      * Moves the panel, once dragged, back inside the window wherever it would
      * stand out of it. Its box is measured where it shows now, then moved to
-     * `x` and `y`. A panel turned with the runner has a box of another shape
-     * from its left and top, which this measures too.
+     * `x` and `y`. A panel that the page has turned, with a CSS transform,
+     * has a box of another shape from its left and top, which this measures too.
      */
     function keepInView(): void {
         if (root === undefined || x === undefined || !bindings.isOpen()) return;
@@ -119,9 +131,8 @@ export function PerfmonFloatView(bindings: PerfmonFloatViewBindings): Element {
         const dx = x - shown.left;
         const dy = y - shown.top;
         const page = document.documentElement;
-        const navHeight = parseFloat(getComputedStyle(page).getPropertyValue('--site-nav-height')) || 0;
         x += shiftInto(box.left + dx, box.right + dx, 0, page.clientWidth);
-        y += shiftInto(box.top + dy, box.bottom + dy, navHeight, page.clientHeight);
+        y += shiftInto(box.top + dy, box.bottom + dy, bindings.minTop?.() ?? 0, page.clientHeight);
     }
 }
 
@@ -136,9 +147,6 @@ interface Drag {
     readonly fromX: number;
     readonly fromY: number;
 }
-
-/** What the explanation says first, about the panel itself. */
-const NOTE = 'Drag this panel to move it. To close it, press the gauge at the top of the page.';
 
 /** Whether a press lands where it drags the panel. That is anywhere but a button, or the explanation's text, which scrolls. */
 function isOnDragArea(e: PointerEvent): boolean {

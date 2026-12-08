@@ -410,7 +410,11 @@ export function ArcadeView(bindings: ArcadeViewBindings): Element {
         </div>
     );
 
-    /** Builds the Perfmon's floating panel. It runs once, when the Perfmon has loaded. */
+    /**
+     * Builds the Perfmon's floating panel. It runs once, when the Perfmon has
+     * loaded. The panel drops from the right end of the nav, or of the
+     * runner's bar, and is kept below them as it's dragged.
+     */
     function PerfmonPanelView(): Element {
         const perfmon = bindings.perfmon();
         assert(perfmon !== undefined, 'arcade: the Perfmon\'s panel is built only once it has loaded');
@@ -418,6 +422,8 @@ export function ArcadeView(bindings: ArcadeViewBindings): Element {
             isOpen: () => model.isPerfmonOpen,
             metrics: bindings.performance,
             unmeasured: bindings.unmeasuredMetrics,
+            infoNote: 'Drag this panel to move it. To close it, press the gauge at the top of the page.',
+            minTop: () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--site-nav-height')) || 0,
         });
     }
 
