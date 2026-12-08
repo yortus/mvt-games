@@ -51,6 +51,13 @@ Start it when the game's owner wants a demo that stops changing.
 
 ### Loose ends
 
+- A standalone game can't bring its own pause menu and sound controls.
+  `startGamePage` always draws its own overlay on Escape, and its own mute
+  on M, which may not suit a game's look. It needs an option to leave
+  pausing and the sound's controls to the game, with a way for the game to
+  pause the host and set the volumes. Found in the first game's playtest,
+  2026-12-06.
+
 - No `tsconfig.json` covers the kits' `scripts/` folders. The game kit's
   and the site kit's include only `src` and `vsnap.config.ts`, so
   `npm run typecheck` never checks `defineGameConfig`, `defineSiteConfig`,
