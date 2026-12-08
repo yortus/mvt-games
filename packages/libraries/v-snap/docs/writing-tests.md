@@ -327,7 +327,10 @@ visual test. When the config loads, v-snap reads each file's
 declarations, and sends the file to the Vitest project for its kind of
 page. A visual test file can hold unit tests too, but they also run in
 the browser page. So if a unit test needs Node, such as one that reads a
-file, put it in a separate test file.
+file, put it in a separate test file. A unit test shares the page's state
+with the visual tests too. For example, a Pixi texture that it makes is
+made with the sampling of the last canvas test, as
+[Limits and Rules](limits-and-rules.md#rules-for-tests) explains.
 
 A visual test file can't run if it declares both `canvasTest` and
 `htmlTest`. It also can't run if it declares neither, such as a new,

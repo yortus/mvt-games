@@ -81,6 +81,16 @@ there.
   it, so a later test of the other kind draws it differently. Its image
   then depends on which test ran first. A texture that sets its own
   sampling, such as a spritesheet's, draws the same in every test.
+
+  A unit test in a visual test file isn't a pose, so v-snap doesn't set
+  the default for it. A texture that it makes is made with the sampling
+  of the last canvas test that ran, which may be in another file. That
+  matters most for a picture that you load with Pixi's `Assets.load`,
+  because Pixi caches it for as long as the page lives. If a unit test
+  loads the picture first, every canvas test after it draws the picture
+  with that sampling. So when a unit test and a canvas test share a
+  texture, set its sampling yourself as you load it, such as with
+  `texture.source.scaleMode = 'linear'`.
 - **Keep the faces of a 3D scene further apart than the depth buffer can
   resolve.** The depth buffer stores how far away each surface is, to a
   limited precision. Two faces closer together than that fight over which
@@ -89,8 +99,17 @@ there.
   differently, so the image fails across them. The gap you need grows
   with the square of the distance from the camera, and shrinks as you
   move the camera's near plane further out. So a gap that works close up
-  can fight far away. Move the faces apart, or let one clearly overlap
-  the other.
+  can fight far away.
+
+  Two faces in the same plane are at exactly the same depth, such as the
+  sides of two boxes of the same width. The order that they're drawn in
+  then decides which one shows. A renderer can sort what it draws by ids
+  that it counts up for as long as the page lives, and canvas tests share
+  one page. So the image can depend on how many objects the earlier
+  tests made. It then passes in one order of the tests, and fails in
+  another.
+
+  Move the faces apart, or let one clearly overlap the other.
 - **In a shader, hash with integers, not `sin`.** A common way to make
   noise in a shader is `fract(sin(x) * 43758.5453)`. It multiplies the
   last bits of `sin` up into the result. But `sin`'s last bits differ
@@ -111,6 +130,7 @@ there.
   own fails its test, unless you register Press Start 2P's font file. If
   you end each list with `sans-serif` or `monospace`, it always works.
 
-To find a test that breaks the first rule, run the visual tests in a
-random order, with `--sequence.shuffle`, as
+A test that breaks one of the first three rules can pass in the usual
+order of the tests, and fail in another. To find one, run the visual
+tests in a random order, with `--sequence.shuffle`, as
 [Running the Tests](running-tests.md#commands) shows.

@@ -128,3 +128,14 @@ kind of page.
   named for its stem, which is its name without `.test.ts` or
   `.test.tsx`. For example, `hud-view.test.tsx` has references such as
   `hud-view.at-the-start.png`. Commit them.
+- **A test passes in the usual order but fails in a shuffled run, or
+  after you add a test before it.** Its image depends on the tests that
+  ran before it. Something that they left behind reaches it, such as
+  changed global state, a cached texture, or the count of objects that
+  the page has made. Vitest prints a shuffled order's seed, and
+  `--sequence.seed=<seed>` repeats that order. To narrow it down, add
+  `-t` with a pattern that matches several tests' names, such as
+  `-t "at the start|game over"`. Those tests alone then run, in the same
+  order. The first three
+  [rules for tests](limits-and-rules.md#rules-for-tests) list the usual
+  causes.
