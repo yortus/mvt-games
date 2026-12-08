@@ -14,6 +14,13 @@
     display: none;
 }
 
+/* The focus ring is drawn here, because a browser's own differs from one
+   system to the next: macOS draws it in the system's accent colour */
+.game-page-layer :focus-visible {
+    outline: 2px solid #9ee0ff;
+    outline-offset: 2px;
+}
+
 /* The pause button's two bars are drawn here, so the button doesn't need a font or a picture */
 .game-page-pause {
     position: absolute;
