@@ -133,6 +133,15 @@ run downloads that.
   Compilers](#two-shader-compilers) explains.
 - **Settings** such as the colour profile, screen scale, locale and time
   zone are fixed when the browser starts.
+- **Scroll bars on a Mac** are always the classic ones, which are always
+  shown. A Mac also has overlay scroll bars, which appear over the content
+  while it scrolls. A system setting selects the style, and by default
+  the style depends on whether a mouse is connected. v-snap hides the
+  scroll bars themselves, but the style still changes the size of a
+  `<select>` and of a `<textarea>`. So on macOS, v-snap starts the browser
+  with classic scroll bars, which draw those controls as Windows and
+  Linux do. This applies to v-snap's browser alone, and your Mac's
+  settings stay as they are.
 - **Canvas text** is drawn in v-snap's own fonts, Source Sans 3 and
   Source Code Pro, which come with the package, or in fonts that your
   project registers, whose files are in your repository. Either way, the

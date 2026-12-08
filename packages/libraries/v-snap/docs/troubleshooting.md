@@ -14,7 +14,13 @@ kind of page.
   compared. If the browser differs, the message names the Playwright
   version that v-snap supports, and the one that this run uses, with its
   folder. Install the supported version, and make sure that there's only
-  one copy of it (`npm ls playwright`).
+  one copy of it (`npm ls playwright`). On a Mac, if the only images that
+  differ are the form controls' (`controls` and `controls-dark`), the
+  message says so. Then the browser drew with the system's scroll bar
+  style, which changes the size of a `<select>` and of a `<textarea>`.
+  v-snap starts the browser with classic scroll bars to prevent this, so
+  please report it. Until it's fixed, set "Show scroll bars" to "Always",
+  in System Settings under Appearance.
 - **"The visual tests ... run in Playwright's headless Chromium, ... but
   this page runs in another browser."** The browser opened in a window (a
   headed run, as with `--browser.headless=false`), or your config names

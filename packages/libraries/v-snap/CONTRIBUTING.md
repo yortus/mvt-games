@@ -12,8 +12,8 @@ and messages are written.
 
 v-snap's own `vitest.config.ts` lists its projects by hand, as
 [Configuration](docs/configuration.md#listing-v-snaps-projects) describes.
-It has a unit project, a project for the plugin's tests, then the projects
-of two `vsnapProjects()` calls:
+It has a unit project, a project for the plugin's tests, a project for the
+browser launcher's test, then the projects of two `vsnapProjects()` calls:
 
 - **`plugin`** runs `fixtures/plugin-project.test.ts`, which tests the
   `vsnap()` plugin from end to end. Each test runs Vitest on the small
@@ -22,7 +22,12 @@ of two `vsnapProjects()` calls:
   projects if they reached them, so a visual test that passes shows that
   they didn't. Each run starts a browser, so these tests are left out of
   the unit tests.
-
+- **`launcher`** runs `src/node/browser-launcher.macos.test.ts`, which
+  runs on macOS alone. It starts the browser through two launchers, one
+  for each of macOS's scroll bar styles, and checks that a `<select>` is
+  a different width in each. That shows that the launcher's arguments set
+  the style, whatever the Mac's own setting says. It starts a browser
+  too, so it's left out of the unit tests.
 - **`visual-canvas` and `visual-html`** run v-snap's own visual tests, in
   `src/browser/visual-tests/`, with the kinds of view that its
   `vsnap.config.ts` registers. They also run the calibration set, which
@@ -38,9 +43,10 @@ These commands run in v-snap's folder:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs all of v-snap's tests: unit, the plugin's, visual and the fixture's |
+| `npm test` | Runs all of v-snap's tests: unit, the plugin's, the launcher's, visual and the fixture's |
 | `npm run test:unit` | Runs the unit tests alone, in Node |
 | `npx vitest run -p plugin` | Runs the plugin's tests alone |
+| `npx vitest run -p launcher` | Runs the browser launcher's test alone, on macOS |
 | `npm run test:visual` | Runs the visual tests alone, the fixture's included |
 | `npm run test:visual:update` | Also writes changed actual images as reference images |
 | `npm run test:visual:environment` | Rewrites the environment's fingerprint and the calibration set's references, as [Upgrading Playwright](#upgrading-playwright) describes |
@@ -111,6 +117,19 @@ that says what differs. That is clearer than every test failing for a
 reason that nobody can see. When the browser's build differs, the error
 also names the Playwright version that v-snap supports, and the one that
 the run uses (`src/node/playwright-advice.ts`).
+
+Chromium's switches fix most of what differs between machines, and
+`src/node/config.ts` lists them. macOS's scroll bar style is the
+exception. Chromium reads it from the system, and it changes the size of
+a `<select>` and of a `<textarea>`. Chromium doesn't have a switch for it.
+A macOS program does read the setting from its own arguments, as
+`-AppleShowScrollBars Always`, but Playwright rejects an argument that
+isn't a switch. So on macOS, v-snap starts the browser through a launcher,
+a small shell script that adds the two arguments
+(`src/node/browser-launcher.ts`). The global setup step writes it into
+`.vitest/vsnap/`. If the form controls' calibration images are the only
+ones that differ on a Mac, the error names the scroll bar setting
+(`src/browser/advise-scroll-bars.ts`).
 
 ### Upgrading Playwright
 

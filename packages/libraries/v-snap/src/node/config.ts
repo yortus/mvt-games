@@ -21,7 +21,9 @@
  * Both run in Playwright's headless shell, a small build of Chromium for
  * headless use. It is launched with one fixed value for every setting that
  * differs between machines. A global setup step installs it if it is
- * missing, before the browser starts.
+ * missing, before the browser starts. On macOS, the same step writes the
+ * launcher that the browser starts through, which sets its scroll bar
+ * style.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -30,6 +32,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { configDefaults, type Plugin, type TestProjectInlineConfiguration } from 'vitest/config';
 import type { Reporter } from 'vitest/node';
 import type { ColorScheme, PageKind } from '../protocol.ts';
+import { findBrowserLauncher } from './browser-launcher.ts';
 import { createRunState, createVisualCommands } from './commands.ts';
 import { type FontFamilies, resolveFonts, type ResolvedFonts } from './fonts.ts';
 import { createLayout } from './layout.ts';
@@ -235,6 +238,9 @@ function createVisualProject(options: {
 }): TestProjectInlineConfiguration {
     const isHtml = options.pageKind === 'html';
     const files = options.files;
+    // On macOS, the browser starts through a launcher, which the global
+    // setup step writes before the browser starts.
+    const launcher = findBrowserLauncher();
     const setupFiles = [SETUP_FILE];
     // The scan's globs are relative to the root.
     const viewConfig = options.viewConfig === undefined ? [] : [escapeGlob(relative(options.root, options.viewConfig).replaceAll('\\', '/'))];
@@ -271,7 +277,7 @@ function createVisualProject(options: {
             dependencySourcemaps: false,
             viewport: options.viewport,
             provider: playwright({
-                launchOptions: { args: BROWSER_ARGS },
+                launchOptions: { args: BROWSER_ARGS, ...(launcher === undefined ? {} : { executablePath: launcher }) },
                 contextOptions: { locale: 'en-US', timezoneId: 'UTC', deviceScaleFactor: 1, colorScheme: options.colorScheme, reducedMotion: 'reduce' },
             }),
             // Named, so that the project's name has no "(chromium)" after it.
@@ -553,7 +559,9 @@ const INSTALL_BROWSER = resolve(import.meta.dirname, `install-browser${EXTENSION
 
 /**
  * The browser's switches. They fix everything that would otherwise differ
- * between machines.
+ * between machines, except macOS's scroll bar style. Chromium doesn't have
+ * a switch for it, so the browser's launcher sets it (see
+ * browser-launcher.ts).
  */
 const BROWSER_ARGS = [
     // WebGL runs on the CPU, in SwiftShader, so every system runs the same
@@ -573,5 +581,8 @@ const BROWSER_ARGS = [
     '--font-render-hinting=none',
     '--force-color-profile=srgb',
     '--force-device-scale-factor=1',
+    // Chromium doesn't draw scroll bars. On macOS, the system's scroll bar
+    // style still changes the size of some form controls, so the browser's
+    // launcher sets the style.
     '--hide-scrollbars',
 ];

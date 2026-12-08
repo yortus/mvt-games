@@ -1,4 +1,5 @@
 import { inject } from 'vitest';
+import { adviseScrollBars } from './advise-scroll-bars';
 import { type Calibration, CANVAS_CALIBRATION, type CanvasCalibration, SAMPLE } from './canvas-calibration';
 import { captureHtmlImage } from './html-image';
 import { describeDifference, hashPixels, isPass, openSession, toBase64, visualCommands } from './judge';
@@ -35,18 +36,22 @@ export async function checkCalibration(pageKind: PageKind): Promise<void> {
     }
     const environment = await visualCommands.checkVisualEnvironment(readEnvironment());
     const problems = [...environment.problems];
+    /** The names of the calibration images that differ. */
+    const failed: string[] = [];
     const calibrations = pageKind === 'canvas' ? CANVAS_JUDGED : HTML_CALIBRATION;
     if (problems.length === 0) {
         for (const [name, draw] of Object.entries(calibrations)) {
             const verdict = await draw(name, session.hashes[name]);
             if (!isPass(verdict)) {
                 const detail = verdict.outcome === 'differs' ? describeDifference(verdict) : verdict.outcome;
+                failed.push(name);
                 problems.push(`the calibration image '${name}' differs (${detail}), as ${verdict.diffFile ?? verdict.actualFile} shows`);
             }
         }
     }
     if (problems.length > 0) {
         const advice = environment.advice
+            ?? adviseScrollBars({ failed, isMac: navigator.userAgent.includes('Macintosh') })
             ?? 'v-snap draws with the browser of one Playwright version, so check that the project installs the Playwright version that v-snap\'s package.json names, and only one copy of it.';
         const message = `This machine is not the visual tests' reference environment (${pageKind}). These checks failed: ${problems.join('; ')}. `
             + `No test's actual image was compared. ${advice}`;
