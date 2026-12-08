@@ -28,10 +28,10 @@
         "#pixel-glyphs": "./src/pixel-glyphs/index.ts"
     },
     "dependencies": {
-        "@mvtjs/html": "^0.10.0",
-        "@mvtjs/pixi": "^0.10.0",
-        "@mvtjs/utils": "^0.10.0",
-        "audio90": "^0.8.0",
+        "@mvtjs/html": "^0.10.1",
+        "@mvtjs/pixi": "^0.10.1",
+        "@mvtjs/utils": "^0.10.1",
+        "audio90": "^0.8.1",
         "pixi.js": "^8.23.0"
     },
     "devDependencies": {

@@ -15,12 +15,12 @@
     },
     "dependencies": {
         "@mvtjs/game-kit": "*",
-        "@mvtjs/pixi": "^0.10.0",
+        "@mvtjs/pixi": "^0.10.1",
         "@mvtjs/pixi-3d": "*",
         "@mvtjs/site-kit": "*",
-        "@mvtjs/utils": "^0.10.0",
+        "@mvtjs/utils": "^0.10.1",
         "@pixi/3d": "0.1.0",
-        "audio90": "^0.8.0",
+        "audio90": "^0.8.1",
         "gsap": "^3.14.2",
         "pixi.js": "^8.23.0"
     },

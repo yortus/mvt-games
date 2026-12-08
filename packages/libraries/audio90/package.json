@@ -1,6 +1,6 @@
 {
     "name": "audio90",
-    "version": "0.8.0",
+    "version": "0.8.1",
     "description": "Two virtual sound chips, the Audio80 and the Audio90, in the spirit of the 1980s and 1990s: sound effects and tracker music for pages and games, played through Web Audio, or rendered to WAV in Node",
     "license": "MIT",
     "author": "Troy Gerwien",
