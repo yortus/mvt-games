@@ -31,8 +31,9 @@ each, which
 shows.
 
 Each game has a repo of its own, rather than all of them sharing one, so
-each can move at its own pace. One game can stay on an older commit of
-this repo while you change the game kit for another.
+each can move at its own pace. A game can even stay on an older commit of
+this repo while you change the game kit for another, as
+[Pinning a Game](#pinning-a-game) explains.
 
 The deployed game is still JavaScript that anyone can download, though
 minified, and with no source maps. What stays private is the source.
@@ -92,6 +93,21 @@ A game is built for `/<id>/`, the path the dev server serves it at. A
 deploy sets `GAME_BASE_URL` to build it for the path it will be served at,
 such as `/<repo>/demo/`.
 
+You can also work from the game's own folder, as you would in any package.
+A game's `package.json` holds scripts for that, which
+[the game kit's README](https://github.com/yortus/mvt-games/blob/main/packages/games/game-kit/README.md#a-standalone-game)
+lists. Each one runs this repo's own tool on that game alone, so you still
+don't install anything in the game's folder.
+
+| Command, in the game's folder | What it does |
+| --- | --- |
+| `npm run dev` | Serves the game alone, as `npm run dev:game -- <id>` does |
+| `npm run build` | Type-checks the game and builds it, as `npm run build:game -- <id>` does |
+| `npm run typecheck`, `npm run lint`, `npm run lint:fix` | Type-checks the game, or lints it |
+| `npm test`, `npm run test:unit`, `npm run test:visual`, `npm run test:visual:update` | Runs the game's tests: all of them, the unit tests alone, or the visual tests alone. After `--`, name test files as paths from the game's folder to run those alone |
+| `npm run check` | Runs what the game's CI runs: lint, the type-check and all the tests. Run it before you push |
+| `npm run deploy` | Starts the game's deploy on GitHub, and follows it to its end |
+
 This repo's own CI never sees a proprietary game, since it never clones
 one. So a change to the game kit can break a game without this repo's
 checks noticing. Before you push a change to the game kit, run the checks
@@ -123,21 +139,33 @@ permissions:
     id-token: write
 jobs:
     ci:
-        uses: yortus/mvt-games/.github/workflows/proprietary-game-ci.yml@<commit>
+        uses: yortus/mvt-games/.github/workflows/proprietary-game-ci.yml@main
         with:
             id: <id>
 ```
 
-The commit in the `uses:` line is the game's one pin. The workflow checks
-out this repo at the commit it was called at, so the game builds against
-the same commit as the workflow that checks it. It finds that commit in
-the run's identity token, which is why the game's workflows grant
-`id-token: write`. You change the commit to move the game onto a newer
-version of this repo. Locally, a game always builds against your own
-checkout.
+The `@main` at the end of the `uses:` line says which version of this repo
+the game builds against. The workflow checks out this repo at the commit it
+was called at, so the game builds against the same commit as the workflow
+that checks it. It finds that commit in the run's identity token, which is
+why the game's workflows grant `id-token: write`. With `@main`, that's
+whatever `main` holds when the run starts.
 
-Its deploy workflow calls `deploy-proprietary-game.yml`, at the same
-commit, and you start it by hand, from the game repo's Actions tab. It
+Locally, a game builds against your own checkout instead, so the two can
+differ. Say you add something to the game kit and use it in the game. The
+game passes on your machine. But if you push the game before you push the
+kit's change to `main`, CI fails, since `main` doesn't have that change
+yet. So push this repo first. The game's `typecheck`, `build`, `test` and
+`check` scripts end with a warning when your checkout has commits that
+`main` on GitHub lacks, in what a game builds on. Commits that change only
+the sites or the notes don't count.
+
+Its deploy workflow calls `deploy-proprietary-game.yml` the same way, so it
+builds against the same version of this repo. You start it by hand, either with `npm run deploy` in the game's
+folder, or from the game repo's Actions tab. A deploy builds the game
+repo's default branch as GitHub has it. So `npm run deploy` first checks
+that GitHub has the commit you have, and stops if it doesn't. It needs
+GitHub's CLI, `gh`. The workflow
 deploys to the game repo's own GitHub Pages site, at
 `yortus.com/<repo>/`, so the repo's Pages source must be GitHub Actions
 (in its settings, under Pages):
@@ -156,7 +184,7 @@ permissions:
     id-token: write
 jobs:
     deploy:
-        uses: yortus/mvt-games/.github/workflows/deploy-proprietary-game.yml@<commit>
+        uses: yortus/mvt-games/.github/workflows/deploy-proprietary-game.yml@main
         with:
             id: <id>
             pages: '[{ "path": "demo/", "storagePrefix": "<id>-demo:" }]'
@@ -181,6 +209,27 @@ test pages down, unless it lists them too.
 Locally, `build-game-pages.ts` in the game kit's scripts builds the same
 pages that a deploy does, into a folder, with the same checks. The
 comment at its top shows how to run it.
+
+## Pinning a Game
+
+Following `main` means that a change you push here reaches the game's next
+CI run and its next deploy, whether you've tried it with the game or not.
+With one game, that's what you want, since you'd see the change anyway.
+Once it starts to matter, pin the game instead. That might be once the
+game is released, or once there are several games and you change the kit
+for one of them. A pin is a commit, in place of `main`, in both `uses:`
+lines. The game builds against that commit until you move it, so a change
+here reaches the game only when you choose.
+
+To pin the game to your checkout's commit, run
+`node ../game-kit/scripts/game.ts pin` in the game's folder. You can add it
+to the game's `package.json` as `"pin"`, and run it again to move the pin.
+It refuses a commit that isn't on GitHub yet, since the game's workflows
+couldn't find it there. So push this repo first, then pin the game, then
+commit and push the game. With a pin, the scripts' warning counts the
+commits your checkout has that the pin lacks. A run that fails in CI also
+says how many commits the pin is behind this repo's `main`. To follow
+`main` again, write `main` back in place of the commit.
 
 ## Keeping a Game Private
 

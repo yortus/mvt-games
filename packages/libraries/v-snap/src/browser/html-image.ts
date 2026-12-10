@@ -134,11 +134,14 @@ const DEFAULT_BACKGROUND = '#202024';
 
 /**
  * Sets the page up as a test's options say: its viewport and colour scheme,
- * if they differ from the page's own. Returns a step that puts the page back
- * as it was, and moves the pointer off the page if the test acted on its
- * view, so that the next test starts from the same page.
+ * if they differ from the page's own. It moves the pointer off the page too,
+ * so that an element is hovered only if the test's `act` step hovers it. A
+ * browser can start with its pointer at the page's top left corner, as
+ * Chromium did on a Linux CI runner, and an earlier test's `act` step may
+ * have left it anywhere. Returns a step that puts the page back as it was.
  */
 async function setUpPage(options: HtmlImageOptions): Promise<() => Promise<void>> {
+    await visualCommands.moveVisualPointerAway();
     const defaults = { viewport: inject('vsnapViewport'), colorScheme: inject('vsnapColorScheme') };
     const viewport = options.viewport;
     const isResized = viewport !== undefined && (viewport.width !== defaults.viewport.width || viewport.height !== defaults.viewport.height);
@@ -154,7 +157,6 @@ async function setUpPage(options: HtmlImageOptions): Promise<() => Promise<void>
     return async () => {
         if (isResized) await page.viewport(defaults.viewport.width, defaults.viewport.height);
         if (isRecoloured) await visualCommands.setVisualColorScheme(defaults.colorScheme);
-        if (options.act !== undefined) await visualCommands.moveVisualPointerAway();
     };
 }
 

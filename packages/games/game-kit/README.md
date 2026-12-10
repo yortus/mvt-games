@@ -27,7 +27,7 @@
 | [`src/pixel-glyphs/`](./src/pixel-glyphs/) | Every printable character as rows of cells, which entries draw their own way | `@mvtjs/game-kit/pixel-glyphs` |
 | [`src/storage/`](./src/storage/) | What the page keeps in the visitor's browser between visits | `@mvtjs/game-kit/storage` |
 | [`src/device/`](./src/device/) | What the visitor's device supports, such as touch | `@mvtjs/game-kit/device` |
-| [`scripts/`](./scripts/) | `defineGameConfig`, the Vite config a standalone game exports, `createBaseViteConfig`, which it and the sites' config build on, their plugins (`spritesheetPlugin`, `dataFilesPlugin`), `parsePixelArt`, for a texture script, and `generate-textures.ts`, which runs a package's texture scripts. Also `findGameDirs`, which finds the standalone games in `packages/games/`, the scripts behind the root's `typecheck`, `build:game`, `dev:game` and `proprietary`, and `build-game-pages.ts`, which builds a deploy's pages | `@mvtjs/game-kit/vite` and `@mvtjs/game-kit/pixel-art` |
+| [`scripts/`](./scripts/) | `defineGameConfig`, the Vite config a standalone game exports, `createBaseViteConfig`, which it and the sites' config build on, their plugins (`spritesheetPlugin`, `dataFilesPlugin`), `parsePixelArt`, for a texture script, and `generate-textures.ts`, which runs a package's texture scripts. Also `findGameDirs`, which finds the standalone games in `packages/games/`, the scripts behind the root's `typecheck`, `build:game`, `dev:game` and `proprietary`, `game.ts`, which a game's own `package.json` scripts call, and `build-game-pages.ts`, which builds a deploy's pages | `@mvtjs/game-kit/vite` and `@mvtjs/game-kit/pixel-art` |
 | [`tsconfig.game.json`](./tsconfig.game.json), [`vsnap.config.ts`](./vsnap.config.ts) | The presets that a standalone game's `tsconfig.json` and `vsnap.config.ts` start from. The second is also the kit's own v-snap config | `@mvtjs/game-kit/tsconfig.game.json` and `@mvtjs/game-kit/vsnap` |
 
 Inside the kit, `#shared`, `#pixel-glyphs` and `#input/pixi` are aliases for
@@ -78,8 +78,32 @@ The game is served at `/my-game/`, and built into its own `dist/`. A deploy
 sets `GAME_BASE_URL` to serve it somewhere else, such as `/my-repo/demo/`.
 In this repo, a game lives in `packages/games/<id>/`, where the root's
 scripts find it: `npm run dev:game -- <id>` serves it, and
-`npm run build:game -- <id>` builds it. A proprietary game is a clone of a
-private repo there. See
+`npm run build:game -- <id>` builds it.
+
+Its `package.json` holds scripts too, so that `npm run build` and `npm test`
+work from the game's own folder. Each one calls the kit's
+[`game.ts`](./scripts/game.ts), which runs this repo's own tool on that game
+alone:
+
+```jsonc
+// package.json
+"scripts": {
+    "dev": "node ../game-kit/scripts/game.ts dev",
+    "build": "node ../game-kit/scripts/game.ts build",
+    "typecheck": "node ../game-kit/scripts/game.ts typecheck",
+    "lint": "node ../game-kit/scripts/game.ts lint",
+    "lint:fix": "node ../game-kit/scripts/game.ts lint --fix",
+    "test": "node ../game-kit/scripts/game.ts test",
+    "test:unit": "node ../game-kit/scripts/game.ts test:unit",
+    "test:visual": "node ../game-kit/scripts/game.ts test:visual",
+    "test:visual:update": "node ../game-kit/scripts/game.ts test:visual -u",
+    "check": "node ../game-kit/scripts/game.ts check",
+    "deploy": "node ../game-kit/scripts/game.ts deploy"
+}
+```
+
+`check` runs what the game's CI runs. `deploy` is for a proprietary game.
+That's a clone of a private repo there, with CI and deploys of its own. See
 [Proprietary Games](../../sites/docs/working-in-this-repo/proprietary-games.md).
 
 ### Building the Page

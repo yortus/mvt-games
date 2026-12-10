@@ -232,9 +232,9 @@ Vitest's `userEvent` to hover over the view, focus it or open a menu. You
 could also measure its layout. The `act` step runs after your kind's
 `prepare` step, if you registered one. Both steps see the view exactly as
 its image will be, with its text blank and its font sizes rounded. So any
-measurement they take matches the image on every machine. If a test has
-an `act` step, v-snap moves the pointer off the page after the image, so
-that the next test's view isn't hovered.
+measurement they take matches the image on every machine. Before each
+test, v-snap moves the pointer off the page, so a view is hovered only if
+its `act` step hovers it.
 
 ```ts
 import { userEvent } from 'vitest/browser';

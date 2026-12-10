@@ -1,7 +1,7 @@
 name: Deploy a proprietary game
 
 # A reusable workflow, which a proprietary game's own repo calls from its
-# deploy workflow, at a commit of this repo: the same commit as its CI calls
+# deploy workflow, at the same branch or commit of this repo as its CI calls
 # proprietary-game-ci.yml at. It builds the game's pages, and deploys them
 # to the game repo's own GitHub Pages site, which appears at
 # yortus.com/<repo>/.
@@ -29,7 +29,7 @@ name: Deploy a proprietary game
 #         id-token: write
 #     jobs:
 #         deploy:
-#             uses: yortus/mvt-games/.github/workflows/deploy-proprietary-game.yml@<commit>
+#             uses: yortus/mvt-games/.github/workflows/deploy-proprietary-game.yml@main
 #             with:
 #                 id: <id>
 #                 pages: '[{ "path": "demo/", "storagePrefix": "<id>-demo:" }]'
@@ -132,6 +132,21 @@ jobs:
             - uses: actions/upload-pages-artifact@v5
               with:
                   path: site
+
+            # As proprietary-game-ci.yml says it: a build that fails here and
+            # passes on its owner's machine has most often outgrown its pin
+            - name: Say how old the pin is
+              if: failure() && steps.pin.outputs.commit != ''
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPOSITORY: ${{ steps.pin.outputs.repository }}
+                  COMMIT: ${{ steps.pin.outputs.commit }}
+              run: |
+                  branch=$(gh api "repos/$REPOSITORY" --jq .default_branch || true)
+                  behind=$(gh api "repos/$REPOSITORY/compare/$COMMIT...$branch" --jq .ahead_by || true)
+                  if [[ "$behind" =~ ^[1-9][0-9]*$ ]]; then
+                      echo "::warning title=The pin may be old::This run built the game against mvt-games ${COMMIT:0:7}, which is $behind commits behind $branch. If the game builds on your machine, it may use something newer. In the game's folder, 'npm run pin' moves the pin to your checkout's commit."
+                  fi
 
     deploy:
         name: Deploy to Pages

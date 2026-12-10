@@ -1,22 +1,24 @@
 name: A proprietary game's checks
 
 # A reusable workflow, which a proprietary game's own repo calls from its CI
-# workflow, at a commit of this repo. A proprietary game keeps its code in a
-# private repo, and lives in packages/games/<id>/ in a checkout of this one
+# workflow, at a branch or a commit of this repo. A proprietary game keeps
+# its code in a private repo, and lives in packages/games/<id>/ in a
+# checkout of this one
 # (packages/sites/docs/working-in-this-repo/proprietary-games.md). This
 # workflow puts it there, then checks it: lint, the type-check, and its unit,
 # slow and visual tests. It checks the game alone, since this repo at that
 # commit has passed its own checks.
 #
-# The game's repo calls it like this, with its own id, and the commit of
-# this repo to build against, which is the game's one pin:
+# The game's repo calls it like this, with its own id, and the version of
+# this repo to build against: main, as it is when the run starts, or a
+# commit, which pins the game to it:
 #
 #     permissions:
 #         contents: read
 #         id-token: write
 #     jobs:
 #         ci:
-#             uses: yortus/mvt-games/.github/workflows/proprietary-game-ci.yml@<commit>
+#             uses: yortus/mvt-games/.github/workflows/proprietary-game-ci.yml@main
 #             with:
 #                 id: <id>
 #
@@ -125,3 +127,20 @@ jobs:
                   name: visual-${{ inputs.id }}
                   path: .vitest/vsnap/
                   if-no-files-found: ignore
+
+            # A game that passes on its owner's machine and fails here has most
+            # often started to use something newer in mvt-games than its pin. So a
+            # failed run says how far the pin is behind, and how to move it. The
+            # step never fails the run itself
+            - name: Say how old the pin is
+              if: failure() && steps.pin.outputs.commit != ''
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPOSITORY: ${{ steps.pin.outputs.repository }}
+                  COMMIT: ${{ steps.pin.outputs.commit }}
+              run: |
+                  branch=$(gh api "repos/$REPOSITORY" --jq .default_branch || true)
+                  behind=$(gh api "repos/$REPOSITORY/compare/$COMMIT...$branch" --jq .ahead_by || true)
+                  if [[ "$behind" =~ ^[1-9][0-9]*$ ]]; then
+                      echo "::warning title=The pin may be old::This run built the game against mvt-games ${COMMIT:0:7}, which is $behind commits behind $branch. If the game passes its checks on your machine, it may use something newer. In the game's folder, 'npm run pin' moves the pin to your checkout's commit."
+                  fi
