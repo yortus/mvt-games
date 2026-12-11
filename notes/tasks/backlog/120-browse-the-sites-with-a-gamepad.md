@@ -16,7 +16,8 @@ to do all of that with the gamepad alone.
 The page already has what it needs to start. Its loop polls one
 `Gamepads`, from `createGamepads`, and any view can call its `listen` with
 `isActive`, `pressed` and `repeating`. So each part of the page listens
-only while it has the visitor's attention.
+only while it has the visitor's attention. The highscore prompt, and the
+table it shows, already do (`PlacingView`).
 
 ### What to cover
 
@@ -51,4 +52,6 @@ only while it has the visitor's attention.
 
 ## Progress Log
 
+- 2026-12-11: the highscore prompt works with a gamepad. It stopped a visitor
+  who was playing on one from carrying on.
 - 2026-12-11: created, after a playtest of the first gamepad support.

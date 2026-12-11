@@ -176,6 +176,18 @@ describe('createGamepads', () => {
         expect(held).toEqual(['up']);
     });
 
+    it('repeats only a button pressed while it was active, so a stick held as a menu opens doesn\'t run along it', () => {
+        let isActive = false;
+        const { gamepads, presses } = setup(() => isActive);
+        pushStick(gamepads, 180, 1);
+        isActive = true;
+        for (let ms = 0; ms < 2000; ms += TICK_MS) gamepads.poll(TICK_MS);
+        expect(presses).toEqual([]);
+        pushStick(gamepads, 0, 0);
+        pushStick(gamepads, 180, 1);
+        expect(presses).toEqual(['down']);
+    });
+
     it('releases a button that comes up while it isn\'t active', () => {
         let isActive = true;
         const { gamepads, held } = setup(() => isActive);

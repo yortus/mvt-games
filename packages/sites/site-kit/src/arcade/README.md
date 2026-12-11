@@ -271,6 +271,10 @@ The Arcade's model says so with `isEntryFrozen`, which the page passes to
 the entry host. A frozen game also gets no keys. So the Enter that closes
 the prompt cannot restart the game behind it.
 
+The visitor can work the prompt with a gamepad too, since they may have
+just played the game on one. It and the table after it are the only parts of
+the page that a gamepad works so far.
+
 The prompt itself is presentation. Its letters, its blinking cursor and
 what each key does are a view model
 ([`initials-view-model.ts`](./views/initials-view-model.ts)). The letters

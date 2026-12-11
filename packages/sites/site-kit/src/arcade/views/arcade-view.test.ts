@@ -10,6 +10,7 @@ import { type ArcadeModel, createArcadeModel } from '../models';
 import type { SiteConfig } from '../site-config';
 import { ArcadeView } from './arcade-view';
 import type { LivePreview } from './live-preview';
+import { createGamepads } from '@mvtjs/game-kit/input';
 import { createPerformanceMeter, PerfmonFloatView } from '@mvtjs/game-kit/perfmon';
 import { NO_RECT } from './rect';
 
@@ -263,6 +264,7 @@ function setUp(options: { homeLinks?: readonly HTMLElement[]; nav?: HTMLElement;
         navTools,
         pageSfx: audio80,
         pageMusic: audio80,
+        gamepads: createGamepads(),
         audioViews: () => undefined,
         isSoundOffByDefault: () => false,
         isTurned: () => false,

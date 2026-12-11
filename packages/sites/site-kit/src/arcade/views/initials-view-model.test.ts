@@ -91,6 +91,16 @@ describe('InitialsViewModel', () => {
         for (const key of ['!', 'Tab', 'Shift', 'F5', 'é']) expect(vm.pressKey(key), key).toBe('ignored');
     });
 
+    it('goes back a cell, as a gamepad\'s B does, and skips when pressed twice on the first', () => {
+        const vm = createInitialsViewModel();
+        vm.fire();
+        expect(vm.goBack()).toBeUndefined();
+        expect([vm.cursor, vm.isConfirmingSkip]).toEqual([0, false]);
+        expect(vm.goBack()).toBeUndefined();
+        expect(vm.isConfirmingSkip).toBe(true);
+        expect(vm.goBack()).toBe('skip');
+    });
+
     it('skips on a second Escape, and forgets the first after any other key', () => {
         const vm = createInitialsViewModel();
         expect(vm.pressKey('Escape')).toBe('handled');

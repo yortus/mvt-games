@@ -1,5 +1,6 @@
 /** @jsxImportSource @mvtjs/html */
 import { type HighscoreRow, INITIALS_LENGTH } from '../../highscores';
+import type { Gamepads } from '@mvtjs/game-kit/input';
 import { createComputed, watch } from '@mvtjs/utils';
 import type { PlacingPhase, PlacingProblem } from '../models';
 import { focusOnOpen } from './focus-on-open';
@@ -25,6 +26,8 @@ export interface PlacingViewBindings {
     readonly rows: () => readonly HighscoreRow[];
     /** Initials to offer as it opens: the visitor's last, if any. */
     readonly rememberedInitials: () => string | undefined;
+    /** The page's gamepads, which work the prompt and the table too. Read once. */
+    readonly gamepads: Pick<Gamepads, 'listen'>;
     readonly onInitialsEntered?: (initials: string) => void;
     readonly onSkipPressed?: () => void;
     readonly onContinuePressed?: () => void;
@@ -37,10 +40,11 @@ export interface PlacingViewBindings {
 /**
  * Over the held entry, when a run's score places: "NEW HIGHSCORE", the score
  * and its place, and the initials prompt (an `InitialsViewModel`, this
- * view's presentation state), worked by the keys or by the buttons on each
- * cell. Once the score is sent, the table it went into, its row flashing,
- * and a line if it did not get in; any of Enter, Space or Escape, or
- * Continue, goes back to the game. In HTML, so it works over an entry of any
+ * view's presentation state), worked by the keys, by a gamepad or by the
+ * buttons on each cell. On a gamepad, the d-pad or a stick steps the letters
+ * and moves along them, A moves on, and B goes back. Once the score is sent, the table it went into, its row flashing,
+ * and a line if it did not get in; any of Enter, Space or Escape, a
+ * gamepad's A, B or Start, or Continue, goes back to the game. In HTML, so it works over an entry of any
  * renderer.
  */
 export function PlacingView(bindings: PlacingViewBindings): Element {
@@ -54,11 +58,27 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
     });
     const cells: Element[] = [];
     for (let index = 0; index < INITIALS_LENGTH; index++) cells.push(cellAt(index));
+    // Presentation state: what the visitor last pressed to skip, for the line that says to press it again
+    let skipControl: 'Esc' | 'B' = 'Esc';
     window.addEventListener('keydown', onKeyDown);
+    const stopListeningWhileAsking = bindings.gamepads.listen({
+        isActive: () => bindings.placing() === 'asking',
+        pressed: { a: pressFire, b: pressBack },
+        repeating: {
+            up: () => initials.step(-1),
+            down: () => initials.step(1),
+            left: () => initials.moveTo(initials.cursor - 1),
+            right: () => initials.moveTo(initials.cursor + 1),
+        },
+    });
+    const stopListeningWhileShown = bindings.gamepads.listen({
+        isActive: () => bindings.placing() === 'shown',
+        pressed: { a: pressContinue, b: pressContinue, start: pressContinue },
+    });
 
     return (
         // The focus step is on a wrapper that is never hidden, so it sees the panel close
-        <div class="placing-layer" onUpdate={update} onRefresh={focusPanelWhenOpened} onDestroyed={() => window.removeEventListener('keydown', onKeyDown)}>
+        <div class="placing-layer" onUpdate={update} onRefresh={focusPanelWhenOpened} onDestroyed={stopListening}>
             <div class="placing" visible={() => bindings.placing() !== 'none'}>
                 <section class="placing-panel" role="dialog" aria-modal="true" aria-label="New highscore" tabIndex={-1}>
                     <div class="placing-ask" visible={isAsking}>
@@ -78,7 +98,7 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
                         <h2 class="placing-title"><PixelTextView text="HIGH SCORES" /></h2>
                         <HighscoreTableView rows={bindings.rows} status={() => 'ready'} highlightRank={bindings.rank} />
                         <p class="placing-message" visible={() => shownMessage() !== ''} text={shownMessage} />
-                        <button type="button" class="placing-continue" text="Continue" onClick={() => bindings.onContinuePressed?.()} />
+                        <button type="button" class="placing-continue" text="Continue" onClick={pressContinue} />
                     </div>
                 </section>
             </div>
@@ -124,10 +144,30 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
     function pressOk(): void {
         if (isSending()) return;
         initials.moveTo(OK_CELL);
+        pressFire();
+    }
+
+    function pressFire(): void {
         if (initials.fire() === 'send') bindings.onInitialsEntered?.(initials.initials);
     }
 
+    function pressBack(): void {
+        skipControl = 'B';
+        if (initials.goBack() === 'skip') bindings.onSkipPressed?.();
+    }
+
+    function pressContinue(): void {
+        bindings.onContinuePressed?.();
+    }
+
+    function stopListening(): void {
+        window.removeEventListener('keydown', onKeyDown);
+        stopListeningWhileAsking();
+        stopListeningWhileShown();
+    }
+
     function pressSkip(): void {
+        skipControl = 'Esc';
         if (initials.escape() === 'skip') bindings.onSkipPressed?.();
     }
 
@@ -136,13 +176,14 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
         const placing = bindings.placing();
         if (placing === 'none' || e.ctrlKey || e.metaKey || e.altKey) return;
         if (placing === 'asking') {
+            skipControl = 'Esc';
             const result = initials.pressKey(e.key);
             if (result === 'ignored') return;
             if (result === 'send') bindings.onInitialsEntered?.(initials.initials);
             else if (result === 'skip') bindings.onSkipPressed?.();
         }
         else if (placing === 'shown' && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) {
-            bindings.onContinuePressed?.();
+            pressContinue();
         }
         else if (!(placing === 'sending' && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape'))) {
             return;
@@ -172,7 +213,7 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
     function hintText(): string {
         if (isSending()) return 'Sending…';
         if (initials.isRejected) return 'Those initials can\'t be used: try others.';
-        if (initials.isConfirmingSkip) return 'Press Esc again to skip, and not enter this score.';
+        if (initials.isConfirmingSkip) return SKIP_AGAIN_HINTS[skipControl];
         return 'Type your initials, or choose them with ▲ ▼, then OK.';
     }
 
@@ -191,6 +232,12 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
+
+/** What says to press again to skip, for each control that skips. */
+const SKIP_AGAIN_HINTS = {
+    Esc: 'Press Esc again to skip, and not enter this score.',
+    B: 'Press B again to skip, and not enter this score.',
+} as const;
 
 /** A character of initials, as a screen reader says it. */
 function describeLetter(char: string): string {

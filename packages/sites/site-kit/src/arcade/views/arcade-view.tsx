@@ -4,6 +4,7 @@ import { destroyElement, Match, Switch } from '@mvtjs/html';
 import { assert, createReaction, type MetricKind, type PerformanceMetrics, watch } from '@mvtjs/utils';
 import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
 import type { EntryStarter } from '@mvtjs/game-kit/entry-types';
+import type { Gamepads } from '@mvtjs/game-kit/input';
 import type { ArcadeEntry, EntryDetails } from '../../entry-types';
 import type { ArcadeModel, ThemeKind } from '../models';
 import { SITE_THEMES, type SiteConfig } from '../site-config';
@@ -83,6 +84,8 @@ export interface ArcadeViewBindings {
      * Read once.
      */
     readonly pageSfx: SfxChip<'audio80'>;
+    /** The page's gamepads, which the page polls. They work what shows over an entry when a run ends. Read once. */
+    readonly gamepads: Pick<Gamepads, 'listen'>;
     /** The page's own chip for music, at the music's volume, which the pause menu's music preview plays on. Read once. */
     readonly pageMusic: MusicChip<'audio80'>;
     /**
@@ -396,6 +399,7 @@ export function ArcadeView(bindings: ArcadeViewBindings): Element {
                 problem={() => highscores.placingProblem}
                 rows={() => highscores.tableFor(highscores.placingEntryId ?? '')}
                 rememberedInitials={() => highscores.lastInitials}
+                gamepads={bindings.gamepads}
                 onInitialsEntered={highscores.submitInitials}
                 onSkipPressed={highscores.close}
                 onContinuePressed={highscores.close}

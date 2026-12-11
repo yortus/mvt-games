@@ -10,7 +10,8 @@ import { INITIALS_CHARACTERS, INITIALS_LENGTH, isValidInitials } from '../../hig
  * letter forward and back through the characters initials may use; left and right move the
  * cursor; fire (Enter or Space) moves on, and on OK, sends. Typing a
  * character puts it in the cursor's cell and moves on. Escape, pressed
- * twice, skips. Presentation state: the letters become the visitor's
+ * twice, skips. A gamepad does the same, with B to go back, and to skip from
+ * the first cell. Presentation state: the letters become the visitor's
  * initials only when they are sent.
  */
 export interface InitialsViewModel {
@@ -37,6 +38,8 @@ export interface InitialsViewModel {
     readonly fire: () => InitialsOutcome | undefined;
     /** Escape: the first asks, the second says to skip. */
     readonly escape: () => InitialsOutcome | undefined;
+    /** Back, as a gamepad's B does it: moves back a cell, and on the first, does as `escape` does, so B pressed twice there skips. */
+    readonly goBack: () => InitialsOutcome | undefined;
     /** A key pressed, as `KeyboardEvent.key`: what it did. */
     readonly pressKey: (key: string) => KeyResult;
 
@@ -110,6 +113,11 @@ export function createInitialsViewModel(): InitialsViewModel {
             if (isConfirmingSkip) return 'skip';
             acted();
             isConfirmingSkip = true;
+            return undefined;
+        },
+        goBack() {
+            if (cursor === 0) return viewModel.escape();
+            viewModel.moveTo(cursor - 1);
             return undefined;
         },
         pressKey(key) {

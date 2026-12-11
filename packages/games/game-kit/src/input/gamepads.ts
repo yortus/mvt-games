@@ -80,7 +80,12 @@ export interface GamepadsListenOptions<H extends string> {
     readonly isActive: () => boolean;
     /** What to do for each button pressed, once for each press, however long it stays down. */
     readonly pressed?: Readonly<Partial<Record<GamepadButtonName, () => void>>>;
-    /** What to do for each button pressed, and again at a steady rate once it has been held a moment, as a key repeats. */
+    /**
+     * What to do for each button pressed, and again at a steady rate once it
+     * has been held a moment, as a key repeats. Even a direction has to be
+     * pressed while `isActive` is true, so a stick held as a menu opens
+     * doesn't run along it.
+     */
     readonly repeating?: Readonly<Partial<Record<GamepadButtonName, () => void>>>;
     /** The buttons that work while held, and what each one holds. Several buttons can hold the same thing. */
     readonly held?: Readonly<Partial<Record<GamepadButtonName, H>>>;
@@ -193,6 +198,8 @@ export function createGamepads(): Gamepads {
         let isActive = false;
         let isStopped = false;
         let heldBits = 0;
+        // The buttons still down since a press that this listener handled, which can repeat
+        let repeatableBits = 0;
         let amount = 0;
 
         return {
@@ -214,13 +221,14 @@ export function createGamepads(): Gamepads {
                     heldBits = nextBits;
                     onHeldChanged?.(isHeld);
                 }
+                repeatableBits = isActive ? (repeatableBits | pressedBits) & downBits : 0;
                 if (!isActive || repeatedBits === 0) return;
                 for (let i = 0; i < GAMEPAD_BUTTONS.length; i++) {
                     // One of its own reports may have stopped it, too
                     if (isStopped) return;
                     const bit = 1 << i;
                     if ((pressedBits & bit) !== 0) pressed?.[GAMEPAD_BUTTONS[i]]?.();
-                    if ((repeatedBits & bit) !== 0) repeating?.[GAMEPAD_BUTTONS[i]]?.();
+                    if ((repeatedBits & repeatableBits & bit) !== 0) repeating?.[GAMEPAD_BUTTONS[i]]?.();
                 }
             },
 

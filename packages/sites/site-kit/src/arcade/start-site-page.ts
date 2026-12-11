@@ -223,6 +223,7 @@ export function startSitePage(site: SiteConfig): void {
         nav: document.querySelector<HTMLElement>('.site-nav') ?? undefined,
         pageSfx: sound.pageSfx,
         pageMusic: sound.pageMusic,
+        gamepads,
         audioViews: () => audioViews,
         // The model replaces its settings object whenever one changes, so the first object still there means no change
         isSoundOffByDefault: () => savedSoundSettings === undefined && model.soundSettings === firstSoundSettings && model.isSoundMuted,
