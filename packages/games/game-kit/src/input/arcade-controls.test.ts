@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ARCADE_CONTROL_KEYS } from './arcade-control-keys';
 import { type ArcadeControls, createArcadeControls } from './arcade-controls';
+import { installFakeGamepads, STANDARD_BUTTON, uninstallFakeGamepads } from './fake-gamepad';
+import { createGamepads } from './gamepads';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -13,6 +15,8 @@ afterEach(() => {
     controls?.destroy();
     controls = undefined;
     document.body.replaceChildren();
+    uninstallFakeGamepads();
+    vi.restoreAllMocks();
 });
 
 /** Creates the arcade controls on the arcade's keys, and keeps everything they report, in order. */
@@ -27,6 +31,16 @@ function setup(isActive: () => boolean = () => true) {
         onRestartButtonChanged: (pressed) => reports.push(`restart ${pressed}`),
     });
     return { controls, reports };
+}
+
+/** Creates the arcade controls on the arcade's keys and one gamepad, and returns the gamepad, with how to poll it. */
+function setupWithGamepad() {
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    const [pad] = installFakeGamepads();
+    const gamepads = createGamepads();
+    const created = createArcadeControls({ keys: ARCADE_CONTROL_KEYS, gamepads });
+    controls = created;
+    return { controls: created, pad, poll: () => gamepads.poll(16) };
 }
 
 /** Sends a key event to the window, and returns it. */
@@ -153,6 +167,41 @@ describe('createArcadeControls', () => {
         controls.setXAmount('touch', 0);
         controls.setXDirection('touch', 'none');
         expect(amounts).toEqual([1, 0.7, -0.3, 0]);
+    });
+
+    it('swings from left to right on a stick without stopping between, and reports how far before which way', () => {
+        const { controls, pad, poll } = setupWithGamepad();
+        const reports: string[] = [];
+        controls.listen({
+            onXDirectionChanged: (direction) => reports.push(direction),
+            onXAmountChanged: (amount) => reports.push(amount < 0 ? 'amount left' : amount > 0 ? 'amount right' : 'amount none'),
+        });
+        for (const x of [-0.7, 0.7, 0]) {
+            pad.leftStick = [x, 0];
+            poll();
+        }
+        expect(reports).toEqual(['amount left', 'left', 'amount right', 'right', 'amount none', 'none']);
+    });
+
+    it('says which source a control was last pressed from, as the press is reported', () => {
+        const { controls, pad, poll } = setupWithGamepad();
+        const sources: string[] = [];
+        controls.listen({
+            onPrimaryButtonChanged: (pressed) => {
+                if (pressed) sources.push(controls.latestSource);
+            },
+        });
+        pad.down = [STANDARD_BUTTON.a];
+        poll();
+        pad.down = [];
+        poll();
+        send('keydown', ' ');
+        // Letting go of one thing doesn't mean the player has picked it up
+        pad.down = [STANDARD_BUTTON.b];
+        poll();
+        send('keyup', ' ');
+        expect(sources).toEqual(['gamepad', 'keyboard']);
+        expect(controls.latestSource).toBe('gamepad');
     });
 
     it('reports nothing to a listener as it starts, even for a control already held', async () => {

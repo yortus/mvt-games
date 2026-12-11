@@ -77,6 +77,8 @@ Read the sections you need, by anchor:
 - A relay fires outside the frame: from an event the browser delivers, or
   from `queueMicrotask` for something noticed during a tick. An event your
   own code causes during a tick, such as `.focus()`, must not fire one.
+- A view never polls a gamepad itself. Listen to the page's `Gamepads`,
+  which the page's loop polls before each tick, or to the arcade controls.
 - A gesture such as a long press goes in a view model, which times it in
   game time and reports it. The view only ticks it
   ([Chapter 18](../chapters/18-growing-a-complex-view.md#example-a-press-that-turns-into-a-hold)).

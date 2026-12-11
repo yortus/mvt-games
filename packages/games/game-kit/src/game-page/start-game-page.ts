@@ -2,6 +2,7 @@ import { destroyElement, refreshView, updateView } from '@mvtjs/html';
 import { createPerformanceMeter, type MetricKind, type PerformanceMeter, type PerformanceMetrics } from '@mvtjs/utils';
 import { isTouchDevice } from '../device';
 import type { EntryStarter, PlayRect } from '../entry-types';
+import { createGamepads, type Gamepads } from '../input';
 import { createEntryHost, createPageSound, MAX_STEP_MS, type PageSound } from '../runner';
 import './game-page.css';
 
@@ -39,6 +40,13 @@ export interface GamePage {
      * own sounds. The page destroys the sound.
      */
     readonly sound: PageSound;
+    /**
+     * The page's gamepads, which play a game that uses the arcade controls.
+     * The page polls them each frame before the game ticks, whether the game
+     * is paused or not. So your own views can listen to them too, such as a
+     * pause menu that Start opens.
+     */
+    readonly gamepads: Gamepads;
     /**
      * Where the game's play area shows in the window, in CSS pixels. A view
      * that matches the game's look works out the game's scale from it. The
@@ -108,7 +116,8 @@ export function startGamePage(options: GamePageOptions): GamePage {
     parent.append(element);
 
     const sound = createPageSound({ isEnabled: true });
-    const host = createEntryHost({ element: stage, isTouch: isTouchDevice(), sound });
+    const gamepads = createGamepads();
+    const host = createEntryHost({ element: stage, isTouch: isTouchDevice(), sound, gamepads });
 
     // Where the play area shows, measured again only after the stage changes size
     let playRect = measurePlayRect();
@@ -147,6 +156,7 @@ export function startGamePage(options: GamePageOptions): GamePage {
             host.isPaused = value;
         },
         sound,
+        gamepads,
         get playRect() {
             return playRect;
         },
@@ -184,6 +194,8 @@ export function startGamePage(options: GamePageOptions): GamePage {
             isPlayRectStale = false;
             playRect = measurePlayRect();
         }
+        // Before anything ticks, so what the gamepads report is input between ticks, as a key's is
+        gamepads.poll(deltaMs);
         host.tick(timeMs, deltaMs);
         // The views that were added to the page. The host ticks the game's own views
         updateView(element, deltaMs);

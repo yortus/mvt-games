@@ -3,7 +3,7 @@ import {
     type ElementEntrySession, type EntrySession, type EntryStarter, type PixiEntryStarter, type SessionChips, type SoundChipFinder,
     type SoundChipKind, type SoundChipsByKind, startElementEntry, type StartOptions,
 } from '../entry-types';
-import { ARCADE_CONTROL_KEYS, type ArcadeControls, createArcadeControls } from '../input';
+import { ARCADE_CONTROL_KEYS, type ArcadeControls, createArcadeControls, type Gamepads } from '../input';
 import { createPageSound, type PageSound } from './page-sound';
 import { fitPlayArea, type PlayArea } from './play-area';
 import type { PixiStage } from './pixi-stage';
@@ -163,11 +163,17 @@ export interface EntryHostOptions {
     /** Whether the page is used by touch, so games get on-screen controls. */
     readonly isTouch: boolean;
     /**
-     * Whether the entry takes input from the keyboard and touch controls.
-     * Defaults to true. It is false for an entry that only plays, such as a
-     * preview.
+     * Whether the entry takes input from the keyboard, the gamepads and the
+     * touch controls. Defaults to true. It is false for an entry that only
+     * plays, such as a preview.
      */
     readonly takesInput?: boolean;
+    /**
+     * The page's gamepads, which hold the arcade controls of the entry that
+     * plays. The page polls them once a frame, before it ticks the host.
+     * Without them, a gamepad doesn't play the entry.
+     */
+    readonly gamepads?: Gamepads;
     /**
      * The page's sound. The host plays each session on the sound's entry
      * chips of the kind the entry names, one for its music and one for its
@@ -203,8 +209,8 @@ export function createEntryHost(options: EntryHostOptions): EntryHost {
     // The chip the session plays on, or undefined for a session that makes no sound
     let sessionChips: SessionChips<SoundChipKind> | undefined;
 
-    // The session's arcade controls. The keys and the Pixi stage's touch
-    // controls set what is held
+    // The session's arcade controls. The keys, the gamepads and the Pixi
+    // stage's touch controls set what is held
     let controls: ArcadeControls | undefined;
 
     // The element an element entry mounts into. The host ticks the entry's
@@ -435,12 +441,13 @@ export function createEntryHost(options: EntryHostOptions): EntryHost {
      * `arcadeControls` gets them. So the keys of an entry that listens to the
      * keyboard itself are left to it. The page starts sessions during its
      * frame, so the controls don't report anything as they are created. They ignore
-     * key presses while the host is paused. They still count a key released,
-     * so a key held across a pause stays held.
+     * presses of the keys and the gamepads' buttons while the host is paused.
+     * They still count one released, so a key held across a pause stays held.
      */
     function createControls(): ArcadeControls {
         return createArcadeControls({
             keys: takesInput ? ARCADE_CONTROL_KEYS : undefined,
+            gamepads: takesInput ? options.gamepads : undefined,
             isActive: () => !isStill(),
         });
     }

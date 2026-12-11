@@ -18,6 +18,7 @@ afterEach(() => {
     page = undefined;
     vi.useRealTimers();
     vi.restoreAllMocks();
+    Reflect.deleteProperty(navigator, 'getGamepads');
     document.body.replaceChildren();
 });
 
@@ -34,6 +35,39 @@ describe('startGamePage', () => {
         page.isPaused = false;
         playFrames(5);
         expect(game.playedMs).toBeGreaterThan(0);
+    });
+
+    it('plays the game from a gamepad, though not while the game is paused', async () => {
+        vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+        let isADown = false;
+        Object.defineProperty(navigator, 'getGamepads', {
+            configurable: true,
+            value: () => [{ mapping: 'standard', axes: [0, 0], buttons: [{ pressed: isADown }] }],
+        });
+        const reports: boolean[] = [];
+        const starter: ElementEntryStarter = {
+            kind: 'element',
+            arcadeControls: 'keys-only',
+            start: ({ controls }) => {
+                const stop = controls.listen({ onPrimaryButtonChanged: (pressed) => reports.push(pressed) });
+                return { views: [], update: () => {}, render: () => {}, destroy: stop };
+            },
+        };
+        page = startGamePage({ starter });
+        await page.ready;
+
+        page.isPaused = true;
+        isADown = true;
+        playFrames(2);
+        page.isPaused = false;
+        playFrames(2);
+        expect(reports).toEqual([]);
+
+        isADown = false;
+        playFrames(1);
+        isADown = true;
+        playFrames(1);
+        expect(reports).toEqual([true]);
     });
 
     it('measures its frames only while it is measured', async () => {

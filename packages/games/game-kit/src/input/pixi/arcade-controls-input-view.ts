@@ -14,7 +14,7 @@ export interface ArcadeControlsInputViewBindings {
     /** The session's arcade controls, which the host passes to the entry as it starts. */
     readonly controls: ArcadeControls;
     readonly onXDirectionChanged?: (direction: 'left' | 'none' | 'right') => void;
-    /** How far left or right is held has changed, from -1 to 1. The left-right pad or the joystick on a touch screen can hold it part of the way. */
+    /** How far left or right is held has changed, from -1 to 1. A gamepad's stick, or the left-right pad or joystick on a touch screen, can hold it part of the way. */
     readonly onXAmountChanged?: (amount: number) => void;
     readonly onYDirectionChanged?: (direction: 'up' | 'none' | 'down') => void;
     readonly onPrimaryButtonChanged?: (pressed: boolean) => void;
@@ -33,8 +33,8 @@ export interface ArcadeControlsInputViewBindings {
  * defines what each control means. It draws nothing, and has no update or
  * refresh step. It listens to the controls from when it is created until it
  * is destroyed, and calls its relays from within the controls' own reports,
- * which come from key and touch events, between frames. Being created and
- * being destroyed report nothing, even for a control already held, since a
+ * which come from key and touch events and from the page's poll of the
+ * gamepads, between ticks. Being created and being destroyed report nothing, even for a control already held, since a
  * game view is created as the session starts, during the page's frame.
  */
 export function ArcadeControlsInputView(bindings: ArcadeControlsInputViewBindings): Container {

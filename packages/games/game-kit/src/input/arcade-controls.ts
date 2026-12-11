@@ -1,4 +1,6 @@
+import { ARCADE_CONTROL_BUTTONS } from './arcade-control-buttons';
 import type { ArcadeControlKeys } from './arcade-control-keys';
+import type { GamepadButtonName, Gamepads } from './gamepads';
 import { listenToKeys } from './listen-to-keys';
 
 // ---------------------------------------------------------------------------
@@ -9,12 +11,12 @@ import { listenToKeys } from './listen-to-keys';
 export type ArcadeControl = 'left' | 'right' | 'up' | 'down' | 'primary' | 'secondary' | 'restart';
 
 /**
- * Where a control is held from. It can be the keyboard or the touch
- * controls. It can also be a script, such as a thumbnail's input. Each
+ * Where a control is held from. It can be the keyboard, a gamepad or the
+ * touch controls. It can also be a script, such as a thumbnail's input. Each
  * source is counted on its own. So a control stays held while any source
  * holds it.
  */
-export type ArcadeControlSource = 'keyboard' | 'touch' | 'script';
+export type ArcadeControlSource = 'keyboard' | 'gamepad' | 'touch' | 'script';
 
 /** Where the arcade controls report. Each control is reported only as it changes. */
 export interface ArcadeControlsListener {
@@ -32,22 +34,29 @@ export interface ArcadeControlsListener {
 /**
  * The arcade controls. They are a d-pad, two buttons and Restart, like the
  * stick and buttons on an arcade cabinet. They are virtual. The player holds
- * them from the keyboard or from the host's on-screen controls. A game's
- * wiring defines what each one means.
+ * them from the keyboard, from a gamepad or from the host's on-screen
+ * controls. A game's wiring defines what each one means.
  */
 export interface ArcadeControls {
     /** The direction held left or right. With both held, the one pressed last wins. */
     readonly xDirection: 'left' | 'none' | 'right';
     /**
      * How far left or right is held, from -1, all the way left, to 1, all
-     * the way right. A key holds it all the way. The touch joystick and the
-     * left-right pad hold it as far as the thumb is from their middle, so a
-     * game that steers can turn gently. Held from several sources, their
-     * amounts add up, to no more than all the way.
+     * the way right. A key holds it all the way. A gamepad's stick, the touch
+     * joystick and the left-right pad hold it as far as the thumb is from
+     * their middle, so a game that steers can turn gently. Held from several
+     * sources, their amounts add up, to no more than all the way.
      */
     readonly xAmount: number;
     /** The direction held up or down. With both held, the one pressed last wins. */
     readonly yDirection: 'up' | 'none' | 'down';
+    /**
+     * The source that a control was last pressed from, which says what the
+     * player has in their hands. It's `'keyboard'` until a control is
+     * pressed. Pass it to `describeControl`, for a prompt that names a key or
+     * a gamepad's button, whichever the player is using.
+     */
+    readonly latestSource: ArcadeControlSource;
     /** Whether `control` is held from any source. */
     readonly isHeld: (control: ArcadeControl) => boolean;
     /** Sets whether `control` is held from `source`. */
@@ -69,7 +78,7 @@ export interface ArcadeControls {
      * held, since it may be called during a frame.
      */
     readonly listen: (listener: ArcadeControlsListener) => () => void;
-    /** Stops listening to the keyboard, and stops reporting to every listener. */
+    /** Stops listening to the keyboard and the gamepads, and stops reporting to every listener. */
     readonly destroy: () => void;
 }
 
@@ -81,10 +90,16 @@ export interface ArcadeControlsOptions {
     /** The keys for each control. Without them, it doesn't listen to the keyboard. */
     readonly keys?: ArcadeControlKeys;
     /**
-     * Whether key presses are handled. For example, they aren't while the
-     * game is paused. A key released still counts when presses aren't
-     * handled. So a key held across a pause stays held, and a key released
-     * during one is released.
+     * The page's gamepads, which hold the controls with the buttons in
+     * `ARCADE_CONTROL_BUTTONS`. The page polls them. Without them, the
+     * controls aren't held from a gamepad.
+     */
+    readonly gamepads?: Gamepads;
+    /**
+     * Whether presses of the keys and the gamepads' buttons are handled. For
+     * example, they aren't while the game is paused. One released still
+     * counts when presses aren't handled. So a key held across a pause stays
+     * held, and a key released during one is released.
      */
     readonly isActive?: () => boolean;
 }
@@ -95,13 +110,13 @@ export interface ArcadeControlsOptions {
 
 /**
  * Creates the arcade controls, and listens to the keys in `options.keys`
- * until they are destroyed.
+ * and to `options.gamepads` until they are destroyed.
  *
  * They report only from within the call that changed them. That call is a
- * key event's listener, or a call to `setHeld`. So they report between
- * frames whenever their callers do. Creating them, listening to them,
- * destroying them and pausing the game report nothing. The page does all
- * four during its frame.
+ * key event's listener, the page's poll of the gamepads, or a call to
+ * `setHeld`. So they report between ticks whenever their callers do.
+ * Creating them, listening to them, destroying them and pausing the game
+ * don't report anything. The page does all four during its frame.
  */
 export function createArcadeControls(options: ArcadeControlsOptions = {}): ArcadeControls {
     // For each control, a bit for each source it is held from
@@ -111,8 +126,9 @@ export function createArcadeControls(options: ArcadeControlsOptions = {}): Arcad
     let latestY: 'up' | 'down' = 'up';
     let xDirection: 'left' | 'none' | 'right' = 'none';
     let yDirection: 'up' | 'none' | 'down' = 'none';
+    let latestSource: ArcadeControlSource = 'keyboard';
     // How far left or right each source holds, for the sources that have said, as a stick does
-    const xAmounts: Record<ArcadeControlSource, number> = { keyboard: 0, touch: 0, script: 0 };
+    const xAmounts: Record<ArcadeControlSource, number> = { keyboard: 0, gamepad: 0, touch: 0, script: 0 };
     let sourcesWithXAmount = 0;
     let xAmount = 0;
     const listeners: ArcadeControlsListener[] = [];
@@ -129,6 +145,7 @@ export function createArcadeControls(options: ArcadeControlsOptions = {}): Arcad
                     for (let i = 0; i < CONTROLS.length; i++) setHeld('keyboard', CONTROLS[i], isKeyHeld(CONTROLS[i]));
                 },
             });
+    const stopGamepads = options.gamepads === undefined ? undefined : listenToGamepads(options.gamepads);
 
     const controls: ArcadeControls = {
         get xDirection() {
@@ -140,6 +157,9 @@ export function createArcadeControls(options: ArcadeControlsOptions = {}): Arcad
         get yDirection() {
             return yDirection;
         },
+        get latestSource() {
+            return latestSource;
+        },
         isHeld: (control) => holders[control] !== 0,
         setHeld,
 
@@ -150,11 +170,7 @@ export function createArcadeControls(options: ArcadeControlsOptions = {}): Arcad
             if (direction !== 'right') setHeld(source, 'right', false);
         },
 
-        setXAmount(source, amount) {
-            xAmounts[source] = Math.max(-1, Math.min(1, amount));
-            sourcesWithXAmount |= SOURCE_BITS[source];
-            followXAmount();
-        },
+        setXAmount,
 
         setYDirection(source, direction) {
             if (direction !== 'none') setHeld(source, direction, true);
@@ -171,16 +187,45 @@ export function createArcadeControls(options: ArcadeControlsOptions = {}): Arcad
         },
 
         destroy() {
-            // The listeners are removed first, so the keys' release, which is reported later, calls none of them
+            // The listeners are removed first, so the release of the keys and buttons, which is reported later, calls none of them
             listeners.length = 0;
             stopKeys?.();
+            stopGamepads?.();
         },
     };
 
     return controls;
 
+    /** Holds the controls from `gamepads`, until the function it returns is called. */
+    function listenToGamepads(gamepads: Gamepads): () => void {
+        // A stick says how far it's pushed, so from the start this source's amount is the one reported, not its direction's
+        setXAmount('gamepad', 0);
+        return gamepads.listen<ArcadeControl>({
+            isActive: options.isActive ?? (() => true),
+            held: GAMEPAD_HELD,
+            onXAmountChanged: (amount) => setXAmount('gamepad', amount),
+            onHeldChanged: (isButtonHeld) => {
+                // What is held is set before the rest is released, so a stick swung from left to right never passes through 'none'
+                for (let i = 0; i < CONTROLS.length; i++) {
+                    if (isButtonHeld(CONTROLS[i])) setHeld('gamepad', CONTROLS[i], true);
+                }
+                for (let i = 0; i < CONTROLS.length; i++) {
+                    if (!isButtonHeld(CONTROLS[i])) setHeld('gamepad', CONTROLS[i], false);
+                }
+            },
+        });
+    }
+
+    function setXAmount(source: ArcadeControlSource, amount: number): void {
+        xAmounts[source] = Math.max(-1, Math.min(1, amount));
+        sourcesWithXAmount |= SOURCE_BITS[source];
+        followXAmount();
+    }
+
     function setHeld(source: ArcadeControlSource, control: ArcadeControl, isHeld: boolean): void {
         const bit = SOURCE_BITS[source];
+        // Set before anything is reported, so a listener that reads it finds the source of this press
+        if (isHeld && (holders[control] & bit) === 0) latestSource = source;
         const wasHeld = holders[control] !== 0;
         holders[control] = isHeld ? holders[control] | bit : holders[control] & ~bit;
         // If it is still held from some source, or still held from none, nothing changed.
@@ -256,18 +301,21 @@ export function createArcadeControls(options: ArcadeControlsOptions = {}): Arcad
 
 const CONTROLS: readonly ArcadeControl[] = ['left', 'right', 'up', 'down', 'primary', 'secondary', 'restart'];
 
-const SOURCES: readonly ArcadeControlSource[] = ['keyboard', 'touch', 'script'];
+const SOURCES: readonly ArcadeControlSource[] = ['keyboard', 'gamepad', 'touch', 'script'];
 
 /** Each source's bit in a control's holders. */
-const SOURCE_BITS: Readonly<Record<ArcadeControlSource, number>> = { keyboard: 1 << 0, touch: 1 << 1, script: 1 << 2 };
+const SOURCE_BITS: Readonly<Record<ArcadeControlSource, number>> = { keyboard: 1 << 0, gamepad: 1 << 1, touch: 1 << 2, script: 1 << 3 };
 
-/** The keys' table turned round, for `listenToKeys`: the control for each key. */
-function toHeldTable(keys: ArcadeControlKeys): Record<string, ArcadeControl> {
-    const held: Record<string, ArcadeControl> = {};
+/** The control for each of a gamepad's buttons. */
+const GAMEPAD_HELD: Readonly<Partial<Record<GamepadButtonName, ArcadeControl>>> = toHeldTable(ARCADE_CONTROL_BUTTONS);
+
+/** A table of keys or buttons turned round, for whatever listens to them: the control for each one. */
+function toHeldTable<N extends string>(table: Readonly<Record<ArcadeControl, readonly N[]>>): Record<N, ArcadeControl> {
+    const held = {} as Record<N, ArcadeControl>;
     for (let i = 0; i < CONTROLS.length; i++) {
         const control = CONTROLS[i];
-        const controlKeys = keys[control];
-        for (let j = 0; j < controlKeys.length; j++) held[controlKeys[j]] = control;
+        const names = table[control];
+        for (let j = 0; j < names.length; j++) held[names[j]] = control;
     }
     return held;
 }

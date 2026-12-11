@@ -159,6 +159,14 @@ calling one of its actions ([Chapter 8](08-bindings.md) shows how). The
 model acts on it in its next `update`, and the views show the result at
 the next refresh.
 
+A gamepad is different. The browser doesn't send an event when one of its
+buttons is pressed, so your code has to read which buttons are down, once
+a frame. Do that at the start of the frame callback, before the models
+update. Compare the buttons with the last frame's, and pass on each change
+as you would a key press. The input still arrives between ticks, so the
+rest of this section applies to it too, and the models act on it in the
+same frame.
+
 Some models go one step further. They store what the player asked for,
 and act on it inside `update`, so every change to the game happens in
 `update`'s order. Burrow Bust's game model does this. Its `pump()` and

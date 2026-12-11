@@ -92,7 +92,7 @@ share. An entry imports each folder by the package's name, as
 ```
 packages/games/game-kit/src/
 ├── device/              What the visitor's device supports, such as touch
-├── input/               Input that doesn't need a renderer: the arcade controls the entry host creates for a game, the keyboard, taps and drags over a grid, taps and holds on keys, pans and zooms, and a pointer followed over a DOM element
+├── input/               Input that doesn't need a renderer: the arcade controls the entry host creates for a game, the keyboard, the gamepads, taps and drags over a grid, taps and holds on keys, pans and zooms, and a pointer followed over a DOM element
 │   └── pixi/            Input on a Pixi stage: a pointer followed over a container, a button that shows its hold, and the touch, swipe and drag views
 ├── entry-types/         How an entry starts: the starters, the sessions and their loaders
 ├── game-page/           A standalone game on a page of its own: startGamePage runs the game, and the game builds the rest of its page. plain/ holds the kit's plain settings and pause menu

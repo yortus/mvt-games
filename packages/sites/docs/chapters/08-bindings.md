@@ -196,7 +196,7 @@ A view calls its relay bindings only between frames, so that models never
 change while views update or refresh
 ([§](05-the-tick.md#why-the-tick-s-order-matters)). This is rule
 [B-outside](../appendices/a-mvt-on-one-page.md#binding-rules), and a view
-has three ways to keep to it:
+has four ways to keep to it:
 
 - **Call it from an event that the browser delivers,** such as a click or a
   key press. The browser delivers these between frames, so most relay
@@ -206,6 +206,10 @@ has three ways to keep to it:
   it. `queueMicrotask` runs a function once the code that's running has
   finished, which is after the frame
   ([§](18-growing-a-complex-view.md#example-a-press-that-turns-into-a-hold)).
+- **Call it from a poll that comes before the tick,** for a gamepad, which
+  the browser doesn't send events for. The ticker reads the gamepad before
+  it updates the models, and reports what has changed
+  ([§](05-the-tick.md#input-between-ticks)).
 - **Let a helper call it,** such as a view model that does one of these.
   The view passes its relay binding to the helper, and only ticks the
   helper.

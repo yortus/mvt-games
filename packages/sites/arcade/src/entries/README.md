@@ -398,16 +398,20 @@ the stick and buttons on an arcade cabinet. The host creates them for each
 session, and passes them to `start` as `controls`. An entry that doesn't
 declare `arcadeControls` isn't passed any, and its keys are its own.
 
-The host holds the controls from the keyboard. On a touch screen, it also
-draws touch controls beside the game. The keys are listed in one table,
-`ARCADE_CONTROL_KEYS`. They are the arrows or WASD, Space, Shift and Enter.
-A control stays held while any of its keys, or a touch on it, is held.
-While the game is paused, the host ignores key presses. It still counts a
-key released, so a key held across a pause stays held.
+The host holds the controls from the keyboard, and from a gamepad. On a
+touch screen, it also draws touch controls beside the game. The keys are
+listed in one table, `ARCADE_CONTROL_KEYS`. They are the arrows or WASD,
+Space, Shift and Enter. A gamepad's buttons are in another,
+`ARCADE_CONTROL_BUTTONS`. They are the d-pad or the left stick, then A or
+the right trigger, B and Back. A control stays held while any of its keys
+or buttons, or a touch on it, is held. While the game is paused, the host
+ignores presses. It still counts a key or a button released, so one held
+across a pause stays held.
 
 `arcadeControls` also says which touch controls the host draws. It is a
 layout, such as `{ showDpad: true }`. If your own view handles touch, use
-`'keys-only'`, and the host doesn't draw any.
+`'keys-only'`, and the host doesn't draw any. A gamepad still plays the
+game.
 
 Your game's top-level view wires the controls, with
 `ArcadeControlsInputView` from `@mvtjs/game-kit/input/pixi`. Its relays are

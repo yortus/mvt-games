@@ -107,7 +107,7 @@ export interface UsesArcadeControls<C extends ArcadeControlsUse> {
      * touch screen. It is a layout, or `'keys-only'`. An entry whose own view
      * handles touch uses `'keys-only'`, and the host then draws no touch
      * controls. The host passes the session its controls as `controls`. It
-     * handles their keys while the entry plays.
+     * handles their keys, and a gamepad's buttons, while the entry plays.
      */
     readonly arcadeControls: C;
     /**
@@ -462,8 +462,8 @@ export interface ElementEntrySession extends EntrySession {
 
 /**
  * How an entry uses the arcade controls. A layout says how the touch
- * controls are laid out. With `'keys-only'`, the entry uses the keys only,
- * and no touch controls are drawn.
+ * controls are laid out. With `'keys-only'`, the entry uses the keys and a
+ * gamepad, and the host doesn't draw touch controls.
  */
 export type ArcadeControlsUse = ArcadeControlsLayout | 'keys-only';
 

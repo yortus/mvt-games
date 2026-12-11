@@ -5,6 +5,7 @@ import { assert, type MetricKind, type PerformanceMeter, watch } from '@mvtjs/ut
 import type { EntryLauncher, EntrySession, EntryStarter, PlayRect } from '@mvtjs/game-kit/entry-types';
 import type { ArcadeEntry } from '../entry-types';
 import { isHandheldDevice, isTouchDevice } from '@mvtjs/game-kit/device';
+import { createGamepads } from '@mvtjs/game-kit/input';
 import { createEntryHost, createPageSound, type EntryHost, MAX_STEP_MS } from '@mvtjs/game-kit/runner';
 import { createLocalStore } from '@mvtjs/game-kit/storage';
 import {
@@ -84,11 +85,13 @@ export function startSitePage(site: SiteConfig): void {
     // menus' sounds, and the other the music slider's preview. The host pauses an
     // entry's chips as it pauses the game.
     const sound = createPageSound({ isEnabled: true });
-    const host = createEntryHost({ element: stage, isTouch, sound });
+    // The gamepads play the entry, or the showcase while no entry is over it
+    const gamepads = createGamepads();
+    const host = createEntryHost({ element: stage, isTouch, sound, gamepads });
     // The site's showcase runs in a host of its own, under the entry host
     const showcaseStage = document.createElement('div');
     showcaseStage.className = 'showcase-stage';
-    const showcaseHost = createEntryHost({ element: showcaseStage, isTouch, sound });
+    const showcaseHost = createEntryHost({ element: showcaseStage, isTouch, sound, gamepads });
     /** Whether the showcase is stopped, loading, or running. */
     let showcaseState: 'stopped' | 'loading' | 'running' = 'stopped';
     /** Counts the showcase's loads, so a load overtaken by turning it off, or on again, is dropped. */
@@ -332,6 +335,8 @@ export function startSitePage(site: SiteConfig): void {
         const deltaMs = lastTimeMs === undefined ? 0 : Math.min(timeMs - lastTimeMs, MAX_STEP_MS);
         lastTimeMs = timeMs;
 
+        // Before anything ticks, so what the gamepads report is input between ticks, as a key's is
+        gamepads.poll(deltaMs);
         model.update(deltaMs);
         followModel();
         showcaseHost.tick(timeMs, deltaMs);

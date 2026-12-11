@@ -19,7 +19,7 @@
 | [`src/game-page/plain/`](./src/game-page/plain/) | The kit's plain settings and pause menu for a game's page (`createGamePageModel`, `GamePageView`), for a game that doesn't build its own | `@mvtjs/game-kit/game-page/plain` |
 | [`src/perfmon/`](./src/perfmon/) | The Perfmon's floating panel, which the visitor can drag about, and its meter. The sites' page imports it the first time its Perfmon opens, and a game adds it to its own page | `@mvtjs/game-kit/perfmon` |
 | [`src/runner/`](./src/runner/) | The entry host, which runs one entry of any renderer in the MVT order, the page's sound, starting an entry headless, for tests and thumbnails, and the longest step every page's loop takes | `@mvtjs/game-kit/runner` |
-| [`src/input/`](./src/input/) | Input that needs no renderer: the arcade controls, the keyboard, taps and drags over a grid, taps and holds on a row of keys, pans and zooms over an element, and one pointer followed over a DOM element | `@mvtjs/game-kit/input` |
+| [`src/input/`](./src/input/) | Input that needs no renderer: the arcade controls, the keyboard, the gamepads, taps and drags over a grid, taps and holds on a row of keys, pans and zooms over an element, and one pointer followed over a DOM element | `@mvtjs/game-kit/input` |
 | [`src/input/pixi/`](./src/input/pixi/) | Input on a Pixi stage: `listenToPointer`, `listenToDragZoom`, `listenToPress`, and the touch, swipe and drag views | `@mvtjs/game-kit/input/pixi` |
 | [`src/shared/`](./src/shared/) | The Pixi views that games share: the overlay and pixel text | `@mvtjs/game-kit/shared` |
 | [`src/sound/`](./src/sound/) | The chip types that views play on, `MusicChip` and `SfxChip` | `@mvtjs/game-kit/sound` |
@@ -126,6 +126,9 @@ A `GamePage` has these:
   `sound.pageSfx` is the page's own chip, an Audio80. It plays on while the
   game is paused, so it suits a menu's sounds, such as a beep as the volume
   changes.
+- `gamepads` is the page's gamepads, which play a game that uses the arcade
+  controls. Your own views can listen to them too, as
+  [Playing on a Gamepad](#playing-on-a-gamepad) shows.
 - `playRect` is where the game's play area shows in the window. A pixel art
   game divides its width by the play area's own width. The result is the
   size of one of the game's pixels on the page.
@@ -188,6 +191,42 @@ One thing stays out of your game's own views. The two chips that a starter
 receives leave out `pause` and the volume, because the same starter also
 runs as an entry on a site, where the site's page sets them. On your own
 page, you set them on `page.sound` and `page.isPaused`.
+
+### Playing on a Gamepad
+
+A game that uses the arcade controls plays on a gamepad without any work of
+its own. The d-pad or the left stick steers. A or the right trigger is the
+primary button, B is the secondary one, and Back is Restart. They are
+listed in `ARCADE_CONTROL_BUTTONS`, beside `ARCADE_CONTROL_KEYS`.
+
+A prompt such as "Press Space" is wrong for a player who is holding a
+gamepad. The controls' `latestSource` says what they last pressed a control
+on. Pass it to `describeControl`, which names the key or the button:
+
+```ts
+// In a refresh step, so it follows the player from one to the other
+const label = describeControl('primary', controls.latestSource);
+```
+
+The page polls the gamepads each frame, even while the game is paused. So
+your own view can listen to them for what the arcade controls leave out,
+such as Start to pause:
+
+```ts
+const stopListening = page.gamepads.listen({
+    isActive: () => true,
+    pressed: { start: togglePause },
+});
+```
+
+`isActive` says whether a listener handles presses. It's read for every
+listener before anything is reported. So when A chooses a line in your
+pause menu, and that closes the menu, the same press doesn't also fire in
+the game.
+
+A browser hides a gamepad from the page until the player presses one of
+its buttons. It also needs a secure page, so a phone on your network sees
+gamepads only over HTTPS (`npm run dev:https`).
 
 ### Saving the Game
 
