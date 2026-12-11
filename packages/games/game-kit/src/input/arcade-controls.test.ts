@@ -34,11 +34,11 @@ function setup(isActive: () => boolean = () => true) {
 }
 
 /** Creates the arcade controls on the arcade's keys and one gamepad, and returns the gamepad, with how to poll it. */
-function setupWithGamepad() {
+function setupWithGamepad(isActive: () => boolean = () => true) {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
     const [pad] = installFakeGamepads();
     const gamepads = createGamepads();
-    const created = createArcadeControls({ keys: ARCADE_CONTROL_KEYS, gamepads });
+    const created = createArcadeControls({ keys: ARCADE_CONTROL_KEYS, gamepads, isActive });
     controls = created;
     return { controls: created, pad, poll: () => gamepads.poll(16) };
 }
@@ -202,6 +202,23 @@ describe('createArcadeControls', () => {
         send('keyup', ' ');
         expect(sources).toEqual(['gamepad', 'keyboard']);
         expect(controls.latestSource).toBe('gamepad');
+    });
+
+    it('follows any key or button to the latest source during a pause, and goes back to the keyboard as a gamepad in use disconnects', () => {
+        const { controls, pad, poll } = setupWithGamepad(() => false);
+        // Neither of these holds a control
+        pad.down = [STANDARD_BUTTON.start];
+        poll();
+        expect(controls.latestSource).toBe('gamepad');
+        send('keydown', 'Escape');
+        expect(controls.latestSource).toBe('keyboard');
+
+        pad.down = [];
+        poll();
+        pad.down = [STANDARD_BUTTON.start];
+        poll();
+        window.dispatchEvent(new Event('gamepaddisconnected'));
+        expect(controls.latestSource).toBe('keyboard');
     });
 
     it('reports nothing to a listener as it starts, even for a control already held', async () => {

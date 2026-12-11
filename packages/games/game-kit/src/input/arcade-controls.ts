@@ -1,6 +1,6 @@
 import { ARCADE_CONTROL_BUTTONS } from './arcade-control-buttons';
 import type { ArcadeControlKeys } from './arcade-control-keys';
-import type { GamepadButtonName, Gamepads } from './gamepads';
+import { GAMEPAD_BUTTONS, type GamepadButtonName, type Gamepads } from './gamepads';
 import { listenToKeys } from './listen-to-keys';
 
 // ---------------------------------------------------------------------------
@@ -51,10 +51,13 @@ export interface ArcadeControls {
     /** The direction held up or down. With both held, the one pressed last wins. */
     readonly yDirection: 'up' | 'none' | 'down';
     /**
-     * The source that a control was last pressed from, which says what the
-     * player has in their hands. It's `'keyboard'` until a control is
-     * pressed. Pass it to `describeControl`, for a prompt that names a key or
-     * a gamepad's button, whichever the player is using.
+     * The source that the player last used, which says what they have in
+     * their hands. Any key or any gamepad's button counts, whether or not it
+     * holds a control, and even while presses aren't handled, as in a pause
+     * menu. It's `'keyboard'` until something else is pressed, and again once
+     * a gamepad in use disconnects. Pass it to `describeControl`, for a
+     * prompt that names a key or a gamepad's button, whichever the player is
+     * using.
      */
     readonly latestSource: ArcadeControlSource;
     /** Whether `control` is held from any source. */
@@ -133,6 +136,10 @@ export function createArcadeControls(options: ArcadeControlsOptions = {}): Arcad
     let xAmount = 0;
     const listeners: ArcadeControlsListener[] = [];
 
+    // These listen first, so whatever a press changes finds its source already set
+    const stopFollowingKeys = options.keys === undefined ? undefined : followLatestKey();
+    const stopFollowingGamepads = options.gamepads === undefined ? undefined : followLatestButton(options.gamepads);
+
     const keys = options.keys;
     const stopKeys = keys === undefined
         ? undefined
@@ -189,12 +196,45 @@ export function createArcadeControls(options: ArcadeControlsOptions = {}): Arcad
         destroy() {
             // The listeners are removed first, so the release of the keys and buttons, which is reported later, calls none of them
             listeners.length = 0;
+            stopFollowingKeys?.();
+            stopFollowingGamepads?.();
             stopKeys?.();
             stopGamepads?.();
         },
     };
 
     return controls;
+
+    /** Sets the latest source as any key is pressed, until the function it returns is called. */
+    function followLatestKey(): () => void {
+        window.addEventListener('keydown', followKey, { capture: true });
+        return () => window.removeEventListener('keydown', followKey, { capture: true });
+    }
+
+    function followKey(e: KeyboardEvent): void {
+        // A key held down repeats, which isn't a press, and a browser's own shortcut, such as Ctrl and a key, isn't for the game
+        if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) latestSource = 'keyboard';
+    }
+
+    /** Sets the latest source as any of `gamepads`' buttons is pressed, and as one disconnects, until the function it returns is called. */
+    function followLatestButton(gamepads: Gamepads): () => void {
+        const pressed: Partial<Record<GamepadButtonName, () => void>> = {};
+        for (let i = 0; i < GAMEPAD_BUTTONS.length; i++) pressed[GAMEPAD_BUTTONS[i]] = followButton;
+        const stop = gamepads.listen({ isActive: () => true, pressed });
+        window.addEventListener('gamepaddisconnected', followLostGamepad);
+        return () => {
+            stop();
+            window.removeEventListener('gamepaddisconnected', followLostGamepad);
+        };
+    }
+
+    function followButton(): void {
+        latestSource = 'gamepad';
+    }
+
+    function followLostGamepad(): void {
+        if (latestSource === 'gamepad') latestSource = 'keyboard';
+    }
 
     /** Holds the controls from `gamepads`, until the function it returns is called. */
     function listenToGamepads(gamepads: Gamepads): () => void {

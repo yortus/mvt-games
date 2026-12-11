@@ -204,8 +204,10 @@ primary button, B is the secondary one, and Back is Restart. They are
 listed in `ARCADE_CONTROL_BUTTONS`, beside `ARCADE_CONTROL_KEYS`.
 
 A prompt such as "Press Space" is wrong for a player who is holding a
-gamepad. The controls' `latestSource` says what they last pressed a control
-on. Pass it to `describeControl`, which names the key or the button:
+gamepad. The controls' `latestSource` says which the player last used. Any
+key or button counts, even in a pause menu, and it goes back to the keyboard
+if the gamepad disconnects. Pass it to `describeControl`, which names the key
+or the button:
 
 ```ts
 // In a refresh step, so it follows the player from one to the other
