@@ -413,6 +413,10 @@ layout, such as `{ showDpad: true }`. If your own view handles touch, use
 `'keys-only'`, and the host doesn't draw any. A gamepad still plays the
 game.
 
+For a gamepad's button that the arcade controls leave out, such as Y, the
+host also passes `gamepads` to `start`. Your game's top-level view calls
+its `listen`. It ignores presses while the game is paused, too.
+
 Your game's top-level view wires the controls, with
 `ArcadeControlsInputView` from `@mvtjs/game-kit/input/pixi`. Its relays are
 named for the controls, such as `onPrimaryButtonChanged`. The wiring is

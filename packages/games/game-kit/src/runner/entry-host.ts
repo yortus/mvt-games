@@ -170,7 +170,7 @@ export interface EntryHostOptions {
     readonly takesInput?: boolean;
     /**
      * The page's gamepads, which hold the arcade controls of the entry that
-     * plays. The page polls them once a frame, before it ticks the host.
+     * plays, and which the entry can listen to itself. The page polls them once a frame, before it ticks the host.
      * Without them, a gamepad doesn't play the entry.
      */
     readonly gamepads?: Gamepads;
@@ -212,6 +212,12 @@ export function createEntryHost(options: EntryHostOptions): EntryHost {
     // The session's arcade controls. The keys, the gamepads and the Pixi
     // stage's touch controls set what is held
     let controls: ArcadeControls | undefined;
+
+    // The gamepads as an entry receives them, which ignore presses while it stands still
+    const { gamepads } = options;
+    const entryGamepads: StartOptions['gamepads'] = gamepads === undefined || !takesInput
+        ? undefined
+        : { listen: (listening) => gamepads.listen({ ...listening, isActive: () => !isStill() && listening.isActive() }) };
 
     // The element an element entry mounts into. The host ticks the entry's
     // views itself, so the page's walk skips this subtree.
@@ -447,7 +453,7 @@ export function createEntryHost(options: EntryHostOptions): EntryHost {
     function createControls(): ArcadeControls {
         return createArcadeControls({
             keys: takesInput ? ARCADE_CONTROL_KEYS : undefined,
-            gamepads: takesInput ? options.gamepads : undefined,
+            gamepads: takesInput ? gamepads : undefined,
             isActive: () => !isStill(),
         });
     }
@@ -456,10 +462,10 @@ export function createEntryHost(options: EntryHostOptions): EntryHost {
         if (next.kind === 'pixi') {
             if (pixiStage === undefined) throw new Error('entry host: prepare a Pixi entry before starting it');
             fitStarter(next);
-            return pixiStage.start(next, { ...options, controls: nextControls }, isClear);
+            return pixiStage.start(next, { ...options, controls: nextControls, gamepads: entryGamepads }, isClear);
         }
         entryElement.hidden = false;
-        return startElementEntry(next, { ...options, controls: nextControls, element: entryElement, takesInput }, findChip);
+        return startElementEntry(next, { ...options, controls: nextControls, gamepads: entryGamepads, element: entryElement, takesInput }, findChip);
     }
 
     /**

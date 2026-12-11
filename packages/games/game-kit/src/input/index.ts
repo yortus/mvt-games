@@ -14,7 +14,7 @@ export {
 export { describeControl } from './describe-control';
 export { describeGamepadButton } from './describe-gamepad-button';
 export { describeKey } from './describe-key';
-export { createGamepads, type GamepadButtonName, type Gamepads, type GamepadsListenOptions } from './gamepads';
+export { createGamepads, GAMEPAD_BUTTONS, type GamepadButtonName, type Gamepads, type GamepadsListenOptions } from './gamepads';
 export {
     createGridGesturesViewModel, type GridGesturesViewModel, type GridGesturesViewModelOptions, type GridLattice, type GridSteps,
 } from './grid-gestures-view-model';

@@ -53,6 +53,16 @@ export type GamepadButtonName =
     | 'up' | 'down' | 'left' | 'right';
 
 // ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
+/** Every button of a gamepad, in the order of the browser's standard layout. */
+export const GAMEPAD_BUTTONS: readonly GamepadButtonName[] = [
+    'a', 'b', 'x', 'y', 'left-shoulder', 'right-shoulder', 'left-trigger', 'right-trigger',
+    'back', 'start', 'left-stick', 'right-stick', 'up', 'down', 'left', 'right',
+];
+
+// ---------------------------------------------------------------------------
 // Options
 // ---------------------------------------------------------------------------
 
@@ -90,15 +100,15 @@ export interface GamepadsListenOptions<H extends string> {
 
 /** Creates the page's gamepads. A page needs only one, which its loop polls. */
 export function createGamepads(): Gamepads {
-    /** What is down, with a bit for each button, in the order of `BUTTONS`. */
+    /** What is down, with a bit for each button, by its place in `GAMEPAD_BUTTONS`. */
     let downBits = 0;
     /** The buttons pressed since the last poll. */
     let pressedBits = 0;
     /** The buttons pressed since the last poll, and those that repeat in this one. */
     let repeatedBits = 0;
     let xAmount = 0;
-    /** How long each button has been down, in the order of `BUTTONS`. */
-    const downMs: number[] = BUTTONS.map(() => 0);
+    /** How long each button has been down, in the order of `GAMEPAD_BUTTONS`. */
+    const downMs: number[] = GAMEPAD_BUTTONS.map(() => 0);
     /** The sector each gamepad's left stick is pushed into, by the gamepad's index. */
     const stickSectors: number[] = [];
     // Replaced as it changes, never changed in place, since a report may start or stop a listener
@@ -114,7 +124,7 @@ export function createGamepads(): Gamepads {
 
             pressedBits = downBits & ~previousBits;
             repeatedBits = pressedBits;
-            for (let i = 0; i < BUTTONS.length; i++) {
+            for (let i = 0; i < GAMEPAD_BUTTONS.length; i++) {
                 const bit = 1 << i;
                 if ((downBits & bit) === 0 || (pressedBits & bit) !== 0) {
                     downMs[i] = 0;
@@ -152,7 +162,7 @@ export function createGamepads(): Gamepads {
                 stickSectors[i] = CENTRED;
                 continue;
             }
-            for (let j = 0; j < BUTTONS.length; j++) {
+            for (let j = 0; j < GAMEPAD_BUTTONS.length; j++) {
                 if (pad.buttons[j]?.pressed === true) downBits |= 1 << j;
             }
             const stickX = pad.axes[0] ?? 0;
@@ -196,12 +206,12 @@ export function createGamepads(): Gamepads {
                     onHeldChanged?.(isHeld);
                 }
                 if (!isActive || repeatedBits === 0) return;
-                for (let i = 0; i < BUTTONS.length; i++) {
+                for (let i = 0; i < GAMEPAD_BUTTONS.length; i++) {
                     // One of its own reports may have stopped it, too
                     if (isStopped) return;
                     const bit = 1 << i;
-                    if ((pressedBits & bit) !== 0) pressed?.[BUTTONS[i]]?.();
-                    if ((repeatedBits & bit) !== 0) repeating?.[BUTTONS[i]]?.();
+                    if ((pressedBits & bit) !== 0) pressed?.[GAMEPAD_BUTTONS[i]]?.();
+                    if ((repeatedBits & bit) !== 0) repeating?.[GAMEPAD_BUTTONS[i]]?.();
                 }
             },
 
@@ -220,8 +230,8 @@ export function createGamepads(): Gamepads {
         };
 
         function isHeld(hold: H): boolean {
-            for (let i = 0; i < BUTTONS.length; i++) {
-                if ((heldBits & (1 << i)) !== 0 && held?.[BUTTONS[i]] === hold) return true;
+            for (let i = 0; i < GAMEPAD_BUTTONS.length; i++) {
+                if ((heldBits & (1 << i)) !== 0 && held?.[GAMEPAD_BUTTONS[i]] === hold) return true;
             }
             return false;
         }
@@ -241,16 +251,10 @@ interface Listener {
     readonly stop: () => void;
 }
 
-/** The buttons, in the order of the browser's standard layout. A button's place here is its bit, too. */
-const BUTTONS: readonly GamepadButtonName[] = [
-    'a', 'b', 'x', 'y', 'left-shoulder', 'right-shoulder', 'left-trigger', 'right-trigger',
-    'back', 'start', 'left-stick', 'right-stick', 'up', 'down', 'left', 'right',
-];
-
-const LEFT = BUTTONS.indexOf('left');
-const RIGHT = BUTTONS.indexOf('right');
-const UP_BIT = 1 << BUTTONS.indexOf('up');
-const DOWN_BIT = 1 << BUTTONS.indexOf('down');
+const LEFT = GAMEPAD_BUTTONS.indexOf('left');
+const RIGHT = GAMEPAD_BUTTONS.indexOf('right');
+const UP_BIT = 1 << GAMEPAD_BUTTONS.indexOf('up');
+const DOWN_BIT = 1 << GAMEPAD_BUTTONS.indexOf('down');
 const LEFT_BIT = 1 << LEFT;
 const RIGHT_BIT = 1 << RIGHT;
 const DIRECTION_BITS = UP_BIT | DOWN_BIT | LEFT_BIT | RIGHT_BIT;
@@ -327,8 +331,8 @@ function countRepeats(downMs: number): number {
 /** A bit for each button that `table` lists. */
 function findBits(table: Readonly<Partial<Record<GamepadButtonName, unknown>>> | undefined): number {
     let bits = 0;
-    for (let i = 0; i < BUTTONS.length; i++) {
-        if (table?.[BUTTONS[i]] !== undefined) bits |= 1 << i;
+    for (let i = 0; i < GAMEPAD_BUTTONS.length; i++) {
+        if (table?.[GAMEPAD_BUTTONS[i]] !== undefined) bits |= 1 << i;
     }
     return bits;
 }

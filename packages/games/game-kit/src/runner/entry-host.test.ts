@@ -4,6 +4,7 @@ import { setRefresh } from '@mvtjs/html';
 import { createAudio80Sound } from 'audio90';
 import type { MusicChip } from '../sound';
 import type { ElementEntryStarter } from '../entry-types';
+import { createGamepads } from '../input';
 import { createEntryHost, type EntryHost } from './entry-host';
 import { type FakeChip, type FakeWebAudio, installFakeWebAudio, uninstallFakeWebAudio } from './fake-web-audio';
 import { createPageSound, type PageSound } from './page-sound';
@@ -187,6 +188,44 @@ describe('createEntryHost', () => {
             expect(event.defaultPrevented).toBe(true);
             expect(game.reports).toEqual(['y down', 'restart true']);
             destroyAll(host, sound);
+        });
+
+        it('passes the gamepads to a game, and ignores their presses while the game is paused', async () => {
+            vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+            let isYDown = false;
+            Object.defineProperty(navigator, 'getGamepads', {
+                configurable: true,
+                value: () => [{ mapping: 'standard', axes: [0, 0], buttons: [{}, {}, {}, { pressed: isYDown }] }],
+            });
+            const pressY = (): void => {
+                isYDown = true;
+                gamepads.poll(TICK_MS);
+                isYDown = false;
+                gamepads.poll(TICK_MS);
+            };
+            const skip = vi.fn();
+            const starter: ElementEntryStarter = {
+                kind: 'element',
+                start: (options) => {
+                    const stop = options.gamepads?.listen({ isActive: () => true, pressed: { y: skip } });
+                    return { views: [], update: () => {}, render: () => {}, destroy: () => stop?.() };
+                },
+            };
+            const gamepads = createGamepads();
+            const host = createEntryHost({ element: document.createElement('div'), isTouch: false, gamepads });
+            await host.prepare(starter);
+            host.start(starter);
+
+            host.isPaused = true;
+            pressY();
+            expect(skip).not.toHaveBeenCalled();
+            host.isPaused = false;
+            pressY();
+            expect(skip).toHaveBeenCalledTimes(1);
+
+            host.destroy();
+            Reflect.deleteProperty(navigator, 'getGamepads');
+            vi.restoreAllMocks();
         });
 
         it('leaves the keys to the page for an entry that uses no arcade controls', async () => {

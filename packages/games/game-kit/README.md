@@ -212,9 +212,21 @@ on. Pass it to `describeControl`, which names the key or the button:
 const label = describeControl('primary', controls.latestSource);
 ```
 
-The page polls the gamepads each frame, even while the game is paused. So
-your own view can listen to them for what the arcade controls leave out,
-such as Start to pause:
+A game can use the buttons that the arcade controls leave out, too, such as
+Y to skip a scene. The host passes the gamepads to the starter's `start` as
+`gamepads`, and it ignores presses while the game is paused:
+
+```ts
+// In the game's top-level view, which stops listening as it's destroyed
+const stopListening = gamepads?.listen({
+    isActive: () => model.phase === 'scene',
+    pressed: { y: model.skipScene },
+});
+```
+
+Your page's own views listen to `page.gamepads` instead. The page polls it
+each frame, even while the game is paused, so it suits Start to pause, and
+a pause menu's buttons:
 
 ```ts
 const stopListening = page.gamepads.listen({

@@ -2,7 +2,7 @@ import type { Container } from 'pixi.js';
 import type { MetricKind, View } from '@mvtjs/pixi';
 import type { Audio80, Audio90 } from 'audio90';
 import type { DpadKind } from '#input/pixi';
-import type { ArcadeControls } from '../input';
+import type { ArcadeControls, Gamepads } from '../input';
 import type { MusicChip, SfxChip } from '../sound';
 
 // ---------------------------------------------------------------------------
@@ -300,6 +300,14 @@ export interface StartOptions {
      * the game is started headless, or outside the Arcade.
      */
     readonly bestScore?: () => number;
+    /**
+     * The page's gamepads, for a button that the arcade controls leave out,
+     * such as Y to skip a scene. The host ignores presses while the entry is
+     * paused, as it does for the arcade controls. Stop listening as the
+     * session is destroyed. Absent when the entry is started headless, or
+     * only plays to be watched.
+     */
+    readonly gamepads?: Pick<Gamepads, 'listen'>;
 }
 
 /**
