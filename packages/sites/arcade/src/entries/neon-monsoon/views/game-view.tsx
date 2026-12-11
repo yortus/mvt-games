@@ -4,11 +4,10 @@ import { type Container, Graphics } from 'pixi.js';
 import { createComputed } from '@mvtjs/utils';
 import { List } from '@mvtjs/pixi';
 import { isTouchDevice } from '@mvtjs/game-kit/device';
-import type { ArcadeControls } from '@mvtjs/game-kit/input';
+import { type ArcadeControls, createControlPrompt } from '@mvtjs/game-kit/input';
 import { ArcadeControlsInputView, DragInputView } from '@mvtjs/game-kit/input/pixi';
 import { OverlayView } from '@mvtjs/game-kit/shared';
 import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
-import { describeControl } from '@mvtjs/game-kit/input';
 import { ARENA_WIDTH, textures } from '../data';
 import type { GameModel, GamePhase } from '../models';
 import { AudioView } from './audio-view';
@@ -71,7 +70,16 @@ export function GameView(bindings: GameViewBindings): Container {
     const { scoring, ship, boss, stage, volley, enemyBullets, playerShots, gems } = model;
     const tex = textures.get();
     const arenaMask = new Graphics().rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).fill(0xffffff);
-    const overlayText = createComputed({ watch: () => model.phase, compute: (phase) => describePhase(phase, model.tallyBonus) });
+    const restartHint = createControlPrompt({
+        controls,
+        control: 'restart',
+        text: (name) => `Press ${name} to play again`,
+        touchText: 'Tap to play again',
+    });
+    const overlayText = createComputed({
+        watch: { phase: () => model.phase, restartHint },
+        compute: (current) => describePhase(current.phase, model.tallyBonus, current.restartHint),
+    });
 
     return (
         <container>
@@ -347,13 +355,11 @@ export function GameView(bindings: GameViewBindings): Container {
 /** How many times as far as the finger slides a drag flies the ship, so the finger needn't cross the whole arena. */
 const DRAG_GAIN = 1.5;
 
-const RESTART_PROMPT = isTouchDevice() ? 'Tap to play again' : `Press ${describeControl('restart')} to play again`;
-
-function describePhase(phase: GamePhase, tallyBonus: number): string {
+function describePhase(phase: GamePhase, tallyBonus: number, restartHint: string): string {
     switch (phase) {
         case 'tally': return `STAGE CLEAR\n\nBOMB BONUS ${tallyBonus}`;
-        case 'game-over': return `GAME OVER\n\n${RESTART_PROMPT}`;
-        case 'all-clear': return `ALL CLEAR!\n\nThe storm is over.\n\n${RESTART_PROMPT}`;
+        case 'game-over': return `GAME OVER\n\n${restartHint}`;
+        case 'all-clear': return `ALL CLEAR!\n\nThe storm is over.\n\n${restartHint}`;
         default: return '';
     }
 }

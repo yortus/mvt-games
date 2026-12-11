@@ -1,8 +1,7 @@
 /** @jsxImportSource @mvtjs/pixi */
 
 import type { Container, Graphics } from 'pixi.js';
-import { isTouchDevice } from '@mvtjs/game-kit/device';
-import { type ArcadeControls, describeControl } from '@mvtjs/game-kit/input';
+import { type ArcadeControls, createControlPrompt } from '@mvtjs/game-kit/input';
 import { ArcadeControlsInputView } from '@mvtjs/game-kit/input/pixi';
 import { OverlayView } from '@mvtjs/game-kit/shared';
 import type { SfxChip } from '@mvtjs/game-kit/sound';
@@ -41,10 +40,13 @@ export interface GameViewBindings {
  */
 export function GameView(bindings: GameViewBindings): Container {
     const { model, sfx, controls } = bindings;
-    const isTouch = isTouchDevice();
     const isThrusting = (): boolean => controls.yDirection === 'up' || controls.isHeld('secondary');
-    const restartHint = isTouch ? 'Tap to restart' : `Press ${describeControl('restart')} to restart`;
-    const gameOverText = `GAME OVER\n\n${restartHint}`;
+    const gameOverText = createControlPrompt({
+        controls,
+        control: 'restart',
+        text: (name) => `GAME OVER\n\nPress ${name} to restart`,
+        touchText: 'GAME OVER\n\nTap to restart',
+    });
 
     return (
         <container>
@@ -107,7 +109,7 @@ export function GameView(bindings: GameViewBindings): Container {
                 width={ARENA_WIDTH}
                 height={ARENA_HEIGHT}
                 isVisible={() => model.phase === 'game-over' || model.phase === 'wave-clear'}
-                text={() => (model.phase === 'game-over' ? gameOverText : 'WAVE CLEAR!')}
+                text={() => (model.phase === 'game-over' ? gameOverText() : 'WAVE CLEAR!')}
                 onPressed={model.startNewRun}
             />
         </container>

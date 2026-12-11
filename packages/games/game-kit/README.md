@@ -19,7 +19,7 @@
 | [`src/game-page/plain/`](./src/game-page/plain/) | The kit's plain settings and pause menu for a game's page (`createGamePageModel`, `GamePageView`), for a game that doesn't build its own | `@mvtjs/game-kit/game-page/plain` |
 | [`src/perfmon/`](./src/perfmon/) | The Perfmon's floating panel, which the visitor can drag about, and its meter. The sites' page imports it the first time its Perfmon opens, and a game adds it to its own page | `@mvtjs/game-kit/perfmon` |
 | [`src/runner/`](./src/runner/) | The entry host, which runs one entry of any renderer in the MVT order, the page's sound, starting an entry headless, for tests and thumbnails, and the longest step every page's loop takes | `@mvtjs/game-kit/runner` |
-| [`src/input/`](./src/input/) | Input that needs no renderer: the arcade controls, the keyboard, the gamepads, taps and drags over a grid, taps and holds on a row of keys, pans and zooms over an element, and one pointer followed over a DOM element | `@mvtjs/game-kit/input` |
+| [`src/input/`](./src/input/) | Input that needs no renderer: the arcade controls, a game's own controls, prompts that name a key or a button, the gamepads, taps and drags over a grid, taps and holds on a row of keys, pans and zooms over an element, and one pointer followed over a DOM element | `@mvtjs/game-kit/input` |
 | [`src/input/pixi/`](./src/input/pixi/) | Input on a Pixi stage: `listenToPointer`, `listenToDragZoom`, `listenToPress`, and the touch, swipe and drag views | `@mvtjs/game-kit/input/pixi` |
 | [`src/shared/`](./src/shared/) | The Pixi views that games share: the overlay and pixel text | `@mvtjs/game-kit/shared` |
 | [`src/sound/`](./src/sound/) | The chip types that views play on, `MusicChip` and `SfxChip` | `@mvtjs/game-kit/sound` |
@@ -201,47 +201,74 @@ page, you set them on `page.sound` and `page.isPaused`.
 A game that uses the arcade controls plays on a gamepad without any work of
 its own. The d-pad or either stick steers. A or a trigger is the primary
 button, B or a shoulder button is the secondary one, and Back is Restart.
-So the player can steer with either hand. The buttons are listed in
-`ARCADE_CONTROL_BUTTONS`, beside `ARCADE_CONTROL_KEYS`.
+So the player can steer with either hand. `ARCADE_CONTROL_TABLE` lists each
+control's keys and buttons.
 
 A prompt such as "Press Space" is wrong for a player who is holding a
-gamepad. The controls' `latestSource` says which the player last used. Any
+gamepad. The controls' `deviceInUse` says which the player last used. Any
 key or button counts, even in a pause menu, and it goes back to the keyboard
-if the gamepad disconnects. Pass it to `describeControl`, which names the key
-or the button:
+if the gamepad disconnects. `createControlPrompt` follows it for you, and
+returns a function that reads the prompt's text:
 
 ```ts
-// In a refresh step, so it follows the player from one to the other
-const label = describeControl('primary', controls.latestSource);
+// "Press Enter to restart", or "Press Back to restart" on a gamepad
+const restartHint = createControlPrompt({
+    controls,
+    control: 'restart',
+    text: (name) => `Press ${name} to restart`,
+    touchText: 'Tap to restart',
+});
 ```
 
-A game can use the buttons that the arcade controls leave out, too, such as
-Y to skip a scene. The host passes the gamepads to the starter's `start` as
-`gamepads`, and it ignores presses while the game is paused:
+A game can have controls that the arcade controls leave out, too, such as
+one to skip a scene. List their keys and buttons in a table of your own, and
+listen with `listenToControls`. You say what each control means, and never
+which key or button it was. The host passes the gamepads to the starter's
+`start` as `gamepads`, and it ignores their presses while the game is
+paused:
 
 ```ts
+const CONTROLS = {
+    skip: { keys: ['Tab'], buttons: ['y'] },
+} satisfies ControlTable<string>;
+
 // In the game's top-level view, which stops listening as it's destroyed
-const stopListening = gamepads?.listen({
+const stopListening = listenToControls({
+    controls: CONTROLS,
+    gamepads,
     isActive: () => model.phase === 'scene',
-    pressed: { y: model.skipScene },
+    pressed: { skip: model.skipScene },
 });
 ```
 
-Your page's own views listen to `page.gamepads` instead. The page polls it
-each frame, even while the game is paused, so it suits Start to pause, and
-a pause menu's buttons:
+`pressed` is for a control that acts once for each press, `repeating` for
+one that acts again while it's held, such as moving a menu's cursor, and
+`held` for one that works for as long as it's down. `describeControl` names
+an entry of your table in a prompt, as `describeControl(CONTROLS.skip,
+device)`.
+
+Your page's own views use `page.gamepads`, which the page polls each frame,
+even while the game is paused. Set `isForPage` there, for a control that
+pauses, and for a pause menu's controls. Their keys then work while the menu
+is open, when the game's don't:
 
 ```ts
-const stopListening = page.gamepads.listen({
+const stopListening = listenToControls({
+    controls: PAGE_CONTROLS,
+    gamepads: page.gamepads,
+    isForPage: true,
     isActive: () => true,
-    pressed: { start: togglePause },
+    pressed: { pause: togglePause },
 });
 ```
 
-`isActive` says whether a listener handles presses. It's read for every
-listener before anything is reported. So when A chooses a line in your
-pause menu, and that closes the menu, the same press doesn't also fire in
-the game.
+`isActive` says whether a listener handles presses. A press that chooses a
+line in your pause menu, and closes it, never reaches the game as well,
+whether it's a key or a button.
+
+To pause as a gamepad's battery runs out, or to hide the mouse while the
+player isn't using it, follow the player's devices with
+`createDevicesInUse`.
 
 A browser hides a gamepad from the page until the player presses one of
 its buttons. It also needs a secure page, so a phone on your network sees

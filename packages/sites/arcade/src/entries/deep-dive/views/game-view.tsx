@@ -4,7 +4,7 @@ import type { Container, Graphics } from 'pixi.js';
 import { List } from '@mvtjs/pixi';
 import { createComputed } from '@mvtjs/utils';
 import { isTouchDevice } from '@mvtjs/game-kit/device';
-import { type ArcadeControls, describeControl } from '@mvtjs/game-kit/input';
+import { type ArcadeControls, createControlPrompt } from '@mvtjs/game-kit/input';
 import { ArcadeControlsInputView, DragInputView } from '@mvtjs/game-kit/input/pixi';
 import { OverlayView } from '@mvtjs/game-kit/shared';
 import { CAVE_HEIGHT, SUB_X, VIEW_WIDTH } from '../data';
@@ -39,12 +39,21 @@ export function GameView(bindings: GameViewBindings): Container {
     const distanceText = createComputed({ watch: () => Math.floor(model.distance), compute: (metres) => `${metres} m` });
     const bestText = createComputed({ watch: () => Math.floor(model.best), compute: (metres) => `BEST ${metres} m` });
     const isTouch = isTouchDevice();
-    const hint = isTouch ? 'Hold anywhere to rise' : `Hold ${describeControl('primary')} to rise`;
+    const hint = createControlPrompt({
+        controls,
+        control: 'primary',
+        text: (name) => `Hold ${name} to rise`,
+        touchText: 'Hold anywhere to rise',
+    });
     // A finger held down, the primary button and Up all blow the tanks. Let go of one, and the tanks keep blowing while another is held
     let isFingerDown = false;
     const isBlowingTanks = (): boolean => isFingerDown || controls.isHeld('primary') || controls.yDirection === 'up';
-    const restartHint = isTouch ? 'Tap to dive again' : `Press ${describeControl('restart')} to dive again`;
-    const crashText = `CRASHED\n\n${restartHint}`;
+    const crashText = createControlPrompt({
+        controls,
+        control: 'restart',
+        text: (name) => `CRASHED\n\nPress ${name} to dive again`,
+        touchText: 'CRASHED\n\nTap to dive again',
+    });
 
     // Presentation state: bubbles let out from the propeller, in cave units, so
     // they stay where they were let out as the cave scrolls by. The rock hides
@@ -99,7 +108,7 @@ export function GameView(bindings: GameViewBindings): Container {
                 width={SCREEN_WIDTH}
                 height={SCREEN_HEIGHT}
                 isVisible={() => model.phase === 'crashed'}
-                text={() => crashText}
+                text={crashText}
                 onPressed={model.startNewRun}
             />
         </container>

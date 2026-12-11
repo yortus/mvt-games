@@ -1,7 +1,7 @@
 import { setRefresh } from '@mvtjs/html';
 import type { DeviceKind } from '@mvtjs/game-kit/device';
 import type { ArcadeControlInput, ControlButton, ControlGesture, ControlInput, ControlKey, ControlRow, HowToPlay } from '../../entry-types';
-import { ARCADE_CONTROL_KEYS, type ArcadeControl, describeKey } from '@mvtjs/game-kit/input';
+import { ARCADE_CONTROL_TABLE, type ArcadeControl, describeKey } from '@mvtjs/game-kit/input';
 
 // ---------------------------------------------------------------------------
 // Bindings
@@ -237,7 +237,7 @@ function capsOfControl({ control }: ArcadeControlInput): Caps[] {
     for (let i = 0; ; i++) {
         const keys: string[] = [];
         for (const each of controls) {
-            const key = ARCADE_CONTROL_KEYS[each][i] as string | undefined;
+            const key = ARCADE_CONTROL_TABLE[each].keys[i] as string | undefined;
             if (key !== undefined) keys.push(key);
         }
         if (keys.length === 0) return sets;

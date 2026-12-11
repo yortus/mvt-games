@@ -4,7 +4,7 @@ import type { Container } from 'pixi.js';
 import { List } from '@mvtjs/pixi';
 import { createComputed } from '@mvtjs/utils';
 import { isTouchDevice } from '@mvtjs/game-kit/device';
-import { type ArcadeControls, describeControl } from '@mvtjs/game-kit/input';
+import { type ArcadeControls, createControlPrompt } from '@mvtjs/game-kit/input';
 import { ArcadeControlsInputView, SwipeInputView } from '@mvtjs/game-kit/input/pixi';
 import { OverlayView } from '@mvtjs/game-kit/shared';
 import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
@@ -65,7 +65,16 @@ export interface GameViewBindings {
  */
 export function GameView(bindings: GameViewBindings): Container {
     const { model, music, sfx, controls } = bindings;
-    const overlayText = createComputed({ watch: () => model.phase, compute: (phase) => describePhase(phase, model) });
+    const restartHint = createControlPrompt({
+        controls,
+        control: 'restart',
+        text: (name) => `Press ${name} to play again`,
+        touchText: 'Tap to play again',
+    });
+    const overlayText = createComputed({
+        watch: { phase: () => model.phase, restartHint },
+        compute: (current) => describePhase(current.phase, model, current.restartHint),
+    });
 
     return (
         <container>
@@ -228,8 +237,6 @@ export function GameView(bindings: GameViewBindings): Container {
 // Internals
 // ---------------------------------------------------------------------------
 
-const RESTART_PROMPT = isTouchDevice() ? 'Tap to play again' : `Press ${describeControl('restart')} to play again`;
-
 /** How to steer, shown as each round starts on a touch screen, where there are no controls to see. */
 const STEERING_HINT = isTouchDevice() ? '\n\nSwipe to steer, tap to stop' : '';
 
@@ -244,7 +251,7 @@ const SPRITE_SCALES = isTouchDevice()
     ? { farmhand: 1.5, beetle: 2, sheep: 1.25 }
     : { farmhand: 1, beetle: 1, sheep: 1 };
 
-function describePhase(phase: GamePhase, model: GameModel): string {
+function describePhase(phase: GamePhase, model: GameModel, restartHint: string): string {
     switch (phase) {
         case 'ready':
             return `${findFarmLook(model.farm).name.toUpperCase()}\nROUND ${model.round}\n\nFence off ${Math.round(model.targetShare * 100)}% of the meadow${STEERING_HINT}`;
@@ -256,7 +263,7 @@ function describePhase(phase: GamePhase, model: GameModel): string {
                 `Bonus: ${model.roundBonus}`,
             ].join('\n');
         case 'game-over':
-            return `GAME OVER\n\nScore ${model.score}\n\n${RESTART_PROMPT}`;
+            return `GAME OVER\n\nScore ${model.score}\n\n${restartHint}`;
         default:
             return '';
     }

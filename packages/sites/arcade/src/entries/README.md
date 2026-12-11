@@ -399,23 +399,24 @@ session, and passes them to `start` as `controls`. An entry that doesn't
 declare `arcadeControls` isn't passed any, and its keys are its own.
 
 The host holds the controls from the keyboard, and from a gamepad. On a
-touch screen, it also draws touch controls beside the game. The keys are
-listed in one table, `ARCADE_CONTROL_KEYS`. They are the arrows or WASD,
-Space, E and Enter. A gamepad's buttons are in another,
-`ARCADE_CONTROL_BUTTONS`. They are the d-pad or either stick, then A or a
-trigger, B or a shoulder button, and Back. A control stays held while any
-of its keys or buttons, or a touch on it, is held. While the game is paused, the host
-ignores presses. It still counts a key or a button released, so one held
-across a pause stays held.
+touch screen, it also draws touch controls beside the game. The keys and
+the gamepad's buttons are listed in one table, `ARCADE_CONTROL_TABLE`. The
+keys are the arrows or WASD, Space, E and Enter. The buttons are the d-pad
+or either stick, then A or a trigger, B or a shoulder button, and Back. A
+control stays held while any of its keys or buttons, or a touch on it, is
+held. While the game is paused, the host ignores presses. It still counts a
+key or a button released, so one held across a pause stays held.
 
 `arcadeControls` also says which touch controls the host draws. It is a
 layout, such as `{ showDpad: true }`. If your own view handles touch, use
 `'keys-only'`, and the host doesn't draw any. A gamepad still plays the
 game.
 
-For a gamepad's button that the arcade controls leave out, such as Y, the
-host also passes `gamepads` to `start`. Your game's top-level view calls
-its `listen`. It ignores presses while the game is paused, too.
+For a control that the arcade controls leave out, such as one to skip a
+scene, list its keys and buttons in a table of your own. Your game's
+top-level view passes the table to `listenToControls`, with the `gamepads`
+that the host passes to `start`. See
+[Playing on a Gamepad](../../../../games/game-kit/README.md#playing-on-a-gamepad).
 
 Your game's top-level view wires the controls, with
 `ArcadeControlsInputView` from `@mvtjs/game-kit/input/pixi`. Its relays are
@@ -708,9 +709,9 @@ export const details: EntryDetails = {
   work with a mouse or a finger go in `inputs` too, such as a drag in a
   puzzle. Name the arcade controls, not their keys. The panel then shows the
   keys from the controls' table, so How to play can't name a key that does
-  nothing. Text in your game can do the same with `describeControl`, from
-  `@mvtjs/game-kit/input`:
-  `` `Press ${describeControl('restart')} to restart` ``. Its `touchInputs`
+  nothing. Text in your game can do the same with `createControlPrompt`, from
+  `@mvtjs/game-kit/input`. It names the key or the gamepad's button,
+  whichever the player is using. The entry's `touchInputs`
   work on a touch screen only: the touch controls the host draws (`'joystick'`,
   `{ button: 'Fire' }`), and the gestures your game takes only there, such
   as a swipe over its view. A `touchNote` says more, on a touch screen only.

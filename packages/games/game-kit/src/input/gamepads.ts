@@ -78,6 +78,8 @@ export interface GamepadsListenOptions<H extends string> {
      * closes a menu never reaches the game behind it as well.
      */
     readonly isActive: () => boolean;
+    /** Any button has been pressed, whichever it is. */
+    readonly onAnyPressed?: () => void;
     /** What to do for each button pressed, once for each press, however long it stays down. */
     readonly pressed?: Readonly<Partial<Record<GamepadButtonName, () => void>>>;
     /**
@@ -193,7 +195,7 @@ export function createGamepads(): Gamepads {
     }
 
     function createListener<H extends string>(options: GamepadsListenOptions<H>): Listener {
-        const { pressed, repeating, held, onHeldChanged, onXAmountChanged } = options;
+        const { onAnyPressed, pressed, repeating, held, onHeldChanged, onXAmountChanged } = options;
         const holdBits = findBits(held);
         let isActive = false;
         let isStopped = false;
@@ -210,7 +212,8 @@ export function createGamepads(): Gamepads {
             report() {
                 // Another listener's report may have stopped this one
                 if (isStopped) return;
-                // The amount first, so a direction's report never comes before how far it's held
+                if (isActive && pressedBits !== 0) onAnyPressed?.();
+                // The amount before the rest, so a direction's report never comes before how far it's held
                 if ((isActive || xAmount === 0) && amount !== xAmount) {
                     amount = xAmount;
                     onXAmountChanged?.(amount);

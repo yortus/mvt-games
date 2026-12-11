@@ -1,6 +1,6 @@
 /** @jsxImportSource @mvtjs/html */
 import { type HighscoreRow, INITIALS_LENGTH } from '../../highscores';
-import type { Gamepads } from '@mvtjs/game-kit/input';
+import { type ControlTable, type Gamepads, listenToControls } from '@mvtjs/game-kit/input';
 import { createComputed, watch } from '@mvtjs/utils';
 import type { PlacingPhase, PlacingProblem } from '../models';
 import { focusOnOpen } from './focus-on-open';
@@ -42,10 +42,10 @@ export interface PlacingViewBindings {
  * and its place, and the initials prompt (an `InitialsViewModel`, this
  * view's presentation state), worked by the keys, by a gamepad or by the
  * buttons on each cell. On a gamepad, the d-pad or a stick steps the letters
- * and moves along them, A moves on, and B goes back. Once the score is sent, the table it went into, its row flashing,
- * and a line if it did not get in; any of Enter, Space or Escape, a
- * gamepad's A, B or Start, or Continue, goes back to the game. In HTML, so it works over an entry of any
- * renderer.
+ * and moves along them, A moves on, and B goes back. Once the score is
+ * sent, the table it went into, its row flashing, and a line if it did not
+ * get in; Continue goes back to the game. `CONTROLS` lists the keys and the
+ * buttons for each. In HTML, so it works over an entry of any renderer.
  */
 export function PlacingView(bindings: PlacingViewBindings): Element {
     const initials = createInitialsViewModel();
@@ -60,10 +60,12 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
     for (let index = 0; index < INITIALS_LENGTH; index++) cells.push(cellAt(index));
     // Presentation state: what the visitor last pressed to skip, for the line that says to press it again
     let skipControl: 'Esc' | 'B' = 'Esc';
-    window.addEventListener('keydown', onKeyDown);
-    const stopListeningWhileAsking = bindings.gamepads.listen({
+    const stopListeningWhileAsking = listenToControls({
+        controls: CONTROLS,
+        gamepads: bindings.gamepads,
+        isForPage: true,
         isActive: () => bindings.placing() === 'asking',
-        pressed: { a: pressFire, b: pressBack },
+        pressed: { fire: pressFire, back: pressBack, skip: pressSkip },
         repeating: {
             up: () => initials.step(-1),
             down: () => initials.step(1),
@@ -71,10 +73,16 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
             right: () => initials.moveTo(initials.cursor + 1),
         },
     });
-    const stopListeningWhileShown = bindings.gamepads.listen({
-        isActive: () => bindings.placing() === 'shown',
-        pressed: { a: pressContinue, b: pressContinue, start: pressContinue },
+    const stopListeningOnceEntered = listenToControls({
+        controls: CONTROLS,
+        gamepads: bindings.gamepads,
+        isForPage: true,
+        isActive: () => bindings.placing() === 'sending' || bindings.placing() === 'shown',
+        // While the score is on its way, a press does nothing, and the page behind doesn't hear it
+        pressed: { continue: () => { if (bindings.placing() === 'shown') pressContinue(); } },
     });
+    // After the controls, so Space is fire, and never typed
+    window.addEventListener('keydown', typeCharacter);
 
     return (
         // The focus step is on a wrapper that is never hidden, so it sees the panel close
@@ -161,34 +169,20 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
     }
 
     function stopListening(): void {
-        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keydown', typeCharacter);
         stopListeningWhileAsking();
-        stopListeningWhileShown();
+        stopListeningOnceEntered();
     }
 
     function pressSkip(): void {
         skipControl = 'Esc';
-        if (initials.escape() === 'skip') bindings.onSkipPressed?.();
+        if (initials.skip() === 'skip') bindings.onSkipPressed?.();
     }
 
-    /** The prompt's keys while it asks; while it sends, they are held back from the page; once shown, they go back to the game. */
-    function onKeyDown(e: KeyboardEvent): void {
-        const placing = bindings.placing();
-        if (placing === 'none' || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (placing === 'asking') {
-            skipControl = 'Esc';
-            const result = initials.pressKey(e.key);
-            if (result === 'ignored') return;
-            if (result === 'send') bindings.onInitialsEntered?.(initials.initials);
-            else if (result === 'skip') bindings.onSkipPressed?.();
-        }
-        else if (placing === 'shown' && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape')) {
-            pressContinue();
-        }
-        else if (!(placing === 'sending' && (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape'))) {
-            return;
-        }
-        e.preventDefault();
+    /** Puts a character typed while the prompt asks into the initials, unless it was one of the controls. */
+    function typeCharacter(e: KeyboardEvent): void {
+        if (bindings.placing() !== 'asking' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (initials.type(e.key)) e.preventDefault();
     }
 
     function isAsking(): boolean {
@@ -232,6 +226,22 @@ export function PlacingView(bindings: PlacingViewBindings): Element {
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
+
+/**
+ * The keys and the gamepad buttons that work the prompt, and then the table.
+ * The letters aren't among them, such as WASD, since the visitor types
+ * those. Space is fire, so a space in initials is stepped to.
+ */
+const CONTROLS = {
+    up: { keys: ['ArrowUp'], buttons: ['up'] },
+    down: { keys: ['ArrowDown'], buttons: ['down'] },
+    left: { keys: ['ArrowLeft', 'Backspace'], buttons: ['left'] },
+    right: { keys: ['ArrowRight'], buttons: ['right'] },
+    fire: { keys: ['Enter', ' '], buttons: ['a'] },
+    back: { keys: [], buttons: ['b'] },
+    skip: { keys: ['Escape'], buttons: [] },
+    continue: { keys: ['Enter', ' ', 'Escape'], buttons: ['a', 'b', 'start'] },
+} satisfies ControlTable<string>;
 
 /** What says to press again to skip, for each control that skips. */
 const SKIP_AGAIN_HINTS = {

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ARCADE_CONTROL_KEYS } from './arcade-control-keys';
+import { ARCADE_CONTROL_TABLE } from './arcade-control-table';
 import { type ArcadeControls, createArcadeControls } from './arcade-controls';
 import { installFakeGamepads, STANDARD_BUTTON, uninstallFakeGamepads } from './fake-gamepad';
 import { createGamepads } from './gamepads';
@@ -22,7 +22,7 @@ afterEach(() => {
 /** Creates the arcade controls on the arcade's keys, and keeps everything they report, in order. */
 function setup(isActive: () => boolean = () => true) {
     const reports: string[] = [];
-    controls = createArcadeControls({ keys: ARCADE_CONTROL_KEYS, isActive });
+    controls = createArcadeControls({ table: ARCADE_CONTROL_TABLE, isActive });
     controls.listen({
         onXDirectionChanged: (direction) => reports.push(`x ${direction}`),
         onYDirectionChanged: (direction) => reports.push(`y ${direction}`),
@@ -38,7 +38,7 @@ function setupWithGamepad(isActive: () => boolean = () => true) {
     vi.spyOn(document, 'hasFocus').mockReturnValue(true);
     const [pad] = installFakeGamepads();
     const gamepads = createGamepads();
-    const created = createArcadeControls({ keys: ARCADE_CONTROL_KEYS, gamepads, isActive });
+    const created = createArcadeControls({ table: ARCADE_CONTROL_TABLE, gamepads, isActive });
     controls = created;
     return { controls: created, pad, poll: () => gamepads.poll(16) };
 }
@@ -183,12 +183,12 @@ describe('createArcadeControls', () => {
         expect(reports).toEqual(['amount left', 'left', 'amount right', 'right', 'amount none', 'none']);
     });
 
-    it('says which source a control was last pressed from, as the press is reported', () => {
+    it('says which device a control was pressed on, as the press is reported', () => {
         const { controls, pad, poll } = setupWithGamepad();
-        const sources: string[] = [];
+        const devices: string[] = [];
         controls.listen({
             onPrimaryButtonChanged: (pressed) => {
-                if (pressed) sources.push(controls.latestSource);
+                if (pressed) devices.push(controls.deviceInUse);
             },
         });
         pad.down = [STANDARD_BUTTON.a];
@@ -196,29 +196,7 @@ describe('createArcadeControls', () => {
         pad.down = [];
         poll();
         send('keydown', ' ');
-        // Letting go of one thing doesn't mean the player has picked it up
-        pad.down = [STANDARD_BUTTON.b];
-        poll();
-        send('keyup', ' ');
-        expect(sources).toEqual(['gamepad', 'keyboard']);
-        expect(controls.latestSource).toBe('gamepad');
-    });
-
-    it('follows any key or button to the latest source during a pause, and goes back to the keyboard as a gamepad in use disconnects', () => {
-        const { controls, pad, poll } = setupWithGamepad(() => false);
-        // Neither of these holds a control
-        pad.down = [STANDARD_BUTTON.start];
-        poll();
-        expect(controls.latestSource).toBe('gamepad');
-        send('keydown', 'Escape');
-        expect(controls.latestSource).toBe('keyboard');
-
-        pad.down = [];
-        poll();
-        pad.down = [STANDARD_BUTTON.start];
-        poll();
-        window.dispatchEvent(new Event('gamepaddisconnected'));
-        expect(controls.latestSource).toBe('keyboard');
+        expect(devices).toEqual(['gamepad', 'keyboard']);
     });
 
     it('reports nothing to a listener as it starts, even for a control already held', async () => {

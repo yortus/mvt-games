@@ -2,8 +2,7 @@
 
 import type { Container } from 'pixi.js';
 import { Scene3DView } from '@mvtjs/pixi-3d';
-import { isTouchDevice } from '@mvtjs/game-kit/device';
-import { type ArcadeControls, describeControl } from '@mvtjs/game-kit/input';
+import { type ArcadeControls, createControlPrompt } from '@mvtjs/game-kit/input';
 import { ArcadeControlsInputView } from '@mvtjs/game-kit/input/pixi';
 import { OverlayView } from '@mvtjs/game-kit/shared';
 import type { GameModel } from '../models';
@@ -42,18 +41,26 @@ export function GameView({ model, controls }: GameViewBindings): Container {
     const updateBrake = (): void => {
         model.isBraking = controls.yDirection === 'down' || controls.isHeld('secondary');
     };
-    const restartHint = isTouchDevice() ? 'Tap to race again' : `Press ${describeControl('restart')} to race again`;
-    // The result is written as a lap finishes, not every frame. A new race
+    const restartHint = createControlPrompt({
+        controls,
+        control: 'restart',
+        text: (name) => `Press ${name} to race again`,
+        touchText: 'Tap to race again',
+    });
+    // The result is written as a lap finishes, or the player changes to another device, not every frame. A new race
     // starts a new list of laps, which also counts as a change
     let resultLaps: readonly number[] | undefined;
     let resultLapCount = 0;
+    let resultHint = '';
     let resultText = '';
     const result = (): string => {
         const laps = model.lapTimesMs;
-        if (laps !== resultLaps || laps.length !== resultLapCount) {
+        const hint = restartHint();
+        if (laps !== resultLaps || laps.length !== resultLapCount || hint !== resultHint) {
             resultLaps = laps;
             resultLapCount = laps.length;
-            resultText = describeResult(model, restartHint);
+            resultHint = hint;
+            resultText = describeResult(model, hint);
         }
         return resultText;
     };

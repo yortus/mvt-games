@@ -2,10 +2,9 @@
 
 import { type Container, Texture } from 'pixi.js';
 import { Scene3DView } from '@mvtjs/pixi-3d';
-import { isTouchDevice } from '@mvtjs/game-kit/device';
 import type { PlayRect } from '@mvtjs/game-kit/entry-types';
 import type { ArcadeEntry } from '@mvtjs/site-kit/entry-types';
-import { type ArcadeControls, describeControl } from '@mvtjs/game-kit/input';
+import { type ArcadeControls, createControlPrompt } from '@mvtjs/game-kit/input';
 import { ArcadeControlsInputView } from '@mvtjs/game-kit/input/pixi';
 import { type LiveEntry, LookDragView, type ScreenPlacement, ShowcaseHudView } from '@mvtjs/site-kit/showcase';
 import type { SfxChip } from '@mvtjs/game-kit/sound';
@@ -76,11 +75,23 @@ export function GameView(bindings: GameViewBindings): Container {
         playWidth: entries[cabinet.index].screenWidth,
         playHeight: entries[cabinet.index].screenHeight,
     }));
-    const press = isTouchDevice() ? 'Tap Play' : `Press ${describeControl('primary')}`;
-    const playHints = entries.map((entry, index) => (index === model.hallCabinet.index ? `${press} to step inside` : `${press} to play ${entry.name}`));
-    const insideLine = isTouchDevice() ? 'Hold Play to go back inside' : `Hold ${describeControl('primary')} to go back inside`;
+    const playHints = entries.map((entry, index) => {
+        const action = index === model.hallCabinet.index ? 'step inside' : `play ${entry.name}`;
+        return createControlPrompt({
+            controls,
+            control: 'primary',
+            text: (name) => `Press ${name} to ${action}`,
+            touchText: `Tap Play to ${action}`,
+        });
+    });
+    const insideLine = createControlPrompt({
+        controls,
+        control: 'primary',
+        text: (name) => `Hold ${name} to go back inside`,
+        touchText: 'Hold Play to go back inside',
+    });
     const hint = (): string => {
-        if (model.cabinetInReach !== undefined) return playHints[model.cabinetInReach.index];
+        if (model.cabinetInReach !== undefined) return playHints[model.cabinetInReach.index]();
         return model.isNearDoor ? DOOR_HINT : '';
     };
     // Written again only when the depth changes, so a frame doesn't build a string
@@ -88,7 +99,7 @@ export function GameView(bindings: GameViewBindings): Container {
     let depthLine = '';
     const cornerLine = (): string => {
         // Outside, how deep the player went no longer matters, and the line says how to go back inside
-        if (model.isOutside) return model.mode === 'walking' ? insideLine : '';
+        if (model.isOutside) return model.mode === 'walking' ? insideLine() : '';
         const nextDepth = model.depth;
         if (nextDepth !== lineDepth) {
             lineDepth = nextDepth;

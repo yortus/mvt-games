@@ -2,10 +2,9 @@
 
 import type { Container, Texture } from 'pixi.js';
 import { Scene3DView } from '@mvtjs/pixi-3d';
-import { isTouchDevice } from '@mvtjs/game-kit/device';
 import type { PlayRect } from '@mvtjs/game-kit/entry-types';
 import type { ArcadeEntry } from '@mvtjs/site-kit/entry-types';
-import { type ArcadeControls, describeControl } from '@mvtjs/game-kit/input';
+import { type ArcadeControls, createControlPrompt } from '@mvtjs/game-kit/input';
 import { ArcadeControlsInputView } from '@mvtjs/game-kit/input/pixi';
 import { type ScreenPlacement, ShowcaseHudView } from '@mvtjs/site-kit/showcase';
 import type { SfxChip } from '@mvtjs/game-kit/sound';
@@ -57,10 +56,24 @@ export function GameView({ model, controls, puzzles, pictures, playRectAt, sfx, 
         const puzzle = puzzles[spread.puzzleIndex];
         return placePuzzleScreen({ layout, spread: index, playWidth: puzzle.screenWidth, playHeight: puzzle.screenHeight });
     });
-    const isTouch = isTouchDevice();
-    const openHint = isTouch ? 'Swipe left to open the paper' : `Press ${describeControl('right')} to open the paper`;
-    const backHint = isTouch ? 'Swipe right to turn back' : `Press ${describeControl('left')} to turn back`;
-    const playHints = puzzleNames.map((name) => (isTouch ? `Tap ${name} to play it` : `Press ${describeControl('primary')} to play ${name}`));
+    const openHint = createControlPrompt({
+        controls,
+        control: 'right',
+        text: (name) => `Press ${name} to open the paper`,
+        touchText: 'Swipe left to open the paper',
+    });
+    const backHint = createControlPrompt({
+        controls,
+        control: 'left',
+        text: (name) => `Press ${name} to turn back`,
+        touchText: 'Swipe right to turn back',
+    });
+    const playHints = puzzleNames.map((puzzleName) => createControlPrompt({
+        controls,
+        control: 'primary',
+        text: (name) => `Press ${name} to play ${puzzleName}`,
+        touchText: `Tap ${puzzleName} to play it`,
+    }));
     const pageLines = layout.spreads.map((_, s) => {
         if (s === 0) return '';
         if (s === layout.spreads.length - 1) return `Page ${layout.pages.length}`;
@@ -69,8 +82,8 @@ export function GameView({ model, controls, puzzles, pictures, playRectAt, sfx, 
     const hint = (): string => {
         if (model.mode !== 'reading') return '';
         const puzzle = model.puzzleOnSpread;
-        if (puzzle !== undefined) return playHints[puzzle];
-        return model.spread === 0 ? openHint : backHint;
+        if (puzzle !== undefined) return playHints[puzzle]();
+        return model.spread === 0 ? openHint() : backHint();
     };
     // Where a tap met the paper, reused for every tap
     const tapped = { x: 0, z: 0 };

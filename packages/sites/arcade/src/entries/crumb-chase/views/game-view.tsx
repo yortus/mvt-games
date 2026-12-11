@@ -2,11 +2,10 @@
 
 import type { Container } from 'pixi.js';
 import { isTouchDevice } from '@mvtjs/game-kit/device';
-import type { ArcadeControls } from '@mvtjs/game-kit/input';
+import { type ArcadeControls, createControlPrompt } from '@mvtjs/game-kit/input';
 import { ArcadeControlsInputView, SwipeInputView } from '@mvtjs/game-kit/input/pixi';
 import { OverlayView } from '@mvtjs/game-kit/shared';
 import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
-import { describeControl } from '@mvtjs/game-kit/input';
 import { List } from '@mvtjs/pixi';
 import type { GameModel } from '../models';
 import { MAZE_ROWS, MAZE_COLS } from '../data';
@@ -49,9 +48,18 @@ export function GameView(bindings: GameViewBindings): Container {
     const canvasW = MAZE_COLS * TILE_SIZE;
     const canvasH = MAZE_ROWS * TILE_SIZE;
     const isTouch = isTouchDevice();
-    const restartHint = isTouch ? 'Tap to restart' : `Press ${describeControl('restart')} to restart`;
-    const gameOverText = `GAME OVER\n\n${restartHint}`;
-    const winText = `YOU WIN!\n\n${restartHint}`;
+    const gameOverText = createControlPrompt({
+        controls,
+        control: 'restart',
+        text: (name) => `GAME OVER\n\nPress ${name} to restart`,
+        touchText: 'GAME OVER\n\nTap to restart',
+    });
+    const winText = createControlPrompt({
+        controls,
+        control: 'restart',
+        text: (name) => `YOU WIN!\n\nPress ${name} to restart`,
+        touchText: 'YOU WIN!\n\nTap to restart',
+    });
 
     return (
         <container>
@@ -101,7 +109,7 @@ export function GameView(bindings: GameViewBindings): Container {
                 width={canvasW}
                 height={canvasH}
                 isVisible={() => model.phase !== 'playing'}
-                text={() => (model.phase === 'game-over' ? gameOverText : winText)}
+                text={() => (model.phase === 'game-over' ? gameOverText() : winText())}
                 onPressed={model.startNewRun}
             />
             <List items={() => model.cats}>

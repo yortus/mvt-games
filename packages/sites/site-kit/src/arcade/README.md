@@ -125,7 +125,7 @@ each is a view model or a pure helper, with its own tests:
 | [`search-suggestions.ts`](./views/search-suggestions.ts) | [`search-suggestions.test.ts`](./views/search-suggestions.test.ts) | Which tags match what was typed, and which one the arrow keys move to |
 | [`card-wall-keys.ts`](./views/card-wall-keys.ts) | [`card-wall-keys.test.ts`](./views/card-wall-keys.test.ts) | Which card the arrow keys move to, across columns |
 | [`attract-view-model.ts`](./views/attract-view-model.ts) | [`attract-view-model.test.ts`](./views/attract-view-model.test.ts) | Attract mode: which card plays its entry live, once it has stayed selected a second |
-| [`initials-view-model.ts`](./views/initials-view-model.ts) | [`initials-view-model.test.ts`](./views/initials-view-model.test.ts) | The initials prompt: the three letters, the blinking cursor, and what each key does to them |
+| [`initials-view-model.ts`](./views/initials-view-model.ts) | [`initials-view-model.test.ts`](./views/initials-view-model.test.ts) | The initials prompt: the three letters, the blinking cursor, and what each action does to them |
 
 The transition is the clearest example. It is a few hundred lines of
 phases, read by the transition view each frame. On the way in, it draws
@@ -276,8 +276,9 @@ just played the game on one. It and the table after it are the only parts of
 the page that a gamepad works so far.
 
 The prompt itself is presentation. Its letters, its blinking cursor and
-what each key does are a view model
-([`initials-view-model.ts`](./views/initials-view-model.ts)). The letters
+what each action does are a view model
+([`initials-view-model.ts`](./views/initials-view-model.ts)). The keys and
+the gamepad buttons for each are one table, in the view. The letters
 become the visitor's initials only when they are sent. The page remembers
 the last initials in `localStorage`, so the next time the prompt opens on
 them.

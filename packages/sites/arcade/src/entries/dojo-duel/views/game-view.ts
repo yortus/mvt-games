@@ -1,10 +1,8 @@
 import { Container } from 'pixi.js';
-import { isTouchDevice } from '@mvtjs/game-kit/device';
-import type { ArcadeControls } from '@mvtjs/game-kit/input';
+import { type ArcadeControls, createControlPrompt } from '@mvtjs/game-kit/input';
 import { ArcadeControlsInputView } from '@mvtjs/game-kit/input/pixi';
 import { OverlayView } from '@mvtjs/game-kit/shared';
 import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
-import { describeControl } from '@mvtjs/game-kit/input';
 import { SCREEN_WIDTH, SCREEN_HEIGHT, HUD_HEIGHT, PLAYER_ACCENT_COLOR, OPPONENT_ACCENT_COLOR } from './view-constants';
 import type { GameModel } from '../models';
 import { ArenaView } from './arena-view';
@@ -126,7 +124,12 @@ export function GameView(bindings: GameViewBindings): Container {
     );
 
     // Overlay
-    const restartHint = isTouchDevice() ? 'Tap to restart' : `Press ${describeControl('restart')} to restart`;
+    const restartHint = createControlPrompt({
+        controls: bindings.controls,
+        control: 'restart',
+        text: (name) => `Press ${name} to restart`,
+        touchText: 'Tap to restart',
+    });
     view.addChild(
         OverlayView({
             font: 'pixel',
@@ -134,7 +137,7 @@ export function GameView(bindings: GameViewBindings): Container {
             height: SCREEN_HEIGHT,
             isVisible: () => game.phase === 'round-intro'
                 || game.phase === 'match-over',
-            text: () => resolveOverlayText(game, restartHint),
+            text: () => resolveOverlayText(game, restartHint()),
             onPressed: game.startNewRun,
         }),
     );

@@ -301,11 +301,11 @@ export interface StartOptions {
      */
     readonly bestScore?: () => number;
     /**
-     * The page's gamepads, for a button that the arcade controls leave out,
-     * such as Y to skip a scene. The host ignores presses while the entry is
-     * paused, as it does for the arcade controls. Stop listening as the
-     * session is destroyed. Absent when the entry is started headless, or
-     * only plays to be watched.
+     * The page's gamepads, for a control that the arcade controls leave out,
+     * such as one to skip a scene. Pass them to `listenToControls`. The host
+     * ignores presses while the entry is paused, as it does for the arcade
+     * controls. Stop listening as the session is destroyed. Absent when the
+     * entry is started headless, or only plays to be watched.
      */
     readonly gamepads?: Pick<Gamepads, 'listen'>;
 }

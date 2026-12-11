@@ -51,7 +51,7 @@ On a phone, over `npm run dev:https`, and on a desktop:
 - **`shared/`'s name**, now that input has left it. It holds only the
   overlay and the pixel text view.
 - **Keys and buttons the visitor chooses.** They would change the arcade
-  controls' tables (`ARCADE_CONTROL_KEYS` and `ARCADE_CONTROL_BUTTONS`).
+  controls' table (`ARCADE_CONTROL_TABLE`).
 
 ## Acceptance Criteria
 

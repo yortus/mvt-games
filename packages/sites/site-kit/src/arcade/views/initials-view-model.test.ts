@@ -49,49 +49,30 @@ describe('InitialsViewModel', () => {
         expect(vm.cursor).toBe(OK_CELL);
     });
 
-    it('will not send initials that cannot be, and says so until the next key', () => {
+    it('will not send initials that cannot be, and says so until the next press', () => {
         const vm = createInitialsViewModel();
         const blocked = [...BLOCKED_INITIALS][0];
-        for (const char of blocked) vm.pressKey(char);
+        for (const char of blocked) vm.type(char);
         expect(vm.fire()).toBeUndefined();
         expect(vm.isRejected).toBe(true);
-        vm.pressKey('ArrowLeft');
+        vm.moveTo(0);
         expect(vm.isRejected).toBe(false);
     });
 
-    it('types a character into the cursor\'s cell and moves on, raising lowercase', () => {
+    it('types a character into the cursor\'s cell and moves on, raising lowercase, and stops at OK', () => {
         const vm = createInitialsViewModel();
-        expect(vm.pressKey('t')).toBe('handled');
-        expect(vm.pressKey('J')).toBe('handled');
-        expect(vm.pressKey('.')).toBe('handled');
+        expect(['t', 'J', '.'].map(vm.type)).toEqual([true, true, true]);
         expect(vm.initials).toBe('TJ.');
         expect(vm.cursor).toBe(OK_CELL);
-        expect(vm.pressKey('x')).toBe('ignored');
-        expect(vm.pressKey('Enter')).toBe('send');
+        expect(vm.type('x')).toBe(false);
     });
 
-    it('steps forward through the characters with down, A to B, and back with up', () => {
+    it('turns down a key that isn\'t a character initials can have', () => {
         const vm = createInitialsViewModel();
-        vm.pressKey('ArrowDown');
-        expect(vm.letterAt(0)).toBe(SECOND);
-        vm.pressKey('ArrowUp');
-        vm.pressKey('ArrowUp');
-        expect(vm.letterAt(0)).toBe(LAST);
+        for (const key of ['!', 'Tab', 'Shift', 'F5', 'é']) expect(vm.type(key), key).toBe(false);
     });
 
-    it('takes the arrows, Backspace, Enter, Space and Escape, and ignores other keys', () => {
-        const vm = createInitialsViewModel();
-        expect(vm.pressKey('ArrowDown')).toBe('handled');
-        expect(vm.letterAt(0)).toBe(SECOND);
-        expect(vm.pressKey('ArrowRight')).toBe('handled');
-        expect(vm.pressKey('Backspace')).toBe('handled');
-        expect(vm.cursor).toBe(0);
-        expect(vm.pressKey(' ')).toBe('handled');
-        expect(vm.cursor).toBe(1);
-        for (const key of ['!', 'Tab', 'Shift', 'F5', 'é']) expect(vm.pressKey(key), key).toBe('ignored');
-    });
-
-    it('goes back a cell, as a gamepad\'s B does, and skips when pressed twice on the first', () => {
+    it('goes back a cell, and skips when asked twice on the first', () => {
         const vm = createInitialsViewModel();
         vm.fire();
         expect(vm.goBack()).toBeUndefined();
@@ -101,17 +82,17 @@ describe('InitialsViewModel', () => {
         expect(vm.goBack()).toBe('skip');
     });
 
-    it('skips on a second Escape, and forgets the first after any other key', () => {
+    it('skips the second time it\'s asked to, and forgets the first after anything else', () => {
         const vm = createInitialsViewModel();
-        expect(vm.pressKey('Escape')).toBe('handled');
+        expect(vm.skip()).toBeUndefined();
         expect(vm.isConfirmingSkip).toBe(true);
-        vm.pressKey('ArrowUp');
+        vm.step(-1);
         expect(vm.isConfirmingSkip).toBe(false);
-        vm.pressKey('Escape');
-        expect(vm.pressKey('Escape')).toBe('skip');
+        vm.skip();
+        expect(vm.skip()).toBe('skip');
     });
 
-    it('blinks the cursor, and shows it at once after a key', () => {
+    it('blinks the cursor, and shows it at once after a press', () => {
         const vm = createInitialsViewModel();
         let hidden = false;
         for (let ms = 0; ms < 1000 && !hidden; ms += 50) {
@@ -119,14 +100,14 @@ describe('InitialsViewModel', () => {
             hidden = !vm.isCursorShown;
         }
         expect(hidden).toBe(true);
-        vm.pressKey('ArrowUp');
+        vm.step(-1);
         expect(vm.isCursorShown).toBe(true);
     });
 
     it('opens afresh, forgetting a pending skip', () => {
         const vm = createInitialsViewModel();
-        vm.pressKey('Escape');
-        vm.pressKey('Z');
+        vm.type('Z');
+        vm.skip();
         vm.open(undefined);
         expect(vm.isConfirmingSkip).toBe(false);
         expect(vm.initials).toBe(FIRST.repeat(INITIALS_LENGTH));

@@ -3,7 +3,7 @@ import {
     type ElementEntrySession, type EntrySession, type EntryStarter, type PixiEntryStarter, type SessionChips, type SoundChipFinder,
     type SoundChipKind, type SoundChipsByKind, startElementEntry, type StartOptions,
 } from '../entry-types';
-import { ARCADE_CONTROL_KEYS, type ArcadeControls, createArcadeControls, type Gamepads } from '../input';
+import { ARCADE_CONTROL_TABLE, type ArcadeControls, createArcadeControls, type Gamepads } from '../input';
 import { createPageSound, type PageSound } from './page-sound';
 import { fitPlayArea, type PlayArea } from './play-area';
 import type { PixiStage } from './pixi-stage';
@@ -452,8 +452,8 @@ export function createEntryHost(options: EntryHostOptions): EntryHost {
      */
     function createControls(): ArcadeControls {
         return createArcadeControls({
-            keys: takesInput ? ARCADE_CONTROL_KEYS : undefined,
-            gamepads: takesInput ? gamepads : undefined,
+            table: takesInput ? ARCADE_CONTROL_TABLE : undefined,
+            gamepads,
             isActive: () => !isStill(),
         });
     }
