@@ -1,5 +1,5 @@
 import type { ControlTable } from './control-table';
-import { type ControlDevice, createDevicesInUse } from './devices-in-use';
+import { createDevicesInUse, type InputDevice } from './devices-in-use';
 import type { Gamepads } from './gamepads';
 import { listenToKeys } from './listen-to-keys';
 
@@ -58,7 +58,7 @@ export interface ArcadeControls {
      * while presses aren't handled, as in a pause menu. Without a table, it's
      * always the keyboard.
      */
-    readonly deviceInUse: ControlDevice;
+    readonly deviceInUse: InputDevice;
     /** Whether `control` is held from any source. */
     readonly isHeld: (control: ArcadeControl) => boolean;
     /** Sets whether `control` is held from `source`. */
@@ -148,7 +148,7 @@ export function createArcadeControls(options: ArcadeControlsOptions = {}): Arcad
             return yDirection;
         },
         get deviceInUse() {
-            return devices?.controlDevice ?? 'keyboard';
+            return devices?.inputDevice ?? 'keyboard';
         },
         isHeld: (control) => holders[control] !== 0,
         setHeld,

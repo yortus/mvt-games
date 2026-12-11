@@ -5,7 +5,7 @@ import type { Gamepads } from './gamepads';
 // ---------------------------------------------------------------------------
 
 /** What a player presses controls on. A prompt names its key or its button. */
-export type ControlDevice = 'keyboard' | 'gamepad';
+export type InputDevice = 'keyboard' | 'gamepad';
 
 /** What the player is playing on, judged by what they last touched. */
 export interface DevicesInUse {
@@ -15,7 +15,7 @@ export interface DevicesInUse {
      * not a control uses it. It's the keyboard until a gamepad is used, and
      * again once a gamepad in use disconnects.
      */
-    readonly controlDevice: ControlDevice;
+    readonly inputDevice: InputDevice;
     /**
      * Whether the player moved the mouse, or clicked, more recently than
      * they pressed a key or a gamepad button. It's true at first. While it's
@@ -51,7 +51,7 @@ export interface DevicesInUseOptions {
  * right too.
  */
 export function createDevicesInUse({ gamepads, onGamepadLost }: DevicesInUseOptions = {}): DevicesInUse {
-    let controlDevice: ControlDevice = 'keyboard';
+    let inputDevice: InputDevice = 'keyboard';
     let isMouseInUse = true;
 
     const stopListening = gamepads?.listen({ isActive: () => true, onAnyPressed: noticeGamepad });
@@ -62,8 +62,8 @@ export function createDevicesInUse({ gamepads, onGamepadLost }: DevicesInUseOpti
     window.addEventListener('gamepaddisconnected', noticeLostGamepad);
 
     return {
-        get controlDevice() {
-            return controlDevice;
+        get inputDevice() {
+            return inputDevice;
         },
         get isMouseInUse() {
             return isMouseInUse;
@@ -78,14 +78,14 @@ export function createDevicesInUse({ gamepads, onGamepadLost }: DevicesInUseOpti
     };
 
     function noticeGamepad(): void {
-        controlDevice = 'gamepad';
+        inputDevice = 'gamepad';
         isMouseInUse = false;
     }
 
     function noticeKey(e: KeyboardEvent): void {
         // A key held down repeats, which would hide a mouse that the player is moving. A browser's own shortcut, such as Ctrl and a key, isn't playing the game
         if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-        controlDevice = 'keyboard';
+        inputDevice = 'keyboard';
         isMouseInUse = false;
     }
 
@@ -99,8 +99,8 @@ export function createDevicesInUse({ gamepads, onGamepadLost }: DevicesInUseOpti
     }
 
     function noticeLostGamepad(): void {
-        if (controlDevice !== 'gamepad') return;
-        controlDevice = 'keyboard';
+        if (inputDevice !== 'gamepad') return;
+        inputDevice = 'keyboard';
         onGamepadLost?.();
     }
 }

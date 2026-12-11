@@ -16,7 +16,7 @@ export { type ControlPromptOptions, createControlPrompt } from './create-control
 export { describeControl } from './describe-control';
 export { describeGamepadButton } from './describe-gamepad-button';
 export { describeKey } from './describe-key';
-export { type ControlDevice, createDevicesInUse, type DevicesInUse, type DevicesInUseOptions } from './devices-in-use';
+export { createDevicesInUse, type DevicesInUse, type DevicesInUseOptions, type InputDevice } from './devices-in-use';
 export { createGamepads, type GamepadButtonName, type Gamepads, type GamepadsListenOptions } from './gamepads';
 export {
     createGridGesturesViewModel, type GridGesturesViewModel, type GridGesturesViewModelOptions, type GridLattice, type GridSteps,

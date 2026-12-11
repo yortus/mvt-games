@@ -3,7 +3,7 @@ import type { ArcadeControl } from './arcade-controls';
 import type { KeysAndButtons } from './control-table';
 import { describeGamepadButton } from './describe-gamepad-button';
 import { describeKey } from './describe-key';
-import type { ControlDevice } from './devices-in-use';
+import type { InputDevice } from './devices-in-use';
 
 /**
  * Names a control in words, by its first key, or by its first button for a
@@ -17,7 +17,7 @@ import type { ControlDevice } from './devices-in-use';
  * `deviceInUse`. Read it each time the text is drawn, since the player may
  * change from one to the other at any time, or use `createControlPrompt`.
  */
-export function describeControl(control: ArcadeControl | KeysAndButtons, device: ControlDevice = 'keyboard'): string {
+export function describeControl(control: ArcadeControl | KeysAndButtons, device: InputDevice = 'keyboard'): string {
     const { keys, buttons } = typeof control === 'string' ? ARCADE_CONTROL_TABLE[control] : control;
     const isButtonNamed = buttons.length > 0 && (device === 'gamepad' || keys.length === 0);
     return isButtonNamed ? describeGamepadButton(buttons[0]) : describeKey(keys[0] ?? '');

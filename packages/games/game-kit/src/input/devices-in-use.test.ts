@@ -31,9 +31,9 @@ it('follows any button and any key, and goes back to the keyboard as a gamepad i
     };
 
     pressStart();
-    expect(created.controlDevice).toBe('gamepad');
+    expect(created.inputDevice).toBe('gamepad');
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'q' }));
-    expect(created.controlDevice).toBe('keyboard');
+    expect(created.inputDevice).toBe('keyboard');
     // The player is on the keyboard, so losing the gamepad doesn't matter to them
     disconnect();
     expect(onGamepadLost).not.toHaveBeenCalled();
@@ -41,5 +41,5 @@ it('follows any button and any key, and goes back to the keyboard as a gamepad i
     pressStart();
     disconnect();
     expect(onGamepadLost).toHaveBeenCalledTimes(1);
-    expect(created.controlDevice).toBe('keyboard');
+    expect(created.inputDevice).toBe('keyboard');
 });
