@@ -114,6 +114,10 @@ pause menu, handle a key or keep a setting. Your `main.ts` builds the rest
 of the page on what it returns, so each part is yours to use, to replace or
 to leave out.
 
+A game that isn't played by touch passes `hasTouchControls: false`. Without
+it, a laptop with a touch screen keeps room round the play area for touch
+controls, and a pixel art game is no longer scaled by whole numbers.
+
 A `GamePage` has these:
 
 - `element` is the page's element, which holds the game. Append your own

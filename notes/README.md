@@ -33,7 +33,7 @@ a progress log.
 **Numbering.** Proposals and tasks share one sequence, so a number identifies
 one document wherever it lives, and references such as "004 section 11" stay
 valid when it moves. Numbers are never reused. The next free number is
-**120**. 085 was set aside for a worktree and never used, 115 is taken
+**121**. 085 was set aside for a worktree and never used, 115 is taken
 by a proposal on the `timelines` branch, and 116 is left for a note
 written on another computer.
 
@@ -187,6 +187,7 @@ deleted.
 | 112 | [An HTML `PixiCanvasView`](tasks/backlog/112-html-pixi-canvas-view.md) | low | 2026-11-22 |
 | 114 | [v-snap: Loose Ends From Comparing Across Shader Compilers](tasks/backlog/114-v-snap-shader-compiler-loose-ends.md) | low | 2026-11-24 |
 | 119 | [Proprietary Games: Follow-Ons](tasks/backlog/119-proprietary-games-follow-ons.md) | low | 2026-12-06 |
+| 120 | [Browse the Sites With a Gamepad](tasks/backlog/120-browse-the-sites-with-a-gamepad.md) | medium | 2026-12-11 |
 
 ## Archive
 

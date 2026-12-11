@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-11-13 |
-| Updated  | 2026-11-29 |
+| Updated  | 2026-12-11 |
 
 ## Description
 
@@ -50,8 +50,8 @@ On a phone, over `npm run dev:https`, and on a desktop:
   check at run time is worth adding to 093 too.
 - **`shared/`'s name**, now that input has left it. It holds only the
   overlay and the pixel text view.
-- **A Gamepad API, and keys the visitor chooses.** Both read the arcade
-  controls' table.
+- **Keys and buttons the visitor chooses.** They would change the arcade
+  controls' tables (`ARCADE_CONTROL_KEYS` and `ARCADE_CONTROL_BUTTONS`).
 
 ## Acceptance Criteria
 
@@ -91,3 +91,7 @@ On a phone, over `npm run dev:https`, and on a desktop:
 - 2026-11-29: Moved back to the backlog. Only the cancel gap was worked
   on, and what's left waits on the owner: the playtests and the open
   questions.
+- 2026-12-11: The game kit reads gamepads now (`createGamepads`), and the
+  arcade controls are held from one. So that question is down to the keys
+  and buttons the visitor chooses. Playing the sites' own pages on a
+  gamepad is task 120.

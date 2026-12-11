@@ -77,6 +77,13 @@ export interface GamePageOptions {
     readonly starter: EntryStarter;
     /** The element the page fills. Defaults to the document's body. */
     readonly parent?: HTMLElement;
+    /**
+     * Whether a touch screen gets the starter's touch controls, and room for
+     * them round the play area. Defaults to true. A game that isn't played
+     * by touch passes false. Then a laptop with a touch screen shows the
+     * game at the size that any other screen does.
+     */
+    readonly hasTouchControls?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -107,6 +114,7 @@ export interface GamePageOptions {
 export function startGamePage(options: GamePageOptions): GamePage {
     const { starter } = options;
     const parent = options.parent ?? document.body;
+    const isTouch = (options.hasTouchControls ?? true) && isTouchDevice();
 
     const element = document.createElement('div');
     element.className = 'game-page';
@@ -117,7 +125,7 @@ export function startGamePage(options: GamePageOptions): GamePage {
 
     const sound = createPageSound({ isEnabled: true });
     const gamepads = createGamepads();
-    const host = createEntryHost({ element: stage, isTouch: isTouchDevice(), sound, gamepads });
+    const host = createEntryHost({ element: stage, isTouch, sound, gamepads });
 
     // Where the play area shows, measured again only after the stage changes size
     let playRect = measurePlayRect();
