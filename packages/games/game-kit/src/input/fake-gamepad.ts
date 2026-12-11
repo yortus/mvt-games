@@ -10,6 +10,8 @@ export interface FakeGamepad {
     down: readonly number[];
     /** Where the left stick is, from -1 to 1 each way. Its second number runs down the screen. */
     leftStick: readonly [number, number];
+    /** Where the right stick is, the same way. */
+    rightStick: readonly [number, number];
     /** The browser's name for its layout. */
     mapping: GamepadMappingType;
     /** Whether the browser lists it. */
@@ -33,7 +35,7 @@ export const STANDARD_BUTTON = { a: 0, b: 1, rightTrigger: 7, back: 8, start: 9,
  */
 export function installFakeGamepads(count = 1): FakeGamepad[] {
     const fakes: FakeGamepad[] = [];
-    for (let i = 0; i < count; i++) fakes.push({ down: [], leftStick: [0, 0], mapping: 'standard', isConnected: true });
+    for (let i = 0; i < count; i++) fakes.push({ down: [], leftStick: [0, 0], rightStick: [0, 0], mapping: 'standard', isConnected: true });
     Object.defineProperty(navigator, 'getGamepads', {
         configurable: true,
         value: () => fakes.map((fake) => {
@@ -41,7 +43,7 @@ export function installFakeGamepads(count = 1): FakeGamepad[] {
             if (!fake.isConnected) return null;
             return {
                 mapping: fake.mapping,
-                axes: [...fake.leftStick, 0, 0],
+                axes: [...fake.leftStick, ...fake.rightStick],
                 buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: fake.down.includes(i) })),
             };
         }),

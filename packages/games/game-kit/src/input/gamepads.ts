@@ -43,8 +43,8 @@ export interface Gamepads {
  * PlayStation controller.
  *
  * `'left-stick'` and `'right-stick'` are a stick pressed down. The four
- * directions are the d-pad's, and the left stick holds them too, one or two
- * at a time, as it's pushed.
+ * directions are the d-pad's, and either stick holds them too, one or two at
+ * a time, as it's pushed, so the player can steer with either hand.
  */
 export type GamepadButtonName =
     | 'a' | 'b' | 'x' | 'y'
@@ -88,8 +88,8 @@ export interface GamepadsListenOptions<H extends string> {
     readonly onHeldChanged?: (isHeld: (hold: H) => boolean) => void;
     /**
      * How far left or right is held has changed, from -1, all the way left,
-     * to 1, all the way right. The d-pad holds it all the way, and the left
-     * stick as far as it's pushed. It's reported before `onHeldChanged`.
+     * to 1, all the way right. The d-pad holds it all the way, and a stick
+     * as far as it's pushed. It's reported before `onHeldChanged`.
      */
     readonly onXAmountChanged?: (amount: number) => void;
 }
@@ -109,7 +109,7 @@ export function createGamepads(): Gamepads {
     let xAmount = 0;
     /** How long each button has been down, in the order of `GAMEPAD_BUTTONS`. */
     const downMs: number[] = GAMEPAD_BUTTONS.map(() => 0);
-    /** The sector each gamepad's left stick is pushed into, by the gamepad's index. */
+    /** The sector each stick is pushed into: each gamepad's left stick, then its right, in the order of the gamepads. */
     const stickSectors: number[] = [];
     // Replaced as it changes, never changed in place, since a report may start or stop a listener
     let listeners: readonly Listener[] = [];
@@ -155,27 +155,36 @@ export function createGamepads(): Gamepads {
         downBits = 0;
         xAmount = 0;
         const pads = document.hasFocus() ? findGamepads() : NO_GAMEPADS;
-        const count = Math.max(pads.length, stickSectors.length);
+        const count = Math.max(pads.length, stickSectors.length / STICK_COUNT);
         for (let i = 0; i < count; i++) {
             const pad = pads[i] ?? undefined;
             if (pad === undefined || pad.mapping !== 'standard') {
-                stickSectors[i] = CENTRED;
+                for (let j = 0; j < STICK_COUNT; j++) stickSectors[i * STICK_COUNT + j] = CENTRED;
                 continue;
             }
             for (let j = 0; j < GAMEPAD_BUTTONS.length; j++) {
                 if (pad.buttons[j]?.pressed === true) downBits |= 1 << j;
             }
-            const stickX = pad.axes[0] ?? 0;
-            const stickY = pad.axes[1] ?? 0;
-            const sector = findStickSector(stickX, stickY, stickSectors[i] ?? CENTRED);
-            stickSectors[i] = sector;
-            if (sector !== CENTRED) downBits |= SECTOR_BITS[sector];
-            // The d-pad holds it all the way, and of two gamepads, the one held further counts
+            // The d-pad holds left or right all the way
             const isLeft = pad.buttons[LEFT]?.pressed === true;
             const isRight = pad.buttons[RIGHT]?.pressed === true;
-            const amount = isLeft === isRight ? toAmount(stickX) : isLeft ? -1 : 1;
-            if (Math.abs(amount) > Math.abs(xAmount)) xAmount = amount;
+            if (isLeft !== isRight) holdXAmount(isLeft ? -1 : 1);
+            for (let j = 0; j < STICK_COUNT; j++) {
+                // Each stick has two axes, across and then down
+                const stickX = pad.axes[j * 2] ?? 0;
+                const stickY = pad.axes[j * 2 + 1] ?? 0;
+                const index = i * STICK_COUNT + j;
+                const sector = findStickSector(stickX, stickY, stickSectors[index] ?? CENTRED);
+                stickSectors[index] = sector;
+                if (sector !== CENTRED) downBits |= SECTOR_BITS[sector];
+                holdXAmount(toAmount(stickX));
+            }
         }
+    }
+
+    /** Holds left or right by `amount`, unless something else already holds it further. */
+    function holdXAmount(amount: number): void {
+        if (Math.abs(amount) > Math.abs(xAmount)) xAmount = amount;
     }
 
     function createListener<H extends string>(options: GamepadsListenOptions<H>): Listener {
@@ -263,6 +272,9 @@ const DIRECTION_BITS = UP_BIT | DOWN_BIT | LEFT_BIT | RIGHT_BIT;
 const SECTOR_BITS: readonly number[] = [
     UP_BIT, UP_BIT | RIGHT_BIT, RIGHT_BIT, RIGHT_BIT | DOWN_BIT, DOWN_BIT, DOWN_BIT | LEFT_BIT, LEFT_BIT, LEFT_BIT | UP_BIT,
 ];
+
+/** How many sticks a gamepad has, in the browser's standard layout. */
+const STICK_COUNT = 2;
 
 /** The sector of a stick that isn't pushed. */
 const CENTRED = -1;

@@ -199,9 +199,10 @@ page, you set them on `page.sound` and `page.isPaused`.
 ### Playing on a Gamepad
 
 A game that uses the arcade controls plays on a gamepad without any work of
-its own. The d-pad or the left stick steers. A or the right trigger is the
-primary button, B is the secondary one, and Back is Restart. They are
-listed in `ARCADE_CONTROL_BUTTONS`, beside `ARCADE_CONTROL_KEYS`.
+its own. The d-pad or either stick steers. A or a trigger is the primary
+button, B or a shoulder button is the secondary one, and Back is Restart.
+So the player can steer with either hand. The buttons are listed in
+`ARCADE_CONTROL_BUTTONS`, beside `ARCADE_CONTROL_KEYS`.
 
 A prompt such as "Press Space" is wrong for a player who is holding a
 gamepad. The controls' `latestSource` says which the player last used. Any

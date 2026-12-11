@@ -401,10 +401,10 @@ declare `arcadeControls` isn't passed any, and its keys are its own.
 The host holds the controls from the keyboard, and from a gamepad. On a
 touch screen, it also draws touch controls beside the game. The keys are
 listed in one table, `ARCADE_CONTROL_KEYS`. They are the arrows or WASD,
-Space, Shift and Enter. A gamepad's buttons are in another,
-`ARCADE_CONTROL_BUTTONS`. They are the d-pad or the left stick, then A or
-the right trigger, B and Back. A control stays held while any of its keys
-or buttons, or a touch on it, is held. While the game is paused, the host
+Space, E and Enter. A gamepad's buttons are in another,
+`ARCADE_CONTROL_BUTTONS`. They are the d-pad or either stick, then A or a
+trigger, B or a shoulder button, and Back. A control stays held while any
+of its keys or buttons, or a touch on it, is held. While the game is paused, the host
 ignores presses. It still counts a key or a button released, so one held
 across a pause stays held.
 

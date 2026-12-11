@@ -151,7 +151,7 @@ describe('createEntryHost', () => {
             const game = createFakeControlledGame();
             await host.prepare(game.starter);
             host.start(game.starter);
-            sendKey('keydown', 'Shift');
+            sendKey('keydown', 'e');
             sendKey('keydown', 'ArrowUp');
             host.isPaused = true;
             await Promise.resolve();

@@ -96,6 +96,20 @@ describe('createGamepads', () => {
         expect(turned).toEqual(['up', 'up+right', 'right', 'down+right', 'down', 'down+left', 'left', 'up+left']);
     });
 
+    it('steers from either stick, and by whichever is pushed further', () => {
+        const { gamepads, held, amounts } = setup();
+        pads[0].rightStick = [1, 0];
+        gamepads.poll(TICK_MS);
+        expect([held.at(-1), amounts.at(-1)]).toEqual(['right', 1]);
+        pads[0].leftStick = [-0.5, 0];
+        gamepads.poll(TICK_MS);
+        expect(amounts.at(-1)).toBe(1);
+        pads[0].rightStick = [0, 0];
+        gamepads.poll(TICK_MS);
+        expect(held.at(-1)).toBe('left');
+        expect(amounts.at(-1)).toBeLessThan(0);
+    });
+
     it('leaves a stick alone that rests a little off its middle', () => {
         const { gamepads, held, amounts } = setup();
         pushStick(gamepads, 90, 0.15);

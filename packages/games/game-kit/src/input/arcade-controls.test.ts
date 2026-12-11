@@ -57,7 +57,7 @@ function send(kind: 'keydown' | 'keyup', key: string, init: KeyboardEventInit = 
 describe('createArcadeControls', () => {
     it('reports each control held from the keys in its table', () => {
         const { reports } = setup();
-        for (const key of ['ArrowLeft', 'w', ' ', 'Shift', 'Enter']) send('keydown', key);
+        for (const key of ['ArrowLeft', 'w', ' ', 'e', 'Enter']) send('keydown', key);
         expect(reports).toEqual(['x left', 'y up', 'primary true', 'secondary true', 'restart true']);
     });
 
@@ -92,7 +92,7 @@ describe('createArcadeControls', () => {
         send('keydown', 'Shift', { shiftKey: true });
         send('keyup', 'W', { shiftKey: true });
         send('keyup', 'Shift');
-        expect(reports).toEqual(['y up', 'secondary true', 'y none', 'secondary false']);
+        expect(reports).toEqual(['y up', 'y none']);
     });
 
     it('handles the letters with Caps Lock on', () => {
@@ -119,7 +119,7 @@ describe('createArcadeControls', () => {
     it('ignores a key pressed during a pause, and releases none held into it', () => {
         let isPaused = false;
         const { reports } = setup(() => !isPaused);
-        send('keydown', 'Shift');
+        send('keydown', 'e');
         isPaused = true;
         send('keydown', ' ');
         send('keydown', 'Escape');
@@ -129,9 +129,9 @@ describe('createArcadeControls', () => {
     it('reports a key released during a pause, as it is released', () => {
         let isPaused = false;
         const { reports } = setup(() => !isPaused);
-        send('keydown', 'Shift');
+        send('keydown', 'e');
         isPaused = true;
-        send('keyup', 'Shift');
+        send('keyup', 'e');
         expect(reports).toEqual(['secondary true', 'secondary false']);
     });
 
