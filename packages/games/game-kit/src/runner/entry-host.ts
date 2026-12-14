@@ -368,6 +368,8 @@ export function createEntryHost(options: EntryHostOptions): EntryHost {
                 screenWidth,
                 screenHeight,
                 integerScale: pixiStarter?.integerScale,
+                devicePixelRatio: window.devicePixelRatio || 1,
+                scaleStep: pixiStarter?.scaleStep,
                 // Once a Pixi entry has loaded, its stage draws touch controls if it declares the arcade controls, whatever the site
                 hasTouchControls: isTouch && (pixiStarter === undefined
                     ? target.hasControls

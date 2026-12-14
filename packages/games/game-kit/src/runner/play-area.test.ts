@@ -19,6 +19,16 @@ describe('fitPlayArea', () => {
         expect(area.offsetY).toBe(25);
     });
 
+    it('counts the whole numbers in the screen\'s own pixels, in steps if asked', () => {
+        const fit = (devicePixelRatio: number, scaleStep?: number) => fitPlayArea({
+            areaWidth: 1000, areaHeight: 1000, screenWidth: 200, screenHeight: 200, integerScale: true, devicePixelRatio, scaleStep,
+        });
+        // 5 CSS pixels to each of the entry's fit: 6.25 of the screen's, so 6 of them
+        expect(fit(1.25).scale * 1.25).toBeCloseTo(6);
+        expect(fit(1, 2).scale).toBe(4);
+        expect(fit(1.5, 2).scale * 1.5).toBeCloseTo(6);
+    });
+
     it('shrinks pixel art below 1x rather than overflow', () => {
         const area = fitPlayArea({ areaWidth: 100, areaHeight: 100, screenWidth: 200, screenHeight: 400, integerScale: true });
         expect(area.scale).toBe(0.25);
