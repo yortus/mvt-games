@@ -329,7 +329,6 @@ export async function createPixiStage(options: PixiStageOptions): Promise<PixiSt
             screenHeight: starter.screenHeight,
             integerScale: starter.integerScale,
             devicePixelRatio: window.devicePixelRatio || 1,
-            scaleStep: starter.scaleStep,
             // An entry that lays itself out fills the area it's fitted to, with its touch controls over it,
             // so the stage doesn't keep room for them. Room kept would shrink it out of the shape it laid itself out in
             hasTouchControls: takesInput && isTouch && config !== undefined && starter.fitTo === undefined,

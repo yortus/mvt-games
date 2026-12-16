@@ -38,13 +38,6 @@ export interface PlayAreaOptions {
     readonly integerScale?: boolean;
     /** The screen's pixels to each CSS pixel, as `window.devicePixelRatio` says. Defaults to 1. */
     readonly devicePixelRatio?: number;
-    /**
-     * With `integerScale`, the screen's pixels to each of the entry's are a
-     * multiple of this, where the area is big enough. At 2, detail drawn at
-     * half the entry's pixels, such as small text, lands on whole screen
-     * pixels too. Defaults to 1.
-     */
-    readonly scaleStep?: number;
     /** Leave room beside or below the play area for touch controls. */
     readonly hasTouchControls?: boolean;
 }
@@ -75,10 +68,8 @@ export function fitPlayArea(options: PlayAreaOptions): PlayArea {
     }
     else if (options.integerScale) {
         const dpr = options.devicePixelRatio ?? 1;
-        const step = options.scaleStep ?? 1;
         const screenPixels = scale * dpr;
-        if (screenPixels >= step) scale = Math.floor(screenPixels / step) * step / dpr;
-        else if (screenPixels >= 1) scale = Math.floor(screenPixels) / dpr;
+        if (screenPixels >= 1) scale = Math.floor(screenPixels) / dpr;
     }
     if (!(scale > 0)) scale = 1;
 

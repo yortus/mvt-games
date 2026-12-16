@@ -227,12 +227,6 @@ export interface PixiEntryStarterFields<K extends SoundChoice, C extends Control
     /** Whether a desktop host scales by whole numbers of the screen's pixels only (1x, 2x, 3x...), for crisp pixel art. */
     readonly integerScale?: boolean;
     /**
-     * With `integerScale`, the screen's pixels to each of the entry's are a
-     * multiple of this, where there's room. At 2, detail the entry draws at
-     * half its pixels, such as small text, stays crisp. Defaults to 1.
-     */
-    readonly scaleStep?: number;
-    /**
      * The colour the host fills the canvas with before the entry draws, as
      * a number such as `0xf3eee3`. It shows around the play area, where the
      * play area's shape doesn't match the screen's, so an entry with a light
