@@ -336,8 +336,9 @@ export async function createPixiStage(options: PixiStageOptions): Promise<PixiSt
         });
         const dpr = window.devicePixelRatio || 1;
         app.renderer.resize(area.stageWidth, area.stageHeight, area.scale * dpr);
-        canvas.style.width = `${Math.floor(area.stageWidth * area.scale)}px`;
-        canvas.style.height = `${Math.floor(area.stageHeight * area.scale)}px`;
+        // Shown at exactly the size it was drawn, since a size rounded any other way would have the browser stretch it, and blur it
+        canvas.style.width = `${canvas.width / dpr}px`;
+        canvas.style.height = `${canvas.height / dpr}px`;
         entryContainer.position.set(area.offsetX, area.offsetY);
         // The play area's size can change as it's fitted, for an entry that lays itself out, so these follow it
         const { screenWidth, screenHeight } = starter;
