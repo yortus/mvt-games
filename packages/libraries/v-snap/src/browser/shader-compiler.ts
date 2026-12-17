@@ -11,7 +11,7 @@ import { findShaderCompiler } from '../shared';
  * test that can't pass across them can skip on one, as a last resort:
  *
  * ```ts
- * canvasTest.skipIf(shaderCompiler === 'llvm')('fog over the hills', SIZE, pose);
+ * threeTest.skipIf(shaderCompiler === 'llvm')('fog over the hills', SIZE, pose);
  * ```
  */
 export const shaderCompiler: string = findShaderCompiler(readWebglRenderer());

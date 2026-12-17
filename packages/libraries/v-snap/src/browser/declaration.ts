@@ -1,4 +1,17 @@
 // ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+
+/**
+ * The start of the URLs of v-snap's modules in the test page: the folder that
+ * holds `browser/`, `pixi/`, `three/` and `shared/`, whether it is the
+ * package's source or its build. It is cut from this module's URL as text,
+ * since Vite rewrites `new URL('..', import.meta.url)` as the path of an
+ * asset, which is the folder's index file.
+ */
+export const OWN_BASE = import.meta.url.slice(0, import.meta.url.lastIndexOf('/browser/') + 1);
+
+// ---------------------------------------------------------------------------
 // Functions
 // ---------------------------------------------------------------------------
 

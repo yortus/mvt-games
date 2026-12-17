@@ -23,17 +23,17 @@ agree, so that an animation can't fail a test. And each test file gets a
 fresh page, which loads its libraries again. So each image costs a
 hundred milliseconds or more, before any drawing.
 
-v-snap avoids most of that work for views drawn on a canvas, in four
-ways.
+v-snap avoids most of that work, because it only tests views that are
+drawn on a canvas. It does so in four ways.
 
-- **Canvas test files share one page.** The libraries load once, and
+- **Test files share one page.** The libraries load once, and
   shaders compile once, rather than once for each file.
 - **One renderer draws every image.** v-snap's support for Pixi and
   three.js makes one renderer for each, and reuses it for every test.
   That matters for long runs too. A browser page allows only about 16
   WebGL contexts at once, and after that it drops old ones, along with
   their canvases.
-- **Canvas tests take no screenshots.** v-snap reads each actual image,
+- **It doesn't take screenshots.** v-snap reads each actual image,
   the one that the test draws now, straight from the renderer, as pixels
   in memory. There is no frame to wait for, and no PNG to encode.
 - **Hashes are compared first.** The page works out a hash of each
@@ -42,17 +42,10 @@ ways.
   sends nothing to Node. Only an image whose hash differs is sent,
   decoded and compared pixel by pixel.
 
-HTML views can only be seen in a screenshot, so HTML tests take one.
-v-snap asks the browser for it directly, through the Chrome DevTools
-Protocol, the interface that tools use to control Chromium. That's faster
-than a Playwright screenshot. But each file of HTML tests still gets a
-fresh page, because a stylesheet can't be unloaded once a view has
-imported it. So HTML tests gain much less than canvas tests.
-
 ## The Benchmark
 
 The benchmark draws the same 1000 images of Pixi views in two ways. One
-way uses v-snap's `canvasTest`. The other is what a project would do
+way uses v-snap's `pixiTest`. The other is what a project would do
 without v-snap. It draws each view on a canvas in the page, and checks it
 with Vitest's `toMatchScreenshot`. Each view is a panel of the kind that
 a game's HUD might have, with a title, a meter and a row of lights. The
@@ -64,9 +57,9 @@ and every test passes.
 The screenshot tests ran in two ways. The first used Vitest's defaults.
 Vitest opens one browser tab for each processor core but one, and runs
 that many test files at once. The second ran one file at a time, in a
-single tab, as v-snap runs its canvas tests. In both, each screenshot
+single tab, as v-snap runs its tests. In both, each screenshot
 file still loaded into a fresh page, as Vitest does by default. v-snap's
-canvas test files all share one page.
+test files all share one page.
 
 | | 1000 images, start-up included | One image, at the median | One image, 95th percentile |
 | --- | ---: | ---: | ---: |
@@ -100,8 +93,6 @@ Here is some context for the figures.
 - **A small suite is mostly start-up.** Both ways take a few seconds to
   start, so a suite of a few dozen images gains less than a big one. As
   your suite grows, each new image adds only about 4 ms.
-- **These are canvas tests.** v-snap's HTML tests take screenshots, so
-  they gain much less, as [Speed](#speed) explains.
 
 To run the benchmark yourself, clone
 [the repository](https://github.com/yortus/mvt-games), run `npm ci`, then
@@ -133,16 +124,7 @@ run downloads that.
   Compilers](#two-shader-compilers) explains.
 - **Settings** such as the colour profile, screen scale, locale and time
   zone are fixed when the browser starts.
-- **Scroll bars on a Mac** are always the classic ones, which are always
-  shown. A Mac also has overlay scroll bars, which appear over the content
-  while it scrolls. A system setting selects the style, and by default
-  the style depends on whether a mouse is connected. v-snap hides the
-  scroll bars themselves, but the style still changes the size of a
-  `<select>` and of a `<textarea>`. So on macOS, v-snap starts the browser
-  with classic scroll bars, which draw those controls as Windows and
-  Linux do. This applies to v-snap's browser alone, and your Mac's
-  settings stay as they are.
-- **Canvas text** is drawn in v-snap's own fonts, Source Sans 3 and
+- **Text** is drawn in v-snap's own fonts, Source Sans 3 and
   Source Code Pro, which come with the package, or in fonts that your
   project registers, whose files are in your repository. Either way, the
   font is the same file on every machine. v-snap lays the text out
@@ -153,12 +135,6 @@ run downloads that.
   `Text` draws. Text that reaches a canvas in another way is drawn by the
   system, in its own fonts. Pixi's `HTMLText` is one example, since it
   draws HTML through an SVG image.
-- **HTML text** is set in a blank font. In that font, every letter is an
-  empty space 0.625 em wide. Every system lays that font out the same
-  way, but not the way the real font would be laid out. Lines wrap, and
-  long text is cut off with an ellipsis, at different points. No setting
-  inside the browser made real HTML text draw alike on every system. So
-  the tests check the layout, but not the words.
 - **Random numbers** start from the same seed before every test. (A seed
   is the value that a random number generator starts from.) So a view
   that calls `Math.random`, `crypto.getRandomValues` or
@@ -254,9 +230,8 @@ is a short record of the browser's exact build, its WebGL renderer, its
 locale and time zone, and the screen's scale. v-snap compares it with
 the fingerprint that it was released with. Then it draws a calibration
 set, which is a set of small images. Each image tests one way that
-drawing can differ between machines. The canvas images cover shapes,
-images, text, and WebGL shading and textures. The HTML images cover
-boxes, light and dark controls, filters and rotation.
+drawing can differ between machines. They cover shapes, images, text, and
+WebGL shading and textures.
 
 If the fingerprint differs, or a calibration image differs beyond the
 tolerance, the run stops with one error that says what differs. The

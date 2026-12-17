@@ -1,6 +1,6 @@
 import { createHeadlessAudio80 } from 'audio90/headless';
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { textures } from '../../data';
 import { createGameModel } from '../../models';
@@ -11,12 +11,12 @@ import { GameView } from '../game-view';
 // which are 200 by 250 each.
 const CROP = { width: 600, height: 750 };
 
-canvasTest('at the start', CROP, () => poseGame({ isRestarted: false }));
+pixiTest('at the start', CROP, () => poseGame({ isRestarted: false }));
 
 // Random numbers are seeded the same in every test, so both tests start
 // from the same board. A restart deals a new one. If the view kept
 // showing the old board, the two tests would produce the same image.
-canvasTest('after a restart', CROP, () => poseGame({ isRestarted: true }));
+pixiTest('after a restart', CROP, () => poseGame({ isRestarted: true }));
 
 async function poseGame(options: { readonly isRestarted: boolean }): Promise<ReturnType<typeof GameView>> {
     await textures.load();

@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { TouchInputView } from '../touch-input-view';
 
 /**
@@ -30,7 +30,7 @@ function poseOverGame(width: number, height: number): Container {
 }
 
 // A phone held upright: the d-pad and the button in the bottom corners
-canvasTest('over the game, upright', { width: 390, height: 616, pixelArt: false }, () => poseOverGame(390, 616));
+pixiTest('over the game, upright', { width: 390, height: 616, pixelArt: false }, () => poseOverGame(390, 616));
 
 // The same phone held sideways
-canvasTest('over the game, sideways', { width: 664, height: 342, pixelArt: false }, () => poseOverGame(664, 342));
+pixiTest('over the game, sideways', { width: 664, height: 342, pixelArt: false }, () => poseOverGame(664, 342));

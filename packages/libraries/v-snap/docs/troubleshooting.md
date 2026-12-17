@@ -3,8 +3,7 @@
 Each item below starts with the opening words of a message that you might
 see, from v-snap, Vitest or Vite, or with a problem that you might notice.
 Then it says what usually causes it, and how to fix it. In a quoted
-message, `...` stands for a part that changes, such as a file name or the
-kind of page.
+message, `...` stands for a part that changes, such as a file name.
 
 - **"This machine is not the visual tests' reference environment ..."**
   Before any test runs, v-snap checks that this browser draws exactly as
@@ -14,29 +13,19 @@ kind of page.
   compared. If the browser differs, the message names the Playwright
   version that v-snap supports, and the one that this run uses, with its
   folder. Install the supported version, and make sure that there's only
-  one copy of it (`npm ls playwright`). On a Mac, if the only images that
-  differ are the form controls' (`controls` and `controls-dark`), the
-  message says so. Then the browser drew with the system's scroll bar
-  style, which changes the size of a `<select>` and of a `<textarea>`.
-  v-snap starts the browser with classic scroll bars to prevent this, so
-  please report it. Until it's fixed, set "Show scroll bars" to "Always",
-  in System Settings under Appearance.
+  one copy of it (`npm ls playwright`).
 - **"The visual tests ... run in Playwright's headless Chromium, ... but
   this page runs in another browser."** The browser opened in a window (a
   headed run, as with `--browser.headless=false`), or your config names
   another browser. Any other browser draws different images, so run the
   visual tests headless.
-- **"v-snap: TypeScript doesn't know which kinds of view ... registers",
-  or a type error in every canvas test that gives no kind,** such as
-  "Type 'Container' is not assignable to type 'HTMLCanvasElement |
-  OffscreenCanvas'". TypeScript doesn't know your config, so `canvasTest`
-  expects the built-in kind of view, which is a canvas that the pose drew.
-  The warning means that `vsnap.config.ts` has no `Register` declaration,
-  and it shows the declaration to add. If the declaration is there, check
-  that `tsconfig.json` includes the file. If you use `bindCanvasTest`,
-  which returns a `canvasTest` tied to one config, import that
-  `canvasTest` from your config, not from `v-snap`. See
-  [Kinds of View](kinds-of-view.md#types-that-know-the-kinds).
+- **"... poses ..., which is not ..."** The pose returned a view that the
+  test function can't test, such as a Pixi container in a `canvasTest`.
+  Use the test function for the view's renderer, which
+  [Choosing a Test Function](renderers.md#choosing-a-test-function) lists.
+  If the view is already of the right type, your project may have two
+  copies of Pixi or three.js, since each copy has classes of its own
+  (`npm ls pixi.js` lists them).
 - **"... has no default export."** v-snap reads your config from the
   default export of `vsnap.config.ts`, and this file has none. Export the
   config as the default, such as with `export default config`.
@@ -66,8 +55,9 @@ kind of page.
   folder, so this is rare. Check that the file is still there, and that
   your Vite config doesn't deny its folder (`server.fs.deny`).
 - **"The actual image ... is blank."** The view drew nothing inside the
-  image. It may need its kind's `prepare` step, or, for three.js, a camera
-  that looks at it. If the view is meant to be a single colour, set
+  image. It may need a [`prepare`
+  step](renderers.md#preparing-and-disposing-of-views), or, for three.js, a
+  camera that looks at it. If the view is meant to be a single colour, set
   `canBeBlank: true` in the test's options.
 - **"The view in ... asks for fonts that visual tests can't draw."**
   v-snap draws canvas text only in fonts that it has the files of, so that
@@ -77,12 +67,6 @@ kind of page.
   [`fonts` option](configuration.md#your-own-fonts), and v-snap draws the
   text in them. Or end each font list with `sans-serif` or `monospace`,
   and v-snap draws the text in its own font of that kind.
-- **"... matches the visual test files' globs, but it declares no
-  canvasTest or htmlTest."** v-snap sorts visual test files by reading
-  them for those two names, before they run. This file has neither. It
-  may be new and still empty. Or it may import them under other names, or
-  call them through a helper of its own. Call `canvasTest` or `htmlTest`
-  in the file, by those names, or leave the file out with `exclude`.
 - **"... poses undefined."** The test's pose returned nothing. A pose with
   a block body, `() => { ... }`, needs to end with `return` and its view.
 - **"Image ... has the reference ..., whose name differs ... only in
@@ -110,14 +94,14 @@ kind of page.
   deletes it, and commit the deletion.
 - **"v-snap: --project ... leaves out the visual tests."** The `vsnap()`
   plugin runs as part of your config's own tests, such as the `unit`
-  project, and adds v-snap's projects from there. Your `--project` filter
-  left those tests out, so the plugin never added v-snap's projects, and
+  project, and adds v-snap's project from there. Your `--project` filter
+  left those tests out, so the plugin never added v-snap's project, and
   Vitest then says that no projects matched. To run only the visual tests,
   filter by file path instead. The message names the globs that v-snap
   finds them with. With the default globs, that's `vitest visual-tests/`.
-  To pick v-snap's projects by name, list them with `vsnapProjects()`
+  To pick v-snap's project by name, list it with `vsnapProjects()`
   instead, as
-  [Configuration](configuration.md#listing-v-snaps-projects) shows.
+  [Configuration](configuration.md#listing-v-snaps-project) shows.
 - **"v-snap's root is the folder that Vitest runs in, ... but Vitest's own
   root is ..."** `vsnapProjects()` finds your visual test files from the
   folder that Vitest runs in, but Vitest's root is somewhere else. That

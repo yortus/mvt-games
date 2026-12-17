@@ -13,7 +13,7 @@
  * front of them.
  */
 
-/* The themes, brought in here so a view's visual test, which loads this file alone, gets them as the page does */
+/* The themes */
 @import './themes.css';
 @import './theme-dark.css';
 @import './theme-light.css';

@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { TUNES } from '#tunes';
 import { textures } from '../../data';
 import { createPixelFont } from '../pixel-font';
@@ -14,5 +14,5 @@ async function posePanel(tuneIndex: number): Promise<ReturnType<typeof SongPanel
 }
 
 // A song that sets how the chip sounds
-canvasTest('a song that sets its sound', SIZE, () => posePanel(TUNES.findIndex((tune) => tune.song.character !== undefined)));
-canvasTest('the first tune', SIZE, () => posePanel(0));
+pixiTest('a song that sets its sound', SIZE, () => posePanel(TUNES.findIndex((tune) => tune.song.character !== undefined)));
+pixiTest('the first tune', SIZE, () => posePanel(0));

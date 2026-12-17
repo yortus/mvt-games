@@ -127,7 +127,7 @@ takes one image of the button in each of its modes (abridged):
 
 ```ts
 for (const mode of ['spin', 'stop', 'disabled'] as const) {
-    canvasTest(mode, () => SpinButtonView({ mode: () => mode, radius: BUTTON_RADIUS }));
+    pixiTest(mode, () => SpinButtonView({ mode: () => mode, radius: BUTTON_RADIUS }));
 }
 ```
 

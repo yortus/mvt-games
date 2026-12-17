@@ -1,7 +1,7 @@
 import { Container, Graphics } from 'pixi.js';
 import { advanceTime } from '@mvtjs/pixi';
 import { createMemoryStore } from '@mvtjs/game-kit/storage';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createDailyCalendar, createDailyRecords, type DailyCalendar, type DailyRecords, toDayNumber } from '../../models';
 import { CalendarView } from '../calendar-view';
 import { PAPER_COLOR } from '../view-constants';
@@ -14,23 +14,23 @@ const LEVELS = ['easiest', 'easy', 'medium', 'hard', 'hardest'] as const;
 type TestLevel = (typeof LEVELS)[number];
 const LEVEL_NAMES: Readonly<Record<TestLevel, string>> = { easiest: 'Easiest', easy: 'Easy', medium: 'Medium', hard: 'Hard', hardest: 'Hardest' };
 
-canvasTest('on a first visit', SIZE, () => pose(() => undefined));
+pixiTest('on a first visit', SIZE, () => pose(() => undefined));
 
-canvasTest('with days solved, and one started', SIZE, () => pose((calendar, records) => {
+pixiTest('with days solved, and one started', SIZE, () => pose((calendar, records) => {
     for (const day of [TODAY - 20, TODAY - 9, TODAY - 8, TODAY - 1]) records.markSolved(day, calendar.level);
     records.writePuzzle(TODAY - 4, calendar.level, {});
 }));
 
-canvasTest('at another level, where none are solved', SIZE, () => pose((calendar, records) => {
+pixiTest('at another level, where none are solved', SIZE, () => pose((calendar, records) => {
     records.markSolved(TODAY - 1, calendar.level);
     calendar.chooseLevel('hard');
 }));
 
-canvasTest('at the first month, which goes back no further', SIZE, () => pose((calendar) => {
+pixiTest('at the first month, which goes back no further', SIZE, () => pose((calendar) => {
     for (let i = 0; i < 12; i++) calendar.showEarlierMonth();
 }));
 
-canvasTest('a month back', SIZE, () => pose((calendar) => calendar.showEarlierMonth()));
+pixiTest('a month back', SIZE, () => pose((calendar) => calendar.showEarlierMonth()));
 
 /** The calendar on paper, after `play`. */
 async function pose(play: (calendar: DailyCalendar<TestLevel>, records: DailyRecords<TestLevel>) => void): Promise<Container> {

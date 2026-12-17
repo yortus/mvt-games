@@ -2,4 +2,5 @@
 // project that imports it needs three.js installed.
 
 export type { ThreeImageOptions, ThreeSceneOptions } from './three-image';
-export { type ThreeTestOptions, threeViews, type ThreeViewsOptions } from './three-views';
+export { threeTest } from './three-test';
+export { type ThreeViewSettings, threeViews, type ThreeViewsOptions } from './three-views';

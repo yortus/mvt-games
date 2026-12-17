@@ -85,7 +85,7 @@ root:
 | `npm run dev:game -- <id>` | Serves one game on its own Vite dev server. `--https` serves it over HTTPS, so a phone on the network gets sound |
 | `npm run typecheck` | Type-checks this repo (`tsc -b`), then each game with its own `tsconfig.json`. `npm run build` runs it |
 | `npm run test:unit` | Runs the games' unit tests with everything else's |
-| `npm run test:visual` | Runs each game's visual tests, in a project of its own, `visual-<id>-canvas` or `visual-<id>-html` |
+| `npm run test:visual` | Runs each game's visual tests, in a project of its own, `visual-<id>` |
 | `npm run lint` | Lints the games with the same rules as the sites |
 | `npm run build:game -- <id>` | Type-checks the game, builds it into its own `dist/`, and checks that the build holds one copy of `@mvtjs/utils` |
 

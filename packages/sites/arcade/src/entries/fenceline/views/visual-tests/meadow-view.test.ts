@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { CellKind } from '../../data';
 import { MeadowView } from '../meadow-view';
 import { FARM_LOOKS } from '../view-constants';
@@ -29,5 +29,5 @@ function findCellKind(row: number, col: number): CellKind {
 }
 
 for (let i = 0; i < FARM_LOOKS.length; i++) {
-    canvasTest(`on farm ${i + 1}, ${FARM_LOOKS[i].name.toLowerCase()}`, IMAGE, () => poseMeadow(i));
+    pixiTest(`on farm ${i + 1}, ${FARM_LOOKS[i].name.toLowerCase()}`, IMAGE, () => poseMeadow(i));
 }

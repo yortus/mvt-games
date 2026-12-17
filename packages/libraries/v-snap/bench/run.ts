@@ -1,6 +1,6 @@
 /**
  * The speed benchmark: the same images, of the same Pixi views, checked two
- * ways. One is v-snap's `canvasTest`. The other is what a project would write
+ * ways. One is v-snap's `pixiTest`. The other is what a project would write
  * without v-snap: a Pixi canvas in the page, checked with Vitest's own
  * `toMatchScreenshot`, with Vitest's browser mode at its defaults. Both run
  * in the same browser, launched with the same settings.
@@ -46,7 +46,7 @@ const vitest = join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs
  * files, and its arguments to Vitest. The screenshot tests run twice: with
  * Vitest's defaults, which open a page for each processor core but one and
  * run that many files at once, and one file at a time, in one page, as
- * v-snap's canvas tests run.
+ * v-snap's tests run.
  */
 const WAYS = [
     { name: 'toMatchScreenshot', config: 'bench/vitest.screenshots.config.ts', dir: 'screenshots', args: [] },
@@ -93,7 +93,7 @@ function writeTestFiles(): void {
     for (let file = 0; file < fileCount; file++) {
         const name = `panels-${String(file).padStart(3, '0')}.test.ts`;
         const snap = [
-            `import { canvasTest } from '../../../bench/vsnap.config';`,
+            `import { pixiTest } from 'v-snap/pixi';`,
             `import { measurePanel, PanelView } from '../../../bench/views';`,
             '',
         ];
@@ -105,7 +105,7 @@ function writeTestFiles(): void {
         ];
         for (let test = 0; test < testsPerFile; test++) {
             const index = file * testsPerFile + test;
-            snap.push(`canvasTest('panel ${index}', measurePanel(${index}), () => PanelView({ index: ${index} }));`);
+            snap.push(`pixiTest('panel ${index}', measurePanel(${index}), () => PanelView({ index: ${index} }));`);
             shot.push(
                 `test('panel ${index}', async () => {`,
                 `    const canvas = await drawPanel(${index});`,

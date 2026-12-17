@@ -36,14 +36,14 @@ describe('fingerprintSources', () => {
 });
 
 describe('isLeftOutByCommandLine', () => {
-    const names = ['visual-canvas', 'visual-html'];
+    const names = ['visual', 'visual-docs'];
     const run = (...args: string[]): boolean => isLeftOutByCommandLine(names, ['node', 'vitest', 'run', ...args]);
 
     it('leaves the projects out only when every filter misses them', () => {
         expect(run('-p', 'unit')).toBe(true);
         expect(run('--project=unit', '--project', 'docs')).toBe(true);
-        expect(run('-p', 'visual-*')).toBe(false);
-        expect(run('-p', 'unit', '-p', 'VISUAL-HTML')).toBe(false);
+        expect(run('-p', 'visual*')).toBe(false);
+        expect(run('-p', 'unit', '-p', 'VISUAL-DOCS')).toBe(false);
     });
 
     it('runs them with no filter, or with a filter that only leaves other projects out', () => {
@@ -52,7 +52,7 @@ describe('isLeftOutByCommandLine', () => {
     });
 
     it('leaves them out when a negated filter matches them', () => {
-        expect(run('-p', '!visual-*')).toBe(true);
+        expect(run('-p', '!visual*')).toBe(true);
     });
 
     it("runs them when a filter is cut short, since it can't tell", () => {

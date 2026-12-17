@@ -1,6 +1,6 @@
 // The vsnap() plugin, end to end: each test runs Vitest on the fixture in
 // plugin-project/, as a project would, and reads what it printed. The
-// fixture's settings would break v-snap's projects if they reached them, so
+// fixture's settings would break v-snap's project if they reached it, so
 // a visual test that passes shows that they didn't.
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -23,7 +23,7 @@ function runFixture(args: readonly string[]): { status: number | undefined; outp
 }
 
 const UNIT_TEST = 'src/sum.test.ts > runs in Node, after the unit setup';
-const VISUAL_TEST = '|visual-canvas| src/visual-tests/dot.test.ts > a dot';
+const VISUAL_TEST = '|visual| src/visual-tests/dot.test.ts > a dot';
 
 describe('the vsnap() plugin', { timeout: 120_000 }, () => {
     it("runs a flat config's unit tests in Node, as a project named unit, and the visual tests in v-snap's project", () => {
@@ -47,7 +47,7 @@ describe('the vsnap() plugin', { timeout: 120_000 }, () => {
     it('runs the unit tests alone with -p unit, and the visual tests alone with a filter on their paths', () => {
         const unit = runFixture(['-p', 'unit']);
         expect(unit.output).toContain(`✓ |unit| ${UNIT_TEST}`);
-        expect(unit.output).not.toContain('visual-canvas');
+        expect(unit.output).not.toContain('|visual|');
         expect(unit.status).toBe(0);
         const visual = runFixture(['visual-tests/']);
         expect(visual.output).toContain(`✓ ${VISUAL_TEST}`);
@@ -55,9 +55,9 @@ describe('the vsnap() plugin', { timeout: 120_000 }, () => {
         expect(visual.status).toBe(0);
     });
 
-    it('says to filter on the paths when a --project filter leaves out the project that adds the visual projects', () => {
-        const { status, output } = runFixture(['-p', 'visual-*']);
-        expect(output).toContain('v-snap: --project visual-* leaves out the visual tests.');
+    it('says to filter on the paths when a --project filter leaves out the project that adds the visual one', () => {
+        const { status, output } = runFixture(['-p', 'visual']);
+        expect(output).toContain('v-snap: --project visual leaves out the visual tests.');
         expect(output).toContain(`v-snap finds visual test files with ${DEFAULT_INCLUDE.join(', ')}.`);
         expect(status).not.toBe(0);
     });

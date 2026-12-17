@@ -1,29 +1,21 @@
 /**
- * v-snap's Vitest projects, which run beside a project's unit tests. The
- * `vsnap()` plugin adds them to a run (see plugin.ts), and
- * `vsnapProjects(options)` returns them, for a config that lists its
- * projects itself. Either way, there are two, which bring v-snap's reporter
- * with them.
+ * v-snap's Vitest project, which runs beside a project's unit tests. The
+ * `vsnap()` plugin adds it to a run (see plugin.ts), and
+ * `vsnapProjects(options)` returns it, for a config that lists its projects
+ * itself. Either way, it brings v-snap's reporter with it.
  *
- * - `<name>-canvas` runs the files that declare `canvasTest`, which test
- *   views drawn on a canvas. Every file runs in one shared page.
- * - `<name>-html` runs the files that declare `htmlTest`. Each file runs in
- *   a page of its own, since each file brings its own stylesheet.
+ * Every test file runs in one page, one at a time. The project's options for
+ * its views are in a `vsnap.config.ts` in the root, which runs in the test
+ * page, before the tests.
  *
- * The project registers the kinds of view that its tests pose, such as Pixi
- * containers, in a `vsnap.config.ts` in the root. That file runs in the
- * test page, before the tests.
+ * The project is named `visual` by default. Its files are found when the
+ * config loads. So in watch mode, v-snap restarts Vitest when a visual test
+ * file is added or deleted.
  *
- * The name is `visual` by default. Each project gets its files from the
- * declarations in them, read when the config loads. So in watch mode,
- * v-snap restarts Vitest when a visual test file is added or deleted.
- *
- * Both run in Playwright's headless shell, a small build of Chromium for
- * headless use. It is launched with one fixed value for every setting that
- * differs between machines. A global setup step installs it if it is
- * missing, before the browser starts. On macOS, the same step writes the
- * launcher that the browser starts through, which sets its scroll bar
- * style.
+ * The tests run in Playwright's headless shell, a small build of Chromium
+ * for headless use. It is launched with one fixed value for every setting
+ * that differs between machines. A global setup step installs it if it is
+ * missing, before the browser starts.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -31,8 +23,6 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { playwright } from '@vitest/browser-playwright';
 import { configDefaults, type Plugin, type TestProjectInlineConfiguration } from 'vitest/config';
 import type { Reporter } from 'vitest/node';
-import type { ColorScheme, PageKind } from '../protocol.ts';
-import { findBrowserLauncher } from './browser-launcher.ts';
 import { createRunState, createVisualCommands } from './commands.ts';
 import { type FontFamilies, resolveFonts, type ResolvedFonts } from './fonts.ts';
 import { createLayout } from './layout.ts';
@@ -47,10 +37,7 @@ import { claimTestFiles, describeProblems, escapeGlob, findVisualTestFiles, type
 // ---------------------------------------------------------------------------
 
 export interface VsnapOptions {
-    /**
-     * The start of the projects' names, which end in `-canvas` and `-html`.
-     * The default is `visual`.
-     */
+    /** The name of the Vitest project that the visual tests run in. The default is `visual`. */
     readonly name?: string;
     /**
      * The folder that holds the visual tests and `vsnap.config.ts`, which the
@@ -83,39 +70,27 @@ export interface VsnapOptions {
     /**
      * The size budget, which is the most pixels an image may have. A smooth
      * view over the budget is drawn at a lower resolution to fit (half, a
-     * quarter, and so on). Pixel art and HTML are always drawn at full size,
-     * so they fail when over the budget. Images cost storage in every
+     * quarter, and so on). Pixel art is always drawn at full size, so it
+     * fails when over the budget. Images cost storage in every
      * version of every reference, and they cost drawing time. The default is
      * `DEFAULT_MAX_PIXELS`.
      */
     readonly maxPixels?: number;
     /**
-     * A Vite config for the projects to extend, relative to the root. By
-     * default, they inherit the config they are listed in, plugins included,
+     * A Vite config for the project to extend, relative to the root. By
+     * default, it inherits the config that it's listed in, plugins included,
      * as Vitest's `extends: true` does. A monorepo whose views need a
      * package's own Vite config names it here.
      */
     readonly viteConfig?: string;
     /**
-     * The project's `vsnap.config.ts`, relative to the root, which registers
-     * the kinds of view that its tests pose and runs in the test page. By
-     * default, it is `vsnap.config.ts` (or `.mts`, `.js` or `.mjs`) in the
-     * root, if there is one. Naming it shows a reader of the Vitest config
+     * The project's `vsnap.config.ts`, relative to the root, which holds its
+     * options for its views and runs in the test page. By default, it is
+     * `vsnap.config.ts` (or `.mts`, `.js` or `.mjs`) in the root, if there
+     * is one. Naming it shows a reader of the Vitest config
      * where the rest of v-snap's settings are.
      */
     readonly vsnapConfig?: string;
-    /**
-     * The test page's viewport, in CSS pixels. An HTML view must fit inside
-     * it, and a test's own `viewport` can't be bigger. The default is
-     * `DEFAULT_VIEWPORT`, 1280 by 800.
-     */
-    readonly viewport?: { readonly width: number; readonly height: number };
-    /**
-     * The colour scheme that the page's `prefers-color-scheme` media queries
-     * see, unless a test's own `colorScheme` says otherwise. The default is
-     * `dark`.
-     */
-    readonly colorScheme?: ColorScheme;
     /**
      * The project's own fonts for canvas text, by family name, as paths
      * relative to the root. Text that asks for a registered family draws in
@@ -138,10 +113,7 @@ export interface VsnapOptions {
 /** The default size budget, which is about a 960 by 540 screen. */
 export const DEFAULT_MAX_PIXELS = 500_000;
 
-/** The test page's default viewport, in CSS pixels. */
-export const DEFAULT_VIEWPORT: { readonly width: number; readonly height: number } = { width: 1280, height: 800 };
-
-/** The default start of the projects' names. */
+/** The default name of the Vitest project. */
 export const DEFAULT_NAME = 'visual';
 
 // ---------------------------------------------------------------------------
@@ -149,98 +121,78 @@ export const DEFAULT_NAME = 'visual';
 // ---------------------------------------------------------------------------
 
 /**
- * Returns the Vitest projects for a project's visual tests, `<name>-canvas`
- * and `<name>-html`, which the config lists in `test.projects`. They bring
- * v-snap's reporter with them, which prints the visual tests' summary. After
- * a complete run, it also checks every reference image, and handles the
- * reference images that no test used. The config's other projects must
- * leave out the visual test files themselves.
+ * Returns the Vitest project for a project's visual tests, in an array to
+ * spread into the config's `test.projects`. The array is empty if there are
+ * no visual test files yet. The project brings v-snap's reporter with it,
+ * which prints the visual tests' summary. After a complete run, the reporter
+ * also checks every reference image, and handles the reference images that
+ * the tests didn't use. The config's other projects must leave out the visual
+ * test files themselves.
  */
 export function vsnapProjects(options: VsnapOptions = {}): TestProjectInlineConfiguration[] {
     return createVsnapProjects(options).projects;
 }
 
 /**
- * Returns v-snap's projects, and the plugin that they share. Vitest calls
- * the plugin's `configureVitest` for each project that it starts with, which
- * adds v-snap's reporter to the run. The `vsnap()` plugin adds the projects
- * once the run has started, so Vitest never calls it for them, and the
- * `vsnap()` plugin calls it instead.
+ * Returns v-snap's project, if there are test files for it, and its plugin.
+ * Vitest calls the plugin's `configureVitest` for each project that it starts
+ * with, which adds v-snap's reporter to the run. The `vsnap()` plugin adds
+ * the project once the run has started, so Vitest never calls it for that
+ * project, and the `vsnap()` plugin calls it instead.
  */
 export function createVsnapProjects(options: VsnapOptions): { projects: TestProjectInlineConfiguration[]; plugin: Plugin } {
     const root = resolve(options.root ?? process.cwd());
     const name = options.name ?? DEFAULT_NAME;
     const layout = createLayout({ root, include: options.include, exclude: options.exclude, referencePath: options.referencePath });
     registerRoot(root);
-    const files = findVisualTestFiles(layout);
-    warnOfProblems(files.problems);
-    claimTestFiles(name, [...files.canvas, ...files.html].map((file) => ({ key: toFileKey(resolve(root, file)), file: resolve(root, file) })));
+    const found = findVisualTestFiles(layout);
+    warnOfProblems(found.problems);
+    const testFiles = found.files.map((file) => resolve(root, file));
+    claimTestFiles(name, testFiles.map((file) => ({ key: toFileKey(file), file })));
     const state = createRunState();
-    const commands = createVisualCommands({ layout, state });
-    // A kind of page with no test files gets no project.
-    const pageKinds = (['canvas', 'html'] as const).filter((pageKind) => files[pageKind].length > 0);
-    const projectNames = pageKinds.map((pageKind) => `${name}-${pageKind}`);
     const viewConfig = findViewConfig(root, options.vsnapConfig);
     if (viewConfig !== undefined) checkViewConfig(viewConfig);
     const fonts = resolveFonts(root, options.fonts);
-    const allFiles = [...files.canvas, ...files.html];
-    const reporter = createVisualReporter({
-        layout,
-        state,
-        projectNames,
-        testFiles: allFiles.map((file) => resolve(root, file)),
-        problems: files.problems,
-    });
-    const plugin = createVsnapPlugin({ reporter, name, root, isDefaultRoot: options.root === undefined, files: () => findVisualTestFiles(layout), initialFiles: files });
-    // A run that leaves the projects out never bundles for them.
-    const rebundle = isLeftOutByCommandLine(projectNames) ? false : mustRebundle({ name, root });
-    const projects = pageKinds.map((pageKind, i) => createVisualProject({
-        rebundle,
+    const reporter = createVisualReporter({ layout, state, projectName: name, testFiles, problems: found.problems, viewConfig });
+    const plugin = createVsnapPlugin({ reporter, name, root, isDefaultRoot: options.root === undefined, files: () => findVisualTestFiles(layout), initialFiles: found });
+    if (found.files.length === 0) return { projects: [], plugin };
+    const project = createVisualProject({
+        // A run that leaves the project out never bundles for it.
+        rebundle: isLeftOutByCommandLine([name]) ? false : mustRebundle({ name, root }),
         root,
-        name: projectNames[i],
-        pageKind,
-        files: files[pageKind],
-        commands,
+        name,
+        files: found.files,
+        commands: createVisualCommands({ layout, state }),
         viewConfig,
         plugin,
         maxPixels: options.maxPixels ?? DEFAULT_MAX_PIXELS,
-        viewport: options.viewport ?? DEFAULT_VIEWPORT,
-        colorScheme: options.colorScheme ?? 'dark',
         viteConfig: options.viteConfig,
         fonts,
-    }));
-    return { projects, plugin };
+    });
+    return { projects: [project], plugin };
 }
 
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
 
-/** Creates the Vitest project for one kind of page. */
+/** Creates the Vitest project that the visual tests run in. */
 function createVisualProject(options: {
     /** Whether Vite must bundle the libraries afresh, since the sources changed. */
     readonly rebundle: boolean;
     readonly root: string;
     readonly maxPixels: number;
-    readonly viewport: { readonly width: number; readonly height: number };
-    readonly colorScheme: ColorScheme;
     readonly viteConfig: string | undefined;
     /** The project's own fonts, checked. */
     readonly fonts: ResolvedFonts;
     readonly name: string;
-    readonly pageKind: PageKind;
     readonly files: readonly string[];
     readonly commands: ReturnType<typeof createVisualCommands>;
     /** The project's `vsnap.config.ts`, if it has one. */
     readonly viewConfig: string | undefined;
-    /** The plugin that the projects of one `vsnap` call share. */
     readonly plugin: Plugin;
 }): TestProjectInlineConfiguration {
-    const isHtml = options.pageKind === 'html';
     const files = options.files;
-    // On macOS, the browser starts through a launcher, which the global
-    // setup step writes before the browser starts.
-    const launcher = findBrowserLauncher();
     const setupFiles = [SETUP_FILE];
     // The scan's globs are relative to the root.
     const viewConfig = options.viewConfig === undefined ? [] : [escapeGlob(relative(options.root, options.viewConfig).replaceAll('\\', '/'))];
@@ -254,31 +206,25 @@ function createVisualProject(options: {
         // they share a page.
         sequence: { groupOrder: GROUP_ORDER, concurrent: false },
         globalSetup: [INSTALL_BROWSER],
-        // An HTML view's stylesheet stays in the page once it is imported,
-        // so each HTML file gets a fresh page.
-        isolate: isHtml,
+        isolate: false,
         fileParallelism: false,
         setupFiles,
         testTimeout: 30_000,
         provide: {
-            vsnapPageKind: options.pageKind,
             vsnapMaxPixels: options.maxPixels,
-            vsnapHasConfig: options.viewConfig !== undefined,
             vsnapConfigFile: toDisplayPath(options.viewConfig ?? join(options.root, VIEW_CONFIG_NAMES[0])),
-            vsnapViewport: options.viewport,
-            vsnapColorScheme: options.colorScheme,
-            // HTML text is drawn blank, so an HTML page loads no fonts.
-            vsnapFonts: isHtml ? [] : options.fonts.families,
+            vsnapFonts: options.fonts.families,
         },
         browser: {
             enabled: true,
             headless: true,
             screenshotFailures: false,
             dependencySourcemaps: false,
-            viewport: options.viewport,
+            // Fixed, for a view that reads the window's size or its media queries.
+            viewport: { width: 1280, height: 800 },
             provider: playwright({
-                launchOptions: { args: BROWSER_ARGS, ...(launcher === undefined ? {} : { executablePath: launcher }) },
-                contextOptions: { locale: 'en-US', timezoneId: 'UTC', deviceScaleFactor: 1, colorScheme: options.colorScheme, reducedMotion: 'reduce' },
+                launchOptions: { args: BROWSER_ARGS },
+                contextOptions: { locale: 'en-US', timezoneId: 'UTC', deviceScaleFactor: 1, colorScheme: 'dark', reducedMotion: 'reduce' },
             }),
             // Named, so that the project's name has no "(chromium)" after it.
             instances: [{ browser: 'chromium', name: options.name }],
@@ -287,18 +233,18 @@ function createVisualProject(options: {
     } satisfies TestProjectInlineConfiguration['test'];
     return {
         root: options.root,
-        plugins: [options.plugin, createOwnSettingsPlugin(test), ...(isHtml ? [] : [createFontFoldersPlugin(options.fonts.folders)])],
+        plugins: [options.plugin, createOwnSettingsPlugin(test), createFontFoldersPlugin(options.fonts.folders)],
         // The page imports the project's vsnap.config.ts by this name. Vite
         // resolves the import as it resolves a test's, so both get one module.
         resolve: { alias: { 'virtual:vsnap-config': options.viewConfig ?? NO_CONFIG } },
         // The project inherits the config it is listed in, plugins included, as
         // Vitest's `extends: true` does, unless a Vite config is named.
         extends: options.viteConfig === undefined ? true : resolve(options.root, options.viteConfig),
-        // Every file of a kind runs in one page, so Vite must bundle every
-        // library that the tests import before the run starts. Vite scans the
-        // test files and the harness's setup for them. It bundles afresh when
-        // the sources changed since the last run, and reuses its cache when
-        // they didn't, which saves most of a second (see rebundle.ts).
+        // Every file runs in one page, so Vite must bundle every library that
+        // the tests import before the run starts. Vite scans the test files
+        // and the harness's setup for them. It bundles afresh when the
+        // sources changed since the last run, and reuses its cache when they
+        // didn't, which saves most of a second (see rebundle.ts).
         //
         // v-snap itself is never bundled. The setup file loads v-snap's page
         // code by path, so a bundled copy for the tests would be a second
@@ -366,22 +312,19 @@ function createFontFoldersPlugin(folders: readonly string[]): Plugin {
 const UNIT_ONLY_SETTINGS = ['includeSource', 'environment', 'environmentOptions'] as const;
 
 /**
- * Returns the plugin that the projects of one `vsnap` call share. Vitest
- * calls its `configureVitest` for each project, before it makes its
- * reporters, and again after each restart.
+ * Returns the plugin of one `vsnap` call's project. Vitest calls its
+ * `configureVitest` before it makes its reporters, and again after each
+ * restart.
  *
- * - It adds v-snap's reporter to the run, once, so that a project needn't
- *   add it. A run that filters out v-snap's projects has no reporter of
- *   v-snap's.
- * - It records the sources' fingerprint, since the projects bundle their
+ * - It adds v-snap's reporter to the run, so that the config needn't add it.
+ *   A run that filters out v-snap's project doesn't have v-snap's reporter.
+ * - It records the sources' fingerprint, since the project bundles its
  *   libraries in this run. In watch mode, a changed script makes the next
  *   decision read the sources again.
- * - In watch mode, it restarts Vitest when the visual test files change:
- *   when one is added or deleted, or when a file that matches the globs
- *   starts or stops declaring tests, as a new empty file does once its first
- *   test is written. The projects get their files when the config loads, so
- *   a rerun alone would miss the change. Vitest restarts the same way when
- *   its own config changes.
+ * - In watch mode, it restarts Vitest when a visual test file is added or
+ *   deleted. The project's files are found when the config loads, so a rerun
+ *   alone would miss the change. Vitest restarts the same way when its own
+ *   config changes.
  */
 function createVsnapPlugin(options: {
     readonly reporter: Reporter;
@@ -394,20 +337,17 @@ function createVsnapPlugin(options: {
     readonly files: () => VisualTestFiles;
     readonly initialFiles: VisualTestFiles;
 }): Plugin {
-    const listFiles = (files: VisualTestFiles): string => `${files.canvas.join('\n')}\n|\n${files.html.join('\n')}`;
-    const initial = listFiles(options.initialFiles);
-    /** The files that match the globs, test files or not, by their paths relative to the root. */
-    let known = listKnownFiles(options.initialFiles);
+    const initial = options.initialFiles.files.join('\n');
     const watched = new WeakSet<object>();
     return {
         name: 'v-snap',
         configureVitest: ({ vitest }) => {
             const reporters = vitest.config.reporters as unknown[];
             if (!reporters.includes(options.reporter)) reporters.push(options.reporter);
-            // The projects run, and so bundle, in this run.
+            // The project runs, and so bundles, in this run.
             recordFingerprint({ name: options.name, root: options.root });
-            // The projects found their files when the config loaded, from the
-            // folder Vitest runs in, before Vitest's own root was known.
+            // The project's files were found when the config loaded, from the
+            // folder that Vitest runs in, before Vitest's own root was known.
             if (options.isDefaultRoot && toFileKey(vitest.config.root) !== toFileKey(options.root)) {
                 throw new Error(
                     `v-snap's root is the folder that Vitest runs in, ${toDisplayPath(options.root)}, but Vitest's own root is ${toDisplayPath(vitest.config.root)}, `
@@ -422,22 +362,18 @@ function createVsnapPlugin(options: {
                 // actual images that a run writes are ignored.
                 if (!SCRIPT_FILE.test(file)) return;
                 forgetFingerprint();
-                // A change matters only to a file that matches the globs, whose
-                // declarations decide its project.
-                if (event === 'change' && !known.has(relative(options.root, file).replaceAll('\\', '/'))) return;
-                if (event !== 'add' && event !== 'unlink' && event !== 'change') return;
+                if (event !== 'add' && event !== 'unlink') return;
                 // An error here would end Vitest, so it is reported instead.
-                let files: VisualTestFiles;
+                let found: VisualTestFiles;
                 try {
-                    files = options.files();
+                    found = options.files();
                 }
                 catch (error) {
-                    console.warn(`v-snap: couldn't read the visual test files after ${file} changed, so it kept the files it had: ${error instanceof Error ? error.message : String(error)}`);
+                    console.warn(`v-snap: couldn't list the visual test files after ${file} was added or deleted, so it kept the files it had: ${error instanceof Error ? error.message : String(error)}`);
                     return;
                 }
-                known = listKnownFiles(files);
-                warnOfProblems(files.problems);
-                if (listFiles(files) === initial) return;
+                warnOfProblems(found.problems);
+                if (found.files.join('\n') === initial) return;
                 // Vitest makes this restart the whole run, as it does for its
                 // own config.
                 void server.restart();
@@ -446,16 +382,10 @@ function createVsnapPlugin(options: {
     };
 }
 
-/** Returns the paths of the files that match the globs, test files or not. */
-function listKnownFiles(files: VisualTestFiles): Set<string> {
-    return new Set([...files.canvas, ...files.html, ...files.problems.map((p) => p.file)]);
-}
-
 /**
  * Warns once about each visual test file that can't run. The run fails over
- * them only when v-snap's projects run, through the reporter, so a run of
- * the project's other tests, or a tool that lists the tests, isn't stopped
- * by a file that is half written.
+ * them only when v-snap's project runs, through the reporter, so they don't
+ * stop a run of the other tests, or a tool that lists the tests.
  */
 function warnOfProblems(problems: VisualTestFiles['problems']): void {
     const fresh = problems.filter((p) => !WARNED.has(`${p.file}: ${p.problem}`));
@@ -485,23 +415,12 @@ function findViewConfig(root: string, named: string | undefined): string | undef
 /**
  * Checks a project's `vsnap.config` by its text, without running it, since
  * it runs in the test page. It throws if the file has no default export,
- * which v-snap reads. It warns if the file mentions neither `Register` nor
- * `bindCanvasTest`, since then TypeScript doesn't know the file's kinds of
- * view, and rejects every test of those kinds.
+ * which v-snap reads.
  */
 function checkViewConfig(file: string): void {
-    const text = readFileSync(file, 'utf8');
     // `export default config`, or `export { config as default }`.
-    if (!/\bexport\s+default\b|\bas\s+default\b/.test(text)) {
+    if (!/\bexport\s+default\b|\bas\s+default\b/.test(readFileSync(file, 'utf8'))) {
         throw new Error(`${toDisplayPath(file)} has no default export. v-snap reads the config from it, so export the config as the default: export default defineVsnapConfig({ ... }).`);
-    }
-    if (!/\b(?:Register|bindCanvasTest)\b/.test(text) && !WARNED.has(file)) {
-        WARNED.add(file);
-        console.warn(
-            `v-snap: TypeScript doesn't know which kinds of view ${toDisplayPath(file)} registers, so canvasTest will reject tests of those kinds. Add this to the file:\n`
-            + "    declare module 'v-snap' {\n        interface Register {\n            config: typeof config;\n        }\n    }\n"
-            + 'In a monorepo where each package has its own config, export bindCanvasTest(config) from each config instead, and import canvasTest from there.',
-        );
     }
 }
 
@@ -525,17 +444,17 @@ const RENDERERS = ['pixi.js', 'three'];
 /** The extension of this package's modules: `.ts` in its source, and `.js` once built. */
 const EXTENSION = extname(import.meta.filename);
 
-/** The settings of a project that has no `vsnap.config`, which register no kinds of view. */
+/** The config of a project that doesn't have a `vsnap.config`, which leaves every option at its default. */
 const NO_CONFIG = resolve(import.meta.dirname, '..', 'browser', `no-config${EXTENSION}`);
 
 /** Matches the files that can be visual test files. */
 const SCRIPT_FILE = /\.[cm]?[jt]sx?$/;
 
 /**
- * What this process has warned about: config files, and visual test files
- * that can't run. Vitest loads its
- * config several times in one run, each time with a fresh copy of this
- * module, so the set is kept on the process, and each warning is shown once.
+ * The visual test files that this process has warned about, since they can't
+ * run. Vitest loads its config several times in one run, each time with a
+ * fresh copy of this module, so the set is kept on the process, and each
+ * warning is shown once.
  */
 const WARNED: Set<string> = ((globalThis as { vsnapWarned?: Set<string> }).vsnapWarned ??= new Set());
 
@@ -557,19 +476,13 @@ const SETUP_FILE = resolve(import.meta.dirname, '..', 'browser', `setup${EXTENSI
 /** The global setup step that installs the browser if it is missing. */
 const INSTALL_BROWSER = resolve(import.meta.dirname, `install-browser${EXTENSION}`);
 
-/**
- * The browser's switches. They fix everything that would otherwise differ
- * between machines, except macOS's scroll bar style. Chromium doesn't have
- * a switch for it, so the browser's launcher sets it (see
- * browser-launcher.ts).
- */
+/** The browser's switches. They fix the settings that would otherwise differ between machines. */
 const BROWSER_ARGS = [
     // WebGL runs on the CPU, in SwiftShader, so every system runs the same
     // code.
     '--use-angle=swiftshader',
     '--enable-unsafe-swiftshader',
-    // 2D drawing and compositing run on the CPU too. Otherwise, macOS
-    // composites transformed boxes its own way.
+    // 2D drawing runs on the CPU too, and so does everything else.
     '--disable-accelerated-2d-canvas',
     '--disable-gpu-rasterization',
     '--disable-gpu',
@@ -581,8 +494,6 @@ const BROWSER_ARGS = [
     '--font-render-hinting=none',
     '--force-color-profile=srgb',
     '--force-device-scale-factor=1',
-    // Chromium doesn't draw scroll bars. On macOS, the system's scroll bar
-    // style still changes the size of some form controls, so the browser's
-    // launcher sets the style.
+    // Scroll bars would make the window's inner size differ between systems.
     '--hide-scrollbars',
 ];

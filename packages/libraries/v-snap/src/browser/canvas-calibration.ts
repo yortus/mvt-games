@@ -1,4 +1,3 @@
-import type { VisualVerdict } from '../protocol';
 import { flipRows } from '../shared';
 
 // ---------------------------------------------------------------------------
@@ -8,15 +7,12 @@ import { flipRows } from '../shared';
 /** Draws a calibration image, and returns its pixels. */
 export type CanvasCalibration = () => { readonly width: number; readonly height: number; readonly pixels: Uint8Array };
 
-/** A calibration image: a function that draws it, and judges it against its expected hash. */
-export type Calibration = (name: string, expectedHash: string | undefined) => Promise<VisualVerdict>;
-
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
 
 /** The sample text of the calibration set, in every font and size. */
-export const SAMPLE = 'Sphinx of black quartz, judge my vow. 0123456789 $1,250';
+const SAMPLE = 'Sphinx of black quartz, judge my vow. 0123456789 $1,250';
 
 /**
  * The canvas calibration set. Each image draws with the browser's own canvas

@@ -66,7 +66,7 @@ Settled questions that should not be reopened without new information are in
   corners), depending on what was drawn before it. The sites can hit it
   when a smooth entry follows a pixel-art one in the same page. v-snap
   patches `reset` for its own pages (`patchPixiPools`, in
-  `packages/libraries/v-snap/src/pixi/pixi-views.ts`), but the sites don't.
+  `packages/libraries/v-snap/src/pixi/pixi-test.ts`), but the sites don't.
   To do: report it to Pixi with a minimal repro (draw a rounded `Graphics`,
   destroy it, then draw a large smooth `roundRect` and compare with a fresh
   page), and decide whether the site kit's Pixi stage patches `reset`

@@ -20,16 +20,6 @@
  */
 export type VisualMode = 'compare' | 'new' | 'update' | 'environment';
 
-/**
- * The kind of page that a visual test runs in, and so its project. Canvas
- * tests draw their views to images in one page that they share. HTML tests
- * capture their views in a page for each file.
- */
-export type PageKind = 'canvas' | 'html';
-
-/** A colour scheme, as CSS's `prefers-color-scheme` names it. */
-export type ColorScheme = 'light' | 'dark';
-
 /** A family of font files that a project registers, as Node has checked it and the page loads it. */
 export interface ProvidedFontFamily {
     /** The family's name, as the config gives it. */
@@ -108,12 +98,11 @@ export interface VisualVerdictImage {
 }
 
 /**
- * Which images a request is about. Without `calibration`, they are the
- * images of the test file that calls. With it, they are that project's
- * calibration set, which is checked before any test.
+ * Which images a request is about: those of the test file that calls, or
+ * the calibration set, which is checked before any test.
  */
 export interface VisualScope {
-    readonly calibration?: PageKind;
+    readonly isCalibration?: boolean;
 }
 
 /** Identifies an image by the file name of its reference and the full name of the test that produces it. */
@@ -141,11 +130,6 @@ export interface VisualRect {
     readonly height: number;
 }
 
-/** A request to capture the actual image of an HTML view. It gives the rectangle to capture. */
-export interface VisualCaptureRequest extends VisualImageId {
-    readonly rect: VisualRect;
-}
-
 /** Facts about the browser and page, which must match the reference environment's. */
 export interface VisualEnvironment {
     readonly browser: string;
@@ -163,33 +147,26 @@ export interface VisualEnvironmentCheck {
     readonly advice?: string;
 }
 
-/** What Node tells a page once for each test file, or for each calibration set. */
+/** What Node tells the page once for each test file, and for the calibration set. */
 export interface VisualSession {
     readonly mode: VisualMode;
     /** The hash of each reference in scope, by image name. */
     readonly hashes: Readonly<Record<string, string>>;
     /**
-     * For a calibration set, whether this run has already checked it. Each
-     * HTML test file has a page of its own, and each of those pages asks again.
+     * For the calibration set, whether this process has already checked it,
+     * as it has when a run in watch mode opens a new page.
      */
     readonly isCalibrated: boolean;
 }
 
-/** A calibration set that matched. It gives the set's kind of page and the names of the calibration images compared. */
-export interface VisualCalibration {
-    readonly pageKind: PageKind;
-    readonly names: readonly string[];
-}
-
 /** A visual test's timings and outcome. They are attached to each test for the run's summary. */
 export interface VisualTestMeta {
-    readonly pageKind: PageKind;
     readonly outcome: VisualOutcome;
     readonly width: number;
     readonly height: number;
     /** Image pixels per view pixel. This is 1, or less for a big smooth view drawn to fit the budget. */
     readonly resolution: number;
-    /** Milliseconds spent in each stage. The stages are pose, refresh, draw, hash, capture and compare. */
+    /** Milliseconds spent in each stage. The stages are pose, prepare, draw, hash and compare. */
     readonly ms: Readonly<Record<string, number>>;
 }
 
@@ -215,19 +192,11 @@ declare module 'vitest' {
         vsnap?: VsnapTestRecord;
     }
     interface ProvidedContext {
-        /** The kind of page, provided by its project's config. */
-        vsnapPageKind: PageKind;
         /** The size budget in pixels, provided by the config (`maxPixels`). */
         vsnapMaxPixels: number;
-        /** Whether the project has a `vsnap.config`, which registers its kinds of view. */
-        vsnapHasConfig: boolean;
         /** The path of the project's `vsnap.config`, or where v-snap looked for it, for messages. */
         vsnapConfigFile: string;
-        /** The test page's viewport, provided by the config (`viewport`), which a test's viewport returns to. */
-        vsnapViewport: { readonly width: number; readonly height: number };
-        /** The page's colour scheme, provided by the config (`colorScheme`), which a test's colour scheme returns to. */
-        vsnapColorScheme: ColorScheme;
-        /** The font families that the project registers for canvas text (`fonts`). An HTML page gets none. */
+        /** The font families that the project registers for canvas text (`fonts`). */
         vsnapFonts: readonly ProvidedFontFamily[];
     }
 }
@@ -236,28 +205,19 @@ declare module 'vitest' {
 export interface VisualCommands {
     openVisualSession: (scope: VisualScope) => Promise<VisualSession>;
     /**
-     * Sends Node an actual image, rendered with WebGL, whose hash is not its
+     * Sends Node an actual image whose hash is not its
      * reference's. Node compares the two images, writes the files, and returns
      * the verdict.
      */
     judgeVisualMismatch: (image: VisualImagePayload) => Promise<VisualVerdict>;
-    /**
-     * Asks Node to take a screenshot of an HTML view's rectangle. Node
-     * judges the actual image and returns the verdict.
-     */
-    captureVisualImage: (request: VisualCaptureRequest) => Promise<VisualVerdict & { readonly captureMs: number }>;
     /**
      * Checks the browser's facts against the reference environment's. In
      * `environment` mode, it writes them as the reference environment's
      * instead. Returns what differed, and what to do about it.
      */
     checkVisualEnvironment: (environment: VisualEnvironment) => Promise<VisualEnvironmentCheck>;
-    /** Records that a calibration set matched, and which references it used. The run's other pages then skip the set. */
-    recordVisualCalibration: (calibration: VisualCalibration) => Promise<void>;
+    /** Records that the calibration set matched, with the names of its images. Any page that opens later then skips the set. */
+    recordVisualCalibration: (names: readonly string[]) => Promise<void>;
     /** Stops the run before any more tests, with one error. */
     abortVisualRun: (message: string) => Promise<void>;
-    /** Sets the colour scheme that the page's `prefers-color-scheme` media queries see. */
-    setVisualColorScheme: (scheme: ColorScheme) => Promise<void>;
-    /** Moves the pointer off the page, so that no element stays hovered after a test that acted on its view. */
-    moveVisualPointerAway: () => Promise<void>;
 }

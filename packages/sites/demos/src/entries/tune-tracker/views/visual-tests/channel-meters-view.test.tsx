@@ -1,6 +1,6 @@
 import { AUDIO90_VOICE_COUNT, type Scope, SCOPE_POINTS } from 'audio90';
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { TUNES } from '#tunes';
 import { textures } from '../../data';
 import { ChannelMetersView } from '../channel-meters-view';
@@ -20,10 +20,10 @@ async function poseMeters(scope: Scope): Promise<ReturnType<typeof ChannelMeters
     return view;
 }
 
-canvasTest('with every voice silent', SIZE, () => poseMeters(createSilentScope()));
+pixiTest('with every voice silent', SIZE, () => poseMeters(createSilentScope()));
 // Each voice a wave of its own, louder from left to right, panned from left to right: the
 // scopes show each wave at the same height, scaled to its own peak, and the levels and pans differ
-canvasTest('with each voice playing', SIZE, () => poseMeters(createPlayingScope()));
+pixiTest('with each voice playing', SIZE, () => poseMeters(createPlayingScope()));
 
 /** A scope of an Audio90's voices, every one silent, as a chip fills one. */
 function createSilentScope(): Scope {

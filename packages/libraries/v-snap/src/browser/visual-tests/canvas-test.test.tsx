@@ -1,82 +1,58 @@
 // These are the visual test harness's own tests. Each one checks one case
-// of drawing a view on a canvas: a canvas that the pose draws, or a Pixi or
-// three.js view, which this package's vsnap.config.ts registers.
-import { BitmapText, Container, Graphics, Sprite, Text } from 'pixi.js';
+// of drawing a view on a canvas: a canvas that the pose draws, a Pixi or
+// three.js view, or a view of this file's own.
+import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { AmbientLight, DirectionalLight, Group, Mesh, MeshStandardMaterial, PerspectiveCamera, TorusKnotGeometry } from 'three';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import config, { type Sketch } from '../../../vsnap.config';
-import { getPixiRenderer, pixiViews } from '../../pixi';
-import type { CanvasImage } from '../canvas-drawing';
-import { defineVsnapConfig, loadViewKinds } from '../view-kinds';
-import { bindCanvasTest, canvasTest } from '../visual-test';
+import config from '../../../vsnap.config';
+import { getPixiRenderer, pixiTest } from '../../pixi';
+import { type ThreeImageOptions, threeTest } from '../../three';
+import { canvasTest, createCanvasTest } from '../canvas-test';
+import { OWN_BASE } from '../declaration';
+import { loadVsnapConfig } from '../vsnap-config';
 
-const KNOT = { kind: 'three', width: 200, height: 150, camera: createKnotCamera } as const;
+const KNOT: ThreeImageOptions = { width: 200, height: 150, camera: createKnotCamera };
 
-canvasTest('framed by its bounds', () => new Graphics().circle(0, 0, 30).fill(0x5bd1ff));
+pixiTest('framed by its bounds', () => new Graphics().circle(0, 0, 30).fill(0x5bd1ff));
 
-canvasTest('placed by its own position', () => {
+pixiTest('placed by its own position', () => {
     const view = new Graphics().rect(0, 0, 60, 20).fill(0xffe45c);
     view.position.set(400, 300);
     return view;
 });
 
-canvasTest('at a fixed size', { width: 100, height: 60 }, () => new Graphics().rect(10, 10, 40, 40).fill(0xff4f8b));
+pixiTest('at a fixed size', { width: 100, height: 60 }, () => new Graphics().rect(10, 10, 40, 40).fill(0xff4f8b));
 
 // Each axis is framed on its own: the width runs from 0 to 100, so the bar
 // is 10 pixels in, and the height is the bar's, with the margin.
-canvasTest('at a fixed width, framed by its bounds in height', { width: 100 }, () => new Graphics().rect(10, 200, 40, 20).fill(0xff4f8b));
+pixiTest('at a fixed width, framed by its bounds in height', { width: 100 }, () => new Graphics().rect(10, 200, 40, 20).fill(0xff4f8b));
 
 // A view that builds itself with a renderer, such as with generateTexture,
 // gets the one that draws the images. The texture is the test's own.
-canvasTest('a texture made with the shared renderer', async () => {
+pixiTest('a texture made with the shared renderer', async () => {
     const renderer = await getPixiRenderer();
     const texture = renderer.generateTexture(new Graphics().star(0, 0, 5, 20).fill(0xffe45c));
     onTestFinished(() => texture.destroy(true));
     return new Sprite(texture);
 });
 
-// Vitest's skipIf and runIf work on canvasTest as on test: this one is
+// Vitest's skipIf and runIf work on a test function as on test: this one is
 // skipped, and this one runs.
-canvasTest.skipIf(true)('skipped by skipIf', () => new Graphics().rect(0, 0, 10, 10).fill(0xff0000));
-canvasTest.runIf(true)('run by runIf', () => new Graphics().rect(0, 0, 12, 12).fill(0x2fd27a));
+pixiTest.skipIf(true)('skipped by skipIf', () => new Graphics().rect(0, 0, 10, 10).fill(0xff0000));
+pixiTest.runIf(true)('run by runIf', () => new Graphics().rect(0, 0, 12, 12).fill(0x2fd27a));
 
 // Pixel art is drawn with hard edges and whole pixels.
-canvasTest('pixel art', { pixelArt: true }, () => new Graphics().circle(20, 20, 16).fill(0x2fd27a));
+pixiTest('pixel art', { pixelArt: true }, () => new Graphics().circle(20, 20, 16).fill(0x2fd27a));
 
 // A smooth view over the size budget (500,000 pixels) is drawn at half
 // resolution to fit it.
-canvasTest('smooth, over the budget', () => new Graphics().roundRect(0, 0, 1200, 600, 48).fill(0x5bd1ff).circle(600, 300, 200).fill(0xff4f8b));
+pixiTest('smooth, over the budget', () => new Graphics().roundRect(0, 0, 1200, 600, 48).fill(0x5bd1ff).circle(600, 300, 200).fill(0xff4f8b));
 
-canvasTest('canvas text', () => new Text({ text: 'SPIN 1,250', style: { fontFamily: '"Segoe UI", sans-serif', fontSize: 24, fontWeight: '900', fill: 0xffffff } }));
+pixiTest('canvas text', () => new Text({ text: 'SPIN 1,250', style: { fontFamily: '"Segoe UI", sans-serif', fontSize: 24, fontWeight: '900', fill: 0xffffff } }));
 
 // The test fonts lack these characters, so each is drawn as a box with
 // its code point inside.
-canvasTest('characters the test fonts lack', () => new Text({ text: 'A ★☆ 😀', style: { fontFamily: 'sans-serif', fontSize: 40, fill: 0xffffff } }));
-
-// Pixi makes a bitmap font for each family that BitmapText asks for, and
-// keeps it. Its glyphs are packed in the order they're asked for, and small
-// text is drawn from a mipmap that blends each glyph with its neighbours.
-// v-snap destroys those fonts before each pose, so text that one test
-// asked for first can't change the next test's image. Verdana and Tahoma
-// are both drawn in the sans-serif test font, so their images match.
-it('draws BitmapText the same, whatever BitmapText an earlier test drew', async () => {
-    const kind = pixiViews();
-    const drawDigits = async (fontFamily: string, text = '1 2 5 10 25 100'): Promise<Uint8Array> => {
-        kind.beforePose?.({});
-        const view = new BitmapText({ text, style: { fontFamily, fontSize: 17.5, fill: 0xffffff } });
-        view.position.set(0.3, 0.6);
-        try {
-            return (await kind.draw(view, { width: 160, height: 30, maxPixels: 500_000 }) as CanvasImage).pixels;
-        }
-        finally {
-            view.destroy();
-        }
-    };
-    await drawDigits('Verdana', 'Letters first: ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-    const afterLetters = await drawDigits('Verdana');
-    const fresh = await drawDigits('Tahoma');
-    expect(afterLetters).toEqual(fresh);
-});
+pixiTest('characters the test fonts lack', () => new Text({ text: 'A ★☆ 😀', style: { fontFamily: 'sans-serif', fontSize: 40, fill: 0xffffff } }));
 
 it('draws two characters that the test fonts lack differently', () => {
     const draw = (text: string): Uint8ClampedArray => {
@@ -92,7 +68,7 @@ it('draws two characters that the test fonts lack differently', () => {
 // Every generic family is drawn in a test font. Letter spacing in em is a
 // share of the font's size, and start and end alignment follow the text's
 // direction: each row of this canvas ends at its right edge.
-canvasTest('canvas text, spaced in em and aligned right to left', { kind: 'canvas' }, () => {
+canvasTest('canvas text, spaced in em and aligned right to left', () => {
     const families = ['cursive', 'fantasy', 'emoji', 'math', 'fangsong'];
     const canvas = new OffscreenCanvas(200, 20 + families.length * 22);
     const ctx = canvas.getContext('2d');
@@ -163,7 +139,7 @@ describe('random numbers', { shuffle: false }, () => {
     });
 });
 
-// A kind's prepare runs after the pose, as a refresh step would. This
+// The project's prepare runs after the pose, as a refresh step would. This
 // package's vsnap.config.ts prepares the views named for it. Without it,
 // the bar would have no width, and the knot would face the camera square
 // on.
@@ -171,14 +147,14 @@ describe('random numbers', { shuffle: false }, () => {
 // order in a shuffled run.
 describe('with a prepare hook', { shuffle: false }, () => {
     let bar: Container | undefined;
-    canvasTest('a Pixi view', () => (bar = new Container({ label: 'bar' })));
-    canvasTest('a three.js view', KNOT, () => {
+    pixiTest('a Pixi view', () => (bar = new Container({ label: 'bar' })));
+    threeTest('a three.js view', KNOT, () => {
         const knot = createKnot();
         knot.name = 'turned';
         return knot;
     });
 
-    it('disposes of a view with its kind\'s dispose', () => {
+    it('disposes of a view with the project\'s dispose', () => {
         expect(bar?.label).toBe('bar, disposed by vsnap.config.ts');
     });
 });
@@ -186,21 +162,40 @@ describe('with a prepare hook', { shuffle: false }, () => {
 // A test that imports the project's vsnap.config.ts gets the module that
 // the page loaded, not a second copy with state of its own.
 it('shares vsnap.config.ts with the page', async () => {
-    expect((await loadViewKinds()).canvas).toEqual(config.views);
-    expect((await loadViewKinds()).canvas[0]).toBe(config.views[0]);
+    expect(await loadVsnapConfig()).toBe(config);
 });
 
 describe('three.js', () => {
-    canvasTest('lit by its own lights, with the camera given', KNOT, () => createKnot());
+    threeTest('lit by its own lights, with the camera given', KNOT, () => createKnot());
 
     // A three.js image is always antialiased. So over the size budget, it
     // is drawn at half resolution, as a smooth Pixi view is.
-    canvasTest('over the budget', { kind: 'three', width: 1200, height: 600, camera: createKnotCamera, background: 0x15102b }, () => createKnot());
+    threeTest('over the budget', { width: 1200, height: 600, camera: createKnotCamera, background: 0x15102b }, () => createKnot());
 });
 
-// A pose may draw a canvas itself, with any renderer, and return it.
-// A kind that the project registers itself, whose draw returns a canvas.
-canvasTest('a kind of the project\'s own', { kind: 'sketch', width: 90 }, (): Sketch => ({
+// A view of another renderer, with a test function that createCanvasTest
+// creates for it. Its draw returns the canvas that it drew on.
+interface Sketch {
+    readonly paint: (ctx: CanvasRenderingContext2D) => void;
+}
+
+const sketchTest = createCanvasTest<Sketch, { readonly width?: number; readonly height?: number }>({
+    viewName: 'a sketch',
+    isView: (value) => typeof (value as Partial<Sketch> | undefined)?.paint === 'function',
+    draw: (view, options) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = options.width ?? 80;
+        canvas.height = options.height ?? 60;
+        const ctx = canvas.getContext('2d');
+        if (ctx === null) throw new Error('The browser gave no 2D canvas context.');
+        ctx.fillStyle = '#202024';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        view.paint(ctx);
+        return canvas;
+    },
+});
+
+sketchTest('a kind of the project\'s own', { width: 90 }, () => ({
     paint: (ctx) => {
         ctx.fillStyle = '#5bd1ff';
         ctx.fillRect(10, 10, 30, 40);
@@ -211,8 +206,9 @@ canvasTest('a kind of the project\'s own', { kind: 'sketch', width: 90 }, (): Sk
     },
 }));
 
+// A pose may draw a canvas itself, with any renderer, and return it.
 describe('a canvas the pose drew', () => {
-    canvasTest('in 2D', { kind: 'canvas' }, () => {
+    canvasTest('in 2D', () => {
         const canvas = document.createElement('canvas');
         canvas.width = 120;
         canvas.height = 60;
@@ -230,7 +226,7 @@ describe('a canvas the pose drew', () => {
         return canvas;
     });
 
-    canvasTest('with WebGL', { kind: 'canvas' }, () => {
+    canvasTest('with WebGL', () => {
         const canvas = new OffscreenCanvas(80, 60);
         const gl = canvas.getContext('webgl2');
         if (gl === null) throw new Error('The browser gave no WebGL 2 context.');
@@ -247,12 +243,14 @@ describe('a canvas the pose drew', () => {
     });
 });
 
-// A canvasTest that bindCanvasTest bound to a config other than this
-// project's, as another package's would be, fails before its pose, rather
-// than drawing with this project's kinds. Had it drawn, its image would
-// have passed as new.
-const otherCanvasTest = bindCanvasTest(defineVsnapConfig({ views: [pixiViews()], defaultKind: 'pixi' }));
-otherCanvasTest('bound to the config of another project', { fails: true }, () => new Graphics().rect(0, 0, 10, 10).fill(0xffffff));
+// Each test function rejects a view that isn't its own, with what to use
+// instead. The types would reject these poses, as they should.
+describe('a view of another renderer', () => {
+    const view = (): never => new Graphics().rect(0, 0, 10, 10).fill(0xffffff) as never;
+    canvasTest('posed for canvasTest', { fails: true }, view);
+    threeTest('posed for threeTest', { ...KNOT, fails: true }, view);
+    pixiTest('a canvas, posed for pixiTest', { fails: true }, () => new OffscreenCanvas(10, 10) as never);
+});
 
 function createKnot(): Group {
     const group = new Group();
@@ -268,3 +266,10 @@ function createKnotCamera(): PerspectiveCamera {
     camera.position.set(0, 0, 6);
     return camera;
 }
+
+// An error that v-snap throws points at the test's declaration, by leaving
+// out the frames whose URLs start with this one. Vite rewrites some URLs as
+// it serves a module, so this is checked in the page.
+it("finds the folder of v-snap's own modules", () => {
+    expect(OWN_BASE).toMatch(/\/src\/$/);
+});

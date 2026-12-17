@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | low        |
 | Created  | 2026-12-06 |
-| Updated  | 2026-12-08 |
+| Updated  | 2026-12-11 |
 
 ## Description
 
@@ -57,6 +57,13 @@ Start it when the game's owner wants a demo that stops changing.
   the dev server or the texture scripts' runner.
 - `run-dev-server.ts` had a type error when checked by hand, from
   VitePress's older copy of Vite. It shows up once the item above is done.
+- Each game's visual tests still use v-snap's old API, so a game that
+  follows `@main` fails its CI once
+  [121](../../proposals/121-v-snap-canvas-only.md) merges. In each game,
+  `canvasTest` becomes `pixiTest`, from `v-snap/pixi`, or `threeTest`, from
+  `v-snap/three`, without its `kind` option. Its HTML tests, if it has any,
+  go. Its `vsnap.config.ts` can stay as it is if all it does is export the
+  game kit's. Its reference images shouldn't change.
 
 ## Acceptance Criteria
 
@@ -64,6 +71,7 @@ Start it when the game's owner wants a demo that stops changing.
       it unchanged
 - [ ] Renovate opens a pull request that bumps a game's pin
 - [ ] `npm run typecheck` covers the kits' `scripts/`, and passes
+- [ ] Each game's visual tests use `pixiTest` and `threeTest`, and pass
 
 ## Progress Log
 

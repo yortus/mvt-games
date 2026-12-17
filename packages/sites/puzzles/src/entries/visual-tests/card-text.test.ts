@@ -28,7 +28,7 @@
 
 import { CanvasTextMetrics, Container, Graphics, Text } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { refreshView } from '@mvtjs/pixi';
 import {
     HowToPlayCardView, type HowToPlayText, MARGIN, PAPER_COLOR, SCREEN_HEIGHT, SCREEN_WIDTH, WALKTHROUGH_HEIGHT, WALKTHROUGH_Y,
@@ -42,7 +42,7 @@ for (const puzzle of listPuzzles()) {
     describe(puzzle.name, () => {
         const { steps } = puzzle.walkthrough;
 
-        canvasTest('the walkthrough card, at its longest step', CARD_SIZE, () => poseWalkthroughCard(steps, findLongestStep(steps)));
+        pixiTest('the walkthrough card, at its longest step', CARD_SIZE, () => poseWalkthroughCard(steps, findLongestStep(steps)));
 
         it('fits each step\'s text on the walkthrough card', () => {
             const tooLong: string[] = [];

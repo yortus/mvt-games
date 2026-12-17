@@ -2,8 +2,7 @@
  * The visual tests' browser commands. A browser command runs in Node, and
  * the test page calls it (the page's side is in `src/browser/judge.ts`).
  * These commands read and write reference images. They compare an actual
- * image whose hash does not match its reference's hash. They capture HTML
- * views through the Chrome DevTools protocol, and they check the
+ * image whose hash does not match its reference's hash, and they check the
  * environment.
  *
  * Where a test file's references live is set by the project's layout
@@ -11,7 +10,7 @@
  * `<test file's stem>.<image name>.png`. The calibration set is a set of
  * small images that checks this machine draws like the reference
  * environment. Its references live in this package, in
- * `src/browser/calibration-images/<kind of page>/`. When an actual image
+ * `src/browser/calibration-images/`. When an actual image
  * fails, its pixels and its diff are written to `.vitest/vsnap/` at the
  * repository's root, in the same directory layout as the repository.
  *
@@ -25,12 +24,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import type { BrowserCommand, BrowserCommandContext } from 'vitest/node';
-import type {
-    ColorScheme, VisualCalibration, VisualCaptureRequest, VisualEnvironment, VisualEnvironmentCheck, PageKind, VisualMode, VisualImageId, VisualImagePayload, VisualScope,
-    VisualSession, VisualVerdict,
-} from '../protocol.ts';
+import type { VisualEnvironment, VisualEnvironmentCheck, VisualImageId, VisualImagePayload, VisualMode, VisualScope, VisualSession, VisualVerdict } from '../protocol.ts';
 import { compareImages } from './compare.ts';
-import { CHECK_CACHE_FILE, ENVIRONMENT_FILE, findCalibrationDir, toDisplayPath, toOutputBase } from './paths.ts';
+import { CALIBRATION_DIR, CHECK_CACHE_FILE, ENVIRONMENT_FILE, toDisplayPath, toOutputBase } from './paths.ts';
 import { matchReferenceName, type ReferencePattern, resolveReferencePath, resolveReferencePattern, type VisualLayout } from './layout.ts';
 import { decodePng, encodePng, hashImage, isLfsPointer, type RgbaImage, readPngHash, readPngShaderCompiler } from './png.ts';
 import { advisePlaywright, findPlaywright } from './playwright-advice.ts';
@@ -43,19 +39,17 @@ import { DEFAULT_SHADER_COMPILER, findShaderCompiler, toShaderCompilerName } fro
 
 /**
  * What one visual config's commands learn during a run, which its reporter
- * reads at the end: the calibration sets that matched, and the calibration
+ * reads at the end: whether the calibration set matched, and the calibration
  * references that actual images were compared with. The actual calibration
- * images are produced while a page is set up, not by tests, so the reporter
- * learns of them here. The commands also keep the shader compiler that the
+ * images are produced while the page is set up, not by tests, so the
+ * commands record them here for the reporter. The commands also keep the shader compiler that the
  * environment check found.
  */
 export interface VisualRunState {
-    readonly calibrated: Set<PageKind>;
+    isCalibrated: boolean;
     readonly calibrationReferences: Set<string>;
     /** The shader compiler that this machine's SwiftShader uses, which the environment check records before any image is judged. */
     shaderCompiler: string | undefined;
-    /** Each page's DevTools protocol session, by the page's session. The reporter clears it as each run starts, since each run has pages of its own. */
-    readonly cdpSessions: Map<string, Promise<Cdp>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -64,7 +58,7 @@ export interface VisualRunState {
 
 /** Creates a run's state, which a config's commands and reporter share. */
 export function createRunState(): VisualRunState {
-    return { calibrated: new Set(), calibrationReferences: new Set(), shaderCompiler: undefined, cdpSessions: new Map() };
+    return { isCalibrated: false, calibrationReferences: new Set(), shaderCompiler: undefined };
 }
 
 /** Creates the browser commands for a project with this layout. */
@@ -89,17 +83,17 @@ export function createVisualCommands(options: { readonly layout: VisualLayout; r
         // reference is judged: its test fails, or a run that rewrites
         // references rewrites it. The checks are cached by each file's size
         // and time, so a reference is decoded again only once it changes.
-        if (scope.calibration === undefined) {
+        if (scope.isCalibration !== true) {
             for (const [file, problem] of checkReferences([...files.keys()], CHECK_CACHE_FILE)) {
                 if (problem !== undefined) delete hashes[files.get(file) ?? ''];
             }
         }
-        return { mode, hashes, isCalibrated: scope.calibration !== undefined && state.calibrated.has(scope.calibration) };
+        return { mode, hashes, isCalibrated: scope.isCalibration === true && state.isCalibrated };
     };
 
-    const recordVisualCalibration: BrowserCommand<[VisualCalibration]> = (_ctx, calibration) => {
-        state.calibrated.add(calibration.pageKind);
-        for (const name of calibration.names) state.calibrationReferences.add(join(findCalibrationDir(calibration.pageKind), `${name}.png`));
+    const recordVisualCalibration: BrowserCommand<[readonly string[]]> = (_ctx, names) => {
+        state.isCalibrated = true;
+        for (const name of names) state.calibrationReferences.add(join(CALIBRATION_DIR, `${name}.png`));
     };
 
     const judgeVisualMismatch: BrowserCommand<[VisualImagePayload]> = (ctx, payload): VisualVerdict => {
@@ -108,29 +102,15 @@ export function createVisualCommands(options: { readonly layout: VisualLayout; r
         return judge({ file: resolveFile(ctx, payload), id: payload, actual, mode: findMode(ctx), shaderCompiler: findRunShaderCompiler(state), testFile: ctx.testPath });
     };
 
-    const captureVisualImage: BrowserCommand<[VisualCaptureRequest]> = async (ctx, request) => {
-        const started = performance.now();
-        const cdp = await connectCdp(ctx, state.cdpSessions);
-        const { data } = await cdp.send('Page.captureScreenshot', {
-            format: 'png',
-            clip: { ...request.rect, scale: 1 },
-            optimizeForSpeed: true,
-            captureBeyondViewport: false,
-        });
-        const actual = decodePng(Buffer.from(data, 'base64'));
-        const captureMs = performance.now() - started;
-        return { ...judge({ file: resolveFile(ctx, request), id: request, actual, mode: findMode(ctx), shaderCompiler: findRunShaderCompiler(state), testFile: ctx.testPath }), captureMs };
-    };
-
     /** Returns the folder and file-name pattern of the references in scope. */
     function resolvePattern(ctx: BrowserCommandContext, scope: VisualScope): ReferencePattern {
-        if (scope.calibration !== undefined) return { dir: findCalibrationDir(scope.calibration), prefix: '', suffix: '.png' };
+        if (scope.isCalibration === true) return { dir: CALIBRATION_DIR, prefix: '', suffix: '.png' };
         return resolveReferencePattern(layout, findTestPath(ctx));
     }
 
     /** Returns the path of an image's reference. */
     function resolveFile(ctx: BrowserCommandContext, id: VisualImageId): string {
-        if (id.calibration !== undefined) return join(findCalibrationDir(id.calibration), `${id.name}.png`);
+        if (id.isCalibration === true) return join(CALIBRATION_DIR, `${id.name}.png`);
         return resolveReferencePath(layout, findTestPath(ctx), id.name);
     }
 
@@ -158,21 +138,7 @@ export function createVisualCommands(options: { readonly layout: VisualLayout; r
         return { problems, advice };
     };
 
-    const setVisualColorScheme: BrowserCommand<[ColorScheme]> = async (ctx, scheme) => {
-        const cdp = await connectCdp(ctx, state.cdpSessions);
-        await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
-    };
-
-    const moveVisualPointerAway: BrowserCommand<[]> = async (ctx) => {
-        // A point outside the page, so that no element is under the pointer
-        const cdp = await connectCdp(ctx, state.cdpSessions);
-        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: -1, y: -1 });
-    };
-
-    return {
-        openVisualSession, judgeVisualMismatch, captureVisualImage, checkVisualEnvironment, recordVisualCalibration, abortVisualRun, setVisualColorScheme,
-        moveVisualPointerAway,
-    };
+    return { openVisualSession, judgeVisualMismatch, checkVisualEnvironment, recordVisualCalibration, abortVisualRun };
 }
 
 // ---------------------------------------------------------------------------
@@ -251,7 +217,7 @@ function judge(options: {
     const referenceFile = toDisplayPath(file);
     const testFile = options.testFile === undefined ? undefined : toDisplayPath(options.testFile);
     const isUpdate = isRewriting(mode);
-    const twin = id.calibration === undefined ? findCaseTwin(file) : undefined;
+    const twin = id.isCalibration !== true ? findCaseTwin(file) : undefined;
     if (twin !== undefined) {
         if (!isUpdate) return { outcome: 'case', referenceFile, caseFile: toDisplayPath(twin), testFile };
         renameSync(twin, file);
@@ -260,17 +226,17 @@ function judge(options: {
     const same = twin === undefined ? 'same' : 'updated';
     const hash = hashImage(actual);
     const exists = existsSync(file);
-    const isWritable = id.calibration !== undefined ? mode === 'environment' : isUpdate || (mode === 'new' && !exists);
+    const isWritable = id.isCalibration === true ? mode === 'environment' : isUpdate || (mode === 'new' && !exists);
     // The hash is trusted only if the reference's pixels match it. The
     // check is cached by the file's size and time.
-    const problem = exists && id.calibration === undefined ? checkReferences([file], CHECK_CACHE_FILE).get(file) : undefined;
+    const problem = exists && id.isCalibration !== true ? checkReferences([file], CHECK_CACHE_FILE).get(file) : undefined;
     if (exists && problem === undefined && readPngHash(file) === hash) return { outcome: same, referenceFile };
 
     let expected: RgbaImage | undefined;
     if (exists) expected = readReference({ file, referenceFile, isWritable, testFile });
     const isSameSize = expected !== undefined && expected.width === actual.width && expected.height === actual.height;
     const referenceShaderCompiler = exists ? (readPngShaderCompiler(file) ?? DEFAULT_SHADER_COMPILER) : shaderCompiler;
-    const isAcrossShaderCompilers = id.calibration === undefined && referenceShaderCompiler !== shaderCompiler;
+    const isAcrossShaderCompilers = id.isCalibration !== true && referenceShaderCompiler !== shaderCompiler;
     const comparison = expected !== undefined && isSameSize ? compareImages({ expected, actual, isAcrossShaderCompilers }) : undefined;
     // The same pixels, in a file that lacks their hash, or whose hash is
     // wrong, such as one that an image optimiser rewrote. A write adds the
@@ -359,22 +325,4 @@ function readReference(options: { readonly file: string; readonly referenceFile:
         const reason = error instanceof Error ? error.message : String(error);
         throw new Error(`The reference image ${options.referenceFile} is not a PNG that can be read (${reason}). Run ${update} to rewrite it from its test.`);
     }
-}
-
-/** The part of a DevTools protocol session that this file uses. */
-export interface Cdp {
-    send:
-        & ((method: 'Page.captureScreenshot', params: Record<string, unknown>) => Promise<{ data: string }>)
-        & ((method: 'Emulation.setEmulatedMedia' | 'Input.dispatchMouseEvent', params: Record<string, unknown>) => Promise<unknown>);
-}
-
-/** Returns the page's DevTools protocol session, which is made once for each page. */
-function connectCdp(ctx: BrowserCommandContext, cdpSessions: Map<string, Promise<Cdp>>): Promise<Cdp> {
-    let cdp = cdpSessions.get(ctx.sessionId);
-    if (cdp === undefined) {
-        const provider = ctx.provider as unknown as { getCDPSession: (sessionId: string) => Promise<Cdp> };
-        cdp = provider.getCDPSession(ctx.sessionId);
-        cdpSessions.set(ctx.sessionId, cdp);
-    }
-    return cdp;
 }

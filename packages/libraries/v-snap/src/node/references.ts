@@ -25,7 +25,7 @@ import { isSkippedFolder } from './test-files.ts';
 
 /**
  * Records a root of visual tests, which `vsnap` calls for each set of
- * projects that it makes. A scan of one root skips another root inside it,
+ * project that it makes. A scan of one root skips another root inside it,
  * because that folder's reference images belong to its own tests.
  */
 export function registerRoot(root: string): void {

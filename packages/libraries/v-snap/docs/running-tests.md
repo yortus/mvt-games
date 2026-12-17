@@ -19,8 +19,8 @@ visual tests, give Vitest part of their paths. In the commands below,
 `<path>` is a part of the paths that all your visual test files share.
 With v-snap's default `include`, which finds them in `visual-tests`
 folders, that's `visual-tests/`.
-[Configuration](configuration.md#v-snaps-projects) explains how filtering
-by path works. A browser starts only when v-snap's projects run.
+[Configuration](configuration.md#v-snaps-project) explains how filtering
+by path works. A browser starts only when v-snap's project runs.
 
 | Command | What it does |
 | --- | --- |
@@ -33,12 +33,12 @@ by path works. A browser starts only when v-snap's projects run.
 | `vitest <path>` | Watches the visual tests, and reruns a test file when it or its view changes. See [Watch Mode](#watch-mode) |
 | `vitest run <path> --sequence.shuffle` | Runs the visual tests in a random order. This finds any test that depends on the ones before it. Vitest prints the order's seed, and adding `--sequence.seed=<seed>` repeats that order |
 
-If you list v-snap's projects yourself, with `vsnapProjects()`, you can
-also pick them by name, such as `vitest run -p "visual-*"`. With the
-`vsnap()` plugin, you can't. The plugin adds v-snap's projects from inside
-your config's own projects, so a filter that leaves those out leaves out
-v-snap's projects too, and the run stops.
-[Configuration](configuration.md#v-snaps-projects) explains why.
+If you list v-snap's project yourself, with `vsnapProjects()`, you can
+also pick it by name, as `vitest run -p visual` does. With the `vsnap()`
+plugin, you can't. The plugin adds v-snap's project from inside your
+config's own projects, so a filter that leaves those out leaves out
+v-snap's project too, and the run stops.
+[Configuration](configuration.md#v-snaps-project) explains why.
 
 ## Checks of the Reference Images
 
@@ -110,13 +110,13 @@ in [Commands](#commands), and shard only the unit tests, as
 ## The Summary
 
 After Vitest's own summary, v-snap prints its own. It helps you notice a
-slow test or a large reference when it's added. A table counts the images
-by outcome, and gives each kind of test's median and 95th percentile
-times. It also shows how many references there are, and how much space
-they take. Then come any references that the run added, deleted or kept
-as unused, the slowest tests, and the largest references. Last come any
-references that were drawn smaller to fit the size budget (`maxPixels`,
-in [Configuration](configuration.md#options)).
+slow test or a large reference when it's added. A table counts the images by
+outcome, and gives the tests' median and 95th percentile times. It also
+shows how many references there are, how much space they take, and which
+`vsnap.config.ts` the run used, if you have one. Then come any references
+that the run added, deleted or kept as unused, the slowest tests, and the
+largest references. Last come any references that were drawn smaller to fit
+the size budget (`maxPixels`, in [Configuration](configuration.md#options)).
 
 A run of only some test files, such as a rerun in watch mode, gets a
 shorter summary. It leaves out the references' count, the slowest tests
@@ -235,12 +235,9 @@ no unused references unless it updates references, as
 [Checks of the Reference Images](#checks-of-the-reference-images)
 explains.
 
-Adding or deleting a test file restarts Vitest. Each project gets its
-list of test files when the config loads, and canvas tests and HTML tests
-run in different pages. So Vitest must restart to send a new file to the
-right page. The browser starts again, which takes a few seconds. A new
-file that declares no test yet, such as an empty one, gets a warning.
-Vitest restarts once you write its first test.
+Adding or deleting a test file restarts Vitest, because v-snap finds the
+test files as the config loads. The browser starts again, which takes a few
+seconds.
 
 An editor's test explorer, such as the one that the Vitest extension adds
 to VS Code, reads the projects' test files when it starts. It won't see a

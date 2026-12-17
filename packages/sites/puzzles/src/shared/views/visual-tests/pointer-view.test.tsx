@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { Demo } from '../../models';
 import type { ScreenPoint } from '../pointer-view-model';
 import { PointerView } from '../pointer-view';
@@ -12,11 +12,11 @@ const ZOOM = 2.5;
 const HERE: ScreenPoint = { x: 40, y: 40 };
 const THERE: ScreenPoint = { x: 96, y: 40 };
 
-canvasTest('coming in to tap', SIZE, () => pose([{ kind: 'tap', targets: [HERE] }], 540));
-canvasTest('touching down, with a ripple', SIZE, () => pose([{ kind: 'tap', targets: [HERE] }], 680));
-canvasTest('partway through a drag, with a trail', SIZE, () => pose([{ kind: 'drag', targets: [HERE, THERE] }], 1300));
+pixiTest('coming in to tap', SIZE, () => pose([{ kind: 'tap', targets: [HERE] }], 540));
+pixiTest('touching down, with a ripple', SIZE, () => pose([{ kind: 'tap', targets: [HERE] }], 680));
+pixiTest('partway through a drag, with a trail', SIZE, () => pose([{ kind: 'drag', targets: [HERE, THERE] }], 1300));
 // A hold touches down for 150 ms, then stays down 1,100 more while its ring fills
-canvasTest('holding, its ring half filled', SIZE, () => pose([{ kind: 'hold', targets: [HERE] }], 1300));
+pixiTest('holding, its ring half filled', SIZE, () => pose([{ kind: 'hold', targets: [HERE] }], 1300));
 
 /** The pointer showing `demo`, `ms` into its show, on paper, zoomed in on its start. */
 async function pose(demo: Demo<ScreenPoint>, ms: number): Promise<Container> {

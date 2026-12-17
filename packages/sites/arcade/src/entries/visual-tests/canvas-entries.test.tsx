@@ -12,8 +12,7 @@
 
 import { Container } from 'pixi.js';
 import { onTestFinished } from 'vitest';
-import { canvasTest } from 'v-snap';
-import type { PixiImageOptions } from 'v-snap/pixi';
+import { type PixiImageOptions, pixiTest } from 'v-snap/pixi';
 import type { PixiEntryStarter } from '@mvtjs/game-kit/entry-types';
 import type { ArcadeEntry } from '@mvtjs/site-kit/entry-types';
 import { advanceHeadless, createHeadlessControls, createHeadlessSound, findThumbnailAdvanceMs, startPixiHeadless } from '@mvtjs/game-kit/runner';
@@ -49,7 +48,7 @@ for (const { entry, starter } of loaded) {
         // background too.
         background: 0x000000,
     };
-    canvasTest(entry.id, options, () => pose(entry, starter, crop));
+    pixiTest(entry.id, options, () => pose(entry, starter, crop));
 }
 
 // ---------------------------------------------------------------------------

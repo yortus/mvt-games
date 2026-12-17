@@ -9,7 +9,7 @@ import { defineConfig } from 'tsdown';
 // repository's names the source.
 export default defineConfig({
     entry: {
-        'browser/index': 'src/browser/index.ts',
+        'index': 'src/index.ts',
         'browser/setup': 'src/browser/setup.ts',
         'browser/no-config': 'src/browser/no-config.ts',
         'node/index': 'src/node/index.ts',
@@ -24,6 +24,6 @@ export default defineConfig({
     // The fonts' URLs are Vite's to make, and the project's config is Vite's
     // to find, when the tests run.
     deps: { neverBundle: [/\?url$/, 'virtual:vsnap-config'] },
-    copy: [{ from: 'src/browser/fonts/*.{ttf,otf}', to: 'lib/browser/fonts' }],
+    copy: [{ from: 'src/browser/fonts/*.otf', to: 'lib/browser/fonts' }],
     dts: true,
 });

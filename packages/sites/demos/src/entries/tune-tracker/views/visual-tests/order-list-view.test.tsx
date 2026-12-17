@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { TUNES } from '#tunes';
 import { textures } from '../../data';
 import { OrderListView } from '../order-list-view';
@@ -15,7 +15,7 @@ async function poseOrder(orderIndex: number, isPlaying: boolean): Promise<Return
     return OrderListView({ font, width: ORDER_WIDTH, height: PANELS_HEIGHT, song: () => SONG, orderIndex: () => orderIndex, isPlaying: () => isPlaying });
 }
 
-canvasTest('at the start, stopped', SIZE, () => poseOrder(0, false));
+pixiTest('at the start, stopped', SIZE, () => poseOrder(0, false));
 // The list scrolls to keep the entry playing in its middle, and stops at the end
-canvasTest('in the middle, playing', SIZE, () => poseOrder(10, true));
-canvasTest('at the end, playing', SIZE, () => poseOrder(SONG.order.length - 1, true));
+pixiTest('in the middle, playing', SIZE, () => poseOrder(10, true));
+pixiTest('at the end, playing', SIZE, () => poseOrder(SONG.order.length - 1, true));

@@ -187,8 +187,9 @@ it('puts each card in the shortest column', () => {
 });
 ```
 
-The view itself, with its observer, is covered by a
-[visual test](17-visual-tests.md), which lays out the real page.
+The view itself, with its observer, needs a real page to lay it out. So
+cover it with a [visual test](17-visual-tests.md), in a tool that takes
+screenshots of HTML.
 
 ::: info In this book
 The website's card wall, which lists the games on each of its pages,

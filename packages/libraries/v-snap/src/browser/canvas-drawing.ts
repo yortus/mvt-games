@@ -28,7 +28,7 @@ export function isCanvas(value: unknown): value is HTMLCanvasElement | Offscreen
  * is read as it is. A WebGL canvas is read from its drawing buffer, which
  * the browser clears once the canvas is shown on the page. So a WebGL
  * canvas in the page needs `preserveDrawingBuffer: true`, unless it is read
- * straight after drawing. A kind of view whose `draw` renders on a canvas
+ * straight after drawing. A test function whose `draw` renders on a canvas
  * can return the canvas, and v-snap reads it with this. A kind that drew it
  * smaller to fit the size budget reads it itself, and gives the image its
  * resolution.

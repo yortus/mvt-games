@@ -15,7 +15,7 @@
  * projects, since only that run bundles.
  *
  * Fingerprinting a repository's sources takes a tenth of a second or so.
- * A run whose command line leaves v-snap's projects out, such as
+ * A run whose command line leaves v-snap's project out, such as
  * `vitest -p unit`, never bundles for them, so it skips the fingerprint.
  * Vitest resolves every project's config before it applies the filter, so
  * v-snap reads the filter from the command line itself.

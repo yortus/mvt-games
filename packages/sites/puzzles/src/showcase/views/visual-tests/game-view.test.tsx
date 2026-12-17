@@ -1,6 +1,6 @@
 import { Assets, type Texture } from 'pixi.js';
 import { expect, it } from 'vitest';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { advanceTime } from '@mvtjs/pixi';
 import { destroyAndFindLeaks } from '@mvtjs/pixi-3d';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
@@ -17,14 +17,14 @@ const UPRIGHT = { width: Math.round(SCREEN_HEIGHT * (390 / 616)), height: SCREEN
 const THINK_MS = MAX_THINK_MS + 100;
 
 // The paper lying closed, front page up: the masthead, the date, the lead story and the index of puzzles
-canvasTest('the front page', SIZE, async () => {
+pixiTest('the front page', SIZE, async () => {
     const { model, view } = await createPaper();
     await advanceTime(0, model, view);
     return view;
 });
 
 // The front page halfway over, curling from its outer edge, uncovering the first spread
-canvasTest('a page halfway over', SIZE, async () => {
+pixiTest('a page halfway over', SIZE, async () => {
     const { model, view } = await createPaper();
     model.turnForward();
     await advanceTime(TURN_MS / 2, model, view);
@@ -32,7 +32,7 @@ canvasTest('a page halfway over', SIZE, async () => {
 });
 
 // The first spread open, with its puzzle's box printed on one page, and stories round it
-canvasTest('a spread with a puzzle', SIZE, async () => {
+pixiTest('a spread with a puzzle', SIZE, async () => {
     const { model, view } = await createPaper();
     model.turnForward();
     await advanceTime(TURN_MS, model, view);
@@ -40,7 +40,7 @@ canvasTest('a spread with a puzzle', SIZE, async () => {
 });
 
 // Leant in to that puzzle, looking straight down on its box, as just before the puzzle plays over it
-canvasTest('leant in to a puzzle', SIZE, async () => {
+pixiTest('leant in to a puzzle', SIZE, async () => {
     const { model, view } = await createPaper();
     model.turnForward();
     await advanceTime(TURN_MS, model, view);
@@ -50,7 +50,7 @@ canvasTest('leant in to a puzzle', SIZE, async () => {
 });
 
 // A phone held upright, too narrow for both pages: the reader looks at the page with the puzzle, which fits whole
-canvasTest('the first spread, on a phone held upright', UPRIGHT, async () => {
+pixiTest('the first spread, on a phone held upright', UPRIGHT, async () => {
     const { model, view } = await createPaper(UPRIGHT.width);
     model.turnForward();
     await advanceTime(TURN_MS, model, view);
@@ -58,7 +58,7 @@ canvasTest('the first spread, on a phone held upright', UPRIGHT, async () => {
 });
 
 // The next spread too, since its puzzle may be on the other page
-canvasTest('the second spread, on a phone held upright', UPRIGHT, async () => {
+pixiTest('the second spread, on a phone held upright', UPRIGHT, async () => {
     const { model, view } = await createPaper(UPRIGHT.width);
     for (let s = 0; s < 2; s++) {
         model.turnForward();
@@ -69,7 +69,7 @@ canvasTest('the second spread, on a phone held upright', UPRIGHT, async () => {
 
 // The back page open, with a game of noughts and crosses pencilled in its margin: two crosses, and the
 // other player's two noughts, the first in the middle, blocking the reader's diagonal
-canvasTest('a game in the margin of the back page', SIZE, async () => {
+pixiTest('a game in the margin of the back page', SIZE, async () => {
     const { model, view } = await createPaper();
     for (let s = 1; s < model.spreadCount; s++) {
         model.turnForward();

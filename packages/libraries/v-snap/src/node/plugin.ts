@@ -1,10 +1,10 @@
 /**
- * `vsnap(options)`, the plugin that adds v-snap's projects to a Vitest run,
+ * `vsnap(options)`, the plugin that adds v-snap's project to a Vitest run,
  * so that a project's config needs nothing else: `plugins: [vsnap()]`. The
  * config keeps its shape, and `vitest run` runs the unit tests and the
  * visual tests together.
  *
- * - When Vitest starts, the plugin adds v-snap's projects to the run, with
+ * - When Vitest starts, the plugin adds v-snap's project to the run, with
  *   Vitest's `injectTestProjects`, and adds v-snap's reporter.
  * - It keeps the visual test files out of the config's own tests: out of a
  *   flat config's tests, or out of each project that the config lists
@@ -15,7 +15,7 @@
  *
  * Vitest calls the plugin through the projects that it starts with, so a
  * `--project` filter that leaves out every one of them leaves out v-snap's
- * projects too. A filter on the files' paths picks the visual tests instead,
+ * project too. A filter on the files' paths picks the visual tests instead,
  * and the plugin says so when it sees such a `--project` filter.
  */
 
@@ -30,13 +30,13 @@ import { listProjectFilters, matchesProjectFilter } from './rebundle.ts';
 // ---------------------------------------------------------------------------
 
 /**
- * Returns the plugin that adds v-snap's projects to a Vitest run, which a
+ * Returns the plugin that adds v-snap's project to a Vitest run, which a
  * config lists in its `plugins`. It takes the same options as
  * `vsnapProjects()`, and its `root` is relative to Vitest's root, which is
  * also its default.
  */
 export function vsnap(options: VsnapOptions = {}): Plugin {
-    /** The Vitest instances that have v-snap's projects, so that each gets them once. */
+    /** The Vitest instances that have v-snap's project, so that it is added once to each. */
     const added = new WeakSet<object>();
     return {
         name: 'v-snap',
@@ -60,8 +60,8 @@ export function vsnap(options: VsnapOptions = {}): Plugin {
             const { projects, plugin } = createVsnapProjects({ ...options, root: resolve(context.vitest.config.root, options.root ?? '.') });
             await context.injectTestProjects(projects);
             // Vitest calls this hook only for the projects it started with, so
-            // the hook of the plugin that v-snap's projects share, which adds
-            // the reporter, is called from here.
+            // the hook of v-snap's project's own plugin, which adds the
+            // reporter, is called from here.
             const hook = plugin.configureVitest;
             if (typeof hook === 'function') await hook(context);
         },
@@ -92,9 +92,9 @@ export function leaveOutVisualTests(options: { readonly test: TestSettings; read
 
 /**
  * Warns once if the command line's `--project` filter picks v-snap's
- * projects, but leaves out every project that could add them: the config's
- * own tests, or the projects that it lists inline. Vitest then finds none of
- * v-snap's projects, and says only that no projects matched.
+ * project, but leaves out every project that could add it: the config's own
+ * tests, or the projects that it lists inline. Vitest then can't find
+ * v-snap's project, and says only that no projects matched.
  */
 export function warnOfProjectFilter(options: { readonly config: ViteUserConfig; readonly options: VsnapOptions; readonly argv?: readonly string[] }): void {
     const filters = listProjectFilters(options.argv ?? process.argv);
@@ -102,8 +102,7 @@ export function warnOfProjectFilter(options: { readonly config: ViteUserConfig; 
     const hosts = listHostNames(options.config);
     if (hosts === undefined) return;
     const name = options.options.name ?? DEFAULT_NAME;
-    const picksVisual = [`${name}-canvas`, `${name}-html`].some((project) => matchesProjectFilter(filters, project));
-    if (!picksVisual || hosts.some((host) => matchesProjectFilter(filters, host))) return;
+    if (!matchesProjectFilter(filters, name) || hosts.some((host) => matchesProjectFilter(filters, host))) return;
     const key = `project-filter:${name}:${filters.join(' ')}`;
     if (WARNED.has(key)) return;
     WARNED.add(key);
@@ -112,15 +111,15 @@ export function warnOfProjectFilter(options: { readonly config: ViteUserConfig; 
     const globs = (options.options.include ?? DEFAULT_INCLUDE).join(', ');
     console.warn([
         `v-snap: ${filter} leaves out the visual tests.`,
-        `The vsnap() plugin adds v-snap's projects through ${hostList}, and this filter leaves ${hosts.length === 1 ? 'it' : 'them'} out.`,
+        `The vsnap() plugin adds v-snap's project through ${hostList}, and this filter leaves ${hosts.length === 1 ? 'it' : 'them'} out.`,
         `- To run only the visual tests, filter by file path instead: vitest run <path>. v-snap finds visual test files with ${globs}.`,
-        "- To filter v-snap's projects by name, list them in the config with vsnapProjects() instead of using the plugin.",
+        "- To filter v-snap's project by name, list it in the config with vsnapProjects() instead of using the plugin.",
     ].join('\n'));
 }
 
 /**
  * Returns the names of the projects that carry the plugin, and so could add
- * v-snap's projects: a flat config's tests, or the projects that the config
+ * v-snap's project: a flat config's tests, or the projects that the config
  * lists inline and that inherit it. It returns undefined when it can't tell,
  * as for a project without a name, or one with a config file of its own.
  */
@@ -174,10 +173,10 @@ function isInlineProject(project: unknown): project is InlineProject {
 /**
  * Returns whether a `test` block is one of v-snap's own projects, which
  * load the config again, plugins included, since they inherit it. Each
- * provides its page's kind to its tests.
+ * provides its size budget to its tests.
  */
 function isOwnProject(test: { readonly provide?: unknown }): boolean {
-    return (test.provide as { vsnapPageKind?: unknown } | undefined)?.vsnapPageKind !== undefined;
+    return (test.provide as { vsnapMaxPixels?: unknown } | undefined)?.vsnapMaxPixels !== undefined;
 }
 
 /**

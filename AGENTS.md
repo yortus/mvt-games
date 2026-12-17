@@ -35,7 +35,7 @@ packages/
 │   ├── pixi-3d/         @mvtjs/pixi-3d (private while PixiJS 3D is new, but built as the others are): the view tick API for PixiJS 3D's scene nodes, its JSX runtime, and the views that mix 2D and 3D (Scene3DView, ScreenView, ScreenAnchorView)
 │   ├── html/            @mvtjs/html: the view tick API for DOM elements, its JSX runtime, and a Perfmon view
 │   ├── audio90/         audio90, on npm: the Audio80 and Audio90 sound chips, their tracker notation and sequencer; guides in docs/
-│   └── v-snap/          v-snap, on npm: visual snapshot tests for canvas and HTML views, as Vitest projects
+│   └── v-snap/          v-snap, on npm: visual snapshot tests for views drawn on a canvas, as a Vitest project
 ├── games/               The game kit, and games that stand alone. A proprietary game is a clone of a private repo of its own here, at games/<id>/, which this repo never tracks and npm never treats as a workspace
 │   └── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not: input, the entry host, the starter types, sound chip types, seeded randomness, storage, the Pixi views games share, the pixel glyphs, startGamePage (a standalone game's page), and scripts/ (defineGameConfig and the base Vite config, the spritesheet and data files plugins, pixel art, the texture scripts' runner, findGameDirs and the games' scripts)
 ├── sites/               What gets deployed
@@ -106,8 +106,11 @@ walkthrough on a practice puzzle, with an arrow), as models and views. See
 [A Puzzle's Day and Its Way In](packages/sites/arcade/src/entries/README.md#a-puzzles-day-and-its-way-in).
 
 Visual tests are in a `visual-tests/` folder beside the views they test, one
-`<view file's name>.test.tsx` for each view, and declare `canvasTest` or
-`htmlTest`, from `v-snap` (`packages/libraries/v-snap/`).
+`<view file's name>.test.tsx` for each view. They declare `pixiTest`, from
+`v-snap/pixi`, for a Pixi view, `threeTest`, from `v-snap/three`, for a
+three.js view, or `canvasTest`, from `v-snap`, for a canvas that the pose
+drew itself (`packages/libraries/v-snap/`). HTML views don't have visual
+tests.
 A pose returns the view arranged into one state: stand-in bindings (for a
 top-level view, a model brought into a state through its actions), and
 `advanceTime` for time. Draw a leaf view at its own size, and give a
@@ -143,7 +146,7 @@ Full reference: [Project Structure](packages/sites/docs/working-in-this-repo/pro
 
 - **Where** - a game kept in a private repo of its own, with no licence, cloned into `packages/games/<id>/` (`npm run proprietary -- clone <repo-url>`). `.gitignore` leaves out every folder there but `game-kit`. It is never an npm workspace: it finds its packages in the root `node_modules`, and may use only what this repo installs
 - **What it holds** - its `src/` (with `start/load.ts`, an entry's starter, and `main.ts`, which calls `startGamePage`), its notes, `index.html`, and config files of a few lines each that use the game kit's presets. See [the game kit's README](packages/games/game-kit/README.md#a-standalone-game)
-- **Tools** - `findGameDirs()` finds the games, and the dev server, `npm run typecheck`, the test run (a `visual-<id>-*` project for each game's visual tests) and lint all cover them. From a game's own folder, its `package.json` scripts run the same tools on that game alone, through the kit's `scripts/game.ts`: `npm run dev`, `build`, `typecheck`, `lint`, `test`, `test:unit`, `test:visual`, and `check`, which runs what the game's CI runs. This repo's CI never sees one
+- **Tools** - `findGameDirs()` finds the games, and the dev server, `npm run typecheck`, the test run (a `visual-<id>` project for each game's visual tests) and lint all cover them. From a game's own folder, its `package.json` scripts run the same tools on that game alone, through the kit's `scripts/game.ts`: `npm run dev`, `build`, `typecheck`, `lint`, `test`, `test:unit`, `test:visual`, and `check`, which runs what the game's CI runs. This repo's CI never sees one
 - **CI and deploys** - a game repo's two workflow files call `proprietary-game-ci.yml` and `deploy-proprietary-game.yml` here, at the ref in their `uses:` lines, which the workflows read from the run's identity token. A game follows `@main`, so CI builds against this repo's `main` as GitHub has it, while a local run builds against your checkout: push this repo before a game that uses its changes. The game's scripts warn when `main` on GitHub lacks commits you have. A game can pin a commit instead, with `node ../game-kit/scripts/game.ts pin` in its folder. `npm run deploy` starts the deploy. A deploy goes to the game repo's own Pages, only below `/<repo>/` until a `release: true` (`parse-game-pages.ts` holds the guard), with `noindex` and a storage prefix for each page
 - **Keep it quiet** - never write a proprietary game's name, or anything from its repo, in this repo: code, notes, docs, commit messages or pull requests. This repo's rules apply inside a game's folder too, and a game's own AGENTS.md adds to them
 
@@ -192,7 +195,7 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 | `npm run test:slow`    | The slow tests, `*.slow.test.ts` (Vitest's `slow` project): programs type-checked, games started, a site built, puzzles searched in full. CI runs them on every push |
 | `npm run test:watch`   | Every test but v-snap's and audio90's own, in watch mode |
 | `npm run test:ui`      | The same, with the Vitest UI in a browser: each test's result, and a failed image's reference, actual image and diff side by side (for people; agents use the commands above) |
-| `npm run test:visual`  | Visual tests (the `visual-*` projects, picked by their `visual-tests/` folders, since the vsnap() plugin's projects can't be picked with `-p`): compare each actual image with its reference image, and write a new image as its reference, except in CI (downloads the browser on first run) |
+| `npm run test:visual`  | Visual tests (the `visual` projects, one for each package, picked by their `visual-tests/` folders, since the vsnap() plugin's projects can't be picked with `-p`): compare each actual image with its reference image, and write a new image as its reference, except in CI (downloads the browser on first run) |
 | `npm run test:visual:update` | Also write changed actual images as reference images, and delete orphaned references; look at each before committing. `npx vitest run <test file> -u` for one file |
 | `npm run test:vsnap`   | All of v-snap's own tests, unit and visual, from its own config |
 | `npm run test:audio90` | All of audio90's own tests, from its own config |

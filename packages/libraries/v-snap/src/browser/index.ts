@@ -1,15 +1,13 @@
+// The test page's side of v-snap: the public functions, which src/index.ts
+// exports, and those that only the Pixi and three.js support use.
+
 export { type CanvasImage, readCanvas } from './canvas-drawing';
-export type { HtmlImageOptions } from './html-image';
-export type { ColorScheme } from '../protocol';
+export type { CanvasTestDefinition, DrawnImage } from './canvas-test-definition';
+export {
+    type CanvasTest, type CanvasTestDeclarer, type CanvasTestExtras, type CanvasTestForms, canvasTest, type CaseArgs, type CasePose, createCanvasTest, createConfiguredTest,
+    type WithModifiers,
+} from './canvas-test';
 export type { Pose } from './pose';
 export { shaderCompiler } from './shader-compiler';
-export { fitImage } from '../shared';
-export {
-    type CanvasKinds, type CanvasTestOptions, type CanvasViewKind, type DefaultKind, defineVsnapConfig, type DrawnImage, type HtmlViewKind, htmlViews, type Register,
-    type ViewKind, type VsnapConfig,
-} from './view-kinds';
-export {
-    bindCanvasTest, type CanvasTestAPI, type CanvasTestDeclarer, type CanvasTestExtras, type CanvasTestForms, canvasTest, type CaseArgs, type CasePose, htmlTest, type HtmlTestAPI,
-    type HtmlTestDeclarer, type HtmlTestForms, type WithModifiers,
-} from './visual-test';
 export type { VitestTestOptions } from './test-options';
+export { defineVsnapConfig, type ViewSettings, type VsnapConfig } from './vsnap-config';

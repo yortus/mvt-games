@@ -109,13 +109,13 @@ jobs:
                   key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
 
             # As visual.yml installs it: no --with-deps, since the runner has the
-            # libraries the browser needs, and the harness draws or blanks all text
+            # libraries the browser needs, and v-snap draws all text itself
             - name: Playwright's headless shell
               run: npx playwright install chromium-headless-shell
               working-directory: packages/libraries/v-snap
 
             # Every project's tests, filtered to the game's folder: its unit and
-            # slow tests, and its visual tests, in its visual-<id>-* projects
+            # slow tests, and its visual tests, in its visual-<id> project
             - name: Tests
               run: npx vitest run "packages/games/$ID/"
 

@@ -81,7 +81,7 @@ jobs:
                       echo "os=[]" >> "$GITHUB_OUTPUT"; exit 0
                   fi
                   # The harness fixes everything that could differ between systems, such
-                  # as the fonts, the HTML rules and the browser's switches. So a change
+                  # as the fonts and the browser's switches. So a change
                   # to it is checked on every system too. Its Markdown is not part of it.
                   harness=$(git diff --name-only FETCH_HEAD HEAD -- packages/libraries/v-snap .github/workflows/visual.yml ':!*.md')
                   echo "Harness changes: ${harness:-none}"
@@ -124,7 +124,7 @@ jobs:
             # The browser comes from the cache, or is downloaded. This does not use
             # --with-deps. The runners already have the libraries the browser needs.
             # The fonts that --with-deps would add are never used, because the harness
-            # draws or blanks all text. They also come from a mirror that can take
+            # draws all text itself. They also come from a mirror that can take
             # minutes.
             - name: Playwright's headless shell
               run: npx playwright install chromium-headless-shell

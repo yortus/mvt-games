@@ -15,10 +15,9 @@
  * in this theme, such as the page and the wells sunk into its panels, so
  * another theme can set them apart.
  *
- * `arcade.css` brings this file in, so every view's visual test gets the
- * theme as the page does. Each of the other themes is a file of its own,
- * with its values and the few rules that make it look its own way, which
- * `arcade.css` brings in too: Vite's dev server finds an `@import` inside an
+ * `arcade.css` brings this file in. Each of the other themes is a file of
+ * its own, with its values and the few rules that make it look its own way,
+ * which `arcade.css` brings in too: Vite's dev server finds an `@import` inside an
  * imported file from the wrong folder, on some sites.
  */
 

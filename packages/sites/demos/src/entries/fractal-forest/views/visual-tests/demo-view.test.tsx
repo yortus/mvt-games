@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { advanceTime } from '@mvtjs/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createDemoModel } from '../../models';
 import { DemoView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../demo-view';
 
@@ -15,13 +15,13 @@ async function poseAt(seconds: number): Promise<ReturnType<typeof DemoView>> {
     return view;
 }
 
-canvasTest('growing in spring', SIZE, () => poseAt(8));
-canvasTest('in summer', SIZE, () => poseAt(22));
-canvasTest('turning in autumn', SIZE, () => poseAt(38));
-canvasTest('bare in winter', SIZE, () => poseAt(52));
+pixiTest('growing in spring', SIZE, () => poseAt(8));
+pixiTest('in summer', SIZE, () => poseAt(22));
+pixiTest('turning in autumn', SIZE, () => poseAt(38));
+pixiTest('bare in winter', SIZE, () => poseAt(52));
 
 // In a wider window: the sky, ground and haze reach on past the screen's sides, behind the trees that do
-canvasTest('past the edges of the screen', { ...SIZE, width: SCREEN_WIDTH * 2 }, async () => {
+pixiTest('past the edges of the screen', { ...SIZE, width: SCREEN_WIDTH * 2 }, async () => {
     const view = await poseAt(22);
     const window = new Container();
     view.x = SCREEN_WIDTH / 2;

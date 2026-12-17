@@ -98,7 +98,7 @@ packages/
 │   ├── three/           The view tick API for three.js objects, pointer picker, and its JSX runtime
 │   ├── html/            The view tick API for DOM elements, and its JSX runtime
 │   └── audio90/         The Audio80 and Audio90 sound chips, their tracker notation and sequencer
-│   └── v-snap/          Visual snapshot tests for canvas and HTML views, as Vitest projects
+│   └── v-snap/          Visual snapshot tests for views drawn on a canvas, as a Vitest project
 ├── games/               The game kit, and games that stand alone
 │   └── game-kit/        What any game needs: input, the entry host, shared views (private)
 ├── sites/

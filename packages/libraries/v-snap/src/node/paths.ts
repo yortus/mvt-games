@@ -1,6 +1,5 @@
 import { existsSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
-import type { PageKind } from '../protocol.ts';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -16,6 +15,9 @@ export const PACKAGE_DIR = resolve(import.meta.dirname, '..', '..');
  */
 export const ENVIRONMENT_FILE = join(PACKAGE_DIR, 'visual-environment.json');
 
+/** The folder that holds the calibration set's reference images. */
+export const CALIBRATION_DIR = join(PACKAGE_DIR, 'src', 'browser', 'calibration-images');
+
 /** The root of the repository that the tests run in. */
 export const REPO_ROOT = findRepoRoot(process.cwd());
 
@@ -28,11 +30,6 @@ export const CHECK_CACHE_FILE = join(OUT_DIR, 'reference-checks.json');
 // ---------------------------------------------------------------------------
 // Functions
 // ---------------------------------------------------------------------------
-
-/** Returns the folder that holds the reference images of one kind of page's calibration set. */
-export function findCalibrationDir(pageKind: PageKind): string {
-    return join(PACKAGE_DIR, 'src', 'browser', 'calibration-images', pageKind);
-}
 
 /**
  * Returns where a failing image's actual image and diff go, from its

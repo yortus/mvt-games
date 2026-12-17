@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { textures } from '../../data';
 import { createPixelFont } from '../pixel-font';
 import { TitleBarView } from '../title-bar-view';
@@ -21,6 +21,6 @@ async function poseBar(isPlaying: boolean, playedMs: number, orderIndex: number,
     });
 }
 
-canvasTest('stopped', SIZE, () => poseBar(false, 0, 0, 0));
+pixiTest('stopped', SIZE, () => poseBar(false, 0, 0, 0));
 // The order entry and the row in hex, as the pattern shows them, and the time in minutes and seconds
-canvasTest('playing', SIZE, () => poseBar(true, 75_400, 0x12, 0x3c));
+pixiTest('playing', SIZE, () => poseBar(true, 75_400, 0x12, 0x3c));

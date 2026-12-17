@@ -1,5 +1,5 @@
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { FarmFencedView } from '../farm-fenced-view';
 import { FIELD_HEIGHT, FIELD_WIDTH } from '../view-constants';
 
@@ -25,10 +25,10 @@ async function poseScene(farm: number, ms: number): Promise<ReturnType<typeof Fa
 }
 
 // The title has dropped in, and the first line of the story is showing.
-canvasTest('as it starts', IMAGE, () => poseScene(1, 1200));
+pixiTest('as it starts', IMAGE, () => poseScene(1, 1200));
 // The sheep bounce, and the pie is in the air.
-canvasTest('with the pie on its way', IMAGE, () => poseScene(1, 4150));
+pixiTest('with the pie on its way', IMAGE, () => poseScene(1, 4150));
 // The farmhand is in, and the ute is driving off, leaving dust.
-canvasTest('as the ute drives off', IMAGE, () => poseScene(1, 7900));
+pixiTest('as the ute drives off', IMAGE, () => poseScene(1, 7900));
 // A later farm has its own story.
-canvasTest('on the third farm', IMAGE, () => poseScene(3, 6000));
+pixiTest('on the third farm', IMAGE, () => poseScene(3, 6000));

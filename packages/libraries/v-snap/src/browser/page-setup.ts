@@ -4,10 +4,8 @@ import type { ProvidedFontFamily } from '../protocol';
 import { checkCalibration } from './calibration';
 import { installCanvasText, type RegisteredFamily } from './canvas-text';
 import { monoFontUrl, sansFontUrl } from './fonts';
-import { installHtmlRules } from './html-rules';
 import { installSeededRandom } from './page-state';
-import { watchShadowRoots } from './shadow-roots';
-import { loadViewKinds } from './view-kinds';
+import { loadVsnapConfig } from './vsnap-config';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -26,14 +24,12 @@ export interface PageSetup {
 // ---------------------------------------------------------------------------
 
 /**
- * Sets the page up once, and returns the setup. It starts keeping the
- * page's shadow roots (see `watchShadowRoots`), then installs the seeded
- * `Math.random`, the test fonts, the canvas text and the HTML rules. Then
- * it checks the environment and the calibration set, once per run, and
- * stops the run if they do not match. Then it registers the project's own
- * fonts, which it loaded with the test fonts. Last, it loads the kinds of
- * view that the project's `vsnap.config.ts` registers. Every test file's
- * setup awaits the same promise.
+ * Sets the page up once, and returns the setup. It installs the seeded
+ * `Math.random`, the test fonts and the canvas text. Then it checks the
+ * environment and the calibration set, once per run, and stops the run if
+ * they do not match. Then it registers the project's own fonts, which it
+ * loaded with the test fonts. Last, it loads the project's
+ * `vsnap.config.ts`. Every test file's setup awaits the same promise.
  */
 export function setUpPage(): Promise<PageSetup> {
     setup ??= setUp();
@@ -47,14 +43,11 @@ export function setUpPage(): Promise<PageSetup> {
 let setup: Promise<PageSetup> | undefined;
 
 async function setUp(): Promise<PageSetup> {
-    // Before any view's code runs, so that every shadow root is seen.
-    watchShadowRoots();
     const resetRandom = installSeededRandom(SEED);
     const [sans, mono, families] = await Promise.all([loadTestFont(sansFontUrl), loadTestFont(monoFontUrl), loadFamilies(inject('vsnapFonts'))]);
     const canvasText = installCanvasText({ sans, mono });
-    await installHtmlRules();
     document.body.style.margin = '0';
-    await checkCalibration(inject('vsnapPageKind'));
+    await checkCalibration();
     // After the calibration set, which checks that the test fonts draw alike
     // on this machine, so that a project's own font for a generic family
     // can't change it. Before any of the project's code, which may draw text
@@ -63,7 +56,7 @@ async function setUp(): Promise<PageSetup> {
     // The project's vsnap.config.ts, and the modules it imports, load before
     // random numbers are reset, so that loading them can't shift the numbers
     // that the first test gets.
-    await loadViewKinds();
+    await loadVsnapConfig();
     resetRandom();
     canvasText.takeUnpinnedFamilies();
     return {

@@ -22,7 +22,7 @@ modes:
 const MODES: readonly SpinButtonMode[] = ['spin', 'stop', 'disabled'];
 
 for (const mode of MODES) {
-    canvasTest(mode, () => SpinButtonView({
+    pixiTest(mode, () => SpinButtonView({
         mode: () => mode,
         radius: BUTTON_RADIUS,
     }));
@@ -58,9 +58,10 @@ arranging it in one state for its image.
 ::: info In this book
 The examples use [v-snap](https://github.com/yortus/mvt-games/blob/main/packages/libraries/v-snap/README.md),
 a visual testing tool that runs on Vitest. Each test has a name, and a
-function, its pose, that returns the posed view. A view drawn on a canvas,
-such as a Pixi or three.js view, is tested with `canvasTest`, and an HTML
-view with `htmlTest`. The reference image is kept beside the test file.
+function, its pose, that returns the posed view. A Pixi view is tested with
+`pixiTest`, a three.js view with `threeTest`, and a canvas that the pose
+drew itself with `canvasTest`. The reference image is kept beside the test
+file.
 The v-snap config for this book's examples runs `refreshView` on each
 posed view before v-snap draws it, so that's the one refresh before the
 image.
@@ -69,6 +70,8 @@ v-snap draws each image in a few milliseconds, and the same image on
 every machine, because it draws text its own way rather than as a player
 would see it. If the exact look of your words matters, a screenshot tool
 such as Playwright's suits better, and the README covers the trade-offs.
+You need one for HTML views too, since v-snap only tests views that are
+drawn on a canvas.
 :::
 
 ## Posing a View
@@ -97,7 +100,7 @@ update step, and how it looks depends on how much time has passed. To pose
 it, move time on by a fixed amount with `advanceTime`.
 
 ```tsx
-canvasTest('counting up, 300 ms in', async () => {
+pixiTest('counting up, 300 ms in', async () => {
     let amount = 0;
     const view = WinBannerView({
         isShown: () => true,
@@ -128,7 +131,7 @@ A top-level view and its model move on together. This test, shortened
 from Kwazy Cactii's, shows the game's board after a restart:
 
 ```tsx
-canvasTest('after a restart', async () => {
+pixiTest('after a restart', async () => {
     const model = createGameModel();
     // A sound chip that doesn't play through a speaker: an image is silent.
     const view = GameView({ model, sfx: createHeadlessAudio80() });

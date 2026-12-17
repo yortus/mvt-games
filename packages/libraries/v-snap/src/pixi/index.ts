@@ -2,4 +2,5 @@
 // that imports it needs Pixi installed.
 
 export { getPixiRenderer, type PixiImageOptions } from './pixi-image';
-export { pixiViews, type PixiViewsOptions } from './pixi-views';
+export { pixiTest } from './pixi-test';
+export { type PixiViewSettings, pixiViews, type PixiViewsOptions } from './pixi-views';

@@ -1,13 +1,14 @@
 # Configuration
 
-Your project has two config files for v-snap. `vitest.config.ts` adds
-v-snap's projects to Vitest, and runs in Node. `vsnap.config.ts` registers
-the kinds of view that your tests pose, and runs in the test page, as
-[Kinds of View](kinds-of-view.md) describes. This page covers the first.
+v-snap adds a project to Vitest, and `vitest.config.ts` is where you set it
+up. This page covers that project and its options. v-snap has a second
+config file, `vsnap.config.ts`, which you only need if you want to set
+options for every Pixi or three.js test. [Options for Every
+Test](renderers.md#options-for-every-test) covers that one.
 
-- [v-snap's Projects](#v-snaps-projects)
-- [Listing v-snap's Projects](#listing-v-snaps-projects)
-- [What the Projects Inherit](#what-the-projects-inherit)
+- [v-snap's Project](#v-snaps-project)
+- [Listing v-snap's Project](#listing-v-snaps-project)
+- [What the Project Inherits](#what-the-project-inherits)
 - [Options](#options)
 - [Your Own Fonts](#your-own-fonts)
 - [Checks When the Config Loads](#checks-when-the-config-loads)
@@ -15,17 +16,16 @@ the kinds of view that your tests pose, and runs in the test page, as
 - [Changing Layout](#changing-layout)
 - [Where a Failed Test's Images Go](#where-a-failed-tests-images-go)
 
-## v-snap's Projects
+## v-snap's Project
 
-v-snap's tests run in Vitest projects of their own, beside your unit
+v-snap's tests run in a Vitest project of their own, beside your unit
 tests. A Vitest project is a group of test files with its own settings.
 That's what lets the visual tests run in a browser while your unit tests
-stay in Node. v-snap makes a project for your canvas tests and another
-for your HTML tests, if you have tests of that kind. Vitest runs them
-after your other projects, in a group of their own (Vitest's
+stay in Node. The project is named `visual`, unless you name it yourself.
+Vitest runs it after your other projects, in a group of its own (Vitest's
 `sequence.groupOrder`).
 
-You add them with the `vsnap()` plugin, as
+You add it with the `vsnap()` plugin, as
 [Getting Started](getting-started.md#an-example) shows. v-snap's options
 go in the call. Here, `react()` stands for the plugins that your views
 need:
@@ -36,15 +36,15 @@ import { defineConfig } from 'vitest/config';
 import { vsnap } from 'v-snap/vitest';
 
 export default defineConfig({
-    plugins: [react(), vsnap({ viewport: { width: 960, height: 600 } })],
+    plugins: [react(), vsnap({ maxPixels: 1_000_000 })],
     test: { environment: 'jsdom', setupFiles: ['./test-setup.ts'] },
 });
 ```
 
 When Vitest starts, the plugin does three things:
 
-- **It adds v-snap's projects to the run.** They bring v-snap's reporter
-  with them, which prints the visual tests' summary and checks the
+- **It adds v-snap's project to the run.** The project brings v-snap's
+  reporter with it, which prints the visual tests' summary and checks the
   reference images. So you don't need to add anything else.
 - **It leaves the visual test files out of your config's own tests,** by
   adding v-snap's `include` globs to their `exclude`. If your config lists
@@ -59,7 +59,7 @@ a config file of its own, such as one that a glob like `'packages/*'`
 names, doesn't carry the plugin. So it must leave out the visual test
 files itself. And if every project is in a file of its own, the plugin
 never runs, and the visual tests are silently missing. In that case, list
-v-snap's projects with `vsnapProjects()` instead, as the next section
+v-snap's project with `vsnapProjects()` instead, as the next section
 shows.
 
 `vitest` runs every test. To run only the visual tests, give Vitest part
@@ -69,23 +69,24 @@ give it. With v-snap's default `include`, the visual tests are in
 changed `include`, use a part of the paths that your visual test files
 share.
 
-You can't pick the plugin's projects by name with Vitest's `-p`
-(`--project`) filter. That's because the plugin adds them from inside
-your config's own projects. A filter such as `-p "visual-*"` leaves those
-projects out, so the plugin never runs, and Vitest finds nothing to run.
+You can't pick the plugin's project by name with Vitest's `-p`
+(`--project`) filter. That's because the plugin adds it from inside your
+config's own projects. A filter such as `-p visual` leaves those projects
+out, so the plugin never runs, and Vitest finds nothing to run.
 Vitest then stops, and says that no projects matched the filter. v-snap
 usually explains first, and suggests filtering on the paths instead. It
 can't explain when it can't tell which projects carry the plugin, such as
-when one of them has no name. If you want to pick v-snap's projects by
-name, list them yourself, as the next section shows.
+when one of them has no name. If you want to pick v-snap's project by
+name, list it yourself, as the next section shows.
 
-## Listing v-snap's Projects
+## Listing v-snap's Project
 
-If your config lists its projects, you can list v-snap's projects there
-too, with `vsnapProjects(options)`, which returns them. This suits a
-monorepo that wants to see every project in one place, or to pick v-snap's
-projects by name, as `vitest -p "visual-*"` does. It's also what to use
-when all your projects are in config files of their own.
+If your config lists its projects, you can list v-snap's project there
+too, with `vsnapProjects(options)`. It returns the project in an array,
+which is empty until you have a visual test file. This suits a monorepo
+that wants to see every project in one place, or to pick v-snap's project
+by name, as `vitest -p visual` does. It's also what to use when all your
+projects are in config files of their own.
 
 ```ts
 import react from '@vitejs/plugin-react';
@@ -113,33 +114,33 @@ export default defineConfig({
 ```
 
 The unit project has `extends: true`, so it keeps the config's plugins,
-as v-snap's projects do. Vitest's default `include` matches the visual
+as v-snap's project does. Vitest's default `include` matches the visual
 test files too, so the unit project must leave them out itself. They run
-in v-snap's projects instead.
+in v-snap's project instead.
 
 Use either `vsnap()` or `vsnapProjects()` for a set of visual tests, not
 both.
 
-## What the Projects Inherit
+## What the Project Inherits
 
-v-snap's projects inherit the config that adds them, as Vitest's
+v-snap's project inherits the config that adds it, as Vitest's
 `extends: true` does. So your views compile with the same plugins and
-aliases as the rest of your project. The projects also get settings such
-as `alias` and `server` from your config's `test` block.
+aliases as the rest of your project. It also gets settings such as `alias`
+and `server` from your config's `test` block.
 
-Your unit tests' own settings don't reach v-snap's projects. Each project
-keeps its own `include`, `exclude`, `setupFiles` and `browser`, and drops
-the config's `includeSource`, `environment` and `environmentOptions`.
-Without this, Vitest would join your lists to the projects' own. Then the
-projects would pick up your unit test files, and a setup file written for
-Node or a simulated DOM would fail in the browser page. Your `browser`
+Your unit tests' own settings don't reach v-snap's project. It keeps its
+own `include`, `exclude`, `setupFiles` and `browser`, and drops the
+config's `includeSource`, `environment` and `environmentOptions`. Without
+this, Vitest would join your lists to the project's own. Then the project
+would pick up your unit test files, and a setup file written for Node or a
+simulated DOM would fail in the browser page. Your `browser`
 settings would also run each visual test a second time, in a browser that
 v-snap didn't set up.
 
 A `globalSetup` in your config's `test` block runs once for the whole
 run, in Node. Vitest never passes a root config's `globalSetup` on to the
 projects that inherit it. So a server that it starts for your unit tests
-isn't started again for each of v-snap's projects.
+isn't started again for v-snap's project.
 
 ## Options
 
@@ -148,20 +149,18 @@ every option is optional.
 
 | Option | What it sets |
 | --- | --- |
-| `name` | The start of the projects' names, which end in `-canvas` and `-html`. The default is `visual`, which gives `visual-canvas` and `visual-html` |
-| `root` | The folder that holds `vsnap.config.ts`, which the other paths are relative to. With `vsnap()`, the default is Vitest's root, and a relative `root` is relative to it. With `vsnapProjects()`, the default is the folder that you run Vitest in, and a relative `root` is relative to that. If Vitest's root is elsewhere, such as with `vitest --root`, the run stops and asks you to set it, such as `root: import.meta.dirname` |
+| `name` | The project's name. The default is `visual` |
+| `root` | The folder that the other paths are relative to, and that holds `vsnap.config.ts`, if you have one. With `vsnap()`, the default is Vitest's root, and a relative `root` is relative to it. With `vsnapProjects()`, the default is the folder that you run Vitest in, and a relative `root` is relative to that. If Vitest's root is elsewhere, such as with `vitest --root`, the run stops and asks you to set it, such as `root: import.meta.dirname` |
 | `include` | Globs for your visual test files. See [Where Files Go](#where-files-go) |
 | `exclude` | Globs for files that `include` matches but that aren't visual test files, such as fixtures. The default is none |
 | `referencePath` | The path template for each reference image. See [Where Files Go](#where-files-go) |
-| `maxPixels` | The size budget, which is the most pixels an image may have. It keeps your references small and your tests quick. A smooth view over the budget is drawn at half its size, or a quarter, and so on, until it fits. Detail finer than an image pixel is then averaged away, and the run's summary lists the image. Pixel art and HTML are always drawn at full size, so their tests fail when they're over the budget. The default, `DEFAULT_MAX_PIXELS`, is 500,000 |
-| `viteConfig` | A Vite config for v-snap's projects to extend, in place of the config that adds them. Use it in a monorepo whose views need a package's own Vite config |
-| `vsnapConfig` | Your `vsnap.config.ts`, which runs in the test page. The default is `vsnap.config.ts` in the root, or `vsnap.config.mts`, `.js` or `.mjs`, if there is one. Naming it shows anyone reading `vitest.config.ts` where the rest of v-snap's settings are |
-| `viewport` | The test page's viewport, as `{ width, height }` in CSS pixels. An HTML view must fit inside it, and a test's own `viewport` can't be bigger. The default, `DEFAULT_VIEWPORT`, is 1280 by 800 |
-| `colorScheme` | What the page's `prefers-color-scheme` media queries see, `'light'` or `'dark'`, unless a test's own `colorScheme` says otherwise. The default is `'dark'` |
+| `maxPixels` | The size budget, which is the most pixels an image may have. It keeps your references small and your tests quick. A smooth view over the budget is drawn at half its size, or a quarter, and so on, until it fits. Detail finer than an image pixel is then averaged away, and the run's summary lists the image. Pixel art, and a canvas that a pose drew itself, always keep their full size, so their tests fail when they're over the budget. The default, `DEFAULT_MAX_PIXELS`, is 500,000 |
+| `viteConfig` | A Vite config for v-snap's project to extend, in place of the config that adds it. Use it in a monorepo whose views need a package's own Vite config |
+| `vsnapConfig` | Your `vsnap.config.ts`, which runs in the test page and sets [options for every test](renderers.md#options-for-every-test). By default, v-snap uses the `vsnap.config.ts` in the root, or `vsnap.config.mts`, `.js` or `.mjs`, if there is one. Naming it shows anyone reading `vitest.config.ts` where the rest of v-snap's settings are |
 | `fonts` | Your own font files for canvas text, by family name. See [Your Own Fonts](#your-own-fonts). The default is none, and canvas text is drawn in v-snap's own fonts |
 
-In a monorepo, you can add v-snap's projects once for each package that
-has visual tests, each with its own `root` and `name`. Use a `vsnap()`
+In a monorepo, you can add a v-snap project for each package that has
+visual tests, each with its own `root` and `name`. Use a `vsnap()`
 plugin for each package, or a `vsnapProjects()` call for each, all in one
 config. Two packages can also share a root, if their `include` globs
 don't overlap. If a test file matches the globs of two of them, the run
@@ -240,9 +239,6 @@ whose views ask only for `sans-serif` can still be drawn in its own font.
 The other generic families, such as `serif` and `cursive`, can't be
 registered.
 
-Only canvas pages load your fonts. HTML text is drawn blank, whatever its
-font, as [Limits and Rules](limits-and-rules.md) says.
-
 **Font licences.** Registering a font puts its file in your repository,
 and serves it to a test page on your own machine. If your game ships the
 font, its licence usually covers that, but some licences limit copies, so
@@ -250,16 +246,10 @@ check yours.
 
 ## Checks When the Config Loads
 
-When the config loads, v-snap reads `vsnap.config.ts` as text, without
-running it, since the file is meant to run in the test page. It checks
-two things:
-
-- **The file has a default export.** v-snap reads its config from that
-  export, so a file without one stops the run.
-- **The file gives its config's type to v-snap,** with `Register` or
-  `bindCanvasTest`. If it doesn't, you get a warning. Without the type,
-  `canvasTest` doesn't know your kinds of view, so every test of a kind
-  that you registered is a type error.
+When the config loads, v-snap checks your `vsnap.config.ts`, if you have
+one. It reads the file as text, without running it, since the file is
+meant to run in the test page. If the file doesn't have a default export,
+the run stops, because v-snap reads its config from that export.
 
 It also reads each file in the `fonts` option, before the browser starts.
 A file that is missing, isn't a font, or holds a collection of fonts stops
@@ -388,7 +378,7 @@ you can find a test's images easily. Outside a git repository, the
 `.vitest/vsnap/` folder is in the folder that you run Vitest in. Add
 `.vitest/` to `.gitignore`, so that you don't commit these images.
 
-The failure points at the test's `canvasTest` or `htmlTest` line in its
-file, just as a failed assertion points at its line. If the pose (the
+The failure points at the line that declares the test in its file, just
+as a failed assertion points at its line. If the pose (the
 function that arranges your view for the test) threw an error, the
 failure points at the pose's own code instead.

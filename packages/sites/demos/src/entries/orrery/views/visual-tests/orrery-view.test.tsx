@@ -1,5 +1,5 @@
 import { advanceTime, Scene3DView } from '@mvtjs/pixi-3d';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createDemoModel } from '../../models';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../demo-view';
 import { OrreryView } from '../orrery-view';
@@ -21,10 +21,10 @@ async function poseCamera(yaw: number, tilt: number, distance: number) {
 }
 
 // Nearly straight down, far enough back that every world stays in view
-canvasTest('looked down on from above', SIZE, () => poseCamera(0, 1.45, 9));
+pixiTest('looked down on from above', SIZE, () => poseCamera(0, 1.45, 9));
 
 // Nearly level with the plinth, from the side, so the arms' heights and the rods show
-canvasTest('seen from the side', SIZE, () => poseCamera(Math.PI / 2, 0.05, 5));
+pixiTest('seen from the side', SIZE, () => poseCamera(Math.PI / 2, 0.05, 5));
 
 // Close in from the right, a little behind, with the drive arbor's stack of gears beside the tubes', so each pair's teeth show in mesh
-canvasTest('close in on the gears', SIZE, () => poseCamera(2.1, 0.6, 1.6));
+pixiTest('close in on the gears', SIZE, () => poseCamera(2.1, 0.6, 1.6));

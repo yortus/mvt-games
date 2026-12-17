@@ -39,7 +39,7 @@ packages/
 │   ├── pixi-3d/         @mvtjs/pixi-3d (private while PixiJS 3D is new): the view tick API for PixiJS 3D's scene nodes, its JSX runtime, and the views that mix 2D and 3D
 │   ├── html/            @mvtjs/html: the view tick API for DOM elements, its JSX runtime, and a Perfmon view
 │   ├── audio90/         audio90, on npm: the Audio80 and Audio90 sound chips, their tracker notation and sequencer; guides in docs/
-│   └── v-snap/          v-snap, on npm: visual snapshot tests for canvas and HTML views, as Vitest projects
+│   └── v-snap/          v-snap, on npm: visual snapshot tests for views drawn on a canvas, as a Vitest project
 ├── games/               The game kit, and games that stand alone. A proprietary game is a clone of a private repo of its own here, which this repo never tracks
 │   └── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not
 ├── sites/               What gets deployed
@@ -163,10 +163,11 @@ are in a `visual-tests/` directory beside the views they test, one
 `<view>.test.tsx` file for each view. Each test file's reference images
 are beside it, named for the file's stem and the image, such as
 `hud-view.at-the-start.png`. The tests come from v-snap, the package in
-`packages/libraries/v-snap/`. The root `vitest.config.ts` lists v-snap's
-projects beside the unit tests, and
-each site's `vsnap.config.ts` registers the kinds of view that the tests
-pose, which it refreshes and destroys the MVT way. v-snap's
+`packages/libraries/v-snap/`. It tests views that are drawn on a canvas, so
+HTML views don't have visual tests. The root `vitest.config.ts` adds a
+v-snap project for each package that has visual tests. Each package's
+`vsnap.config.ts` sets the options for its views, which it refreshes and
+destroys the MVT way. v-snap's
 [README](https://github.com/yortus/mvt-games/blob/main/packages/libraries/v-snap/README.md)
 describes the package for its users, and its
 [CONTRIBUTING.md](https://github.com/yortus/mvt-games/blob/main/packages/libraries/v-snap/CONTRIBUTING.md)

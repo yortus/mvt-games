@@ -1,6 +1,6 @@
 import { Container, Graphics } from 'pixi.js';
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { PAPER_COLOR } from '../../../../shared';
 import { loadSudokuGenerator } from '../../generator';
 import { createPuzzleModel, type PuzzleModel } from '../../models';
@@ -14,9 +14,9 @@ const generateSudoku = await loadSudokuGenerator();
 const { givens, solution } = generateSudoku({ seed: 4, level: 'medium' });
 const EMPTY_CELLS = givens.flatMap((digit, cell) => (digit === 0 ? [cell] : []));
 
-canvasTest('a fresh puzzle', SIZE, () => pose(() => undefined));
+pixiTest('a fresh puzzle', SIZE, () => pose(() => undefined));
 
-canvasTest('pencil marks, and group notes of cells that touch, cells apart, and a corner of a box', SIZE, () => pose((puzzle) => {
+pixiTest('pencil marks, and group notes of cells that touch, cells apart, and a corner of a box', SIZE, () => pose((puzzle) => {
     const [first] = EMPTY_CELLS;
     puzzle.select([first]);
     for (const digit of [1, 5, 9]) puzzle.toggleNote(digit);
@@ -29,7 +29,7 @@ canvasTest('pencil marks, and group notes of cells that touch, cells apart, and 
     note(puzzle, [corner, corner + 1, corner + 10], [4, 6, 9]);
 }));
 
-canvasTest('three group notes sharing a cell, each in a lane of its own', SIZE, () => pose((puzzle) => {
+pixiTest('three group notes sharing a cell, each in a lane of its own', SIZE, () => pose((puzzle) => {
     // A cell with empty cells beside it, two to its right and one below
     const shared = EMPTY_CELLS.find((cell) => cell % 9 < 6 && cell < 72
         && EMPTY_CELLS.includes(cell + 1) && EMPTY_CELLS.includes(cell + 3) && EMPTY_CELLS.includes(cell + 9)) ?? -1;
@@ -38,7 +38,7 @@ canvasTest('three group notes sharing a cell, each in a lane of its own', SIZE, 
     note(puzzle, [shared, shared + 9], [1, 2]);
 }));
 
-canvasTest('a group note across filled cells, clear of their digits', SIZE, () => pose((puzzle) => {
+pixiTest('a group note across filled cells, clear of their digits', SIZE, () => pose((puzzle) => {
     // Two empty cells in a row with only filled cells between them
     const first = EMPTY_CELLS.find((cell) => {
         const other = EMPTY_CELLS.find((each) => each > cell + 1 && Math.floor(each / 9) === Math.floor(cell / 9));
@@ -48,15 +48,15 @@ canvasTest('a group note across filled cells, clear of their digits', SIZE, () =
     note(puzzle, [first, second], [3, 6]);
 }));
 
-canvasTest('a pair note turned into a pencil mark, as one of its digits is filled in', SIZE, () => pose((puzzle) => {
+pixiTest('a pair note turned into a pencil mark, as one of its digits is filled in', SIZE, () => pose((puzzle) => {
     const touching = EMPTY_CELLS.find((cell) => cell % 9 < 8 && EMPTY_CELLS.includes(cell + 1)) ?? -1;
     note(puzzle, [touching, touching + 1], [solution[touching], solution[touching + 1]]);
     puzzle.fillCell(touching, solution[touching]);
 }));
 
-canvasTest('cells selected for notes, highlighted', SIZE, () => pose((puzzle) => puzzle.select(EMPTY_CELLS.slice(0, 3))));
+pixiTest('cells selected for notes, highlighted', SIZE, () => pose((puzzle) => puzzle.select(EMPTY_CELLS.slice(0, 3))));
 
-canvasTest('the glow rippling out of a grid just solved', SIZE, async () => {
+pixiTest('the glow rippling out of a grid just solved', SIZE, async () => {
     const puzzle = createPuzzleModel({ givens, solution });
     const view = makeBoard(puzzle);
     await advanceTime(16, view);

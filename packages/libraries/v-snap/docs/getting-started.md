@@ -18,7 +18,7 @@ version.
   do, list v-snap's tests with `vsnapProjects()` instead of using the
   `vsnap()` plugin, and give the config nothing else to test. Otherwise,
   Vitest would run the other runner's test files too.
-  [Configuration](configuration.md#listing-v-snaps-projects) shows
+  [Configuration](configuration.md#listing-v-snaps-project) shows
   `vsnapProjects()`.
 - **Views that Vite can compile.** Vitest compiles the tests, and the
   views that they import, with Vite. v-snap's tests inherit your Vitest
@@ -80,10 +80,10 @@ Playwright one minor version at a time.
 ## Adding v-snap to a Project
 
 v-snap's tests are Vitest tests, so `vitest` runs them together with your
-unit tests. They run in two Vitest projects of their own. A Vitest project
+unit tests. They run in a Vitest project of their own. A Vitest project
 is a group of test files with its own settings, so the visual tests can
 run in a browser while your unit tests stay in Node. The `vsnap()` plugin
-adds these projects when Vitest starts, so you don't need to restructure
+adds this project when Vitest starts, so you don't need to restructure
 your config.
 
 1. Install `v-snap` as a dev dependency, beside `vitest`. npm also
@@ -92,16 +92,10 @@ your config.
    install them yourself.
 2. Add `vsnap()`, from `v-snap/vitest`, to your config's `plugins`, as
    [An Example](#an-example) shows.
-3. Create `vsnap.config.ts` beside `vitest.config.ts`, and add it to
-   `tsconfig.json`'s `include`. It lists the kinds of view that your tests
-   use, such as Pixi containers. A kind of view tells v-snap how to
-   recognise a view and how to draw it. The file also has a `Register`
-   declaration, which tells TypeScript about those kinds.
-   [Kinds of View](kinds-of-view.md) explains both.
-4. Add `.vitest/` to `.gitignore`. That's where v-snap writes a failed
+3. Add `.vitest/` to `.gitignore`. That's where v-snap writes a failed
    test's images, for you to look at, and they don't belong in the
    repository.
-5. Write a test, and run `npx vitest`, as
+4. Write a test, and run `npx vitest`, as
    [Your First Test](#your-first-test) shows.
 
 ## An Example
@@ -131,51 +125,29 @@ export default defineConfig({
 });
 ```
 
-When Vitest starts, the plugin adds v-snap's projects to the run. They
-inherit your config, so your views compile with the same plugins. But the
-unit tests' own settings, such as `environment` and `setupFiles`, stay
-with the unit tests. A setup file written for Node or jsdom would fail in
-the browser, so v-snap's projects leave it out. The plugin also leaves the
-visual test files out of your unit tests. And it names the unit tests
+When Vitest starts, the plugin adds v-snap's project, named `visual`, to the
+run. It inherits your config, so your views compile with the same plugins.
+But the unit tests' own settings, such as `environment` and `setupFiles`,
+stay with the unit tests. A setup file written for Node or jsdom would fail
+in the browser, so v-snap's project leaves it out. The plugin also leaves
+the visual test files out of your unit tests. And it names the unit tests
 `unit`, unless your config already names them.
 
 `npx vitest` runs every test, and `npx vitest -p unit` runs the unit tests
 alone. To run only the visual tests, give Vitest part of their paths. With
 v-snap's default `include`, which finds them in `visual-tests` folders,
-that's `npx vitest visual-tests/`. When the plugin adds v-snap's projects,
-Vitest's `-p` filter can't pick them by name.
-[Configuration](configuration.md#v-snaps-projects) explains why.
+that's `npx vitest visual-tests/`. When the plugin adds v-snap's project,
+Vitest's `-p` filter can't pick it by name.
+[Configuration](configuration.md#v-snaps-project) explains why.
 
 You pass v-snap's own options to the plugin, such as
-`vsnap({ viewport: { width: 960, height: 600 } })`.
+`vsnap({ maxPixels: 1_000_000 })`.
 [Configuration](configuration.md#options) lists them.
 
-If your views are drawn with Pixi, the `vsnap.config.ts` beside your
-Vitest config looks like this:
-
-```ts
-import { defineVsnapConfig } from 'v-snap';
-import { pixiViews } from 'v-snap/pixi';
-
-const config = defineVsnapConfig({ views: [pixiViews()], defaultKind: 'pixi' });
-
-// Tells TypeScript about the kinds of view above, so that canvasTest
-// accepts tests of those kinds and checks their options. It also lets a
-// test leave out its kind, to use the default kind.
-declare module 'v-snap' {
-    interface Register {
-        config: typeof config;
-    }
-}
-
-export default config;
-```
-
 If your config lists its projects itself, as a monorepo's often does, you
-can list v-snap's projects with `...vsnapProjects()` instead.
-[Configuration](configuration.md#listing-v-snaps-projects) shows how.
-Then you can pick the visual tests by name, such as with
-`npx vitest -p "visual-*"`.
+can list v-snap's project with `...vsnapProjects()` instead.
+[Configuration](configuration.md#listing-v-snaps-project) shows how.
+Then you can pick the visual tests by name, with `npx vitest -p visual`.
 
 ## Your First Test
 
@@ -184,15 +156,17 @@ tests of `src/hud/hud-view.tsx` go in
 `src/hud/visual-tests/hud-view.test.tsx`:
 
 ```tsx
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { HudView } from '../hud-view';
 
-canvasTest('at the start', () => HudView({ score: () => 0 }));
+pixiTest('at the start', () => HudView({ score: () => 0 }));
 ```
 
 The test has a name, `'at the start'`, and a pose. A pose is the function
 in each test that builds the view and returns it. Here, it builds the
-score display as it looks at the start of a game.
+score display as it looks at the start of a game. `HudView` returns a Pixi
+container, so the test uses `pixiTest`. For views drawn another way,
+[Renderers](renderers.md) says which test function to use.
 
 Then run `npx vitest`. The first run downloads the browser. The test's
 image is new, so v-snap writes it as the test's reference image, beside
@@ -201,4 +175,6 @@ shows what you expect, and commit it with the test. From then on, each run
 compares the test's new image with that reference.
 
 [Writing Tests](writing-tests.md) covers the rest, such as tests of views
-that change over time, options, tables of cases, and HTML views.
+that change over time, options, and tables of cases. If most of your tests
+need the same option, such as `pixelArt`, set it once for them all, as
+[Options for Every Test](renderers.md#options-for-every-test) shows.

@@ -175,14 +175,16 @@ and the `pixijs-3d` skill for PixiJS 3D's own API.
 
 ## Visual Tests
 
-A new or changed view gets a visual test
+A new or changed view that's drawn on a canvas gets a visual test
 ([Chapter 17](../chapters/17-visual-tests.md#posing-a-view)):
 
 - In `visual-tests/` beside the view, named for the view's file
   (`visual-tests/hud-view.test.tsx`). No `describe` block that only names
   the view.
-- One `canvasTest` (Pixi, three.js) or `htmlTest` (HTML) per state the
-  bindings can show, from `v-snap`. The pose returns the view, built from
+- One test per state the bindings can show: `pixiTest` (`v-snap/pixi`) for
+  a Pixi view, `threeTest` (`v-snap/three`) for a three.js view, or
+  `canvasTest` (`v-snap`) for a canvas that the pose drew. v-snap doesn't
+  test HTML views. The pose returns the view, built from
   stand-in bindings, or for a top-level view a model brought into a state by
   its actions. `advanceTime(ms, model, view)`, from the renderer package,
   moves presentation state on.
@@ -192,15 +194,13 @@ A new or changed view gets a visual test
 - Give a top-level view one or two whole-screen tests, not one per state,
   at moments the game reaches quickly. Test its parts as leaf views
   ([Testing a whole game's screen](../chapters/17-visual-tests.md#testing-a-whole-game-s-screen)).
-  An Arcade entry already gets one at its start from `canvas-entries` or
-  `html-entries`.
+  A Pixi entry already gets one at its start from `canvas-entries`.
 - Keep a pose's game time short: a model that does a lot of work in each
   update can take seconds to move on. Start the model in the state through
   its options instead
   ([Keeping game time short](../chapters/15-testing-models.md#keeping-game-time-short)).
   The run's summary lists the slowest tests.
-- The Arcade's options (`pixelArt: false`, `kind: 'three'`, `camera`,
-  `scene`) are in
+- The sites' options (`pixelArt: false`, `camera`, `scene`) are in
   [Adding an Entry](../../arcade/src/entries/README.md#step-6-list-it-and-take-its-thumbnail).
 - A new reference image is written on the first run. Accept a change with
   `npx vitest run <test file> -u`. Look at every new or changed PNG, and

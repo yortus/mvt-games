@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { PuzzleLevel } from '../../../../shared';
 import { BOAT, playShowcase } from '../../models';
 import { PuzzleView } from '../puzzle-view';
@@ -7,15 +7,15 @@ import { type Play, poseGame, solve, TODAY } from './boats-poses.test-support';
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
-canvasTest('an easy harbour, at the start', SIZE, () => pose('easy', () => undefined));
-canvasTest('an expert harbour, at the start', SIZE, () => pose('expert', () => undefined, 1300));
+pixiTest('an easy harbour, at the start', SIZE, () => pose('easy', () => undefined));
+pixiTest('an expert harbour, at the start', SIZE, () => pose('expert', () => undefined, 1300));
 // The showcase opens a hard harbour, moors the boats of its top rows, and marks the water beside them
-canvasTest('part solved, with boats moored and water marked', SIZE, () => poseGame((model) => {
+pixiTest('part solved, with boats moored and water marked', SIZE, () => poseGame((model) => {
     playShowcase(model);
     return PuzzleView({ model });
 }, () => undefined, 900));
 
-canvasTest('boats that break the rules: two touching diagonally, a boat too long, and a bend', SIZE, () => pose('hard', (model) => {
+pixiTest('boats that break the rules: two touching diagonally, a boat too long, and a bend', SIZE, () => pose('hard', (model) => {
     const puzzle = model.puzzle!;
     const { size } = puzzle.puzzle.grid;
     // Two dinghies touching diagonally, top left
@@ -29,7 +29,7 @@ canvasTest('boats that break the rules: two touching diagonally, a boat too long
     puzzle.mark(size * 5 + size - 3, 'boat');
 }));
 
-canvasTest('the fleet ticked off as boats are finished', SIZE, () => pose('medium', (model) => {
+pixiTest('the fleet ticked off as boats are finished', SIZE, () => pose('medium', (model) => {
     const puzzle = model.puzzle!;
     const { grid, solution } = puzzle.puzzle;
     // Every cell marked as the solution has it but the last boat cell, so every boat but the last is finished
@@ -40,7 +40,7 @@ canvasTest('the fleet ticked off as boats are finished', SIZE, () => pose('mediu
 }));
 
 // The clear blue rises for 700 ms as the puzzle is solved, so by 800 ms it has finished
-canvasTest('solved, clear', SIZE, () => pose('easy', solve, 800));
+pixiTest('solved, clear', SIZE, () => pose('easy', solve, 800));
 
 /** The puzzle's screen, on today's harbour at `level`, after `play`. */
 function pose(level: PuzzleLevel, play: Play, ms?: number) {

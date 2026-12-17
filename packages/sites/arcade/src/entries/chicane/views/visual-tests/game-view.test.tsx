@@ -1,5 +1,5 @@
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { COUNTDOWN_MS } from '../../data';
 import { createGameModel, type GameModel, PLAYER_SHOOTER } from '../../models';
@@ -11,7 +11,7 @@ import { expect, it } from 'vitest';
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
 // The car on the start line, the countdown at 2, the map, and the readouts at zero
-canvasTest('counting down', SIZE, async () => {
+pixiTest('counting down', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     await advanceTime(1500, model, view);
@@ -19,7 +19,7 @@ canvasTest('counting down', SIZE, async () => {
 });
 
 // Speeding up down the start straight, with the camera trailing, and GO fading
-canvasTest('down the start straight', SIZE, async () => {
+pixiTest('down the start straight', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     await advanceTime(COUNTDOWN_MS, model, view);
@@ -28,7 +28,7 @@ canvasTest('down the start straight', SIZE, async () => {
 });
 
 // Turning right into the long sweeper, sliding a little, with the front wheels turned
-canvasTest('into the sweeper', SIZE, async () => {
+pixiTest('into the sweeper', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     await advanceTime(COUNTDOWN_MS, model, view);
@@ -39,7 +39,7 @@ canvasTest('into the sweeper', SIZE, async () => {
 });
 
 // Flat out off the track, a moment after the car hits a tree: the fireball, the debris, and the camera shaking
-canvasTest('just wrecked', SIZE, async () => {
+pixiTest('just wrecked', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     await advanceTime(COUNTDOWN_MS, model, view);
@@ -52,7 +52,7 @@ canvasTest('just wrecked', SIZE, async () => {
 });
 
 // Catching the first rival, a little way ahead
-canvasTest('catching a rival', SIZE, async () => {
+pixiTest('catching a rival', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     await advanceTime(COUNTDOWN_MS, model, view);
@@ -64,7 +64,7 @@ canvasTest('catching a rival', SIZE, async () => {
 });
 
 // Firing through the rivals, a moment after a missile blows one up ahead: the explosion and the burning wreck
-canvasTest('blowing up a rival', SIZE, async () => {
+pixiTest('blowing up a rival', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     await advanceTime(COUNTDOWN_MS, model, view);
@@ -79,7 +79,7 @@ canvasTest('blowing up a rival', SIZE, async () => {
 });
 
 // A rival's missile closing from behind, with the warning flashing
-canvasTest('a missile coming up behind', SIZE, async () => {
+pixiTest('a missile coming up behind', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     await advanceTime(COUNTDOWN_MS, model, view);
@@ -91,7 +91,7 @@ canvasTest('a missile coming up behind', SIZE, async () => {
 });
 
 // Over the line after three laps: the result over the race, and the finish on the gantry's board
-canvasTest('finished', SIZE, async () => {
+pixiTest('finished', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     await advanceTime(COUNTDOWN_MS, model, view);

@@ -4,7 +4,7 @@
 // its text is monospaced where the sans-serif test font is not, and its
 // lower case falls back to another font.
 import { expect, it } from 'vitest';
-import { canvasTest } from '../visual-test';
+import { canvasTest } from '../canvas-test';
 
 /** Returns a canvas with a row of text in each font, on the tests' background. */
 function drawRows(rows: readonly { readonly font: string; readonly text: string }[]): OffscreenCanvas {
@@ -37,7 +37,7 @@ const widthAtLoad = measureWidth('20px "Fixture Mono"', 'WIDE');
 // Each weight picks a face as CSS does: 300 and 450 pick Regular, and 600
 // picks Bold. Neither face is italic, so italic text is slanted. No list
 // ends with a generic family, which a registered family doesn't need.
-canvasTest('a registered family, at each weight and in italic', { kind: 'canvas' }, () => drawRows([
+canvasTest('a registered family, at each weight and in italic', () => drawRows([
     { font: '300 22px "Fixture Mono"', text: '300 POINTS' },
     { font: '450 22px "Fixture Mono"', text: '450 POINTS' },
     { font: '600 22px "Fixture Mono"', text: '600 POINTS' },
@@ -47,7 +47,7 @@ canvasTest('a registered family, at each weight and in italic', { kind: 'canvas'
 // Fixture Mono lacks lower case and ★. The lower case falls back to the
 // test font for the list's generic family, sans-serif, and ★ to a box, as
 // in a font that no font has.
-canvasTest('characters a registered font lacks', { kind: 'canvas' }, () => drawRows([
+canvasTest('characters a registered font lacks', () => drawRows([
     { font: '22px "Fixture Mono", sans-serif', text: 'Score ★ 1,250' },
 ]));
 
@@ -61,7 +61,7 @@ it('measures text in a registered font, even as a module loads', () => {
 // digits, for monospace. So it draws every family that picks the monospace
 // test font, such as Consolas, and their lower case falls back to the test
 // font itself.
-canvasTest("a project's own font for monospace", { kind: 'canvas' }, () => drawRows([
+canvasTest("a project's own font for monospace", () => drawRows([
     { font: '22px monospace', text: 'SCORE 1,250' },
     { font: '22px Consolas', text: 'Score 1,250' },
 ]));

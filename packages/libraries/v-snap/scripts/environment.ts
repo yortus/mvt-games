@@ -16,7 +16,7 @@ const PACKAGE_DIR = join(import.meta.dirname, '..');
 
 const require = createRequire(import.meta.url);
 const vitest = join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs');
-const run = spawnSync(process.execPath, [vitest, 'run', '-p', 'visual-canvas', '-p', 'visual-html'], {
+const run = spawnSync(process.execPath, [vitest, 'run', '-p', 'visual'], {
     cwd: PACKAGE_DIR,
     stdio: 'inherit',
     env: { ...process.env, VSNAP_MODE: 'environment' },

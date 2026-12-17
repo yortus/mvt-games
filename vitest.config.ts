@@ -38,39 +38,33 @@ const DOM_TESTS = globSync('packages/**/*.test.{ts,tsx}', { cwd: ROOT })
     .filter((file) => /@vitest-environment\s+(happy-dom|jsdom)/.test(readFileSync(resolve(ROOT, file), 'utf8').slice(0, 400)));
 
 // One test run over every workspace in packages/: the unit tests and the slow
-// tests in Node, and the visual tests in a browser. Each vsnap() plugin adds the projects for
-// one package's visual tests when Vitest starts: `visual-canvas` and
-// `visual-html` for the arcade, `visual-demos-*`, `visual-puzzles-*`,
-// `visual-game-kit-*` and `visual-site-kit-*` for the demos, the puzzles,
-// the game kit and the site kit,
-// `visual-<id>-*` for each standalone game in packages/games/, if there are any,
-// `visual-playground-html` for the playground,
-// and `visual-library-html` for the HTML library's views. They bring
-// v-snap's reporter with them. The plugins also leave the visual tests out of
-// this config's own projects, `unit`, `unit-isolated` and `slow`. So
-// `npm run test:unit` runs the unit tests alone, `-p slow` the slow tests,
-// and `vitest run visual-tests/` the
-// visual tests, since every visual test file is in a `visual-tests` folder.
+// tests in Node, and the visual tests in a browser. Each vsnap() plugin adds a
+// project for one package's visual tests when Vitest starts: `visual` for the
+// arcade, `visual-demos`, `visual-puzzles`, `visual-game-kit` and
+// `visual-playground` for those packages, and `visual-<id>` for each
+// standalone game in packages/games/, if there are any. They bring v-snap's
+// reporter with them. The plugins also leave the visual tests out of this
+// config's own projects, `unit`, `unit-isolated` and `slow`. So
+// `npm run test:unit` runs the unit tests alone, `-p slow` the slow tests, and
+// `vitest run visual-tests/` the visual tests, since every visual test file is
+// in a `visual-tests` folder.
 // v-snap and audio90 are left out, as if each lived in a repo of its own:
 // each one's own config runs its tests, and the scripts call it.
 export default defineConfig({
     plugins: [
         // The sites' visual tests, each built with its own Vite config, and the
-        // kits', which need nothing beyond this config: the game kit's, for the
-        // views games share, and the site kit's, for the page's own
+        // game kit's, for the views games share, which need nothing beyond
+        // this config
         vsnap({ root: resolve(ROOT, 'packages/sites/arcade'), viteConfig: './vite.config.ts' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/demos'), viteConfig: './vite.config.ts', name: 'visual-demos' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/puzzles'), viteConfig: './vite.config.ts', name: 'visual-puzzles' }),
         vsnap({ root: resolve(ROOT, 'packages/games/game-kit'), name: 'visual-game-kit' }),
-        vsnap({ root: resolve(ROOT, 'packages/sites/site-kit'), name: 'visual-site-kit' }),
         // Each standalone game's, built with its own Vite config, as a site's
         // are. A game kept in a private repo is there only in a checkout that
         // has cloned it, so this repo's own CI never sees one
         ...findGameDirs().map((dir) => vsnap({ root: dir, viteConfig: './vite.config.ts', name: `visual-${basename(dir)}` })),
         // The playground's, which need nothing beyond this config
         vsnap({ root: resolve(ROOT, 'packages/sites/playground'), name: 'visual-playground' }),
-        // The HTML library's, for the views it offers, such as its Perfmon
-        vsnap({ root: resolve(ROOT, 'packages/libraries/html'), name: 'visual-library' }),
     ],
     resolve: {
         conditions: [SOURCE_CONDITION, ...defaultClientConditions],

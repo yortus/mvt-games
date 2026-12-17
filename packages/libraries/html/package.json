@@ -40,7 +40,6 @@
     },
     "devDependencies": {
         "tsdown": "^0.23.0",
-        "v-snap": "*",
         "vitest": "^5.0.1"
     },
     "publishConfig": { "access": "public" }

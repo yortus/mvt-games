@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { advanceTime } from '@mvtjs/pixi';
 import { createHeadlessAudio80 } from 'audio90/headless';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { Project } from '../../project-api';
 import { EXAMPLES } from '../examples';
 
@@ -33,7 +33,7 @@ for (const example of EXAMPLES) {
         background: project.background,
         pixelArt: project.pixelArt ?? false,
     } as const;
-    canvasTest(example.id, options, async () => {
+    pixiTest(example.id, options, async () => {
         const stage = new Container();
         const ticked = await project.start({ stage, sound: createHeadlessAudio80(), width: project.width, height: project.height });
         const stillMs = STILL_MS[example.id] ?? USUAL_STILL_MS;
