@@ -1,6 +1,7 @@
 import type { ArcadeEntry } from '@mvtjs/site-kit/entry-types';
 import { entry as boatsEntry } from './boats';
 import { entry as minotaurEntry } from './minotaur';
+import { entry as paddockEntry } from './paddock';
 import { entry as riverEntry } from './river';
 import { entry as rosetteEntry } from './rosette';
 import { entry as starsEntry } from './stars';
@@ -21,6 +22,7 @@ export const CATALOGUE: readonly ArcadeEntry[] = [
     riverEntry,
     rosetteEntry,
     starsEntry,
+    paddockEntry,
 ];
 
 /** The entry with `id`, if there is one. */

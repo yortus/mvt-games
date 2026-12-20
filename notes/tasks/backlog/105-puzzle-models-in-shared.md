@@ -11,17 +11,17 @@
 Found in a review of Boats and River, the puzzles from
 [104](../../archive/104-fleet-and-track-puzzles.md).
 
-Each of the six daily puzzles keeps its own copy of three models. The
+Each of the seven daily puzzles keeps its own copy of three models. The
 copies are almost the same, apart from the puzzle's own names.
 
 | File | Copies | Lines each |
 | --- | --- | --- |
-| `models/game-model.ts` | Boats, Minotaur, River, Rosette, Stars, Sudoku | 163 to 170 |
-| `models/undo-history.ts` | Boats, River and Stars match. Minotaur's and Sudoku's differ | 45, 89, 102 |
-| `models/find-puzzle-seed.ts` | all six | 20 to 22 |
+| `models/game-model.ts` | Boats, Minotaur, River, Rosette, Stars, Sudoku. Paddock's adds a `making` phase, as its big puzzles take a moment to make, and opens a started puzzle from the clues in its save | 163 to 170 |
+| `models/undo-history.ts` | Boats, River and Stars match. Minotaur's and Sudoku's differ, and Paddock's is Minotaur's, renamed | 45, 89, 102 |
+| `models/find-puzzle-seed.ts` | all seven | 20 to 22 |
 
 So a fix to how a puzzle keeps its progress, restarts or plays its
-walkthrough has to be made six times. Each new puzzle copies the files
+walkthrough has to be made seven times. Each new puzzle copies the files
 again.
 
 Every entry was kept self-contained on purpose, so this is worth doing only
