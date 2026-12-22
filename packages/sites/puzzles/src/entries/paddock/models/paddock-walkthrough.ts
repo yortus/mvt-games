@@ -1,4 +1,4 @@
-import type { Demo, DemoTouch, IntroModelOptions } from '../../../shared';
+import type { Demo, IntroModelOptions } from '../../../shared';
 import type { PaddockGrid } from './paddock-grid';
 import type { PuzzleModel } from './puzzle-model';
 import { CROSS, FENCE } from './side-states';
@@ -22,8 +22,8 @@ export type PaddockWalkthrough = Pick<IntroModelOptions<PuzzleModel, PaddockTarg
  * step asks the player to do one thing, and is done once they have:
  *
  * - `fence`: build two sides of fence or more, with a drag from a post.
- * - `cross`: cross a side out, with a drag from the middle of a square.
- * - `rub-out`: rub a mark out, with a drag over it again.
+ * - `cross`: cross a side out, with a tap between two posts.
+ * - `rub-out`: rub fence out, with a drag along it again.
  * - `undo`: take back the last thing done.
  * - `done`: nothing more to do.
  *
@@ -40,13 +40,13 @@ export const PADDOCK_WALKTHROUGH: PaddockWalkthrough = {
         },
         {
             name: 'cross',
-            text: 'Drag across a side, from the middle of a square to the next, to cross it out where the fence can\'t go.',
+            text: 'Tap between two posts to cross that side out, where the fence can\'t go. Tap again to clear it.',
             isDone: (puzzle) => puzzle.crossesMarked >= 1,
             findDemo: findCrossDemo,
         },
         {
             name: 'rub-out',
-            text: 'Drag over a fence, or a cross, again to rub it out. A tap on a side changes it too.',
+            text: 'Drag along a fence again to rub it out.',
             isDone: (puzzle) => puzzle.marksCleared >= 1,
             findDemo: findRubOutDemo,
         },
@@ -58,7 +58,7 @@ export const PADDOCK_WALKTHROUGH: PaddockWalkthrough = {
         },
         {
             name: 'done',
-            text: 'Now fence the paddock in one loop. On a big paddock, pinch or scroll to zoom, and drag with two fingers to look round.',
+            text: 'Now fence the paddock in one loop. On a big paddock, pinch to zoom, and drag from a square\'s middle to look round.',
             isDone: () => false,
             findDemo: () => NO_DEMO,
         },
@@ -112,39 +112,28 @@ function findNextPost(grid: PaddockGrid, solution: Readonly<Uint8Array>, post: n
     return previous;
 }
 
-/** A drag across a side between two squares that the solution leaves open and the player hasn't crossed, from one square's middle to the other's. */
+/** A tap at the middle of a side that the solution leaves open and the player hasn't crossed, from the middle of the paddock out. */
 function findCrossDemo(puzzle: PuzzleModel): Demo<PaddockTarget> {
     const { grid, solution } = puzzle.puzzle;
     for (let i = 0; i < grid.sideCount; i++) {
         const side = (Math.floor(grid.sideCount / 2) + i) % grid.sideCount;
         if (solution[side] !== CROSS || puzzle.markAt(side) !== 'unknown') continue;
-        const a = grid.sideCellA[side];
-        const b = grid.sideCellB[side];
-        if (a < 0 || b < 0) continue;
-        return [dragOver(toCellMiddle(grid, a), toCellMiddle(grid, b))];
+        const post = grid.sidePostA[side];
+        const x = (post % (grid.cols + 1)) + (grid.isAcross(side) ? 0.5 : 0);
+        const y = Math.floor(post / (grid.cols + 1)) + (grid.isAcross(side) ? 0 : 0.5);
+        return [{ kind: 'tap', targets: [{ on: 'board', x, y }] }];
     }
     return NO_DEMO;
 }
 
-/** A drag along a fence marked, from post to post, or failing one, across a cross marked between two squares. */
+/** A drag along a fence marked, from post to post. */
 function findRubOutDemo(puzzle: PuzzleModel): Demo<PaddockTarget> {
     const { grid } = puzzle.puzzle;
-    let cross = -1;
     for (let side = 0; side < grid.sideCount; side++) {
-        const mark = puzzle.markAt(side);
-        if (mark === 'fence') return [dragOver(toPost(grid, grid.sidePostA[side]), toPost(grid, grid.sidePostB[side]))];
-        if (mark === 'cross' && cross < 0 && grid.sideCellA[side] >= 0 && grid.sideCellB[side] >= 0) cross = side;
+        if (puzzle.markAt(side) !== 'fence') continue;
+        return [{ kind: 'drag', targets: [toPost(grid, grid.sidePostA[side]), toPost(grid, grid.sidePostB[side])] }];
     }
-    if (cross < 0) return NO_DEMO;
-    return [dragOver(toCellMiddle(grid, grid.sideCellA[cross]), toCellMiddle(grid, grid.sideCellB[cross]))];
-}
-
-function dragOver(from: PaddockTarget, to: PaddockTarget): DemoTouch<PaddockTarget> {
-    return { kind: 'drag', targets: [from, to] };
-}
-
-function toCellMiddle(grid: PaddockGrid, cell: number): PaddockTarget {
-    return { on: 'board', x: (cell % grid.cols) + 0.5, y: Math.floor(cell / grid.cols) + 0.5 };
+    return NO_DEMO;
 }
 
 function toPost(grid: PaddockGrid, post: number): PaddockTarget {

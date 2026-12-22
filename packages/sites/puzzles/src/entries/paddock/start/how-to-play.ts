@@ -14,11 +14,10 @@ export const HOW_TO_PLAY: HowToPlayText = {
     ],
     controls: [
         { action: 'Build fence', inputs: ['drag'], note: 'Drag from post to post along the lines' },
-        { action: 'Cross a side out', inputs: ['drag'], note: 'Drag across it, from the middle of a square' },
-        { action: 'Change a side', inputs: ['click', 'tap'], note: 'Fence, then a cross, then empty again' },
-        { action: 'Rub out', inputs: ['drag'], note: 'Drag over fence, or crosses, again' },
-        { action: 'Zoom', inputs: ['pinch', 'wheel', { button: '+' }], note: 'On a big paddock' },
-        { action: 'Look round', inputs: ['drag'], note: 'With two fingers, or the right mouse button' },
+        { action: 'Rub fence out', inputs: ['drag'], note: 'Drag along it again' },
+        { action: 'Cross a side out', inputs: ['click', 'tap'], note: 'Tap between two posts. Tap again to clear it' },
+        { action: 'Zoom', inputs: ['pinch', 'wheel', { button: '+' }], note: 'Pinch with two fingers, or turn the wheel' },
+        { action: 'Look round', inputs: ['drag'], note: 'Drag from a square\'s middle, or with two fingers' },
         { action: 'Undo', inputs: [{ button: 'Undo' }], note: 'Takes back the last thing you did' },
     ],
     notes: [

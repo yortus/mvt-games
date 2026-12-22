@@ -3,7 +3,7 @@
 import type { Container } from 'pixi.js';
 import { createComputed } from '@mvtjs/utils';
 import { ButtonView, DIM_TEXT_COLOR, INK_COLOR, LABEL_STYLE, LEVEL_NAMES, MARGIN, SMALL_STYLE, writeDate } from '../../../shared';
-import type { GameModel, PuzzleModel, SideMark } from '../models';
+import type { GameModel, PuzzleModel } from '../models';
 import { BoardView } from './board-view';
 import type { CameraViewModel } from './camera-view-model';
 import { createStrokeViewModel } from './stroke-view-model';
@@ -49,7 +49,7 @@ export function PuzzleView(bindings: PuzzleViewBindings): Container {
     });
     const isSolved = (): boolean => puzzle().isSolved;
     const hintText = createComputed({ watch: isSolved, compute: writeHint });
-    // What a drag does to the sides it goes over
+    // What a drag does to the sides it goes along
     const stroke = createStrokeViewModel({
         markAt: (side) => puzzle().markAt(side),
         onStrokeStarted: () => puzzle().startStroke(),
@@ -85,9 +85,9 @@ export function PuzzleView(bindings: PuzzleViewBindings): Container {
                     isSolved={isSolved}
                     changes={() => puzzle().changes}
                     puzzlesOpened={() => model.puzzlesOpened}
-                    onDraggedOver={stroke.markOver}
+                    onDraggedAlong={stroke.markAlong}
                     onDragFinished={stroke.finish}
-                    onSideTapped={(side) => puzzle().mark(side, NEXT_MARKS[puzzle().markAt(side)])}
+                    onSideTapped={(side) => puzzle().mark(side, puzzle().markAt(side) === 'cross' ? 'unknown' : 'cross')}
                     onPanned={camera.panBy}
                     onZoomed={camera.zoomAt}
                 />
@@ -147,14 +147,11 @@ export function PuzzleView(bindings: PuzzleViewBindings): Container {
 // Internals
 // ---------------------------------------------------------------------------
 
-/** What a tap changes a side to: fence, then a cross, then nothing again. */
-const NEXT_MARKS: Readonly<Record<SideMark, SideMark>> = { unknown: 'fence', fence: 'cross', cross: 'unknown' };
-
 /** How much a zoom button zooms. */
 const ZOOM_STEP = 1.5;
 
 /** The line of help, for what is going on. */
 function writeHint(isSolved: boolean): string {
     if (isSolved) return 'Fenced! It\'s ticked off on the calendar.';
-    return 'Drag along lines for fence, across them for crosses. Tap to change a side.';
+    return 'Drag from post to post for fence. Tap between two posts to cross it out.';
 }

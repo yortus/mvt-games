@@ -25,7 +25,9 @@ describe('Paddock\'s walkthrough', () => {
         expect(sidesMarked('cross').length).toBe(1);
         expect(sidesMarked('cross').every((side) => solution[side] === CROSS)).toBe(true);
         expect(walkthrough.stepName).toBe('rub-out');
+        const fenced = sidesMarked('fence').length;
         doDemo(puzzle, walkthrough);
+        expect(sidesMarked('fence').length).toBe(fenced - 1);
         expect(walkthrough.stepName).toBe('undo');
         expect(walkthrough.demo).toEqual([{ kind: 'tap', targets: [{ on: 'undo' }] }]);
         doDemo(puzzle, walkthrough);
@@ -40,30 +42,32 @@ function listSides(grid: PaddockGrid): number[] {
 
 /**
  * Does what the demo shows, as the gestures would, and lets the walkthrough
- * move on. A drag from post to post fences, and one from square to square
- * crosses out, unless the first side it goes over has that mark already:
- * then it rubs that kind of mark out.
+ * move on. A tap at the middle of a side crosses it out, or clears its
+ * cross. A drag from post to post fences, unless the first side it goes
+ * along is fenced already: then it rubs out the fence.
  */
 function doDemo(puzzle: PuzzleModel, walkthrough: WalkthroughModel<PaddockTarget>): void {
     const { grid } = puzzle.puzzle;
     const [touch] = walkthrough.demo;
+    const points = touch.targets.flatMap((target) => (target.on === 'board' ? [[target.x, target.y]] : []));
     if (touch.targets[0].on === 'undo') puzzle.undo();
+    else if (touch.kind === 'tap') {
+        const [x, y] = points[0];
+        // The middle of a side: of one across if its x is a half, of one down if its y is
+        const side = Number.isInteger(x)
+            ? grid.sideAlong(Math.floor(y) * (grid.cols + 1) + x, Math.ceil(y) * (grid.cols + 1) + x)
+            : grid.sideAlong(y * (grid.cols + 1) + Math.floor(x), y * (grid.cols + 1) + Math.ceil(x));
+        puzzle.mark(side, puzzle.markAt(side) === 'cross' ? 'unknown' : 'cross');
+    }
     else {
-        const points = touch.targets.flatMap((target) => (target.on === 'board' ? [[target.x, target.y]] : []));
-        const isAlongLines = Number.isInteger(points[0][0]);
-        const drawing: SideMark = isAlongLines ? 'fence' : 'cross';
         const sides: number[] = [];
         for (let i = 0; i + 1 < points.length; i++) {
             const [x, y] = points[i];
             const [nextX, nextY] = points[i + 1];
-            if (isAlongLines) sides.push(grid.sideAlong(y * (grid.cols + 1) + x, nextY * (grid.cols + 1) + nextX));
-            else sides.push(grid.sideBetween(Math.floor(y) * grid.cols + Math.floor(x), Math.floor(nextY) * grid.cols + Math.floor(nextX)));
+            sides.push(grid.sideAlong(y * (grid.cols + 1) + x, nextY * (grid.cols + 1) + nextX));
         }
-        const isRubbingOut = puzzle.markAt(sides[0]) === drawing;
-        for (const side of sides) {
-            if (!isRubbingOut) puzzle.mark(side, drawing);
-            else if (puzzle.markAt(side) === drawing) puzzle.mark(side, 'unknown');
-        }
+        const mark: SideMark = puzzle.markAt(sides[0]) === 'fence' ? 'unknown' : 'fence';
+        for (const side of sides) puzzle.mark(side, mark);
     }
     walkthrough.update(16);
 }

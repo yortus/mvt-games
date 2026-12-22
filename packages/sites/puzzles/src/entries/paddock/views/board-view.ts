@@ -4,7 +4,8 @@ import type { GridGesturesViewModel } from '@mvtjs/game-kit/input';
 import { watch } from '@mvtjs/utils';
 import { CLASH_COLOR, DIM_TEXT_COLOR, FONT_FAMILY, INK_COLOR } from '../../../shared';
 import { type ClueState, FENCE, type PaddockPuzzle, type SideMark } from '../models';
-import { createBoardGesturesViewModel, type DrawnMark } from './board-gestures-view-model';
+import { createBoardGesturesViewModel } from './board-gestures-view-model';
+import { createWheelViewModel } from './wheel-view-model';
 import {
     CROSS_COLOR, DRAWN_SQUARE_SIZE, FENCE_COLOR, FENCE_EDGE_COLOR, FINISHED_FENCE_COLOR, GRASS_COLOR, GRASS_EDGE_COLOR, GUIDE_COLOR, PASTURE_COLOR,
     POST_COLOR,
@@ -45,19 +46,24 @@ export interface BoardViewBindings {
     changes: () => number;
     /** A count that rises as each puzzle opens, so a fresh copy of the same paddock, started again, is redrawn too. */
     puzzlesOpened: () => number;
-    /**
-     * The player dragged over `side`. A drag along it, from post to post,
-     * draws fence, and a drag across it, from square to square, draws a
-     * cross. Without this binding, the board ignores the pointer.
-     */
-    onDraggedOver?: (side: number, mark: DrawnMark) => void;
-    /** The player let go, after dragging over a side or more. */
+    /** The player dragged along `side`, from post to post. Without this binding, the board ignores the pointer. */
+    onDraggedAlong?: (side: number) => void;
+    /** The player let go, after dragging along a side or more. */
     onDragFinished?: () => void;
-    /** The player tapped `side`. */
+    /** The player tapped `side`, or clicked it. */
     onSideTapped?: (side: number) => void;
-    /** The player moved the paddock by (`deltaX`, `deltaY`) pixels: two fingers dragged, or the mouse with its right or middle button. */
+    /**
+     * The player moved the paddock by (`deltaX`, `deltaY`) pixels. A finger
+     * or the mouse dragged from the middle of a square, two fingers dragged,
+     * on a screen or a touchpad, or the mouse dragged with its right or
+     * middle button.
+     */
     onPanned?: (deltaX: number, deltaY: number) => void;
-    /** The player zoomed by `factor` about (`x`, `y`) in the window: two fingers pinched, or the wheel turned. Above 1 is closer in. */
+    /**
+     * The player zoomed by `factor` about (`x`, `y`) in the window. Two
+     * fingers pinched, on a screen or a touchpad, or the mouse's wheel
+     * turned. Above 1 is closer in.
+     */
     onZoomed?: (factor: number, x: number, y: number) => void;
 }
 
@@ -78,17 +84,20 @@ export interface BoardViewBindings {
  * zooming and moving about redraws nothing. The marks are drawn again only
  * as they change, and the pasture only as it spreads.
  *
- * One finger, or the mouse's left button, draws: the gestures view model
- * decides which sides a drag goes over, and whoever the board reports to
- * decides what the drag does to them. Two fingers move and zoom the
- * paddock, as do the mouse's right or middle button and its wheel. A second
- * finger that lands during a drag ends the drag where it is.
+ * One finger, or the mouse's left button, taps sides and drags along them
+ * from a post. The gestures view model decides which sides, and whoever the
+ * board reports to decides what that does to them. A drag from the middle of
+ * a square moves the paddock instead. Two fingers move and zoom it, on a
+ * screen or a touchpad, and a second finger that lands during a drag ends
+ * the drag where it is. The mouse's wheel zooms. A touchpad's scroll and
+ * pinch reach the page as the wheel too, and the wheel view model tells
+ * them apart.
  */
 export function BoardView(bindings: BoardViewBindings): Container {
     const { width, height, camera } = bindings;
     const view = new Container();
     view.label = 'board';
-    const isInteractive = bindings.onDraggedOver !== undefined;
+    const isInteractive = bindings.onDraggedAlong !== undefined;
     const watcher = watch({ changes: bindings.changes, isSolved: bindings.isSolved, opened: bindings.puzzlesOpened });
     const windowMask = new Graphics().rect(0, 0, width, height).fill(0xffffff);
     const content = new Container();
@@ -184,7 +193,7 @@ export function BoardView(bindings: BoardViewBindings): Container {
             view.cursor = 'crosshair';
             gestures = createBoardGesturesViewModel({
                 grid,
-                onDraggedOver: (side, mark) => bindings.onDraggedOver?.(side, mark),
+                onDraggedAlong: (side) => bindings.onDraggedAlong?.(side),
                 onDragFinished: () => bindings.onDragFinished?.(),
                 onSideTapped: (side) => bindings.onSideTapped?.(side),
             });
@@ -282,19 +291,34 @@ export function BoardView(bindings: BoardViewBindings): Container {
     }
 
     /**
-     * Follows the pointers over the window. The first finger, or the mouse's
-     * left button, draws through the gestures. A second finger ends the
-     * drawing, and the two then move the paddock, by how far their middle
-     * moves, and zoom it, by how far apart they move. The mouse's right or
-     * middle button moves it, and the wheel zooms it about the pointer.
+     * Follows the pointers over the window. What a press does is set as it
+     * lands, and kept until every pointer is up:
+     *
+     * - **Gestures**: the first finger, or the mouse's left button, near a
+     *   post, taps and drags through the gestures.
+     * - **Tap or pan**: the first finger, or the mouse's left button, near
+     *   the middle of a square. It taps the side nearest it, unless it moves
+     *   a few pixels first. Then it moves the paddock instead.
+     * - **Pan**: the mouse's right or middle button moves the paddock.
+     * - **Pinch**: a second finger ends the first's gesture where it is. The
+     *   two then move the paddock, by how far their middle moves, and zoom
+     *   it, by how far apart they move.
+     *
+     * The wheel zooms about the pointer, or moves the paddock, as the wheel
+     * view model says.
      */
     function listenToPointers(): void {
         view.eventMode = 'static';
-        // Where each pointer held down was last, in the window's pixels, and what the press does
+        // Where each pointer held down was last, in the window's pixels
         const held = new Map<number, Point>();
         const point = new Point();
-        let drawingId: number | undefined;
-        let isPanningWithMouse = false;
+        const wheel = createWheelViewModel();
+        let press: PressKind = 'none';
+        let slop = 0;
+        let gestureId: number | undefined;
+        // Where a press that may yet be a click landed
+        let pressX = 0;
+        let pressY = 0;
         let lastMiddleX = 0;
         let lastMiddleY = 0;
         let lastSpread = 0;
@@ -303,23 +327,29 @@ export function BoardView(bindings: BoardViewBindings): Container {
 
         view.on('pointerdown', (e: FederatedPointerEvent) => {
             const { x, y } = e.getLocalPosition(view, point);
-            if (e.pointerType === 'mouse' && e.button !== 0) {
-                isPanningWithMouse = true;
-                isStoppingMenu = e.button === 2;
-                held.set(e.pointerId, new Point(x, y));
-                return;
-            }
-            if (held.size >= 2) return;
+            const isMouse = e.pointerType === 'mouse';
+            if (isMouse && held.size > 0) return;
+            if (!isMouse && held.size >= 2) return;
             held.set(e.pointerId, new Point(x, y));
-            if (held.size === 1) {
-                drawingId = e.pointerId;
-                gestures?.press(toPaddockX(x), toPaddockY(y));
+            if (isMouse && e.button !== 0) {
+                press = 'pan';
+                isStoppingMenu = e.button === 2;
                 return;
             }
-            // A second finger: the drawing ends where it is, and the two fingers move and zoom from here
-            drawingId = undefined;
-            gestures?.cancel();
-            measurePinch();
+            if (held.size === 2) {
+                // A second finger: the first's gesture ends where it is, and the two move and zoom from here
+                gestureId = undefined;
+                gestures?.cancel();
+                press = 'pinch';
+                measurePinch();
+                return;
+            }
+            gestureId = e.pointerId;
+            gestures?.press(toPaddockX(x), toPaddockY(y));
+            press = gestures?.lattice === 'cells' ? 'tap-or-pan' : 'gestures';
+            slop = isMouse ? CLICK_SLOP : TAP_SLOP;
+            pressX = x;
+            pressY = y;
         });
         view.on('globalpointermove', (e: FederatedPointerEvent) => {
             const last = held.get(e.pointerId);
@@ -328,9 +358,15 @@ export function BoardView(bindings: BoardViewBindings): Container {
             const deltaX = x - last.x;
             const deltaY = y - last.y;
             last.set(x, y);
-            if (isPanningWithMouse) bindings.onPanned?.(deltaX, deltaY);
-            else if (e.pointerId === drawingId) gestures?.move(toPaddockX(x), toPaddockY(y));
-            else if (held.size === 2) {
+            if (press === 'tap-or-pan' && Math.hypot(x - pressX, y - pressY) > slop) {
+                // Moved too far for a tap, so the press moves the paddock from where it landed
+                gestures?.cancel();
+                press = 'pan';
+                bindings.onPanned?.(x - pressX, y - pressY);
+            }
+            else if (press === 'pan') bindings.onPanned?.(deltaX, deltaY);
+            else if (press === 'gestures' && e.pointerId === gestureId) gestures?.move(toPaddockX(x), toPaddockY(y));
+            else if (press === 'pinch' && held.size === 2) {
                 const middleX = lastMiddleX;
                 const middleY = lastMiddleY;
                 const spread = lastSpread;
@@ -343,8 +379,18 @@ export function BoardView(bindings: BoardViewBindings): Container {
         view.on('pointerupoutside', release);
         view.on('wheel', (e: FederatedWheelEvent) => {
             const { x, y } = e.getLocalPosition(view, point);
-            const pixels = e.deltaY * (e.deltaMode === LINE_MODE ? PIXELS_PER_LINE : 1);
-            bindings.onZoomed?.(Math.exp(-pixels * ZOOM_PER_WHEEL_PIXEL), x, y);
+            // The older measure is on the browser's own event, in Chrome, Safari and Firefox
+            const native = e.nativeEvent as WheelEvent & { readonly wheelDeltaY?: number };
+            const action = wheel.readTurn({
+                deltaX: e.deltaX,
+                deltaY: e.deltaY,
+                deltaMode: e.deltaMode,
+                isZoomKeyHeld: e.ctrlKey || e.metaKey,
+                wheelDeltaY: native.wheelDeltaY,
+                timeMs: native.timeStamp,
+            });
+            if (action.kind === 'zoom') bindings.onZoomed?.(action.factor, x, y);
+            else bindings.onPanned?.(action.deltaX, action.deltaY);
         });
 
         if (typeof window === 'undefined') return;
@@ -368,21 +414,22 @@ export function BoardView(bindings: BoardViewBindings): Container {
 
         function release(e: FederatedPointerEvent): void {
             if (!held.delete(e.pointerId)) return;
-            if (e.pointerId === drawingId) {
-                drawingId = undefined;
-                gestures?.release();
+            if (e.pointerId === gestureId) {
+                gestureId = undefined;
+                // A press near a square's middle that didn't move is a click, which the gestures report as a tap
+                if (press === 'gestures' || press === 'tap-or-pan') gestures?.release();
             }
-            if (held.size === 0) isPanningWithMouse = false;
             // A finger left behind after a pinch does nothing until every finger is up
             lastSpread = 0;
+            if (held.size === 0) press = 'none';
         }
 
         function releaseAll(): void {
             if (held.size === 0) return;
             held.clear();
-            if (drawingId !== undefined) gestures?.cancel();
-            drawingId = undefined;
-            isPanningWithMouse = false;
+            if (gestureId !== undefined) gestures?.cancel();
+            gestureId = undefined;
+            press = 'none';
             lastSpread = 0;
         }
 
@@ -436,10 +483,12 @@ const CLUE_TEXTS: readonly string[] = ['0', '1', '2', '3'];
 /** How long the pasture takes to green, in ms, whatever the paddock's size. */
 const GREENING_MS = 1400;
 
-/** The wheel event's `deltaMode` for a wheel that counts in lines, not pixels, how many pixels a line is, and how much each pixel zooms, as a power of e. */
-const LINE_MODE = 1;
-const PIXELS_PER_LINE = 16;
-const ZOOM_PER_WHEEL_PIXEL = 0.002;
+/** What a press on the board does, which is set as it lands. See `listenToPointers`. */
+type PressKind = 'none' | 'gestures' | 'tap-or-pan' | 'pan' | 'pinch';
+
+/** How far a press near a square's middle may move and still be a tap, in pixels: a click with a mouse, and a tap with a finger, which wobbles more. */
+const CLICK_SLOP = 5;
+const TAP_SLOP = 10;
 
 function toPostX(post: number, cols: number): number {
     return post % (cols + 1);

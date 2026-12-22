@@ -1,12 +1,5 @@
 import { createGridGesturesViewModel, type GridGesturesViewModel } from '@mvtjs/game-kit/input';
-import type { PaddockGrid, SideMark } from '../models';
-
-// ---------------------------------------------------------------------------
-// Interface
-// ---------------------------------------------------------------------------
-
-/** What a drag over the paddock draws: fence, along the lines between posts, or crosses, across sides from square to square. */
-export type DrawnMark = Exclude<SideMark, 'unknown'>;
+import type { PaddockGrid } from '../models';
 
 // ---------------------------------------------------------------------------
 // Options
@@ -14,9 +7,9 @@ export type DrawnMark = Exclude<SideMark, 'unknown'>;
 
 export interface BoardGesturesViewModelOptions {
     readonly grid: PaddockGrid;
-    /** The player dragged over `side`: along it, for fence, or across it, for a cross. */
-    readonly onDraggedOver: (side: number, mark: DrawnMark) => void;
-    /** The player let go, or the drag was cancelled, after dragging over a side or more. */
+    /** The player dragged along `side`, from post to post. */
+    readonly onDraggedAlong: (side: number) => void;
+    /** The player let go, or the drag was cancelled, after a step or more. */
     readonly onDragFinished: () => void;
     /** The player tapped `side`, the side nearest the tap. */
     readonly onSideTapped: (side: number) => void;
@@ -28,23 +21,22 @@ export interface BoardGesturesViewModelOptions {
 
 /**
  * Creates the taps and drags on the paddock, as the sides they go over.
- * Where a drag starts says what it draws: nearer a post than the middle of
- * any square, fence, and nearer the middle of a square, crosses.
  *
- * - **Fence** follows the posts a drag passes near. Each step along a line,
- *   from a post to the next, runs along the side there.
- * - **Crosses** follow the squares a drag passes through the middle of. Each
- *   step from a square to the next crosses the side between them.
+ * - **A drag** that starts nearer a post than the middle of any square
+ *   follows the posts it passes near. Each step along a line, from a post to
+ *   the next, runs along the side there. A drag that starts nearer the
+ *   middle of a square goes over no sides. With a mouse, the board moves the
+ *   paddock with it instead.
  * - **A tap** is on the side nearest it, unless it is nearer the middle of a
  *   square than any side.
  *
- * It reports only the sides. Whether a drag draws on them or rubs them out
- * is the stroke's to say. Positions are in squares, across and down from the
- * paddock's top left post. The gestures number squares and posts row by row,
- * as the grid does.
+ * It reports only the sides. Whether a drag fences them or rubs them out is
+ * the stroke's to say, and what a tap does is the board's caller's. Positions
+ * are in squares, across and down from the paddock's top left post. The
+ * gestures number squares and posts row by row, as the grid does.
  */
 export function createBoardGesturesViewModel(options: BoardGesturesViewModelOptions): GridGesturesViewModel {
-    const { grid, onDraggedOver, onDragFinished, onSideTapped } = options;
+    const { grid, onDraggedAlong, onDragFinished, onSideTapped } = options;
     const { rows, cols, acrossCount } = grid;
     const gestures = createGridGesturesViewModel({
         rows,
@@ -54,9 +46,9 @@ export function createBoardGesturesViewModel(options: BoardGesturesViewModelOpti
         cellReach: CELL_REACH,
         cornerReach: CORNER_REACH,
         onStepped(from, to) {
-            const isFence = gestures.lattice === 'corners';
-            const side = isFence ? grid.sideAlong(from, to) : grid.sideBetween(from, to);
-            if (side >= 0) onDraggedOver(side, isFence ? 'fence' : 'cross');
+            if (gestures.lattice !== 'corners') return;
+            const side = grid.sideAlong(from, to);
+            if (side >= 0) onDraggedAlong(side);
         },
         onTapped(_place, x, y) {
             const side = findSideNear(x, y);

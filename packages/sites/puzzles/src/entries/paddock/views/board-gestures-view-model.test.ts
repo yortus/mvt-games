@@ -9,18 +9,18 @@ const { grid } = createPaddockPuzzle({ seed: 1, settings: LEVEL_SETTINGS.easy })
 const posts = grid.cols + 1;
 
 describe('BoardGesturesViewModel', () => {
-    it('goes along the sides a drag from a post follows, from post to post, drawing fence, the border\'s included', () => {
+    it('goes along the sides a drag from a post follows, from post to post, the border\'s included', () => {
         const board = createBoard();
         drag(board, [[0.05, 0.1], [1, 0], [1, 1], [1.02, 1.98]]);
         expect(board.events).toEqual([
-            `fence ${grid.sideAlong(0, 1)}`, `fence ${grid.sideAlong(1, 1 + posts)}`, `fence ${grid.sideAlong(1 + posts, 1 + posts * 2)}`, 'finish',
+            `along ${grid.sideAlong(0, 1)}`, `along ${grid.sideAlong(1, 1 + posts)}`, `along ${grid.sideAlong(1 + posts, 1 + posts * 2)}`, 'finish',
         ]);
     });
 
-    it('goes across the sides between the squares a drag from a square\'s middle passes through, drawing crosses', () => {
+    it('goes over no sides in a drag from a square\'s middle, and taps none either', () => {
         const board = createBoard();
         drag(board, [[0.5, 0.5], [1.5, 0.5], [1.5, 1.5]]);
-        expect(board.events).toEqual([`cross ${grid.sideBetween(0, 1)}`, `cross ${grid.sideBetween(1, 1 + grid.cols)}`, 'finish']);
+        expect(board.events).toEqual(['finish']);
     });
 
     it('taps the side nearest a tap, and nothing for a tap in the middle of a square', () => {
@@ -36,7 +36,7 @@ function createBoard() {
     const events: string[] = [];
     const gestures = createBoardGesturesViewModel({
         grid,
-        onDraggedOver: (side, mark) => events.push(`${mark} ${side}`),
+        onDraggedAlong: (side) => events.push(`along ${side}`),
         onDragFinished: () => events.push('finish'),
         onSideTapped: (side) => events.push(`tap ${side}`),
     });
