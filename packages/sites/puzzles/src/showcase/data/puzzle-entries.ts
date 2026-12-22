@@ -17,7 +17,7 @@ export const PUZZLE_ENTRIES: readonly ArcadeEntry[] = [
     'river',
     'minotaur',
     'rosette',
-    'paddock',
+    'hedgerow',
 ].map(findListed);
 
 // ---------------------------------------------------------------------------

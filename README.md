@@ -34,8 +34,8 @@ MVT too, in HTML.
 | Reordering Lists | Rows of cards sliding into place as a script reorders them        |
 
 The Puzzles has seven games of daily puzzles, among them Sudoku; Minotaur, in
-which you build a maze from clues on its walls; and Paddock, in which you
-fence a paddock with one loop, up to 25 by 25, zooming in to play.
+which you build a maze from clues on its walls; and Hedgerow, in which you
+plant one loop of hedge round a field, up to 25 by 25, zooming in to play.
 
 Each game, demo and puzzle is an **entry**: a self-contained module under
 `packages/sites/<site>/src/entries/<id>/` with its own data, models, and views,
