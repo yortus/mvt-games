@@ -10,7 +10,8 @@
 
 Over time, this repo has found a few bugs in Pixi (`pixi.js`) and worked
 around each one in its own code. Two more are in PixiJS 3D, and are listed
-after Pixi's. The workarounds were meant to be
+after Pixi's. The last three are in the code that runs Pixi's own visual
+tests, so they never affect this repo. The workarounds were meant to be
 temporary, but we haven't reported any of the bugs yet. This task puts
 them in one place, so you can work through them one at a time. For each,
 confirm it against the latest Pixi and report it with a small repro. Where
@@ -19,7 +20,7 @@ installed, take out the workaround.
 
 Each item says what goes wrong, where it is in Pixi's source, how this repo
 works around it, and what to remove once Pixi fixes it. Source paths are
-under `node_modules/pixi.js/lib/`. Each item was last checked against Pixi
+under `node_modules/pixi.js/lib/`. Items 1 to 3 were last checked against Pixi
 8.23.0, the version this repo installs.
 
 Before filing, search Pixi's issues and its `dev` branch. Someone may have
@@ -233,6 +234,99 @@ file a report without a repro.
 
 **Once fixed.** Nothing to remove.
 
+## Pixi's Visual Test Harness
+
+These three are in the code that runs Pixi's own visual tests, in its repo,
+`github.com/pixijs/pixijs`. They were found on 2026-12-23, while finding out
+whether v-snap would suit Pixi
+([124](../../archive/124-v-snap-for-pixis-visual-tests.md)). No game that
+uses Pixi is affected, and this repo has nothing to work round. They are
+small, and useful to the Pixi team whichever way its tests go. So they make
+good first pull requests.
+
+Source paths are in Pixi's repo. Each was checked at 8.24.0 (`faa85b9db`,
+2026-12-18). Both files were the same on its `dev` and `main` branches on
+2026-12-23, and a search of its issues found no report of any of them.
+
+### 6. A scene with no reference image passes, even in CI
+
+**Confidence:** a bug, confirmed by running it.
+
+**What goes wrong.** `renderTest`, in `tests/visual/tester.ts`, saves the
+image it has just drawn when the scene has no reference image. Then it loads
+that same file and compares the two, so the test always passes. That
+suits a new scene on the author's own machine. In CI, it means that a pull
+request can add a scene and forget its reference images, or lose one by
+renaming a scene, and the check still passes. From then on, that scene
+tests nothing, until somebody runs it and commits the images.
+
+**Repro.** Add a scene that draws one rectangle, with no reference images.
+Run it with `GITHUB_ACTIONS=true`, which is how the harness knows that it's in
+CI. It passes on all four backends, and leaves four new images in
+`tests/visual/snapshots/`.
+
+**The fix to offer.** When `isCI` is true and the reference is missing, throw
+an error that names the file. PixiJS 3D's harness already does this
+(`compareScreenshot`, in its `scripts/test/compare-command.mts`), and its
+message is a good one to copy. `isCI` is in `tests/utils/basePath.ts`. First
+check that every scene has its images, so that the fix doesn't fail CI
+itself. At 8.24.0, they all do, except the scenes marked `skip`.
+
+### 7. A scene can be drawn by a different renderer from the one its test names
+
+**Confidence:** a gap, found by reading the code. It hasn't been seen to
+happen.
+
+**What goes wrong.** `getRenderer`, in `tests/visual/tester.ts`, passes
+`preference: 'webgpu'` (or `'webgl'`, or `'canvas'`) to
+`autoDetectRenderer`. A single preference is only the first choice. If it
+isn't supported, `autoDetectRenderer` goes on to the others. In the same way,
+a WebGL renderer that asks for WebGL 2 gets WebGL 1 where there is no WebGL
+2. The harness never checks which one it got. The backends draw most scenes
+alike, so on a machine without WebGPU, the WebGPU tests could pass
+without WebGPU ever being used.
+
+**Repro to write.** Make `navigator.gpu` unavailable, such as by turning
+WebGPU off in Electron's flags, and run one scene. The `webgpu` test should
+fail, and it passes.
+
+**The fix to offer.** After making the renderer, check its `name`, and for
+WebGL its `context.webGLVersion` too, and throw if either is wrong. Passing
+the preference as an array of one stops the fallback as well, and
+`autoDetectRenderer`'s docs describe that. PixiJS 3D's harness checks
+`app.renderer.name` in its `tests/test-utils.ts`. That check is what showed
+that WebGPU wasn't working in 124's runs.
+
+### 8. The harness never reuses a renderer, though it's written to
+
+**Confidence:** a bug in the harness, or code left over. Ask which.
+
+**What goes wrong.** `getRenderer`'s comment says that a scene with no options
+of its own always gets the same renderer, which `cachedPromise` keeps. But
+`tests/visual/visuals.test.ts` passes `scene.data.options ?? {}`. An empty
+object still counts as options, so every test makes a renderer and destroys
+it. The cache came in with `b0e055474` (2024-01-11), and the `?? {}` came
+back later the same day, in `8af877bf8`. So the cache has hardly ever
+been used. The tests give the right result, but they do more work than they
+need to.
+
+**Don't just remove the `?? {}`.** With a shared renderer, one scene could
+change how the next is drawn. `text-dynamic-res.scene.ts` sets
+`renderer.resolution = 4` and never sets it back, which is harmless while
+each scene has its own renderer. When 124's harness shared renderers, that
+scene changed the ones after it. The scenes that lose the WebGL
+context on purpose needed a renderer of their own too.
+
+**The fix to offer.** One of two, so ask first:
+
+- **Remove the cache,** and correct the comment. This is the safe one, and
+  changes nothing about how the tests run.
+- **Make the cache work.** Pass `scene.data.options` as it is, reset the
+  resolution after each scene, and give the scenes that lose the context
+  their own renderer. Measure it first. It was much faster in 124, but that
+  was with software drawing, where making a renderer costs far more than on a
+  GPU.
+
 ## Acceptance Criteria
 
 - [ ] Item 1 confirmed on the latest Pixi, reported with its repro, and
@@ -245,6 +339,10 @@ file a report without a repro.
       asking for a near-plane option; the issue's link recorded here
 - [ ] Item 5 tried on 0.1.0 and 0.2.1 with its repro, and reported if it
       reproduces, or recorded here as not reproduced, with what was tried
+- [ ] Item 6 offered as a pull request; its link recorded here
+- [ ] Item 7 reproduced, and offered as a pull request; its link recorded here
+- [ ] Item 8 raised with the Pixi team, and whichever fix they choose offered;
+      its link recorded here
 - [ ] Decided whether the sites' Pixi stage patches `BatchableGraphics.reset`
       meanwhile, as v-snap does
 - [ ] The three places that set only `TextureSource.defaultOptions.scaleMode`
@@ -262,3 +360,9 @@ file a report without a repro.
   here. Checked item 4 against 0.1.0 and 0.2.1, where the near plane is
   still 1. 0.2.1 rewrote the shadow pass that item 5 points at, so item 5
   is to try again there first.
+- 2026-12-23: Added items 6 to 8, bugs in the harness that runs Pixi's own
+  visual tests, found by
+  [124](../../archive/124-v-snap-for-pixis-visual-tests.md). Confirmed item 6
+  by running a scene with no reference image as CI would. The changed
+  resolution in `text-dynamic-res.scene.ts` isn't an item of its own, since
+  it does no harm until renderers are shared (item 8).

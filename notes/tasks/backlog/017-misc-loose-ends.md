@@ -56,6 +56,25 @@ Settled questions that should not be reopened without new information are in
   building the fruit machine's wins list (033), which still has the wrapper:
   `packages/sites/demos/src/entries/fruit-machine/views/panel/wins-list-view.tsx`.
 
+- **A new install of v-snap doesn't run.** v-snap 0.8.1 allows Playwright
+  `~1.65.0`, so npm now installs 1.65.2. That comes with Chromium 159.0.8154.6,
+  but `visual-environment.json` expects the 158.0.8127.18 that came with
+  1.65.0. So every run stops at the environment check. This repo has 1.65.0
+  in its lockfile, so it doesn't show here. The calibration images still
+  match on 159, and only the browser's version fails. Either pin the exact
+  Playwright version in v-snap's peer dependencies, or move to 1.65.2. Pinning
+  is what stops the next patch release from doing the same. Then correct
+  `docs/how-it-works.md`, which says that each minor version of Playwright
+  names one build of Chromium. Found by
+  [124](../../archive/124-v-snap-for-pixis-visual-tests.md). It affects
+  every new user, so do this one first.
+
+- **v-snap can't load a variable font in WOFF2.** Registering one with
+  `vsnap({ fonts })` fails inside fontkit, with `Cannot read properties of
+  undefined (reading 'tables')`. The same font converted to TTF works. Fix it,
+  or say so as the config loads, with the advice to convert it. Found by
+  [124](../../archive/124-v-snap-for-pixis-visual-tests.md), with Outfit.
+
 ### Decide
 
 - **The draft articles still use the old tick API.** `who-calls-update.md`
@@ -265,6 +284,9 @@ falling-sand demo. Each is a new variant, measured with
 - [ ] Parked items each still parked, or moved into their own task
 - [ ] `<List>` builds list items straight into a list element, with no wrapper
 - [ ] 089's cheat sheet follow-ups each built or dropped, and F1 checked in Firefox and Safari
+- [ ] A new install of the published v-snap runs, and a new patch release of
+      Playwright can't stop it
+- [ ] v-snap loads a variable WOFF2 font, or says clearly that it can't
 - [x] The win banner's count scaled by `deltaMs` alone
 - [x] `arcade-view.tsx` moves its own `layout` on
 
@@ -378,3 +400,6 @@ falling-sand demo. Each is a new variant, measured with
 - 2026-12-23: Moved the Pixi pool bug (Fix) to task
   [123](../active/123-pixi-bugs-to-report.md), which gathers every Pixi bug
   still to report.
+- 2026-12-23: Took in two bugs in v-snap (Fix) that
+  [124](../../archive/124-v-snap-for-pixis-visual-tests.md) found, a new
+  install that doesn't run and variable WOFF2 fonts.
