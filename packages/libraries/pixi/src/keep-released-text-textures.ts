@@ -54,6 +54,14 @@ export interface KeepReleasedTextTexturesOptions {
  * releases every text texture then. Releasing returns it to Pixi's pool of
  * textures, as Pixi does without this.
  *
+ * Every kept texture is also released when the renderer's GPU context is
+ * restored, as a phone may do to a page left in the background. Pixi uploads
+ * a text's texture from a canvas that it clears and lends to the next text
+ * straight away, so a texture can't be uploaded again once the GPU has lost
+ * it. Pixi handles this by releasing every text's texture as the context is
+ * restored, and drawing each one again. Kept ones would be found again
+ * instead, and draw as blanks or other texts' letters.
+ *
  * This relies on how Pixi's text system keeps its textures, which is not part
  * of Pixi's public API, so its test checks that Pixi still works that way.
  */
@@ -105,6 +113,11 @@ export function keepReleasedTextTextures(options: KeepReleasedTextTexturesOption
         }
         returnToPool(texture);
     };
+
+    // When the context is restored, Pixi's text pipe releases every text's
+    // texture, which keeps them all here. They are released for good once
+    // it's done. The pipe was added as the renderer started, so it runs first
+    renderer.runners.contextChange.add({ contextChange: () => releaseDownTo(0) });
 
     return { releaseAll: () => releaseDownTo(0) };
 

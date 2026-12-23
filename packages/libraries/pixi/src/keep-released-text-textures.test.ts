@@ -54,6 +54,19 @@ describe('keepReleasedTextTextures', () => {
         system.destroy();
         expect(returnedTextures).toEqual([menu, title]);
     });
+
+    it('releases every kept texture as the GPU context is restored, after Pixi releases the textures of the texts shown', () => {
+        const menu = fakeTexture(64, 32);
+        const title = fakeTexture(64, 32);
+        const { system, restoreContext, returnedTextures } = createRenderer({ menu, title }, 2 * 64 * 32);
+        system.decreaseReferenceCount('menu');
+
+        // Pixi's text pipe releases the textures of the texts still shown, then this runs
+        restoreContext(() => system.decreaseReferenceCount('title'));
+
+        expect(returnedTextures).toEqual([menu, title]);
+        expect(system.getActiveTexture('title')).toBeFalsy();
+    });
 });
 
 // ---------------------------------------------------------------------------
@@ -84,8 +97,16 @@ function createRenderer(textures: Record<string, Texture>, maxPixels: number) {
         returnTexture: vi.fn((texture: Texture) => returnedTextures.push(texture)),
         getActiveTexture: (textKey: string) => activeTextures[textKey],
     });
-    const kept = keepReleasedTextTextures({ renderer: { canvasText: system } as unknown as Renderer, maxPixels });
-    return { system, kept, returnedTextures };
+    // The renderer's listeners for a new GPU context, which Pixi's own text pipe is first of
+    const contextListeners: { contextChange: () => void }[] = [];
+    const runners = { contextChange: { add: (listener: { contextChange: () => void }) => contextListeners.push(listener) } };
+    const kept = keepReleasedTextTextures({ renderer: { canvasText: system, runners } as unknown as Renderer, maxPixels });
+    /** Restores the GPU context, running `releaseTextTextures` first, as Pixi's text pipe does. */
+    const restoreContext = (releaseTextTextures: () => void): void => {
+        releaseTextTextures();
+        for (const listener of contextListeners) listener.contextChange();
+    };
+    return { system, kept, restoreContext, returnedTextures };
 }
 
 function fakeTexture(pixelWidth: number, pixelHeight: number): Texture {
