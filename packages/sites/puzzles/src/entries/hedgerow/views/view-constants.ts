@@ -25,15 +25,19 @@ export const BOARD_Y = 76;
 export const BOARD_WIDTH = PAGE_WIDTH;
 export const BOARD_HEIGHT = 590;
 
-/** The buttons in the window's lower right corner, which zoom in and out, and their gap from its edges. */
-export const ZOOM_BUTTON_SIZE = 44;
-export const ZOOM_BUTTON_GAP = 10;
-
 /** The buttons under the field: undo, and how to play. */
 export const BUTTON_Y = BOARD_Y + BOARD_HEIGHT + 12;
 export const BUTTON_GAP = 8;
 export const BUTTON_WIDTH = (PAGE_WIDTH - BUTTON_GAP) / 2;
 export const BUTTON_HEIGHT = 48;
+
+/**
+ * A field that zooms has square buttons that zoom out and in at the right of
+ * the row, so undo and how to play are narrower, to make room for them.
+ */
+export const ZOOM_BUTTON_SIZE = BUTTON_HEIGHT;
+export const NARROW_BUTTON_WIDTH = (PAGE_WIDTH - BUTTON_GAP * 3 - ZOOM_BUTTON_SIZE * 2) / 2;
+export const ZOOM_OUT_X = MARGIN + (NARROW_BUTTON_WIDTH + BUTTON_GAP) * 2;
 
 /** The line of help along the bottom. */
 export const HINT_Y = BUTTON_Y + BUTTON_HEIGHT + 22;

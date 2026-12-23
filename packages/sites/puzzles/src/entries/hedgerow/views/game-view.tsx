@@ -13,7 +13,8 @@ import { createCameraViewModel } from './camera-view-model';
 import { ExampleHedgerowView } from './example-hedgerow-view';
 import { PuzzleView } from './puzzle-view';
 import {
-    BOARD_HEIGHT, BOARD_MARGIN, BOARD_WIDTH, BOARD_X, BOARD_Y, BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_Y, MOST_SQUARE_SIZE, SCREEN_HEIGHT, SCREEN_WIDTH,
+    BOARD_HEIGHT, BOARD_MARGIN, BOARD_WIDTH, BOARD_X, BOARD_Y, BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_Y, MOST_SQUARE_SIZE, NARROW_BUTTON_WIDTH, SCREEN_HEIGHT,
+    SCREEN_WIDTH,
 } from './view-constants';
 
 // ---------------------------------------------------------------------------
@@ -56,7 +57,11 @@ export function GameView(bindings: GameViewBindings): Container {
 
     /** Where the walkthrough's arrow touches a target, on the field's screen: a point on the field, as the camera shows it, or the middle of the Undo button. */
     const findTargetPoint = (target: HedgerowTarget): ScreenPoint => {
-        if (target.on === 'undo') return { x: MARGIN + BUTTON_WIDTH / 2, y: BUTTON_Y + BUTTON_HEIGHT / 2 };
+        if (target.on === 'undo') {
+            // The buttons are narrower for a puzzle that zooms, to make room for the zoom buttons
+            const width = camera.canZoomIn || camera.canZoomOut ? NARROW_BUTTON_WIDTH : BUTTON_WIDTH;
+            return { x: MARGIN + width / 2, y: BUTTON_Y + BUTTON_HEIGHT / 2 };
+        }
         return { x: BOARD_X + camera.toWindowX(target.x), y: BOARD_Y + camera.toWindowY(target.y) };
     };
     return (
