@@ -33,6 +33,7 @@ export function ExampleHedgerowView(bindings: ExampleHedgerowViewBindings): Cont
         isClashAt: () => false,
         isWrongLoopAt: () => false,
         clueStateAt: () => 'open',
+        isInsideAt: () => false,
         isSolved: () => true,
         changes: () => 0,
         puzzlesOpened: () => 0,

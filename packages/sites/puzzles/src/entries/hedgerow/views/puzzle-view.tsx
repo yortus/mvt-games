@@ -81,6 +81,7 @@ export function PuzzleView(bindings: PuzzleViewBindings): Container {
                     isClashAt={(post) => puzzle().isClashAt(post)}
                     isWrongLoopAt={(side) => puzzle().isWrongLoopAt(side)}
                     clueStateAt={(cell) => puzzle().clueStateAt(cell)}
+                    isInsideAt={(cell) => puzzle().isInsideAt(cell)}
                     isSolved={isSolved}
                     changes={() => puzzle().changes}
                     puzzlesOpened={() => model.puzzlesOpened}

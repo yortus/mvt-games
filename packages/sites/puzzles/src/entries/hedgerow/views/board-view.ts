@@ -7,8 +7,8 @@ import { type ClueState, HEDGE, type HedgerowPuzzle, type SideMark } from '../mo
 import { createBoardGesturesViewModel } from './board-gestures-view-model';
 import { createWheelViewModel } from './wheel-view-model';
 import {
-    BLOSSOM_COLOR, CLUE_COLOR, CROSS_COLOR, DAISY_COLOR, DAISY_HEART_COLOR, DRAWN_SQUARE_SIZE, GRASS_COLOR, GRASS_EDGE_COLOR, GUIDE_COLOR, HEDGE_COLOR,
-    HEDGE_EDGE_COLOR, MET_CLUE_COLOR, POST_COLOR, ROSE_COLOR, WHEAT_COLOR,
+    BLOSSOM_COLOR, CLUE_COLOR, CROSS_COLOR, DAISY_COLOR, DAISY_HEART_COLOR, DRAWN_SQUARE_SIZE, FLOWER_COLORS, FLOWER_HEART_COLOR, GRASS_COLOR,
+    GRASS_EDGE_COLOR, GUIDE_COLOR, HEDGE_COLOR, HEDGE_EDGE_COLOR, INSIDE_COLOR, MEADOW_COLOR, MET_CLUE_COLOR, POST_COLOR, ROSE_COLOR,
 } from './view-constants';
 
 // ---------------------------------------------------------------------------
@@ -40,7 +40,9 @@ export interface BoardViewBindings {
     isWrongLoopAt: (side: number) => boolean;
     /** How `cell`'s clue stands. A met clue fades, and a broken one shows in red. */
     clueStateAt: (cell: number) => ClueState;
-    /** Whether the field is hedged. As it is, the crosses go, the hedge blossoms, and the wheat inside it ripens. */
+    /** Whether the marks show `cell` is inside the field, which shades it a little darker. */
+    isInsideAt: (cell: number) => boolean;
+    /** Whether the field is hedged. As it is, the crosses go, the hedge blossoms, and the field inside it turns lush green and flowers. */
     isSolved: () => boolean;
     /** A count that rises with every change to the marks, so the board is redrawn only as they change. */
     changes: () => number;
@@ -76,15 +78,18 @@ export interface BoardViewBindings {
  * summer: soft sage grass with a few daisies in it, and a post at every
  * corner of every square. The colours are soft and calm, so the eye rests
  * while the mind works. The hedge you plant is leafy green, and the sides
- * you cross out show a faint cross. A post whose sides break a rule is
- * ringed in red, and a loop closed too soon is red. When the hedge is right,
- * the crosses go, the hedge comes into blossom, and the field inside it
- * ripens to gold, in a sweep from the top left.
+ * you cross out show a faint cross. The squares your marks show are inside
+ * the field are a little darker. A post whose sides break a rule is ringed
+ * in red, and a loop closed too soon is red. When the hedge is right, the
+ * crosses go, the hedge comes into blossom, and the field inside it turns a
+ * lush green in a sweep from the top left, with flowers of every colour
+ * popping up as it goes.
  *
  * The whole field is drawn once at a fixed size, a square to
  * `DRAWN_SQUARE_SIZE` pixels, and scaled and moved to the camera, so
  * zooming and moving about redraws nothing. The marks are drawn again only
- * as they change, and the wheat only as it ripens.
+ * as they change, the green only as it spreads, and the flowers only while
+ * they grow.
  *
  * One finger, or the mouse's left button, taps sides and drags along them
  * from a post. The gestures view model decides which sides, and whoever the
@@ -108,18 +113,25 @@ export function BoardView(bindings: BoardViewBindings): Container {
 
     // The field shown, and what was built for it
     let puzzle: HedgerowPuzzle | undefined;
-    let wheat = new Graphics();
+    let shade = new Graphics();
+    let meadow = new Graphics();
+    let flowers = new Graphics();
     let marks = new Graphics();
     let alerts = new Graphics();
     let clueTexts: Text[] = [];
     let clueCells: number[] = [];
     let gestures: GridGesturesViewModel | undefined;
-    // The squares inside the hedge, in the order the wheat ripens, and how many it has reached
-    let wheatCells: Int32Array = new Int32Array(0);
-    let ripeCount = 0;
-    // The wheat's time since the field was hedged, and whether the field shown is hedged
-    let ripeningMs = 0;
+    // The squares inside the hedge, in the order the green reaches them, how many it has reached, and the flowers
+    // in them, a few to a square, in the same order
+    let meadowCells: Int32Array = new Int32Array(0);
+    let greenCount = 0;
+    let flowerPoints: Float32Array = new Float32Array(0);
+    let flowerColors: Uint8Array = new Uint8Array(0);
+    // The time since the field was hedged, whether the field shown is hedged, and whether its flowers are drawn full grown
+    let bloomingMs = 0;
     let isShowingSolved = false;
+    let isInFullBloom = false;
+    let hasFlowers = false;
     build(bindings.puzzle());
 
     if (isInteractive) listenToPointers();
@@ -128,13 +140,14 @@ export function BoardView(bindings: BoardViewBindings): Container {
     return view;
 
     function update(deltaMs: number): void {
-        // The wheat ripens from the moment the field is hedged
+        // The field turns green and flowers from the moment it is hedged
         const isSolved = bindings.isSolved();
         if (isSolved !== isShowingSolved) {
             isShowingSolved = isSolved;
-            ripeningMs = 0;
+            bloomingMs = 0;
+            isInFullBloom = false;
         }
-        if (isShowingSolved) ripeningMs += deltaMs;
+        if (isShowingSolved) bloomingMs += deltaMs;
     }
 
     function refresh(): void {
@@ -142,7 +155,8 @@ export function BoardView(bindings: BoardViewBindings): Container {
         if (next !== puzzle) build(next);
         const w = watcher.poll();
         if (w.changes.changed || w.isSolved.changed || w.opened.changed) drawMarks();
-        drawWheat();
+        drawMeadow();
+        drawFlowers();
         const scale = camera.zoom / DRAWN_SQUARE_SIZE;
         content.scale.set(scale);
         content.position.set(width / 2 - camera.centreX * camera.zoom, height / 2 - camera.centreY * camera.zoom);
@@ -154,7 +168,8 @@ export function BoardView(bindings: BoardViewBindings): Container {
         const { grid, clues } = next;
         const { rows, cols, cellCount, postCount } = grid;
         const size = DRAWN_SQUARE_SIZE;
-        wheatCells = listFieldCells(next);
+        meadowCells = listFieldCells(next);
+        placeFlowers(cols);
 
         for (const child of content.removeChildren()) child.destroy({ children: true });
         const pad = size * GRASS_PAD_SHARE;
@@ -162,18 +177,22 @@ export function BoardView(bindings: BoardViewBindings): Container {
             .roundRect(-pad, -pad, cols * size + pad * 2, rows * size + pad * 2, pad * 0.6)
             .fill(GRASS_COLOR)
             .stroke({ color: GRASS_EDGE_COLOR, width: size * EDGE_SHARE });
+        // The shading and the green go under the guides and daisies, which show through
+        shade = new Graphics();
+        meadow = new Graphics();
         // Faint guides along every line, so a big field's rows and columns are easy to follow
-        for (let col = 0; col <= cols; col++) ground.moveTo(col * size, 0).lineTo(col * size, rows * size);
-        for (let row = 0; row <= rows; row++) ground.moveTo(0, row * size).lineTo(cols * size, row * size);
-        ground.stroke({ color: GUIDE_COLOR, width: size * GUIDE_SHARE });
-        scatterDaisies(ground, rows, cols);
-        wheat = new Graphics();
+        const details = new Graphics();
+        for (let col = 0; col <= cols; col++) details.moveTo(col * size, 0).lineTo(col * size, rows * size);
+        for (let row = 0; row <= rows; row++) details.moveTo(0, row * size).lineTo(cols * size, row * size);
+        details.stroke({ color: GUIDE_COLOR, width: size * GUIDE_SHARE });
+        scatterDaisies(details, rows, cols);
+        flowers = new Graphics();
         marks = new Graphics();
         const posts = new Graphics();
         for (let i = 0; i < postCount; i++) posts.circle((i % (cols + 1)) * size, Math.floor(i / (cols + 1)) * size, size * POST_SHARE);
         posts.fill(POST_COLOR);
         alerts = new Graphics();
-        content.addChild(ground, wheat, marks, posts, alerts);
+        content.addChild(ground, shade, meadow, details, flowers, marks, posts, alerts);
 
         clueTexts = [];
         clueCells = [];
@@ -198,12 +217,14 @@ export function BoardView(bindings: BoardViewBindings): Container {
                 onSideTapped: (side) => bindings.onSideTapped?.(side),
             });
         }
-        // A field hedged already shows hedged at once, with the wheat all ripe
+        // A field hedged already shows hedged at once, all green and in full flower
         isShowingSolved = bindings.isSolved();
-        ripeningMs = isShowingSolved ? RIPENING_MS : 0;
-        ripeCount = 0;
+        bloomingMs = isShowingSolved ? BLOOMING_MS + GROWING_MS : 0;
+        isInFullBloom = false;
+        greenCount = 0;
         drawMarks();
-        drawWheat();
+        drawMeadow();
+        drawFlowers();
     }
 
     /** Draws the crosses, the hedge and the posts that break a rule as they stand, and tints the clues by how they stand. */
@@ -212,6 +233,16 @@ export function BoardView(bindings: BoardViewBindings): Container {
         const { sideCount, postCount, cols, sidePostA, sidePostB } = grid;
         const size = DRAWN_SQUARE_SIZE;
         const isSolved = bindings.isSolved();
+
+        // The squares the marks show are inside the field, a little darker
+        shade.clear();
+        let hasInside = false;
+        for (let cell = 0; cell < grid.cellCount; cell++) {
+            if (!bindings.isInsideAt(cell)) continue;
+            shade.rect((cell % cols) * size, Math.floor(cell / cols) * size, size, size);
+            hasInside = true;
+        }
+        if (hasInside) shade.fill(INSIDE_COLOR);
 
         marks.clear();
         // Crosses, at the middle of each side crossed out, until the field is hedged
@@ -299,22 +330,86 @@ export function BoardView(bindings: BoardViewBindings): Container {
         return hasHedge;
     }
 
-    /** Ripens the squares inside the hedge, in order, as far as the wheat has ripened since the field was hedged. */
-    function drawWheat(): void {
+    /** Turns the squares inside the hedge green, in order, as far as the green has spread since the field was hedged. */
+    function drawMeadow(): void {
         const { cols } = puzzle!.grid;
         const size = DRAWN_SQUARE_SIZE;
-        const reached = isShowingSolved ? Math.min(wheatCells.length, Math.ceil((ripeningMs / RIPENING_MS) * wheatCells.length)) : 0;
-        if (reached < ripeCount) {
-            wheat.clear();
-            ripeCount = 0;
+        const reached = isShowingSolved ? Math.min(meadowCells.length, Math.ceil((bloomingMs / BLOOMING_MS) * meadowCells.length)) : 0;
+        if (reached < greenCount) {
+            meadow.clear();
+            greenCount = 0;
         }
-        // Each square the wheat reaches is added to what is drawn already
-        if (reached === ripeCount) return;
-        for (; ripeCount < reached; ripeCount++) {
-            const cell = wheatCells[ripeCount];
-            wheat.rect((cell % cols) * size, Math.floor(cell / cols) * size, size, size);
+        // Each square the green reaches is added to what is drawn already
+        if (reached === greenCount) return;
+        for (; greenCount < reached; greenCount++) {
+            const cell = meadowCells[greenCount];
+            meadow.rect((cell % cols) * size, Math.floor(cell / cols) * size, size, size);
         }
-        wheat.fill(WHEAT_COLOR);
+        meadow.fill(MEADOW_COLOR);
+    }
+
+    /**
+     * Draws the flowers in the squares the green has reached, a colour at a
+     * time, each growing from nothing as the green reaches it, with a little
+     * bounce at the end. While any is growing, they are drawn every frame.
+     * Then they are left as they are.
+     */
+    function drawFlowers(): void {
+        if (!isShowingSolved) {
+            if (hasFlowers) flowers.clear();
+            hasFlowers = false;
+            return;
+        }
+        if (isInFullBloom) return;
+        flowers.clear();
+        hasFlowers = true;
+        const count = meadowCells.length;
+        const radius = DRAWN_SQUARE_SIZE * FLOWER_SHARE;
+        for (let pass = 0; pass <= FLOWER_COLORS.length; pass++) {
+            // A pass for each colour of petals, then one for every heart
+            const isHearts = pass === FLOWER_COLORS.length;
+            let hasShapes = false;
+            for (let i = 0; i < count; i++) {
+                const grownMs = bloomingMs - (BLOOMING_MS * i) / count;
+                if (grownMs <= 0) break;
+                const scale = toBounce(Math.min(1, grownMs / GROWING_MS));
+                for (let f = i * FLOWERS_PER_SQUARE; f < (i + 1) * FLOWERS_PER_SQUARE; f++) {
+                    if (!isHearts && flowerColors[f] !== pass) continue;
+                    if (isHearts) flowers.circle(flowerPoints[f * 2], flowerPoints[f * 2 + 1], radius * scale * HEART_SHARE);
+                    else drawFlower(flowers, flowerPoints[f * 2], flowerPoints[f * 2 + 1], radius * scale);
+                    hasShapes = true;
+                }
+            }
+            if (hasShapes) flowers.fill(isHearts ? FLOWER_HEART_COLOR : FLOWER_COLORS[pass]);
+        }
+        isInFullBloom = bloomingMs >= BLOOMING_MS + GROWING_MS;
+    }
+
+    /**
+     * Works out where the flowers go in the squares inside the hedge, and
+     * their colours, a few to a square. Each goes at one of the places round
+     * a square's edge, away from the number in its middle, nudged a little.
+     * They are worked out from each square's place, so the same field always
+     * flowers the same way.
+     */
+    function placeFlowers(cols: number): void {
+        const size = DRAWN_SQUARE_SIZE;
+        flowerPoints = new Float32Array(meadowCells.length * FLOWERS_PER_SQUARE * 2);
+        flowerColors = new Uint8Array(meadowCells.length * FLOWERS_PER_SQUARE);
+        for (let i = 0; i < meadowCells.length; i++) {
+            const cell = meadowCells[i];
+            let hash = hashCell(cell + FLOWER_HASH_OFFSET);
+            // Each flower at its own place round the square, a step of three places on from the last
+            const firstSpot = hash & 7;
+            for (let k = 0; k < FLOWERS_PER_SQUARE; k++) {
+                const f = i * FLOWERS_PER_SQUARE + k;
+                const spot = (firstSpot + k * 3) & 7;
+                hash = hashCell(hash);
+                flowerPoints[f * 2] = ((cell % cols) + FLOWER_SPOTS[spot * 2] + ((hash & 15) / 15 - 0.5) * 0.08) * size;
+                flowerPoints[f * 2 + 1] = (Math.floor(cell / cols) + FLOWER_SPOTS[spot * 2 + 1] + (((hash >> 4) & 15) / 15 - 0.5) * 0.08) * size;
+                flowerColors[f] = (hash >>> 8) % FLOWER_COLORS.length;
+            }
+        }
     }
 
     /**
@@ -515,8 +610,27 @@ const DAISY_SHARE = 0.075;
 const DAISIES_PER_HUNDRED = 22;
 /** Each clue's text, made once. */
 const CLUE_TEXTS: readonly string[] = ['0', '1', '2', '3'];
-/** How long the wheat takes to ripen, in ms, whatever the field's size. */
-const RIPENING_MS = 1400;
+/** How long the green takes to spread over the field, in ms, whatever its size, and how long each flower takes to grow, from when the green reaches it. */
+const BLOOMING_MS = 1400;
+const GROWING_MS = 350;
+
+/** How many flowers each square inside the hedge grows, and a flower's size, as a share of a square. */
+const FLOWERS_PER_SQUARE = 3;
+const FLOWER_SHARE = 0.1;
+/**
+ * The places round a square a flower can go, across and down from its top
+ * left corner, in squares: its corners and the middles of its sides, round
+ * it in order, all away from the number in its middle.
+ */
+const FLOWER_SPOTS: readonly number[] = [0.2, 0.2, 0.5, 0.15, 0.8, 0.2, 0.85, 0.5, 0.8, 0.8, 0.5, 0.85, 0.2, 0.8, 0.15, 0.5];
+/** Added to a square's number before its flowers' hash, so they don't land where its daisies are. */
+const FLOWER_HASH_OFFSET = 7919;
+
+/** How big a flower growing is, for how far it has grown, from 0 to 1: up past full size a little, and back, for a bounce. */
+function toBounce(grown: number): number {
+    const back = grown - 1;
+    return 1 + 2.70158 * back * back * back + 1.70158 * back * back;
+}
 
 /** What a press on the board does, which is set as it lands. See `listenToPointers`. */
 type PressKind = 'none' | 'gestures' | 'tap-or-pan' | 'pan' | 'pinch';
@@ -576,7 +690,7 @@ function toPostY(post: number, cols: number): number {
 }
 
 /**
- * The squares inside the solution's hedge, in the order the wheat ripens
+ * The squares inside the solution's hedge, in the order the green reaches
  * them: by how far they are from the top left, along the diagonals. A square
  * is inside if the hedge crosses the column above it an odd number of times.
  */

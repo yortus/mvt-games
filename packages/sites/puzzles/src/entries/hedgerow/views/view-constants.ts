@@ -70,6 +70,8 @@ export const BOARD_MARGIN = 14;
 export const GRASS_COLOR = 0xe3edd3;
 export const GUIDE_COLOR = 0xcfdfbd;
 export const GRASS_EDGE_COLOR = 0xaec596;
+/** The grass of the squares your marks show are inside the field, a little darker. */
+export const INSIDE_COLOR = 0xd2e2bc;
 /** The daisies scattered in the grass: white petals round a yellow heart. They are faint, so they never crowd the numbers. */
 export const DAISY_COLOR = 0xffffff;
 export const DAISY_HEART_COLOR = 0xf2cf5b;
@@ -83,8 +85,11 @@ export const CROSS_COLOR = 0x9fb48a;
 /** The numbers, in a deep moss ink, softer than black, and a number met, faded toward the grass. */
 export const CLUE_COLOR = 0x34432f;
 export const MET_CLUE_COLOR = 0x8fa37f;
-/** The field inside the hedge once it is finished, ripe wheat, and the blossom on the hedge then, hawthorn and wild rose. */
-export const WHEAT_COLOR = 0xf1dc97;
+/** The field inside the hedge once it is finished, a lush green, and the flowers that grow all over it, with their hearts. */
+export const MEADOW_COLOR = 0x9fd47b;
+export const FLOWER_COLORS: readonly number[] = [0xff7aa2, 0xffd94a, 0xb99cff, 0xffffff, 0xff9554, 0x7cc8ff, 0xf25c78];
+export const FLOWER_HEART_COLOR = 0xf2b33d;
+/** The blossom on the hedge once it is finished, hawthorn and wild rose. */
 export const BLOSSOM_COLOR = 0xfffbf2;
 export const ROSE_COLOR = 0xf4bfcd;
 /** The green text of a field finished, that reads on paper. */

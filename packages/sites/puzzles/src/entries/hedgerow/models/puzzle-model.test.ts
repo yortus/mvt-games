@@ -78,6 +78,28 @@ describe('PuzzleModel', () => {
         expect([loop.isSolved, loop.isWrongLoopAt(small.cellSides[16])]).toEqual([true, false]);
     });
 
+    it('knows a square is inside once marks join it to the ground round the grid, and nothing the marks contradict', () => {
+        // A 3 by 3 grid. Its squares are numbered row by row, and each square's sides are above, right, below and left
+        const small = createHedgerowGrid({ rows: 3, cols: 3 });
+        const noClues = new Int8Array(9).fill(-1);
+        // A side of hedge the test never marks, or the puzzle would be solved from the start, and take no marks
+        const solution = new Uint8Array(small.sideCount);
+        solution[small.cellSides[8 * 4 + 1]] = HEDGE;
+        const model = createPuzzleModel({ puzzle: { grid: small, clues: noClues, solution } });
+        const insideSquares = (): number[] => [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((cell) => model.isInsideAt(cell));
+
+        // Hedge above the top left square puts it inside, and a cross carries that on to the square beside it
+        model.mark(small.cellSides[0], 'hedge');
+        model.mark(small.sideBetween(0, 1), 'cross');
+        expect(insideSquares()).toEqual([0, 1]);
+        // Hedge between the top middle square and the one below puts that one outside
+        model.mark(small.sideBetween(1, 4), 'hedge');
+        expect(insideSquares()).toEqual([0, 1]);
+        // A cross above the top middle square says it is outside, which the marks before contradict
+        model.mark(small.cellSides[1 * 4], 'cross');
+        expect(insideSquares()).toEqual([]);
+    });
+
     it('is restored from its save, and ignores a save of another puzzle', () => {
         const model = createPuzzleModel({ puzzle });
         const [first] = listSides(puzzle, HEDGE);

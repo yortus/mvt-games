@@ -11,8 +11,9 @@ export const details: EntryDetails = {
         'A quiet meadow is marked out with posts, one at every corner of every square, and some squares hold a number. '
         + 'Your job is to plant a hedge round a field: one loop, from post to post, that never branches or crosses itself. '
         + 'Each number says how many of its square\'s four sides the hedge runs along. Only one hedge fits them all, and you '
-        + 'can always work it out without a guess. When it\'s right, the hedge comes into blossom and the field ripens to '
-        + 'gold. Elsewhere, this kind of logic puzzle is known as Slitherlink, or Loop the Loop.',
+        + 'can always work it out without a guess. As you go, the squares your marks show are inside the field are shaded '
+        + 'a little darker. When it\'s right, the hedge comes into blossom, and the field turns lush green and flowers all '
+        + 'over. Elsewhere, this kind of logic puzzle is known as Slitherlink, or Loop the Loop.',
         'There is a new field every day at each of four levels. The levels differ only in size: Easy is 7 by 7, Medium 10 '
         + 'by 10, Hard 15 by 15, and Expert 25 by 25, which you zoom into and wander about. Everyone gets the same fields on '
         + 'the same day, and you can still play every day back to the start of 2026. Each field you finish is ticked off '

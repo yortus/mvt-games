@@ -27,8 +27,10 @@ canvasTest('marks that break the rules: a post with three sides of hedge, a dead
     puzzle.mark(grid.postSides[corner * 4 + 3], 'cross');
 }));
 
-// The wheat ripens over 1400 ms, from the moment the hedge is finished
-canvasTest('finished, the hedge in blossom and the field partway ripe', SIZE, () => pose((model) => openToday(model, 'easy'), undefined, solve, 700));
+// The field turns green over 1400 ms, from the moment the hedge is finished, and each flower grows over 350 ms as the
+// green reaches it
+canvasTest('finished, the hedge in blossom and the field partway in flower', SIZE, () => pose((model) => openToday(model, 'easy'), undefined, solve, 900));
+canvasTest('finished, the field in full flower', SIZE, () => pose((model) => openToday(model, 'medium'), undefined, solve, 2000));
 
 /**
  * The puzzle's screen after `setUp`, which opens a puzzle, with the camera
