@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-11-13 |
-| Updated  | 2026-12-11 |
+| Updated  | 2026-12-23 |
 
 ## Description
 
@@ -95,3 +95,6 @@ On a phone, over `npm run dev:https`, and on a desktop:
   arcade controls are held from one. So that question is down to the keys
   and buttons the visitor chooses. Playing the sites' own pages on a
   gamepad is task 120.
+- 2026-12-23: Reporting the cancel gap to Pixi, and what to change here
+  once Pixi fixes it, is item 2 of task
+  [123](../active/123-pixi-bugs-to-report.md).

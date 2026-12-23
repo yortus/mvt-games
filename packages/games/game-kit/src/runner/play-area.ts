@@ -29,8 +29,15 @@ export interface PlayAreaOptions {
     /** The entry's play area, in its own pixels. */
     readonly screenWidth: number;
     readonly screenHeight: number;
-    /** Scale by whole numbers only, from 1x up, for crisp pixel art. Ignored when `hasTouchControls`. */
+    /**
+     * Scale by whole numbers only, from 1x up, for crisp pixel art. The whole
+     * numbers count the screen's own pixels, not CSS pixels, so each of the
+     * entry's pixels covers the same number of them, whatever the device's
+     * pixel ratio. Ignored when `hasTouchControls`.
+     */
     readonly integerScale?: boolean;
+    /** The screen's pixels to each CSS pixel, as `window.devicePixelRatio` says. Defaults to 1. */
+    readonly devicePixelRatio?: number;
     /** Leave room beside or below the play area for touch controls. */
     readonly hasTouchControls?: boolean;
 }
@@ -59,8 +66,10 @@ export function fitPlayArea(options: PlayAreaOptions): PlayArea {
         // Never smaller than MIN_TOUCH_SCALE, and never larger than fits
         scale = Math.min(maxFitScale, Math.max(MIN_TOUCH_SCALE, Math.max(portraitScale, landscapeScale)));
     }
-    else if (options.integerScale && scale >= 1) {
-        scale = Math.floor(scale);
+    else if (options.integerScale) {
+        const dpr = options.devicePixelRatio ?? 1;
+        const screenPixels = scale * dpr;
+        if (screenPixels >= 1) scale = Math.floor(screenPixels) / dpr;
     }
     if (!(scale > 0)) scale = 1;
 

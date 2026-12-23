@@ -224,7 +224,7 @@ export interface PixiEntryStarterFields<K extends SoundChoice, C extends Control
      * PixiJS 3D.
      */
     readonly draws3d?: boolean;
-    /** Whether a desktop host scales by whole numbers only (1x, 2x, 3x...), for crisp pixel art. */
+    /** Whether a desktop host scales by whole numbers of the screen's pixels only (1x, 2x, 3x...), for crisp pixel art. */
     readonly integerScale?: boolean;
     /**
      * The colour the host fills the canvas with before the entry draws, as

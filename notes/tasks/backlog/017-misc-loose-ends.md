@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-09-26 |
-| Updated  | 2026-11-29 |
+| Updated  | 2026-12-23 |
 
 ## Description
 
@@ -56,21 +56,24 @@ Settled questions that should not be reopened without new information are in
   building the fruit machine's wins list (033), which still has the wrapper:
   `packages/sites/demos/src/entries/fruit-machine/views/panel/wins-list-view.tsx`.
 
-- **Pixi's pooled `BatchableGraphics` keep `roundPixels`.** Found by 042's
-  spike (2026-10-07) in Pixi 8.21, and still there in 8.23. Its `reset()`
-  (now in `scene/graphics/shared/AbstractBatchableGraphics.mjs`) clears the
-  renderable and topology, but not `roundPixels`. So a batch returned to
-  the pool by a rounded graphic (a pixel-art entry, or `roundPixels` on the
-  renderer) rounds the next graphics context built from the pool. A smooth
-  view's curves then snap to whole pixels (one MSAA sample at rounded
-  corners), depending on what was drawn before it. The sites can hit it
-  when a smooth entry follows a pixel-art one in the same page. v-snap
-  patches `reset` for its own pages (`patchPixiPools`, in
-  `packages/libraries/v-snap/src/pixi/pixi-test.ts`), but the sites don't.
-  To do: report it to Pixi with a minimal repro (draw a rounded `Graphics`,
-  destroy it, then draw a large smooth `roundRect` and compare with a fresh
-  page), and decide whether the site kit's Pixi stage patches `reset`
-  meanwhile, as v-snap does.
+- **A new install of v-snap doesn't run.** v-snap 0.8.1 allows Playwright
+  `~1.65.0`, so npm now installs 1.65.2. That comes with Chromium 159.0.8154.6,
+  but `visual-environment.json` expects the 158.0.8127.18 that came with
+  1.65.0. So every run stops at the environment check. This repo has 1.65.0
+  in its lockfile, so it doesn't show here. The calibration images still
+  match on 159, and only the browser's version fails. Either pin the exact
+  Playwright version in v-snap's peer dependencies, or move to 1.65.2. Pinning
+  is what stops the next patch release from doing the same. Then correct
+  `docs/how-it-works.md`, which says that each minor version of Playwright
+  names one build of Chromium. Found by
+  [124](../../archive/124-v-snap-for-pixis-visual-tests.md). It affects
+  every new user, so do this one first.
+
+- **v-snap can't load a variable font in WOFF2.** Registering one with
+  `vsnap({ fonts })` fails inside fontkit, with `Cannot read properties of
+  undefined (reading 'tables')`. The same font converted to TTF works. Fix it,
+  or say so as the config loads, with the advice to convert it. Found by
+  [124](../../archive/124-v-snap-for-pixis-visual-tests.md), with Outfit.
 
 ### Decide
 
@@ -269,7 +272,8 @@ falling-sand demo. Each is a new variant, measured with
 ## Acceptance Criteria
 
 - [ ] Games' hot-path allocations found, and fixed or recorded
-- [ ] Pixi's `BatchableGraphics` pool bug reported upstream, and patched in the site or left
+- [x] Pixi's `BatchableGraphics` pool bug reported upstream, and patched in the site or left
+      (moved to task [123](../active/123-pixi-bugs-to-report.md), with the other Pixi bugs)
 - [ ] Hot path rules decision made, and `AGENTS.md` matches the docs
 - [ ] Browser benchmarking and CI benchmarking each decided
 - [ ] Fractional-number boxing explained, and fixed or recorded as a rule
@@ -280,6 +284,9 @@ falling-sand demo. Each is a new variant, measured with
 - [ ] Parked items each still parked, or moved into their own task
 - [ ] `<List>` builds list items straight into a list element, with no wrapper
 - [ ] 089's cheat sheet follow-ups each built or dropped, and F1 checked in Firefox and Safari
+- [ ] A new install of the published v-snap runs, and a new patch release of
+      Playwright can't stop it
+- [ ] v-snap loads a variable WOFF2 font, or says clearly that it can't
 - [x] The win banner's count scaled by `deltaMs` alone
 - [x] `arcade-view.tsx` moves its own `layout` on
 
@@ -390,3 +397,9 @@ falling-sand demo. Each is a new variant, measured with
     checked the Pixi pool bug against Pixi 8.23, where it remains.
 - 2026-11-29: Took in task 090's `for...of` item, the same question, with
   its pointers to Appendix A's rule H-loops and Appendix C.
+- 2026-12-23: Moved the Pixi pool bug (Fix) to task
+  [123](../active/123-pixi-bugs-to-report.md), which gathers every Pixi bug
+  still to report.
+- 2026-12-23: Took in two bugs in v-snap (Fix) that
+  [124](../../archive/124-v-snap-for-pixis-visual-tests.md) found, a new
+  install that doesn't run and variable WOFF2 fonts.
