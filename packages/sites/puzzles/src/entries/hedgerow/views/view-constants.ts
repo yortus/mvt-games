@@ -19,7 +19,7 @@ export const BACK_WIDTH = 128;
 export const BAR_BUTTON_HEIGHT = 44;
 export const BAR_Y = 18;
 
-/** The window the field is seen through. A field bigger than it fits is zoomed and moved about in it. */
+/** The window the field is seen through. Every level's field fits it whole. */
 export const BOARD_X = MARGIN;
 export const BOARD_Y = 76;
 export const BOARD_WIDTH = PAGE_WIDTH;
@@ -31,14 +31,6 @@ export const BUTTON_GAP = 8;
 export const BUTTON_WIDTH = (PAGE_WIDTH - BUTTON_GAP) / 2;
 export const BUTTON_HEIGHT = 48;
 
-/**
- * A field that zooms has square buttons that zoom out and in at the right of
- * the row, so undo and how to play are narrower, to make room for them.
- */
-export const ZOOM_BUTTON_SIZE = BUTTON_HEIGHT;
-export const NARROW_BUTTON_WIDTH = (PAGE_WIDTH - BUTTON_GAP * 3 - ZOOM_BUTTON_SIZE * 2) / 2;
-export const ZOOM_OUT_X = MARGIN + (NARROW_BUTTON_WIDTH + BUTTON_GAP) * 2;
-
 /** The line of help along the bottom. */
 export const HINT_Y = BUTTON_Y + BUTTON_HEIGHT + 22;
 
@@ -47,14 +39,14 @@ export const HINT_Y = BUTTON_Y + BUTTON_HEIGHT + 22;
 // ---------------------------------------------------------------------------
 
 /**
- * How big a square is drawn before it is zoomed, in pixels. The board draws
- * at this size, and is scaled to the zoom. It is as big as a square is ever
+ * How big a square is drawn before it is scaled to fit, in pixels. The board draws
+ * at this size, and is scaled to fit. It is as big as a square is ever
  * shown, so the numbers stay sharp.
  */
 export const DRAWN_SQUARE_SIZE = 64;
 
 /**
- * The most a square is zoomed to, in pixels, which is big enough to drag
+ * The most a square is shown at, in pixels, which is big enough to drag
  * along a side with a finger, and the margin round the field in its
  * window.
  */
@@ -89,8 +81,7 @@ export const MET_CLUE_COLOR = 0x8fa37f;
 export const MEADOW_COLOR = 0x9fd47b;
 export const FLOWER_COLORS: readonly number[] = [0xff7aa2, 0xffd94a, 0xb99cff, 0xffffff, 0xff9554, 0x7cc8ff, 0xf25c78];
 export const FLOWER_HEART_COLOR = 0xf2b33d;
-/** The blossom on the hedge once it is finished, hawthorn and wild rose. */
-export const BLOSSOM_COLOR = 0xfffbf2;
-export const ROSE_COLOR = 0xf4bfcd;
+/** A flower's bud, before it opens, a fresh green. */
+export const BUD_COLOR = 0x5f9e45;
 /** The green text of a field finished, that reads on paper. */
 export const FINISHED_TEXT_COLOR = 0x4b8a3b;

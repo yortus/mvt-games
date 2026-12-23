@@ -15,8 +15,6 @@ export const HOW_TO_PLAY: HowToPlayText = {
     controls: [
         { action: 'Build a bridge', inputs: ['drag'], note: 'Drag from island to island' },
         { action: 'Double or clear it', inputs: ['drag', 'tap'], note: 'Again, or tap between the islands. A third time clears it' },
-        { action: 'Zoom', inputs: ['pinch', 'wheel', { button: '+' }], note: 'Pinch with two fingers, or turn the wheel' },
-        { action: 'Look round', inputs: ['drag'], note: 'Drag the water, or drag with two fingers' },
         { action: 'Undo', inputs: [{ button: 'Undo' }], note: 'Takes back the last thing you did' },
     ],
     notes: [

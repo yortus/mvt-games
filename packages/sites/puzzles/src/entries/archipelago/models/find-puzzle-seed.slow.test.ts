@@ -23,13 +23,13 @@ describe('findPuzzleSeed', { timeout: 30_000 }, () => {
         expect(puzzles).toMatchInlineSnapshot(`
           {
             "30 October 2026, easy": "7x7 adb2d5d1",
-            "30 October 2026, expert": "25x25 c272bc47",
-            "30 October 2026, hard": "15x15 464954cf",
-            "30 October 2026, medium": "10x10 2e7fe683",
+            "30 October 2026, expert": "13x11 126bd807",
+            "30 October 2026, hard": "11x10 e4441fa4",
+            "30 October 2026, medium": "9x9 0265efe7",
             "the first day, easy": "7x7 017f3f21",
-            "the first day, expert": "25x25 a0a26135",
-            "the first day, hard": "15x15 7454a249",
-            "the first day, medium": "10x10 19a59785",
+            "the first day, expert": "13x11 70a3c9d3",
+            "the first day, hard": "11x10 0f11aa38",
+            "the first day, medium": "9x9 58808c9b",
           }
         `);
     });

@@ -9,7 +9,7 @@ import type { CameraViewModel } from './camera-view-model';
 import type { DrivingSide } from './driving-side';
 import {
     BACK_WIDTH, BAR_BUTTON_HEIGHT, BAR_Y, BOARD_HEIGHT, BOARD_WIDTH, BOARD_X, BOARD_Y, BUTTON_GAP, BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_Y,
-    FINISHED_TEXT_COLOR, HINT_Y, NARROW_BUTTON_WIDTH, SCREEN_WIDTH, ZOOM_BUTTON_SIZE, ZOOM_OUT_X,
+    FINISHED_TEXT_COLOR, HINT_Y, SCREEN_WIDTH,
 } from './view-constants';
 
 // ---------------------------------------------------------------------------
@@ -32,7 +32,7 @@ export interface PuzzleViewBindings {
 /**
  * The puzzle's screen: the way back to the calendar, the puzzle's date and
  * level, the sea in its window, and buttons under it, for undo and how to
- * play, and to zoom a big sea. A line of help along the bottom says how to
+ * play. A line of help along the bottom says how to
  * build bridges, and that the sea is bridged once it is. The practice sea
  * of a walkthrough says so in place of its date.
  *
@@ -60,8 +60,6 @@ export function PuzzleView(bindings: PuzzleViewBindings): Container {
         puzzle().startStroke();
         addBridge(link);
     };
-    // A big puzzle zooms, and a small one fits the window, so this never changes while a puzzle is open
-    const isZoomable = (): boolean => camera.canZoomIn || camera.canZoomOut;
 
     return (
         <container>
@@ -92,35 +90,25 @@ export function PuzzleView(bindings: PuzzleViewBindings): Container {
                     onDraggedAlong={addBridgeInStroke}
                     onDragFinished={() => puzzle().finishStroke()}
                     onLinkTapped={addBridge}
-                    onPanned={camera.panBy}
-                    onZoomed={camera.zoomAt}
                 />
             </container>
-            {/* The buttons under the window. A puzzle that zooms has the zoom buttons there too, so the others are narrower */}
-            <container visible={() => !isZoomable()}>{ButtonRowView(BUTTON_WIDTH)}</container>
-            <container visible={isZoomable}>
-                {ButtonRowView(NARROW_BUTTON_WIDTH)}
-                <ButtonView
-                    x={ZOOM_OUT_X}
-                    y={BUTTON_Y}
-                    width={ZOOM_BUTTON_SIZE}
-                    height={BUTTON_HEIGHT}
-                    label="−"
-                    labelSize={26}
-                    isEnabled={() => camera.canZoomOut}
-                    onPressed={() => camera.zoomAt(1 / ZOOM_STEP, BOARD_WIDTH / 2, BOARD_HEIGHT / 2)}
-                />
-                <ButtonView
-                    x={ZOOM_OUT_X + ZOOM_BUTTON_SIZE + BUTTON_GAP}
-                    y={BUTTON_Y}
-                    width={ZOOM_BUTTON_SIZE}
-                    height={BUTTON_HEIGHT}
-                    label="+"
-                    labelSize={26}
-                    isEnabled={() => camera.canZoomIn}
-                    onPressed={() => camera.zoomAt(ZOOM_STEP, BOARD_WIDTH / 2, BOARD_HEIGHT / 2)}
-                />
-            </container>
+            <ButtonView
+                x={MARGIN}
+                y={BUTTON_Y}
+                width={BUTTON_WIDTH}
+                height={BUTTON_HEIGHT}
+                label="Undo"
+                isEnabled={() => !isSolved() && puzzle().undoCount > 0}
+                onPressed={() => puzzle().undo()}
+            />
+            <ButtonView
+                x={MARGIN + BUTTON_WIDTH + BUTTON_GAP}
+                y={BUTTON_Y}
+                width={BUTTON_WIDTH}
+                height={BUTTON_HEIGHT}
+                label="How to play"
+                onPressed={model.intro.showCard}
+            />
             <text
                 text={hintText}
                 x={SCREEN_WIDTH / 2}
@@ -131,39 +119,11 @@ export function PuzzleView(bindings: PuzzleViewBindings): Container {
             />
         </container>
     );
-
-    /** Undo and how to play, side by side under the window, each `width` wide. */
-    function ButtonRowView(width: number): Container {
-        return (
-            <container>
-                <ButtonView
-                    x={MARGIN}
-                    y={BUTTON_Y}
-                    width={width}
-                    height={BUTTON_HEIGHT}
-                    label="Undo"
-                    isEnabled={() => !isSolved() && puzzle().undoCount > 0}
-                    onPressed={() => puzzle().undo()}
-                />
-                <ButtonView
-                    x={MARGIN + width + BUTTON_GAP}
-                    y={BUTTON_Y}
-                    width={width}
-                    height={BUTTON_HEIGHT}
-                    label="How to play"
-                    onPressed={model.intro.showCard}
-                />
-            </container>
-        );
-    }
 }
 
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
-
-/** How much a zoom button zooms. */
-const ZOOM_STEP = 1.5;
 
 /** The line of help, for what is going on. */
 function writeHint(isSolved: boolean): string {

@@ -1,4 +1,4 @@
-import { Container, type FederatedPointerEvent, type FederatedWheelEvent, Graphics, Point, Rectangle, Text } from 'pixi.js';
+import { Container, type FederatedPointerEvent, Graphics, Point, Rectangle, Text } from 'pixi.js';
 import { setRefresh, setUpdate } from '@mvtjs/pixi';
 import { watch } from '@mvtjs/utils';
 import { CLASH_COLOR, FONT_FAMILY } from '../../../shared';
@@ -6,7 +6,6 @@ import type { ArchipelagoPuzzle, IslandState } from '../models';
 import { type BoardGesturesViewModel, createBoardGesturesViewModel } from './board-gestures-view-model';
 import type { DrivingSide } from './driving-side';
 import { createTrafficViewModel, type TrafficViewModel } from './traffic-view-model';
-import { createWheelViewModel } from './wheel-view-model';
 import {
     BROKEN_CLUE_COLOR, CAR_COLORS, CLUE_COLOR, DRAWN_SQUARE_SIZE, GUIDE_COLOR, HELD_COLOR, JUNGLE_COLOR, KERB_COLOR, MET_CLUE_COLOR, RIPPLE_COLOR,
     ROAD_COLOR, ROAD_LINE_COLOR, SAND_COLOR, SEA_COLOR, SEA_EDGE_COLOR, SHALLOWS_COLOR,
@@ -55,18 +54,6 @@ export interface BoardViewBindings {
     onDragFinished?: () => void;
     /** The player tapped `link`, or clicked it, between its islands. */
     onLinkTapped?: (link: number) => void;
-    /**
-     * The player moved the sea by (`deltaX`, `deltaY`) pixels. A finger or
-     * the mouse dragged from the water, two fingers dragged, on a screen or
-     * a touchpad, or the mouse dragged with its right or middle button.
-     */
-    onPanned?: (deltaX: number, deltaY: number) => void;
-    /**
-     * The player zoomed by `factor` about (`x`, `y`) in the window. Two
-     * fingers pinched, on a screen or a touchpad, or the mouse's wheel
-     * turned. Above 1 is closer in.
-     */
-    onZoomed?: (factor: number, x: number, y: number) => void;
 }
 
 // ---------------------------------------------------------------------------
@@ -86,18 +73,15 @@ export interface BoardViewBindings {
  * sea is shown.
  *
  * The whole sea is drawn once at a fixed size, a square to
- * `DRAWN_SQUARE_SIZE` pixels, and scaled and moved to the camera, so
- * zooming and moving about redraws nothing. The bridges are drawn again
+ * `DRAWN_SQUARE_SIZE` pixels, and scaled to fit the window, as the camera
+ * says, so a sea of any size is drawn the same way. The bridges are drawn again
  * only as they change. Only the cars are drawn every frame.
  *
  * One finger, or the mouse's left button, drags from an island to build
  * bridges, and taps the water between two islands. The gestures view model
  * decides which links, and whoever the board reports to decides what that
- * does to them. A drag from the water moves the sea instead. Two fingers
- * move and zoom it, on a screen or a touchpad, and a second finger that
- * lands during a drag ends the drag where it is. The mouse's wheel zooms. A
- * touchpad's scroll and pinch reach the page as the wheel too, and the
- * wheel view model tells them apart.
+ * does to them. A drag from the water does nothing, and a second finger
+ * that lands during a drag ends the drag where it is.
  */
 export function BoardView(bindings: BoardViewBindings): Container {
     const { width, height, camera } = bindings;
@@ -349,159 +333,80 @@ export function BoardView(bindings: BoardViewBindings): Container {
     }
 
     /**
-     * Follows the pointers over the window. What a press does is set as it
-     * lands, and kept until every pointer is up:
-     *
-     * - **Drag**: the first finger, or the mouse's left button, on an island
-     *   drags from it through the gestures.
-     * - **Tap or pan**: the first finger, or the mouse's left button, on the
-     *   water. It taps the link nearest it, unless it moves a few pixels
-     *   first. Then it moves the sea instead.
-     * - **Pan**: the mouse's right or middle button moves the sea.
-     * - **Pinch**: a second finger ends the first's gesture where it is. The
-     *   two then move the sea, by how far their middle moves, and zoom it,
-     *   by how far apart they move.
-     *
-     * The wheel zooms about the pointer, or moves the sea, as the wheel view
-     * model says.
+     * Follows the pointers over the window. The first finger, or the mouse's
+     * left button, drags from an island through the gestures. A press on the
+     * water taps the link nearest it, unless it moves a few pixels first:
+     * then it does nothing. A second finger ends the first's gesture where it
+     * is.
      */
     function listenToPointers(): void {
         view.eventMode = 'static';
-        // Where each pointer held down was last, in the window's pixels
-        const heldPointers = new Map<number, Point>();
+        // The pointers held down, so a second finger can be told from the first
+        const held = new Set<number>();
         const point = new Point();
-        const wheel = createWheelViewModel();
         let press: PressKind = 'none';
-        let slop = 0;
         let gestureId: number | undefined;
-        // Where a press that may yet be a tap landed
+        // Where a press that may yet be a tap landed, and how far it may move and still be one
         let pressX = 0;
         let pressY = 0;
-        let lastMiddleX = 0;
-        let lastMiddleY = 0;
-        let lastSpread = 0;
-        // Set by a right button press on the board, so the menu that the browser opens for it is stopped
-        let isStoppingMenu = false;
+        let slop = 0;
 
         view.on('pointerdown', (e: FederatedPointerEvent) => {
-            const { x, y } = e.getLocalPosition(view, point);
             const isMouse = e.pointerType === 'mouse';
-            if (isMouse && heldPointers.size > 0) return;
-            if (!isMouse && heldPointers.size >= 2) return;
-            heldPointers.set(e.pointerId, new Point(x, y));
-            if (isMouse && e.button !== 0) {
-                press = 'pan';
-                isStoppingMenu = e.button === 2;
-                return;
-            }
-            if (heldPointers.size === 2) {
-                // A second finger: the first's gesture ends where it is, and the two move and zoom from here
+            // Only the mouse's left button does anything
+            if (isMouse && e.button !== 0) return;
+            held.add(e.pointerId);
+            if (held.size > 1) {
+                // A second finger: the first's gesture ends where it is, and nothing more happens until every finger is up
+                if (gestureId !== undefined) gestures?.cancel();
                 gestureId = undefined;
-                gestures?.cancel();
-                press = 'pinch';
-                measurePinch();
+                press = 'none';
                 return;
             }
+            const { x, y } = e.getLocalPosition(view, point);
             gestureId = e.pointerId;
-            press = gestures?.press(toSeaX(x), toSeaY(y)) === true ? 'drag' : 'tap-or-pan';
             slop = isMouse ? CLICK_SLOP : TAP_SLOP;
             pressX = x;
             pressY = y;
+            press = gestures?.press(toSeaX(x), toSeaY(y)) === true ? 'drag' : 'tap';
         });
         view.on('globalpointermove', (e: FederatedPointerEvent) => {
-            const last = heldPointers.get(e.pointerId);
-            if (last === undefined) return;
+            if (e.pointerId !== gestureId) return;
             const { x, y } = e.getLocalPosition(view, point);
-            const deltaX = x - last.x;
-            const deltaY = y - last.y;
-            last.set(x, y);
-            if (press === 'tap-or-pan' && Math.hypot(x - pressX, y - pressY) > slop) {
-                // Moved too far for a tap, so the press moves the sea from where it landed
-                press = 'pan';
-                bindings.onPanned?.(x - pressX, y - pressY);
-            }
-            else if (press === 'pan') bindings.onPanned?.(deltaX, deltaY);
-            else if (press === 'drag' && e.pointerId === gestureId) gestures?.move(toSeaX(x), toSeaY(y));
-            else if (press === 'pinch' && heldPointers.size === 2) {
-                const middleX = lastMiddleX;
-                const middleY = lastMiddleY;
-                const spread = lastSpread;
-                measurePinch();
-                bindings.onPanned?.(lastMiddleX - middleX, lastMiddleY - middleY);
-                if (spread > 0 && lastSpread > 0) bindings.onZoomed?.(lastSpread / spread, lastMiddleX, lastMiddleY);
-            }
+            if (press === 'drag') gestures?.move(toSeaX(x), toSeaY(y));
+            // Moved too far for a tap, so the press does nothing
+            else if (press === 'tap' && Math.hypot(x - pressX, y - pressY) > slop) press = 'none';
         });
         view.on('pointerup', release);
         view.on('pointerupoutside', release);
-        view.on('wheel', (e: FederatedWheelEvent) => {
-            const { x, y } = e.getLocalPosition(view, point);
-            // The older measure is on the browser's own event, in Chrome, Safari and Firefox
-            const native = e.nativeEvent as WheelEvent & { readonly wheelDeltaY?: number };
-            const action = wheel.readTurn({
-                deltaX: e.deltaX,
-                deltaY: e.deltaY,
-                deltaMode: e.deltaMode,
-                isZoomKeyHeld: e.ctrlKey || e.metaKey,
-                wheelDeltaY: native.wheelDeltaY,
-                timeMs: native.timeStamp,
-            });
-            if (action.kind === 'zoom') bindings.onZoomed?.(action.factor, x, y);
-            else bindings.onPanned?.(action.deltaX, action.deltaY);
-        });
 
         if (typeof window === 'undefined') return;
         const onCancel = (e: PointerEvent): void => {
-            if (heldPointers.has(e.pointerId)) releaseAll();
-        };
-        const onMenu = (e: MouseEvent): void => {
-            if (!isStoppingMenu) return;
-            isStoppingMenu = false;
-            e.preventDefault();
+            if (held.has(e.pointerId)) releaseAll();
         };
         // Captured, so an element that stops the cancel on its way up can't hide it
         window.addEventListener('pointercancel', onCancel, true);
         window.addEventListener('blur', releaseAll);
-        window.addEventListener('contextmenu', onMenu, true);
         view.once('destroyed', () => {
             window.removeEventListener('pointercancel', onCancel, true);
             window.removeEventListener('blur', releaseAll);
-            window.removeEventListener('contextmenu', onMenu, true);
         });
 
         function release(e: FederatedPointerEvent): void {
-            if (!heldPointers.delete(e.pointerId)) return;
-            if (e.pointerId === gestureId) {
-                gestureId = undefined;
-                if (press === 'drag') gestures?.release();
-                // A press on the water that didn't move is a tap
-                else if (press === 'tap-or-pan') gestures?.tap(toSeaX(pressX), toSeaY(pressY));
-            }
-            // A finger left behind after a pinch does nothing until every finger is up
-            lastSpread = 0;
-            if (heldPointers.size === 0) press = 'none';
+            if (!held.delete(e.pointerId) || e.pointerId !== gestureId) return;
+            gestureId = undefined;
+            if (press === 'drag') gestures?.release();
+            // A press on the water that didn't move is a tap
+            else if (press === 'tap') gestures?.tap(toSeaX(pressX), toSeaY(pressY));
+            press = 'none';
         }
 
         function releaseAll(): void {
-            if (heldPointers.size === 0) return;
-            heldPointers.clear();
+            if (held.size === 0) return;
+            held.clear();
             if (gestureId !== undefined) gestures?.cancel();
             gestureId = undefined;
             press = 'none';
-            lastSpread = 0;
-        }
-
-        /** Measures where the middle of the two fingers is, and how far apart they are. */
-        function measurePinch(): void {
-            let first: Point | undefined;
-            for (const p of heldPointers.values()) {
-                if (first === undefined) {
-                    first = p;
-                    continue;
-                }
-                lastMiddleX = (first.x + p.x) / 2;
-                lastMiddleY = (first.y + p.y) / 2;
-                lastSpread = Math.hypot(p.x - first.x, p.y - first.y);
-            }
         }
     }
 
@@ -565,8 +470,8 @@ const RIPPLES_PER_HUNDRED = 30;
 /** Each number's text, made once. */
 const CLUE_TEXTS: readonly string[] = ['0', '1', '2', '3', '4', '5', '6', '7', '8'];
 
-/** What a press on the board does, which is set as it lands. See `listenToPointers`. */
-type PressKind = 'none' | 'drag' | 'tap-or-pan' | 'pan' | 'pinch';
+/** What a press on the board does, which is set as it lands: a drag from an island, a tap on the water, or nothing. See `listenToPointers`. */
+type PressKind = 'none' | 'drag' | 'tap';
 
 /** How far a press on the water may move and still be a tap, in pixels: a click with a mouse, and a tap with a finger, which wobbles more. */
 const CLICK_SLOP = 5;

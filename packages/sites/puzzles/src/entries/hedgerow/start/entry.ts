@@ -9,7 +9,7 @@ import thumbnail from './thumbnail.webp';
 export const entry: ArcadeEntry = {
     id: 'hedgerow',
     name: 'Hedgerow',
-    summary: 'Plant a hedge round a new field every day, at four levels, up to 25 by 25. One loop, and each number counts the hedge round its square.',
+    summary: 'Plant a hedge round a new field every day, at four levels, from gentle to fiendish. One loop, and each number counts the hedge round its square.',
     tags: ['puzzle'],
     screenWidth: 540,
     screenHeight: 768,

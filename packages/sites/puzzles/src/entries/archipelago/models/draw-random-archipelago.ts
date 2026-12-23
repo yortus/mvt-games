@@ -21,6 +21,10 @@ export interface DrawRandomArchipelagoOptions {
     readonly cols: number;
     /** How many islands to aim for, as a share of the places. A crowded sea may end with fewer. */
     readonly islandShare: number;
+    /** How likely a bridge is to be double. */
+    readonly doubleChance: number;
+    /** How likely two islands that see each other, not joined yet, are to get a bridge between them as well, which makes a loop. */
+    readonly loopChance: number;
     readonly random: Random;
 }
 
@@ -38,7 +42,7 @@ export interface DrawRandomArchipelagoOptions {
  * branches.
  */
 export function drawRandomArchipelago(options: DrawRandomArchipelagoOptions): RandomArchipelago {
-    const { rows, cols, islandShare, random } = options;
+    const { rows, cols, islandShare, doubleChance, loopChance, random } = options;
     const placeCount = rows * cols;
     const places = new Int8Array(placeCount).fill(-1);
     // Whether a bridge passes over each place, and the islands, as places
@@ -62,7 +66,7 @@ export function drawRandomArchipelago(options: DrawRandomArchipelagoOptions): Ra
     for (let i = 0; i < islands.length; i++) {
         for (let direction = 1; direction <= 2; direction++) {
             const to = findIslandSeen(islands[i], direction);
-            if (to >= 0 && random.next() < EXTRA_CHANCE) addBridge(islands[i], to, direction);
+            if (to >= 0 && random.next() < loopChance) addBridge(islands[i], to, direction);
         }
     }
 
@@ -82,7 +86,7 @@ export function drawRandomArchipelago(options: DrawRandomArchipelagoOptions): Ra
     function addBridge(from: number, to: number, direction: number): void {
         const step = STEP_ROWS[direction] * cols + STEP_COLS[direction];
         for (let place = from + step; place !== to; place += step) isBridged[place] = 1;
-        bridges.push(from, to, random.next() < DOUBLE_CHANCE ? 2 : 1);
+        bridges.push(from, to, random.next() < doubleChance ? 2 : 1);
     }
 
     /**
@@ -150,7 +154,3 @@ const TRIES_PER_ISLAND = 40;
  */
 const MOST_SHORT_LENGTH = 4;
 const LONG_CHANCE = 0.15;
-
-/** How likely a bridge is to be double, and how likely two islands that see each other are to get an extra bridge. */
-const DOUBLE_CHANCE = 0.4;
-const EXTRA_CHANCE = 0.15;

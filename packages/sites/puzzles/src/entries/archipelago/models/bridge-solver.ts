@@ -4,6 +4,22 @@ import type { SeaChart } from './sea-chart';
 // Interface
 // ---------------------------------------------------------------------------
 
+/**
+ * How far a solver reasons, which grades the puzzles the maker makes with
+ * it. Each takes in the ones before it.
+ *
+ * - `counting`: an island at a time. Its links must add up to its number,
+ *   and a link that must have a bridge leaves none for the links it crosses.
+ * - `joined`: every island must be joined to every other. So a group of
+ *   islands can't be filled while islands outside it are left, which means
+ *   two 1s can't join each other. And a link that is the only way left
+ *   between two parts of the sea must have a bridge.
+ * - `what-if`: one step of trying. If giving a link a count would break a
+ *   rule, once everything above is worked out from it, the link can't have
+ *   that count.
+ */
+export type Reasoning = 'counting' | 'joined' | 'what-if';
+
 /** What the solver worked out: how many bridges each link has, if it knows. */
 export interface BridgeSolution {
     /** Whether every link's bridges are known. Then the puzzle has this one solution, and no other. */
@@ -15,10 +31,10 @@ export interface BridgeSolution {
 }
 
 /**
- * Works out a sea's bridges from its numbers, by rules a person can follow,
- * with no guessing. It keeps, for each link, which of 0, 1 and 2 bridges it
- * could still have, and rules out what can't be, until nothing more can be
- * ruled out:
+ * Works out a sea's bridges from its numbers, by rules a person can follow.
+ * It keeps, for each link, which of 0, 1 and 2 bridges it could still have,
+ * and rules out what can't be, until nothing more can be ruled out. How
+ * many of these rules it uses depends on how far it reasons:
  *
  * - **Numbers**: an island's links must add up to its number. A link keeps
  *   only the counts that some way of making the number uses.
@@ -29,6 +45,8 @@ export interface BridgeSolution {
  *   So two 1s can't join each other, nor two 2s with a double bridge.
  * - **The only way across**: if a link is the only way left between two
  *   parts of the sea, it must have a bridge.
+ * - **What if**: if a count for a link would break the rules above, once
+ *   they are followed from it, the link can't have that count.
  *
  * Every rule only rules out what can't be. So if the solver finishes, the
  * bridges it found are the only ones that meet the numbers.
@@ -43,6 +61,8 @@ export interface BridgeSolver {
 
 export interface BridgeSolverOptions {
     readonly chart: SeaChart;
+    /** How far it reasons. Every way of reasoning is sound, so this changes only how much it works out. Defaults to `what-if`, the furthest. */
+    readonly reasoning?: Reasoning;
 }
 
 // ---------------------------------------------------------------------------
@@ -52,6 +72,8 @@ export interface BridgeSolverOptions {
 /** Creates a solver for `chart`. */
 export function createBridgeSolver(options: BridgeSolverOptions): BridgeSolver {
     const { chart } = options;
+    const reasoning = options.reasoning ?? 'what-if';
+    const isJoining = reasoning !== 'counting';
     const { islandCount, clues, linkCount, linkIslandA, linkIslandB, islandLinks, crossStarts, crossLinks } = chart;
     // Which counts each link could still have, as bits: 1 for none, 2 for one and 4 for two
     const counts = new Uint8Array(linkCount);
@@ -69,21 +91,15 @@ export function createBridgeSolver(options: BridgeSolverOptions): BridgeSolver {
     const lowest = new Int32Array(islandCount);
     let reachCount = 0;
     let isBroken = false;
+    // What was known before a count was tried, to put back after
+    const countsBeforeTrying = new Uint8Array(linkCount);
 
     return {
         solve() {
             counts.fill(ANY);
             isBroken = false;
-            let isChanged = true;
-            while (isChanged && !isBroken) {
-                isChanged = applyNumbers();
-                if (isBroken) break;
-                isChanged = applyCrossings() || isChanged;
-                if (isChanged || isBroken) continue;
-                isChanged = applyCutOff();
-                if (isChanged || isBroken) continue;
-                isChanged = applyOnlyWays();
-            }
+            applyRules();
+            if (reasoning === 'what-if') while (!isBroken && applyWhatIf()) applyRules();
             const bridges = new Int8Array(linkCount);
             let isFinished = !isBroken;
             for (let link = 0; link < linkCount; link++) {
@@ -94,6 +110,43 @@ export function createBridgeSolver(options: BridgeSolverOptions): BridgeSolver {
         },
     };
 
+    /** Follows every rule but trying, as far as the solver reasons, until none rules out anything more. */
+    function applyRules(): void {
+        let isChanged = true;
+        while (isChanged && !isBroken) {
+            isChanged = applyNumbers();
+            if (isBroken) break;
+            isChanged = applyCrossings() || isChanged;
+            if (isChanged || isBroken || !isJoining) continue;
+            isChanged = applyCutOff();
+            if (isChanged || isBroken) continue;
+            isChanged = applyOnlyWays();
+        }
+    }
+
+    /**
+     * Tries each count each link could still have, one at a time, and follows
+     * the rules from it. A count that breaks them is ruled out. Returns
+     * whether any was.
+     */
+    function applyWhatIf(): boolean {
+        let isChanged = false;
+        for (let link = 0; link < linkCount && !isBroken; link++) {
+            if (ONLY_COUNT[counts[link]] >= 0) continue;
+            for (let count = 0; count <= 2; count++) {
+                if ((counts[link] & (1 << count)) === 0) continue;
+                countsBeforeTrying.set(counts);
+                counts[link] = 1 << count;
+                applyRules();
+                const breaks = isBroken;
+                counts.set(countsBeforeTrying);
+                isBroken = false;
+                if (breaks) isChanged = narrow(link, counts[link] & ~(1 << count)) || isChanged;
+            }
+        }
+        return isChanged;
+    }
+
     /**
      * Keeps, for each link, only the counts that some way of making each of
      * its islands' numbers uses. A way that would cut off the island and the
@@ -101,7 +154,7 @@ export function createBridgeSolver(options: BridgeSolverOptions): BridgeSolver {
      * count.
      */
     function applyNumbers(): boolean {
-        findGroups();
+        if (isJoining) findGroups();
         let isChanged = false;
         const sets = [0, 0, 0, 0];
         const kept = [0, 0, 0, 0];
@@ -124,7 +177,7 @@ export function createBridgeSolver(options: BridgeSolverOptions): BridgeSolver {
                         ways[1] = b;
                         ways[2] = c;
                         ways[3] = d;
-                        if (isCutOff(island, ways)) continue;
+                        if (isJoining && isCutOff(island, ways)) continue;
                         kept[0] |= 1 << a;
                         kept[1] |= 1 << b;
                         kept[2] |= 1 << c;

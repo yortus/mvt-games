@@ -16,8 +16,6 @@ export const HOW_TO_PLAY: HowToPlayText = {
         { action: 'Plant hedge', inputs: ['drag'], note: 'Drag from post to post along the lines' },
         { action: 'Clear hedge', inputs: ['drag'], note: 'Drag along it again' },
         { action: 'Cross a side out', inputs: ['click', 'tap'], note: 'Tap between two posts. Tap again to clear it' },
-        { action: 'Zoom', inputs: ['pinch', 'wheel', { button: '+' }], note: 'Pinch with two fingers, or turn the wheel' },
-        { action: 'Look round', inputs: ['drag'], note: 'Drag from a square\'s middle, or with two fingers' },
         { action: 'Undo', inputs: [{ button: 'Undo' }], note: 'Takes back the last thing you did' },
     ],
     notes: [

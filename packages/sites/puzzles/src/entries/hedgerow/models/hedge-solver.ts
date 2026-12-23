@@ -5,6 +5,23 @@ import { CROSS, HEDGE, UNKNOWN } from './side-states';
 // Interface
 // ---------------------------------------------------------------------------
 
+/**
+ * How far a solver reasons, which grades the puzzles the maker makes with it.
+ *
+ * - `counting`: a square, or a post, at a time, on its own. A square has as
+ *   many sides hedged as its clue, and a post two or none. And a hedge never
+ *   closes a loop too soon. This is what you can see by looking at one place.
+ * - `corners`: also what a square or a post shows of a corner, the two sides
+ *   meeting there, told to its neighbour. Say a square's clue and sides show
+ *   that one side at a corner is hedged, but not which. The post there then
+ *   knows that one of its other two sides is hedged too, since the hedge goes
+ *   on past it. What the neighbour works out from that goes no further,
+ *   unless it settles a side.
+ * - `chains`: what is known of corners is passed on as far as it goes, from
+ *   square to post to square, which can reach right across the grid.
+ */
+export type Reasoning = 'counting' | 'corners' | 'chains';
+
 /** What a solver found: whether it settled every side, and what it knows of each. */
 export interface HedgeSolverResult {
     /** Whether every side is settled. Then the clues have this one hedge, and no other. */
@@ -40,6 +57,8 @@ export interface HedgeSolverOptions {
     readonly grid: HedgerowGrid;
     /** Each square's clue, from 0 to 3, or -1 for a square without one. The solver reads them afresh each time it solves. */
     readonly clues: Readonly<Int8Array>;
+    /** How far it reasons. Every way of reasoning is sound, so this changes only how much it works out. Defaults to `chains`, the furthest. */
+    readonly reasoning?: Reasoning;
 }
 
 // ---------------------------------------------------------------------------
@@ -56,7 +75,7 @@ export interface HedgeSolverOptions {
  * - **The loop** is one. A hedge can't close a smaller loop while there's
  *   hedge elsewhere, or a clue unmet.
  *
- * Besides the sides themselves, it keeps what it knows of each corner of each
+ * Unless it is only `counting`, it also keeps what it knows of each corner of each
  * square. A corner is the two sides of the square that meet at a post, and
  * the solver knows how many of the two can be hedged: none, one or both, or
  * some of those. A post passes that on to the corner across from it, and a
@@ -71,6 +90,7 @@ export interface HedgeSolverOptions {
  */
 export function createHedgeSolver(options: HedgeSolverOptions): HedgeSolver {
     const { grid, clues } = options;
+    const reasoning = options.reasoning ?? 'chains';
     const { rows, cols, cellCount, postCount, sideCount, cellSides, postSides, sidePostA, sidePostB, sideCellA, sideCellB } = grid;
     const postCols = cols + 1;
 
@@ -202,16 +222,19 @@ export function createHedgeSolver(options: HedgeSolverOptions): HedgeSolver {
     /** Works out what a square with a clue allows: the ways that hedge as many of its sides as the clue says, and agree with what is known. */
     function checkCell(cell: number): void {
         const at = cell * 4;
-        const ways = WAYS_WITH_COUNT[clues[cell]] & findWaysOfSides(cellSides, at)
-            & CELL_CORNER_WAYS[cornerCounts[at]] & CELL_CORNER_WAYS[8 + cornerCounts[at + 1]]
-            & CELL_CORNER_WAYS[16 + cornerCounts[at + 2]] & CELL_CORNER_WAYS[24 + cornerCounts[at + 3]];
-        if (ways === 0) {
-            isBroken = true;
+        const ownWays = WAYS_WITH_COUNT[clues[cell]] & findWaysOfSides(cellSides, at);
+        if (reasoning === 'counting') {
+            settleWays(cellSides, at, ownWays);
             return;
         }
-        settleSides(cellSides, at, ways);
+        const ways = ownWays
+            & CELL_CORNER_WAYS[cornerCounts[at]] & CELL_CORNER_WAYS[8 + cornerCounts[at + 1]]
+            & CELL_CORNER_WAYS[16 + cornerCounts[at + 2]] & CELL_CORNER_WAYS[24 + cornerCounts[at + 3]];
+        if (!settleWays(cellSides, at, ways)) return;
+        // Only what the square shows on its own is told on, unless corners are passed on as far as they go
+        const told = reasoning === 'chains' ? ways : ownWays;
         let c0 = 0, c1 = 0, c2 = 0, c3 = 0;
-        for (let left = ways; left !== 0; left &= left - 1) {
+        for (let left = told; left !== 0; left &= left - 1) {
             const way = 31 - Math.clz32(left & -left);
             c0 |= 1 << BIT_COUNT[way & CELL_CORNER_SIDES[0]];
             c1 |= 1 << BIT_COUNT[way & CELL_CORNER_SIDES[1]];
@@ -227,18 +250,21 @@ export function createHedgeSolver(options: HedgeSolverOptions): HedgeSolver {
     /** Works out what a post allows: the ways that hedge none of its sides, or two, and agree with what is known. */
     function checkPost(post: number): void {
         const at = post * 4;
-        let ways = EVEN_WAYS & findWaysOfSides(postSides, at);
+        const ownWays = EVEN_WAYS & findWaysOfSides(postSides, at);
+        if (reasoning === 'counting') {
+            settleWays(postSides, at, ownWays);
+            return;
+        }
+        let ways = ownWays;
         for (let i = 0; i < 4; i++) {
             const corner = postCorners[at + i];
             if (corner >= 0) ways &= POST_CORNER_WAYS[i * 8 + cornerCounts[corner]];
         }
-        if (ways === 0) {
-            isBroken = true;
-            return;
-        }
-        settleSides(postSides, at, ways);
+        if (!settleWays(postSides, at, ways)) return;
+        // Only what the post shows on its own is told on, unless corners are passed on as far as they go
+        const told = reasoning === 'chains' ? ways : ownWays;
         let c0 = 0, c1 = 0, c2 = 0, c3 = 0;
-        for (let left = ways; left !== 0; left &= left - 1) {
+        for (let left = told; left !== 0; left &= left - 1) {
             const way = 31 - Math.clz32(left & -left);
             c0 |= 1 << BIT_COUNT[way & POST_CORNER_SIDES[0]];
             c1 |= 1 << BIT_COUNT[way & POST_CORNER_SIDES[1]];
@@ -249,6 +275,16 @@ export function createHedgeSolver(options: HedgeSolverOptions): HedgeSolver {
         if (postCorners[at + 1] >= 0) narrowCorner(postCorners[at + 1], c1);
         if (postCorners[at + 2] >= 0) narrowCorner(postCorners[at + 2], c2);
         if (postCorners[at + 3] >= 0) narrowCorner(postCorners[at + 3], c3);
+    }
+
+    /** Settles the sides that all of `ways` agree on, or breaks the puzzle if there are no ways. Returns whether there were. */
+    function settleWays(list: Readonly<Int32Array>, at: number, ways: number): boolean {
+        if (ways === 0) {
+            isBroken = true;
+            return false;
+        }
+        settleSides(list, at, ways);
+        return true;
     }
 
     /** The ways that agree with what is known of the four sides from `list` at `at`. A side past the border is never hedged. */

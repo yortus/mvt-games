@@ -9,7 +9,7 @@ import thumbnail from './thumbnail.webp';
 export const entry: ArcadeEntry = {
     id: 'archipelago',
     name: 'Archipelago',
-    summary: 'Bridge a new sea of islands every day, at four levels, up to 25 by 25. Each number says how many bridges reach its island, and they must join every one.',
+    summary: 'Bridge a new sea of islands every day, at four levels, from gentle to fiendish. Each number says how many bridges reach its island, and they must join every one.',
     tags: ['puzzle'],
     screenWidth: 540,
     screenHeight: 768,

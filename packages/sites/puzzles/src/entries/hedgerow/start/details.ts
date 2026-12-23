@@ -12,10 +12,11 @@ export const details: EntryDetails = {
         + 'Your job is to plant a hedge round a field: one loop, from post to post, that never branches or crosses itself. '
         + 'Each number says how many of its square\'s four sides the hedge runs along. Only one hedge fits them all, and you '
         + 'can always work it out without a guess. As you go, the squares your marks show are inside the field are shaded '
-        + 'a little darker. When it\'s right, the hedge comes into blossom, and the field turns lush green and flowers all '
+        + 'a little darker. When it\'s right, the field inside the hedge turns lush green and flowers all '
         + 'over. Elsewhere, this kind of logic puzzle is known as Slitherlink, or Loop the Loop.',
-        'There is a new field every day at each of four levels. The levels differ only in size: Easy is 7 by 7, Medium 10 '
-        + 'by 10, Hard 15 by 15, and Expert 25 by 25, which you zoom into and wander about. Everyone gets the same fields on '
+        'There is a new field every day at each of four levels. Easy is 7 by 7, Medium 8 by 8, Hard 10 by 10, and Expert '
+        + '10 across by 12 down. On Easy and Medium, there is always a next move you can see by '
+        + 'looking at one square or one post. Hard and Expert ask for more, and keep fewer numbers. Everyone gets the same fields on '
         + 'the same day, and you can still play every day back to the start of 2026. Each field you finish is ticked off '
         + 'on the calendar. If you leave one half done, it\'s kept just as you left it.',
     ].join('\n\n'),
@@ -33,13 +34,17 @@ export const details: EntryDetails = {
         + 'sides meeting there can be hedge, which is how you spot that two 3s corner to corner have hedge along their '
         + 'outer sides. Every rule only rules out what can\'t be, so if the solver finishes, there is one hedge and no other. '
         + 'A test checks this against a search of every possible hedge, on hundreds of small fields.',
-        'An Expert field asks the solver hundreds of times whether a number can go, so the maker checks the squares near '
-        + 'each number first, with everything further off taken as known. If even that can\'t be settled, the number stays, '
+        'The levels are graded by how far the solver may reason. For Easy and Medium, it looks at one square or one post at '
+        + 'a time, so about half the squares keep their numbers. For Hard, a square or post may also tell its neighbour '
+        + 'what it knows of a corner, one step. For Expert, what is known of corners is passed on as far as it goes, from '
+        + 'square to post to square, across the field. That finishes puzzles with about two squares in five numbered, '
+        + 'but some steps then take a long chain of thought.',
+        'A field asks the solver over a hundred times whether a number can go, so the maker checks the squares near each '
+        + 'number first, with everything further off taken as known. If even that can\'t be settled, the number stays, '
         + 'and the whole puzzle needn\'t be solved. A field you have started is kept with its numbers, so it opens again '
         + 'at once.',
-        'The board is drawn once, at the most it can be zoomed, and scaled to show it. So zooming and moving about redraws '
-        + 'nothing. Where the camera is, and how far it is zoomed, is presentation state, which the game\'s view keeps. The '
-        + 'walkthrough\'s arrow reads the camera too, to point at the right posts.',
+        'The board is drawn once, at the most a square is shown, and scaled to fit the window. The walkthrough\'s arrow '
+        + 'reads the camera, which says how it is fitted, to point at the right posts.',
     ].join('\n\n'),
     howToPlay: {
         intro: HOW_TO_PLAY.rules.join(' '),

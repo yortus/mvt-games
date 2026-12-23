@@ -3,6 +3,7 @@ import { createMemoryStore } from '@mvtjs/game-kit/storage';
 import type { LocalStore } from '@mvtjs/game-kit/storage';
 import { toDayNumber } from '../../../shared';
 import { createGameModel, type GameModel } from './game-model';
+import { LEVEL_SETTINGS } from './levels';
 import { MAKING_DELAY_MS, STARTING_LEVEL } from './model-constants';
 import { describePuzzle } from './puzzle-save';
 
@@ -29,7 +30,7 @@ describe('GameModel', () => {
         model.update(MAKING_DELAY_MS);
         expect(model.phase).toBe('playing');
         expect(model.puzzleLevel).toBe('medium');
-        expect(model.puzzle?.puzzle.chart.rows).toBe(10);
+        expect(model.puzzle?.puzzle.chart.rows).toBe(LEVEL_SETTINGS.medium.rows);
     });
 
     it('goes back to the calendar if closed while it makes a puzzle', () => {

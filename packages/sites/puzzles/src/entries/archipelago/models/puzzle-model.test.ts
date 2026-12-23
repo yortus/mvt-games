@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { type ArchipelagoPuzzle, createArchipelagoPuzzle } from './archipelago-puzzle';
+import { LEVEL_SETTINGS } from './levels';
 import { createPuzzleModel } from './puzzle-model';
 import { createSeaChart } from './sea-chart';
 
-const puzzle = createArchipelagoPuzzle({ seed: 1, settings: { rows: 6, cols: 6, islandShare: 0.3 } });
+const puzzle = createArchipelagoPuzzle({ seed: 1, settings: { ...LEVEL_SETTINGS.easy, rows: 6, cols: 6, islandShare: 0.3 } });
 
 describe('PuzzleModel', () => {
     it('is solved once every link has the solution\'s bridges, and then takes no more', () => {
@@ -62,7 +63,7 @@ describe('PuzzleModel', () => {
         model.setBridges(first, 2);
         const saved = model.save();
         expect(createPuzzleModel({ puzzle, saved }).bridgesAt(first)).toBe(2);
-        const other = createArchipelagoPuzzle({ seed: 2, settings: { rows: 6, cols: 6, islandShare: 0.3 } });
+        const other = createArchipelagoPuzzle({ seed: 2, settings: { ...LEVEL_SETTINGS.easy, rows: 6, cols: 6, islandShare: 0.3 } });
         expect(createPuzzleModel({ puzzle: other, saved }).changes).toBe(0);
         expect(createPuzzleModel({ puzzle, saved: { puzzle: saved.puzzle, bridges: 'oops' } }).bridgesAt(first)).toBe(0);
     });

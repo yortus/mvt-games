@@ -50,5 +50,5 @@ puzzles already share their calendar, records and way in, in
 
 - 2026-11-20: Written, from the Boats and River review.
 - 2026-12-22: Archipelago, the eighth puzzle, copies Hedgerow's game model and
-  undo history. It also copies Hedgerow's camera and wheel view models, which
-  could move to the shared views too.
+  undo history. It also copies Hedgerow's camera view model, which fits a
+  puzzle to its window, and could move to the shared views too.

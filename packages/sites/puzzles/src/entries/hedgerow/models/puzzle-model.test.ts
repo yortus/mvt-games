@@ -4,7 +4,7 @@ import { createHedgerowPuzzle, type HedgerowPuzzle } from './hedgerow-puzzle';
 import { createPuzzleModel } from './puzzle-model';
 import { CROSS, HEDGE } from './side-states';
 
-const puzzle = createHedgerowPuzzle({ seed: 1, settings: { rows: 5, cols: 5, cover: 0.6 } });
+const puzzle = createHedgerowPuzzle({ seed: 1, settings: { rows: 5, cols: 5, cover: 0.6, reasoning: 'chains' } });
 const { grid } = puzzle;
 
 describe('PuzzleModel', () => {
@@ -106,7 +106,7 @@ describe('PuzzleModel', () => {
         model.mark(first, 'hedge');
         const saved = model.save();
         expect(createPuzzleModel({ puzzle, saved }).markAt(first)).toBe('hedge');
-        const other = createHedgerowPuzzle({ seed: 2, settings: { rows: 5, cols: 5, cover: 0.6 } });
+        const other = createHedgerowPuzzle({ seed: 2, settings: { rows: 5, cols: 5, cover: 0.6, reasoning: 'chains' } });
         expect(createPuzzleModel({ puzzle: other, saved }).changes).toBe(0);
         expect(createPuzzleModel({ puzzle: other, saved: { puzzle: saved.puzzle, marks: 'oops' } }).markAt(first)).toBe('unknown');
     });

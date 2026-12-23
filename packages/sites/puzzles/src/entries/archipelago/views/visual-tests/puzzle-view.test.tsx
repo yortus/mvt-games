@@ -8,14 +8,13 @@ import { openToday, type Play, playSome, poseGame, solve } from './archipelago-p
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
 canvasTest('an easy sea, at the start', SIZE, () => pose((model) => openToday(model, 'easy')));
-canvasTest('an expert sea, at the start, all in view', SIZE, () => pose((model) => openToday(model, 'expert')));
-canvasTest('an expert sea, zoomed in on its middle', SIZE, () => pose((model) => openToday(model, 'expert'), { zoom: 2.5 }));
+canvasTest('an expert sea, at the start', SIZE, () => pose((model) => openToday(model, 'expert')));
 // The showcase builds the bridges out from the first island, over most of the sea
 canvasTest('part bridged', SIZE, () => pose(playSome));
 canvasTest('bridges that break the rules: an island with too many, bridges that cross, and a group cut off', SIZE, () => pose(breakRules));
 
 // The cars appear over 1400 ms, from the moment the last bridge is built, so by 2000 they are all driving about
-canvasTest('finished, the cars driving about', SIZE, () => pose((model) => openToday(model, 'easy'), undefined, solve, 2000));
+canvasTest('finished, the cars driving about', SIZE, () => pose((model) => openToday(model, 'easy'), solve, 2000));
 
 /**
  * Opens today's hard sea, and breaks each rule once, where its islands
@@ -66,15 +65,13 @@ function breakRules(model: GameModel): void {
 
 /**
  * The puzzle's screen after `setUp`, which opens a puzzle, with the camera
- * fitted to it, then zoomed by `zoom` about the window's middle, and after
- * `play`, once the screen is shown, and `ms`.
+ * fitted to it, and after `play`, once the screen is shown, and `ms`.
  */
-function pose(setUp: Play, view?: { zoom: number }, play: Play = () => undefined, ms?: number) {
+function pose(setUp: Play, play: Play = () => undefined, ms?: number) {
     const camera = createCameraViewModel({ width: BOARD_WIDTH, height: BOARD_HEIGHT, margin: BOARD_MARGIN, mostZoom: MOST_SQUARE_SIZE });
     return poseGame((model) => {
         setUp(model);
         camera.fit(model.puzzle!.puzzle.chart.rows, model.puzzle!.puzzle.chart.cols);
-        if (view !== undefined) camera.zoomAt(view.zoom, BOARD_WIDTH / 2, BOARD_HEIGHT / 2);
         return PuzzleView({ model, camera, drivingSide: 'left' });
     }, play, ms);
 }

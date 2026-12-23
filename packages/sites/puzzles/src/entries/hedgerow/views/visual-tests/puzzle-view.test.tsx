@@ -7,8 +7,7 @@ import { openToday, type Play, playSome, poseGame, solve } from './hedgerow-pose
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
 canvasTest('an easy field, at the start', SIZE, () => pose((model) => openToday(model, 'easy')));
-canvasTest('an expert field, at the start, all in view', SIZE, () => pose((model) => openToday(model, 'expert')));
-canvasTest('an expert field, zoomed in on its middle', SIZE, () => pose((model) => openToday(model, 'expert'), { zoom: 2.5 }));
+canvasTest('an expert field, at the start', SIZE, () => pose((model) => openToday(model, 'expert')));
 // The showcase builds most of the hedge, and crosses out sides near the top
 canvasTest('part planted, with sides crossed out', SIZE, () => pose(playSome));
 
@@ -27,22 +26,20 @@ canvasTest('marks that break the rules: a post with three sides of hedge, a dead
     puzzle.mark(grid.postSides[corner * 4 + 3], 'cross');
 }));
 
-// The field turns green over 1400 ms, from the moment the hedge is finished, and each flower grows over 350 ms as the
-// green reaches it
-canvasTest('finished, the hedge in blossom and the field partway in flower', SIZE, () => pose((model) => openToday(model, 'easy'), undefined, solve, 900));
-canvasTest('finished, the field in full flower', SIZE, () => pose((model) => openToday(model, 'medium'), undefined, solve, 2000));
+// A wave sweeps across the field over 1600 ms, from the moment the hedge is finished, fading it to green as it goes,
+// and each flower grows over 900 ms, a little after the wave reaches it. All are open well within 3500 ms
+canvasTest('finished, the field partway in flower, its flowers growing', SIZE, () => pose((model) => openToday(model, 'easy'), solve, 1500));
+canvasTest('finished, the field in full flower', SIZE, () => pose((model) => openToday(model, 'medium'), solve, 3500));
 
 /**
  * The puzzle's screen after `setUp`, which opens a puzzle, with the camera
- * fitted to it, then zoomed by `zoom` about the window's middle, and after
- * `play`, once the screen is shown, and `ms`.
+ * fitted to it, and after `play`, once the screen is shown, and `ms`.
  */
-function pose(setUp: Play, view?: { zoom: number }, play: Play = () => undefined, ms?: number) {
+function pose(setUp: Play, play: Play = () => undefined, ms?: number) {
     const camera = createCameraViewModel({ width: BOARD_WIDTH, height: BOARD_HEIGHT, margin: BOARD_MARGIN, mostZoom: MOST_SQUARE_SIZE });
     return poseGame((model) => {
         setUp(model);
         camera.fit(model.puzzle!.puzzle.grid.rows, model.puzzle!.puzzle.grid.cols);
-        if (view !== undefined) camera.zoomAt(view.zoom, BOARD_WIDTH / 2, BOARD_HEIGHT / 2);
         return PuzzleView({ model, camera });
     }, play, ms);
 }

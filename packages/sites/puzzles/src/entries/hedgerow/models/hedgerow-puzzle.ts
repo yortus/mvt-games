@@ -26,7 +26,7 @@ export interface HedgerowPuzzle {
 export interface HedgerowPuzzleOptions {
     /** Any whole number. The same seed always makes the same puzzle. */
     readonly seed: number;
-    /** The puzzle's size, and how much of it the field covers. */
+    /** The puzzle's size, how much of it the field covers, and how far the reasoning goes that it needs. */
     readonly settings: LevelSettings;
 }
 
@@ -45,13 +45,13 @@ export interface HedgerowPuzzleOptions {
  * without a guess, but there is far less to work from.
  */
 export function createHedgerowPuzzle(options: HedgerowPuzzleOptions): HedgerowPuzzle {
-    const { rows, cols, cover } = options.settings;
+    const { rows, cols, cover, reasoning } = options.settings;
     const grid = createHedgerowGrid({ rows, cols });
     const random = createRandom({ seed: options.seed });
     for (let attempt = 0; attempt < MOST_ATTEMPTS; attempt++) {
         const solution = drawRandomLoop({ grid, random, cover });
         const clues = readClues(grid, solution);
-        const solver = createHedgeSolver({ grid, clues });
+        const solver = createHedgeSolver({ grid, clues, reasoning });
         if (!solver.solve().isFinished) continue;
         takeCluesAway(clues, solution, solver, random);
         return { grid, clues, solution };

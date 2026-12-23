@@ -58,7 +58,7 @@ export const ARCHIPELAGO_WALKTHROUGH: ArchipelagoWalkthrough = {
         },
         {
             name: 'done',
-            text: 'Now join all the islands up, each with its number of bridges. On a big sea, pinch to zoom, and drag the water to look round.',
+            text: 'Now join all the islands up, each with its number of bridges, and no bridges crossing.',
             isDone: () => false,
             findDemo: () => NO_DEMO,
         },

@@ -58,7 +58,7 @@ export const HEDGEROW_WALKTHROUGH: HedgerowWalkthrough = {
         },
         {
             name: 'done',
-            text: 'Now plant one loop round the field. On a big field, pinch to zoom, and drag from a square\'s middle to look round.',
+            text: 'Now plant one loop round the field. Each number counts the hedge round its square.',
             isDone: () => false,
             findDemo: () => NO_DEMO,
         },

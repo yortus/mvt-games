@@ -14,9 +14,10 @@ export const details: EntryDetails = {
         + 'many bridges reach its island. Only one way of bridging fits them all, and you can always work it out without '
         + 'a guess. When it\'s right, lots of tiny, brightly coloured cars come out and drive about your roads. Elsewhere, this kind of logic puzzle '
         + 'is known as Bridges, or Hashiwokakero.',
-        'There is a new sea every day at each of four levels. The levels differ only in size: Easy is 7 by 7, Medium 10 '
-        + 'by 10, Hard 15 by 15, and Expert 25 by 25, with about 150 islands, which you zoom into and wander about. '
-        + 'Everyone gets the same seas on the same day, and you can still play every day back to the start of 2026. '
+        'There is a new sea every day at each of four levels. Easy is 7 by 7, and you can solve it by counting at one '
+        + 'island at a time. Medium is 9 by 9, and asks you to keep every island joined: two 1s can\'t join each other, '
+        + 'say. Hard, 10 by 11, and Expert, 11 by 13, ask for a step of trying: what if this link had two bridges? Expert '
+        + 'has more loops, and no island whose number fills every link it has. Everyone gets the same seas on the same day, and you can still play every day back to the start of 2026. '
         + 'Each sea you finish is ticked off on the calendar. If you leave one half done, it\'s kept just as you left it.',
     ].join('\n\n'),
     implementation: [
@@ -31,15 +32,18 @@ export const details: EntryDetails = {
         + 'whether each link between two islands could have no bridges, one or two. An island\'s links must add up to '
         + 'its number. A link with a bridge leaves no room for the links it crosses. A group of islands that would be '
         + 'full, with islands left outside it, would be cut off, so two 1s can\'t join each other. And a link that is '
-        + 'the only way left between two parts of the sea must have a bridge. Every rule only rules out what can\'t be, '
-        + 'so if the solver finishes, there is one solution and no other. If it can\'t finish, the maker lays out '
-        + 'another archipelago. A test checks this against a search of every way to bridge hundreds of small seas.',
-        'A big sea often has a stretch where bridges could shift round a loop, so the maker tries a few dozen times '
-        + 'for an Expert sea, which takes a moment. A sea you have started is kept with its numbers, so it opens again '
-        + 'at once.',
-        'The board is drawn once, at the most it can be zoomed, and scaled to show it. So zooming and moving about redraws '
-        + 'nothing. Where the camera is, and how far it is zoomed, is presentation state, which the game\'s view keeps. The '
-        + 'walkthrough\'s arrow reads the camera too, to point at the right islands.',
+        + 'the only way left between two parts of the sea must have a bridge. Last, it can try a count for a link, and '
+        + 'follow the rules from it: if they break, the link can\'t have that count. Every rule only rules out what '
+        + 'can\'t be, so if the solver finishes, there is one solution and no other. A test checks this against a '
+        + 'search of every way to bridge hundreds of small seas.',
+        'The levels are graded by how far the solver may reason. Easy uses only the first two rules, Medium also keeps '
+        + 'everything joined, and Hard and Expert also try. A sea is kept only if the solver finishes it reasoning as '
+        + 'far as its level allows, and can\'t reasoning only as far as the level below. Otherwise, the maker lays out '
+        + 'another archipelago. Harder levels also have fewer double bridges, so fewer big numbers, and fewer islands '
+        + 'whose number fills every link they have, which are the plainest places to start. A sea you have started is '
+        + 'kept with its numbers, so it opens again at once.',
+        'The board is drawn once, at the most a square is shown, and scaled to fit the window. The walkthrough\'s arrow '
+        + 'reads the camera, which says how it is fitted, to point at the right islands.',
     ].join('\n\n'),
     howToPlay: {
         intro: HOW_TO_PLAY.rules.join(' '),
