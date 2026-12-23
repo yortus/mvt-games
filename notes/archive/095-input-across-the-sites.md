@@ -717,7 +717,8 @@ question is settled: Restart fires on a tap, as every button does (step 5).
   touch. But the system can, as when a notification is pulled down. The
   entry host could pass the canvas's `pointercancel` on to Pixi as a
   `pointerupoutside`, or each helper could forget a pointer when a new one
-  presses after a gap.
+  presses after a gap. Task 098 worked round it another way, and task 123
+  reports it to Pixi.
 
 - **Burrow Bust's and Fenceline's "latest axis wins"** were written
   differently. But they give the same direction for every change the

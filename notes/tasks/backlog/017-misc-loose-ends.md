@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-09-26 |
-| Updated  | 2026-11-29 |
+| Updated  | 2026-12-23 |
 
 ## Description
 
@@ -55,22 +55,6 @@ Settled questions that should not be reopened without new information are in
   question for `@mvtjs/utils/jsx`, not a fix in the HTML target alone. Found
   building the fruit machine's wins list (033), which still has the wrapper:
   `packages/sites/demos/src/entries/fruit-machine/views/panel/wins-list-view.tsx`.
-
-- **Pixi's pooled `BatchableGraphics` keep `roundPixels`.** Found by 042's
-  spike (2026-10-07) in Pixi 8.21, and still there in 8.23. Its `reset()`
-  (now in `scene/graphics/shared/AbstractBatchableGraphics.mjs`) clears the
-  renderable and topology, but not `roundPixels`. So a batch returned to
-  the pool by a rounded graphic (a pixel-art entry, or `roundPixels` on the
-  renderer) rounds the next graphics context built from the pool. A smooth
-  view's curves then snap to whole pixels (one MSAA sample at rounded
-  corners), depending on what was drawn before it. The sites can hit it
-  when a smooth entry follows a pixel-art one in the same page. v-snap
-  patches `reset` for its own pages (`patchPixiPools`, in
-  `packages/libraries/v-snap/src/pixi/pixi-views.ts`), but the sites don't.
-  To do: report it to Pixi with a minimal repro (draw a rounded `Graphics`,
-  destroy it, then draw a large smooth `roundRect` and compare with a fresh
-  page), and decide whether the site kit's Pixi stage patches `reset`
-  meanwhile, as v-snap does.
 
 ### Decide
 
@@ -269,7 +253,8 @@ falling-sand demo. Each is a new variant, measured with
 ## Acceptance Criteria
 
 - [ ] Games' hot-path allocations found, and fixed or recorded
-- [ ] Pixi's `BatchableGraphics` pool bug reported upstream, and patched in the site or left
+- [x] Pixi's `BatchableGraphics` pool bug reported upstream, and patched in the site or left
+      (moved to task [123](../active/123-pixi-bugs-to-report.md), with the other Pixi bugs)
 - [ ] Hot path rules decision made, and `AGENTS.md` matches the docs
 - [ ] Browser benchmarking and CI benchmarking each decided
 - [ ] Fractional-number boxing explained, and fixed or recorded as a rule
@@ -390,3 +375,6 @@ falling-sand demo. Each is a new variant, measured with
     checked the Pixi pool bug against Pixi 8.23, where it remains.
 - 2026-11-29: Took in task 090's `for...of` item, the same question, with
   its pointers to Appendix A's rule H-loops and Appendix C.
+- 2026-12-23: Moved the Pixi pool bug (Fix) to task
+  [123](../active/123-pixi-bugs-to-report.md), which gathers every Pixi bug
+  still to report.

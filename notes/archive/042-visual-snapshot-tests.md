@@ -643,7 +643,7 @@ pinned:
 | View presentation time | Views advance only through their update step | The same |
 | Unseeded random numbers | Six entries' models call `Math.random()`. No view does (searched 2026-10-05) | Before each test, the setup file replaces `Math.random` with a small seeded generator, reset to the same seed |
 | State kept at module level | Astrovoid numbered its asteroids' shapes with a module-level counter, so shapes depended on the games before (fixed 2026-10-07: the game model owns it). No other entry has a module-level `let` | The models' rule; a lint rule against module-level `let` in model files would keep it so |
-| A Pixi pool | Pixi 8.21's `BatchableGraphics.reset()` keeps `roundPixels`, so a batch pooled by a pixel-art picture rounds the curves of the next graphics built from the pool (one MSAA sample at rounded corners) | The setup file patches `reset` to clear it, until Pixi fixes it (task 017) |
+| A Pixi pool | Pixi 8.21's `BatchableGraphics.reset()` keeps `roundPixels`, so a batch pooled by a pixel-art picture rounds the curves of the next graphics built from the pool (one MSAA sample at rounded corners) | The setup file patches `reset` to clear it, until Pixi fixes it (task 123) |
 | Hooks in a shared module | A `beforeEach` registered by a module two test files import runs for the first file only: the module evaluates once | Per-test resets live in the harness and the setup file, never in a shared module |
 | Dependencies found mid-run | Vite re-bundles, and later files load a second Pixi | Every dependency pre-bundled (section 4.3) |
 | Seeds picked by a page | The fruit machine's load picks its seed with `Math.random()` | Same |
@@ -2000,7 +2000,7 @@ Each is a design change:
    rounded corners). Found by shuffling, isolated by probes, fixed in the
    harness by patching `reset` to clear it. The same can happen in the
    Arcade when a smooth entry follows a pixel-art one in the same page.
-   Worth reporting to Pixi.
+   Worth reporting to Pixi (task 123).
 3. **Module-level state in a model.** Astrovoid's `asteroid-model.ts`
    keeps `let nextSeed = 1` at module level, so asteroid shapes depend on
    how many asteroids the page made before. It is the only module-level

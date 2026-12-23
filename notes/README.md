@@ -33,7 +33,7 @@ a progress log.
 **Numbering.** Proposals and tasks share one sequence, so a number identifies
 one document wherever it lives, and references such as "004 section 11" stay
 valid when it moves. Numbers are never reused. The next free number is
-**123**. 085 was set aside for a worktree and never used, 115 is taken
+**124**. 085 was set aside for a worktree and never used, 115 is taken
 by a proposal on the `timelines` branch, 121 by one on the
 `v-snap-canvas-only` branch, and 116 is left for a note written on another
 computer.
@@ -160,6 +160,7 @@ deleted.
 
 | # | Task | Priority | Created |
 | --- | --- | --- | --- |
+| 123 | [Pixi Bugs to Report](tasks/active/123-pixi-bugs-to-report.md) | medium | 2026-12-23 |
 
 ### Backlog
 
