@@ -52,7 +52,11 @@ Read the sections you need, by anchor:
   they take arguments), relay bindings `on` + what the user did, usually
   optional and called with `?.()`.
 - Leaf views take query and relay bindings. A top-level view takes
-  `{ model }`.
+  `{ model }`. Another view written for one game takes a whole model only if
+  it reads nearly all of that model's state, and as its read-only type if
+  there is one. Otherwise list what it reads. If one of its callers passes
+  made-up data, type the binding as a `Pick` of the members that the view
+  reads.
 
 **Refresh**
 
@@ -77,6 +81,10 @@ Read the sections you need, by anchor:
 - A relay fires outside the frame: from an event the browser delivers, or
   from `queueMicrotask` for something noticed during a tick. An event your
   own code causes during a tick, such as `.focus()`, must not fire one.
+- The top-level view says what each control does, by wiring it to a model's
+  action. A key listener or a panel only reports, and never receives the
+  model to act on ([Wiring Controls](../working-in-this-repo/code-style.md#wiring-controls)).
+- "Make this button also do X" is a change to the wiring, not to the model.
 - A view never polls a gamepad itself. Listen to the page's `Gamepads`,
   which the page's loop polls before each tick, or to the arcade controls.
 - A gesture such as a long press goes in a view model, which times it in

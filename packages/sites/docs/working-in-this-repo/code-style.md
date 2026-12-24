@@ -32,6 +32,7 @@
 | Checks | `assert(loaded, 'call load() first')` | [Assertions](#assertions) |
 | JSDoc | On every export | [Documenting Exports](#documenting-exports) |
 | Factories | `createScoreModel(options)` | [Factory Functions](#factory-functions) |
+| Read-only models | `ReadonlyShipModel` | [Read-Only Child Models](#read-only-child-models) |
 | Views | `HudView(bindings)` | [Views and Bindings](#views-and-bindings) |
 | Bindings | `score: () => number`, `onFirePressed` | [Views and Bindings](#views-and-bindings) |
 | File layout | Interface, Options, Factory, Internals | [Code Organisation](#code-organisation) |
@@ -127,6 +128,14 @@ refresh method named `updateBanner` says the opposite of what it does.
 There's one exception. A refresh method that acts only when something
 changes, such as a reaction, is named as a reaction is, for its effect
 and then its trigger (`redrawFaceWhenColorChanges`).
+
+Use `create` for every function that takes options and returns a new
+thing, even when the thing is plain data that never changes. `makeMaze`
+beside `createMazeModel` would leave the reader looking for a difference
+that doesn't matter to them.
+
+Name a request for what the code does. Code requests, and people ask, so
+it's `isRestartRequested` and `requestRestart`, never `isRestartAsked`.
 
 Three kinds of function keep noun names, because they stand for something
 other than an action. A view (`HudView`) is a thing on screen. A query
@@ -234,6 +243,15 @@ type GamePhase = 'idle' | 'playing' | 'gameover'; // ✅ clearly a stage of the 
 The same goes for any word. If it already has a common meaning in the
 codebase or the language, and you mean something different, choose a word
 that the reader won't have to puzzle over.
+
+If the everyday word is still the best one, add what sets it apart. A
+*frame* is one turn of the ticker, so call a picture in an animation a
+`spriteFrame`. Then keep the longer name everywhere, in comments too.
+Shortening it brings the confusion back.
+
+Keep `kind` for a sort of thing that there can be many of, such as an
+`EnemyKind`. A name for one particular thing is an ID, such as a
+`LevelId`.
 
 ## `undefined`, Not `null`
 
@@ -640,6 +658,50 @@ set boidCount(count) {
 },
 ```
 
+### Read-Only Child Models
+
+A parent model often has rules about when its children may change. A game,
+for example, lets the ship fire only while the game is being played. If
+the game's interface exposes the whole `ShipModel`, any view can call
+`ship.fire()` and skip that rule. Expose a read-only type instead, picked
+from the full one:
+
+```ts
+export interface ShipModel {
+    heading: number;                             // readable and writable
+    readonly isAlive: boolean;
+    distanceTo: (x: number, y: number) => number;
+    fire: () => void;
+    update: (deltaMs: number) => void;
+}
+
+/** A ship that can be read, but not changed. */
+export type ReadonlyShipModel = Readonly<Pick<ShipModel,
+    'heading' | 'isAlive' | 'distanceTo'>>;
+
+export interface GameModel {
+    readonly ship: ReadonlyShipModel;
+    fireShip: () => void; // checks the game's phase first
+    // ...
+}
+```
+
+To decide what to pick, ask one question of each member: could using it
+change the model's state?
+
+- **Pick everything that can't,** which is every property, getter and
+  query method. A writable property, such as `heading`, belongs here too.
+  Its value is state that a view may need, and `Readonly` takes away the
+  setter.
+- **Leave out everything that can,** which is every action, and `update`.
+
+Pick from the full type rather than writing a second interface by hand.
+TypeScript then keeps each member's type the same in both, and reports a
+member that you rename or remove.
+
+Not every child needs one. If a child's own actions are safe to call at
+any time, expose the child as it is.
+
 ## Views and Bindings
 
 A view is a function named `XxxView`, never a `createXxxView` factory. It
@@ -685,7 +747,28 @@ explains each form, and when to choose it.
 A top-level view takes its model as its one binding, a fixed value, so its
 signature matches every other view's: `GameView({ model })`.
 [Chapter 8](../chapters/08-bindings.md#when-to-pass-the-whole-model) says
-why.
+why, and when another view written for one game may take a model too.
+
+### Wiring Controls
+
+A view reports what the player did, and the wiring decides what it means
+([Chapter 8](../chapters/08-bindings.md#relay-bindings-and-input-handling)).
+In this repo, that wiring goes in the top-level view, where you can see
+every control and what it does, and change it.
+
+- **Never pass the model to a helper that listens for input.** Pass it a
+  table, as Penrose Tiling's
+  [`DemoView`](https://github.com/yortus/mvt-games/blob/main/packages/sites/demos/src/entries/penrose-tiling/views/demo-view.tsx)
+  passes one to `listenToKeys`. If the helper called the model's actions
+  itself, you'd have to open it to find out what each key does.
+- **To change what a control does, change its wiring, not the model.**
+  Suppose that a machine's Stop button should also start it again. The
+  model already has `spin()` and `stop()`, so the button's handler chooses
+  between them. Changing the model's `stop()` would also change every other
+  caller, such as a test or another button.
+- **Keep a model's actions small, and have each one check that it's
+  allowed.** Then a view can combine them safely in whatever way its
+  controls need.
 
 ### Writing the Body
 

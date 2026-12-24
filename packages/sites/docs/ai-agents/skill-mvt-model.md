@@ -50,6 +50,13 @@ Read the sections you need, by anchor:
   Named phases, never colours or textures.
 - Input as state for a control held (`isThrusting`) or an action for a
   one-off command (`startNewRun()`), never a control's name.
+- Actions are small, and check that they're allowed. A request that names a
+  button or a gesture is usually a change to a view's wiring, not to the model
+  ([Wiring Controls](../working-in-this-repo/code-style.md#wiring-controls)).
+- A child that only its parent may change is exposed as a
+  `ReadonlyXxxModel`, picked from the full type: every property, getter and
+  query, writable ones too, and no action or `update`
+  ([Read-Only Child Models](../working-in-this-repo/code-style.md#read-only-child-models)).
 - A moment that can repeat without a change of state is a count, reset for
   a new game, plus the details of the last occurrence if a sound needs them.
   Models don't emit events or play sounds.

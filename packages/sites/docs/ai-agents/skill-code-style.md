@@ -20,7 +20,12 @@ and [Between Packages](../working-in-this-repo/project-structure.md#between-pack
 - **Names** follow the [naming table](../working-in-this-repo/code-style.md#naming-conventions):
   `is`/`has`/`can` booleans, functions start with a verb, `Kind` not
   `Type`, `phase` not `state`, `_` for unused parameters. Reactions are
-  named effect-then-trigger.
+  named effect-then-trigger. A factory is `create`, never `make`, even for
+  plain data. Code requests, and never asks (`isRestartRequested`).
+- **A name already in use** for something else gets a longer name
+  (`spriteFrame`, not `frame`), kept everywhere
+  ([Easily Confused Names](../working-in-this-repo/code-style.md#easily-confused-names)).
+  Before you name something, search for the word.
 - **Files** are named for their main export, in kebab case, whatever the
   folder ([File Naming](../working-in-this-repo/code-style.md#file-naming)).
   Renaming an export renames its file and test in the same change.

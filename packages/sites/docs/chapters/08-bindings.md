@@ -434,13 +434,14 @@ children.
 
 A binding for each value is a choice made for the benefits the opening
 example showed, not a rule to follow everywhere. Where the benefits are
-small, the extra code isn't worth writing. Views read the state that they
-show in one of three ways:
+small, the extra code isn't worth writing. How a view reads what it shows
+depends on the view:
 
 | View | How it reads state | Why |
 | --- | --- | --- |
 | **Top-level view** | The model itself, as a fixed value | It's specific to this application, it has the most to wire, and it won't be reused |
 | **Reusable view**, such as a single ship, a HUD or an overlay | Query and relay bindings | A little code for each binding, and real reuse and testing |
+| **View for one game that reads nearly all of one model**, such as the view of its map | That model, as a fixed value | A binding for each value would only repeat the model's interface |
 | **Static configuration**, such as tile size or screen size | An application's own views may import it. A reusable view takes it as a fixed value | It never changes while the game runs, so it isn't state to follow |
 
 **A top-level view takes the model.** The view at the top of a game
@@ -469,6 +470,20 @@ const gameView = GameView({
     isMotionReduced: () => settings.isMotionReduced,
 });
 ```
+
+**A view for one game may take the model it shows.** Suppose that a game's
+map view reads the map's size, its tiles, its doors and its lights, which
+is nearly everything that the map's model has. With a binding for each
+value, the view's bindings would be a copy of the model's interface, and
+its parent would pass on every member by hand. A test would have to stand
+in for all of them, when creating a real map takes one line. So the view
+takes the map's model as one binding.
+
+Do this only when both parts are true: the view is written for one game,
+and it reads all or nearly all of the model. A view that reads three
+values out of twenty should list those three. Its bindings then say what
+it depends on, which a whole model can't. If you can, pass the model as a
+type without its actions, so that the view can read it but not change it.
 
 Views of single game objects, HUDs and overlays are the ones worth reusing
 and testing on their own, and their bindings are short. That's where
@@ -513,8 +528,9 @@ compiler catches the mistake where the view is made.
 
 A view works in the first game, but can't be used in another, or tested
 without a real model. It receives the whole model, and depends on the
-model's shape. Give it query and relay bindings, and keep
-passing the model to the top-level view only.
+model's shape. Give it query and relay bindings. Keep whole models for
+views that
+[belong to one game](#when-to-pass-the-whole-model).
 
 ## Summary
 
@@ -527,7 +543,10 @@ whether the view follows a change: a getter is read every frame, a fixed
 value is read once and states a limitation, and `ValueOrGetter<T>` accepts
 either. A function with arguments is followed every frame unless its doc
 comment says otherwise. The code that makes a view wires its bindings, and
-can adapt one shape to another as it does. Reusable views take bindings,
-the top-level view takes the model, with any values from outside the
-model beside it, and static configuration is imported by an application's
-own views and passed as fixed values to reusable ones.
+can adapt one shape to another as it does.
+
+Reusable views take bindings. The top-level view takes the model, with any
+values from outside the model beside it. Another view written for one game
+may take a model too, if it reads nearly all of it. Static configuration is
+imported by an application's own views, and passed as fixed values to
+reusable ones.

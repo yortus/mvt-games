@@ -169,6 +169,9 @@ teaches. Link the section in the finding.
 | Change detection for slow work; reactions called every step and named effect-then-trigger | [Chapter 9](../chapters/09-noticing-changes.md#the-four-rules-of-change-detection) |
 | Presentation state only when cosmetic; complex logic in a view model | [Chapter 11](../chapters/11-presentation-state.md#when-is-presentation-state-really-domain-state), [Chapter 18](../chapters/18-growing-a-complex-view.md#extract-a-view-model) |
 | Bindings wired by the parent; view tree free to differ from the model tree | [Chapter 13](../chapters/13-composing-views.md#parent-views-wire-their-children) |
+| A view that takes a whole model is the top-level view, or is written for one game and reads nearly all of that model | [Chapter 8](../chapters/08-bindings.md#when-to-pass-the-whole-model) |
+| What each control does is wired in the top-level view, never in a helper that receives the model | [Code Style](../working-in-this-repo/code-style.md#wiring-controls) |
+| A view can't call a child model's actions and skip its parent's rules | [Code Style](../working-in-this-repo/code-style.md#read-only-child-models) |
 | Audio views play on a change, never a state | [Chapter 20](../chapters/20-sound-and-music.md#play-on-a-change-never-on-a-state) |
 
 The order inside a model's `update` (advance, then orchestrate) is not the
