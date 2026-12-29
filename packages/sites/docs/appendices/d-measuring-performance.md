@@ -4,7 +4,7 @@
 > benchmark can distort the result more than the code it measures. Timing
 > two approaches in one process, running TypeScript through a loader, or
 > measuring a reactive library that never reacted have each produced
-> wrong answers in this book's benchmarks. This appendix shows each of those
+> wrong answers in these docs' benchmarks. This appendix shows each of those
 > failures, and the rule that prevents it, so you can measure your own
 > code without fooling yourself.
 
@@ -48,7 +48,7 @@ are timed side by side, whichever runs first shapes how the others are
 compiled. A benchmark suite that declares several cases in one file, as
 `vitest bench` suites do, has this problem by default.
 
-In this book's benchmarks, the same two approaches produced these
+In these docs' benchmarks, the same two approaches produced these
 numbers, for 1000 Pixi containers at rest, with three dynamic properties
 each:
 
@@ -65,7 +65,7 @@ look slower, and an idea was rejected on that evidence.
 So run each approach in a fresh process. A small driver script that
 starts one Node process per case and collects the results is enough.
 
-::: info In this book
+::: info In these docs
 [`packages/internal/benchmarks/run.ts`](https://github.com/yortus/mvt-games/blob/main/packages/internal/benchmarks/run.ts)
 is that driver. It runs each case in its own process.
 :::
@@ -90,7 +90,7 @@ node bench.mjs
 ## Warm Up, Batch and Repeat
 
 A single timing mostly measures whatever else the machine and the engine
-were doing at that moment. The book's benchmarks follow four steps.
+were doing at that moment. The docs' benchmarks follow four steps.
 
 1. **Warm up.** Run at least 1000 frames and 300 ms without timing them,
    so that the code under test is optimised before timing starts. A frame
@@ -219,14 +219,14 @@ model's changes and the refresh, not the refresh alone. Signals and events
 do their work when the model changes, so timing only the view's side makes
 them look instant.
 
-Say plainly what the measurement leaves out. The measurements in this
-book leave out rendering, which means Pixi's transform updates and draw
+Say plainly what the measurement leaves out. The measurements in these
+docs leave out rendering, which means Pixi's transform updates and draw
 calls. When values change, rendering is likely to take longer than
 anything that was measured.
 
-::: info In this book
+::: info In these docs
 The [benchmarks' README](https://github.com/yortus/mvt-games/blob/main/packages/internal/benchmarks/README.md)
-says how to run the book's benchmarks, describes each suite, and
+says how to run the docs' benchmarks, describes each suite, and
 explains how the saved results become the tables in
 [Appendix C](c-measurements.md).
 :::

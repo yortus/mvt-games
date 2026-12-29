@@ -90,9 +90,9 @@ and models never change while views update or refresh.
 
 ## Documentation
 
-- packages/sites/docs/index.md - the preface to the book, Building Web
+- packages/sites/docs/index.md - the preface to the docs, Building Web
   Games with MVT
-- packages/sites/docs/chapters/ - the book's chapters, one per file in
+- packages/sites/docs/chapters/ - the docs' chapters, one per file in
   reading order (01-games-in-the-browser.md to 34-using-the-principles.md), with a
   chapter for each of the eight design principles (SoC, SSOT, CQS, DIP,
   CRP, DbC, MISU, DfT) in Part VII
@@ -103,6 +103,6 @@ and models never change while views update or refresh.
 - packages/sites/docs/working-in-this-repo/ - code style, project structure,
   proprietary games, and the writing guide
 - packages/sites/docs/ai-agents/ - task-specific skills files for agents
-  (not published), which link into the book
+  (not published), which link into the docs
 - packages/libraries/audio90/docs/ - guides to the Audio80 and Audio90 sound chips and their tracker music
 - AGENTS.md - compressed agent entry point (canonical)

@@ -18,8 +18,14 @@
 // moves a break where Paged.js would strand a heading or a line. The browser
 // prints those pages.
 //
-// It writes dist/docs/building-web-games-with-mvt.pdf, which the site's deploy
-// publishes beside the docs, and which the Preface and the sidebar link to.
+// It writes dist/docs/building-web-games-with-mvt.pdf. The site's deploy doesn't
+// run this script at the moment, and the site doesn't link to the PDF. To
+// publish it again, run the script in .github/workflows/deploy.yml after the
+// docs are built, with Playwright's chromium-headless-shell installed first,
+// as visual.yml does, and link to PRINTED_BOOK_FILE (../.vitepress/book.ts)
+// from the sidebar and the Preface. A link in the sidebar needs the site's
+// base in its address, since VitePress adds it only to links to pages.
+//
 // The document it lays out is served from memory, as
 // `<site root>docs/print.html`, so it leaves no page in dist/ that the site
 // would publish.
@@ -491,7 +497,7 @@ function prepareBook(options: PrepareOptions): void {
         number.textContent = pageNumbers[id] ?? '00';
         link.append(number);
     }
-    // .online-only marks text that is about the site, such as the Preface's link to this PDF
+    // .online-only marks text that is about the site, such as a link to this PDF
     for (const element of document.querySelectorAll('.header-anchor, button.copy, span.lang, .try-it-box, .try-it-online, .try-it-caption > a, .online-only')) element.remove();
     for (const block of document.querySelectorAll('div[class*="language-"]')) block.classList.add('code');
     // Each line of code is a block of its own, since Paged.js drops the line

@@ -1,7 +1,7 @@
 # Skill: Writing MVT Models
 
 > Load before writing or changing anything under a `models/` directory, or
-> a `*-model.ts` file. What a model is, and why, is taught in the book,
+> a `*-model.ts` file. What a model is, and why, is taught in the docs,
 > mostly in [Chapter 4, Models](../chapters/04-models.md) and
 > [Chapter 6, Time and Phases](../chapters/06-time-and-phases.md). This
 > file is the checklist, the lint rules, and what must pass before you

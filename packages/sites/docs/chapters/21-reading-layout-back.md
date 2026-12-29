@@ -190,7 +190,7 @@ it('puts each card in the shortest column', () => {
 The view itself, with its observer, is covered by a
 [visual test](17-visual-tests.md), which lays out the real page.
 
-::: info In this book
+::: info In these docs
 The website's card wall, which lists the games on each of its pages,
 does both. `card-wall-view.tsx` measures its width
 and each card's height with a `ResizeObserver`, and reports them to its

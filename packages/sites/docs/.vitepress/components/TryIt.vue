@@ -25,7 +25,7 @@ const props = defineProps<{
     file?: string;
     /** The run's height, with its bar of controls, in CSS pixels. The editor adds to it. */
     height?: number;
-    /** Its number in the book, such as "Experiment 4A", which the docs' Markdown fills in. */
+    /** Its number in the docs, such as "Experiment 4A", which the docs' Markdown fills in. */
     label?: string;
 }>();
 
@@ -141,7 +141,7 @@ import { ref as sharedRef } from 'vue';
 /**
  * Each example's still, by its path, from the playground's visual tests:
  * `examples.<id>.png` for the playground's examples, `book.<id>.png` for the
- * book's.
+ * docs' own.
  */
 const STILLS = import.meta.glob<string>(
     '../../../playground/src/examples/visual-tests/{examples,book}.*.png',

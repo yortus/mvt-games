@@ -25,7 +25,7 @@ import './embed.css';
 // Its hash names the example, the file the editor opens on, and whether the
 // docs are light or dark: `#example=bouncing-ball&file=main.ts&theme=light`.
 // The example is one of the playground's own, or one written for a page of
-// the book, and the page loads its files alone. The docs tell it when their
+// the docs, and the page loads its files alone. The docs tell it when their
 // theme changes, with a `set-theme` message.
 //
 // It runs the example as it opens, in the same sandbox the playground uses.
@@ -196,7 +196,7 @@ async function openEditor(model: EmbedModel, pane: Element): Promise<void> {
 /**
  * Opens the example, with any edits, in the playground, in a new tab. An
  * unedited example is named in the link, which the playground finds, as it
- * finds the book's; an edited one goes with its files, as a share link.
+ * finds the docs' own; an edited one goes with its files, as a share link.
  */
 async function openInPlayground(model: EmbedModel): Promise<void> {
     const hash = model.isEdited

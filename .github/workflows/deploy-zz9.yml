@@ -2,9 +2,7 @@ name: Deploy a test copy to zz9
 
 # Builds the site, the playground and the docs from any branch, and deploys
 # them as a test copy at yortus.com/zz9/. Start it by hand, from the Actions
-# tab: "Run workflow", then pick the branch. It leaves out the book's PDF,
-# which deploy.yml prints, to deploy sooner, so the copy's link to the PDF
-# finds nothing.
+# tab: "Run workflow", then pick the branch.
 #
 # The copy is served from the gh-pages branch of the repo yortus/zz9, which
 # holds nothing else. GitHub serves every repo's Pages under the user site's

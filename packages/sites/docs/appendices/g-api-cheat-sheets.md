@@ -1,10 +1,11 @@
 # API Cheat Sheets
 
-> The APIs you'll reach for most as you build a game with MVT and this
-> book's libraries, arranged by what you're trying to do rather than by
-> package. Each entry says when you'd use the API, and gives its signature,
-> its import line and the chapter that teaches it. The playground shows the
-> same sheets beside your code, and so does each experiment online.
+> The APIs you'll reach for most as you build a game with MVT and the
+> libraries that these docs use, arranged by what you're trying to do
+> rather than by package. Each entry says when you'd use the API, and
+> gives its signature, its import line and the chapter that teaches it.
+> The playground shows the same sheets beside your code, and so does each
+> experiment online.
 
 **Related:** [MVT on One Page](a-mvt-on-one-page.md) ·
 [Glossary](b-glossary.md) ·
@@ -13,14 +14,14 @@
 Each sheet covers one job, such as noticing a change or playing a sound,
 whichever library its APIs come from. The signatures, and the first
 sentence of each description, are read from the libraries' own
-declarations as the book is built, so they always match the code. The
+declarations as the docs are built, so they always match the code. The
 libraries' doc comments say more, and so does the chapter that each entry
 links to.
 
-::: info In this book
+::: info In these docs
 The sheets cover the `@mvtjs` libraries, the playground's `playground`
 module and the `audio90` sound chips, and the parts of Pixi, PixiJS 3D,
-three.js and GSAP that the book's examples use. MVT itself needs none of
+three.js and GSAP that the docs' examples use. MVT itself needs none of
 them. The view tick API, such as `setRefresh`, is exported by each
 renderer's package: `@mvtjs/pixi`, `@mvtjs/html`, `@mvtjs/three` and
 `@mvtjs/pixi-3d`. The sheets show the import

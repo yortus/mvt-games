@@ -140,7 +140,7 @@ value that its arguments select.
 `tileKindAt(row, col)`. A `get` prefix, as in `getScore`, is common in
 other codebases, and works just as well. Pick one style and keep to it.
 
-::: info In this book
+::: info In these docs
 Query bindings never start with `get`. A boolean starts with `is`, `has`
 or `can` (`isAlive`, `canFlip`). A query binding that takes a position or
 an index ends in `At` (`tileKindAt(row, col)`), and one that takes a key
@@ -344,7 +344,7 @@ interface TerrainViewBindings {
 }
 ```
 
-::: info In this book
+::: info In these docs
 `ValueOrGetter<T>` comes from `@mvtjs/pixi`, `@mvtjs/three` and
 `@mvtjs/html`. The JSX runtimes treat every attribute this way: `x={12}`
 is set once, and `x={() => model.x}` is read every frame. Views that many

@@ -1,7 +1,7 @@
 # Skill: Reviewing Code
 
 > Load before reviewing a change in this repo. The rules and conventions a
-> review checks are in the book and in Working in This Repo, and each
+> review checks are in the docs' chapters and in Working in This Repo, and each
 > section below links to them. This file adds what is particular to a
 > review: the order to work in, what to look for that lint can't catch, how
 > to report findings, and the tone.
@@ -151,8 +151,8 @@ genuine requirement, or route it through a binding.
 
 ### 3. MVT Patterns and Practices
 
-Beyond the hard rules, review for good use of the patterns the book
-teaches. Link the section in the finding.
+Beyond the hard rules, review for good use of the patterns the docs
+teach. Link the section in the finding.
 
 | Look for | Read |
 | --- | --- |

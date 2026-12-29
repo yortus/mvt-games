@@ -91,7 +91,7 @@ refresh, rather than once when it's built. A view that reads a getter only
 once looks right in a single refresh, and only goes wrong when the value
 changes.
 
-::: info In this book
+::: info In these docs
 `refreshView`, from the renderer packages such as `@mvtjs/pixi`, refreshes
 a view and every view inside it
 ([Chapter 7](07-views.md#updating-and-refreshing-views-with-the-mvtjs-libraries)).

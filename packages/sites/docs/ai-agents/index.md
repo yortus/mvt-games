@@ -3,7 +3,7 @@
 > Not published. The orientation for agents is
 > [AGENTS.md](../../../../AGENTS.md), at the repo root: architecture,
 > layout, conventions, commands and rules. The skills below are short task
-> checklists that link into the book. Load the one for your task.
+> checklists that link into the docs. Load the one for your task.
 
 | Task | Skills file |
 | --- | --- |

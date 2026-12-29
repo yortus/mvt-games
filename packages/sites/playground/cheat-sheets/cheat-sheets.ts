@@ -14,7 +14,7 @@ import { TIME_AND_MOTION_SHEET } from './time-and-motion-sheet';
 import { WATCHING_FOR_CHANGES_SHEET } from './watching-for-changes-sheet';
 import { YOUR_PROJECT_SHEET } from './your-project-sheet';
 
-/** Every cheat sheet, in the order the playground and the book show them. */
+/** Every cheat sheet, in the order the playground and the docs show them. */
 export const CHEAT_SHEETS: readonly CheatSheet[] = [
     YOUR_PROJECT_SHEET,
     THE_TICK_SHEET,

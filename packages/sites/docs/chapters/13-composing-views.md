@@ -295,9 +295,9 @@ instead.
 An animation runs at double speed, or a view deep in the tree never moves.
 A parent view is calling its children's steps by hand, so they run once
 from the walk and once from the parent, or a parent that's meant to pass
-the tick on to its children skips one of them. In this book, never call a child's
-`update` or `refresh` yourself. Set each view's steps on its own
-container, and let `updateView` and `refreshView` reach it.
+the tick on to its children skips one of them. In these docs, never
+call a child's `update` or `refresh` yourself. Set each view's steps on
+its own container, and let `updateView` and `refreshView` reach it.
 
 ## Summary
 

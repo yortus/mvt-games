@@ -47,8 +47,8 @@ packages/
 │   ├── demos/           @mvtjs/demos (private): the Demos' site (Vite)
 │   ├── puzzles/         @mvtjs/puzzles (private): the Puzzles' site (Vite)
 │   ├── site-kit/        @mvtjs/site-kit (private): what the three sites share, and the Cloudflare Worker that keeps the highscore tables
-│   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the book's pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
-│   └── docs/            @mvtjs/docs (private): the book, and the pages for working in this repo (VitePress)
+│   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the docs' pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
+│   └── docs/            @mvtjs/docs (private): the docs, Building Web Games with MVT, and the pages for working in this repo (VitePress)
 └── internal/            What serves this repo only, and never ships
     ├── eslint-plugin/   @mvtjs/eslint-plugin (private): this repo's lint rules, loaded from source by `eslint.config.ts`
     ├── benchmarks/      @mvtjs/benchmarks (private): performance benchmarks, for the libraries and the games
@@ -142,13 +142,13 @@ packages/sites/playground/
 └── scripts/             Vite plugins: the type bundles, and the versions an export depends on
 ```
 
-The docs hold the book, *Building Web Games with MVT*, and the pages for
+The docs are *Building Web Games with MVT*, and the pages for
 working in this repo. The site's sidebar lists them in the order that
 `.vitepress/book.ts` sets:
 
 ```
 packages/sites/docs/
-├── index.md              The book's preface
+├── index.md              The docs' preface
 ├── chapters/             The chapters, one file each, numbered in reading order
 ├── appendices/           The lettered appendices, then one for each principle
 ├── working-in-this-repo/ Code style, project structure, and the Writing Guide

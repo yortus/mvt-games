@@ -56,13 +56,13 @@ splits the work by kind instead: every model, then every view.
 A tick isn't quite the same as a frame. A **frame** belongs to the
 browser: the browser calls the ticker once each time it's about to draw a
 new picture. A tick is the ticker's own turn. In a running game there's
-one tick per frame, which is why this book often says "every frame" for
+one tick per frame, which is why these docs often say "every frame" for
 "every tick". But the two differ in a few cases. A test ticks a model
 without any frames
 ([Chapter 15](15-testing-models.md)). A paused game still has frames, but
 its models aren't ticked. And to fast-forward, the ticker can tick the
 models many times in one frame, as [Time Control](#time-control) shows.
-Where the difference matters, the book says "tick".
+Where the difference matters, the docs say "tick".
 
 ## The Frame Sequence in Detail
 
@@ -227,10 +227,11 @@ You may have heard of the "spiral of death". It belongs to a different
 kind of loop, one that runs the models in fixed steps, several per frame
 if it has fallen behind. If each step takes longer than the time it
 covers, the loop falls further behind every frame. A ticker that calls
-each model's `update` once per frame, as this book's does, never has to
-catch up. Its cap protects against one huge step, not a spiral.
+each model's `update` once per frame, as the one in these docs does,
+never has to catch up. Its cap protects against one huge step, not a
+spiral.
 
-::: info In this book
+::: info In these docs
 Pixi's own ticker caps `deltaMS` at 100 ms by default, so a loop driven
 by Pixi's ticker, as in [Chapter 3](03-a-first-game.md), has a cap
 already.
@@ -310,7 +311,7 @@ and views differ:
   can walk the view tree instead, and call every view's steps, parents
   before children.
 
-In this book, `updateView` and `refreshView`, which you met in
+In these docs, `updateView` and `refreshView`, which you met in
 [Chapter 3](03-a-first-game.md#the-loop), are that walk.
 [Chapter 7](07-views.md#updating-and-refreshing-views-with-the-mvtjs-libraries)
 covers them in full, with views.

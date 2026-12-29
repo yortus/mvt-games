@@ -8,7 +8,7 @@ import { EXAMPLES } from '../examples';
 // A still of each example, a moment after it starts. The docs show it in
 // place of the running example until the reader presses Run, and in print,
 // where nothing runs. So the reference image of each test here is also the
-// example's picture in the book.
+// example's picture in the docs.
 
 // Each example's main.ts, as a module, by its folder
 const MAINS = import.meta.glob<{ project: Project }>('../../../examples/*/main.ts', { eager: true });

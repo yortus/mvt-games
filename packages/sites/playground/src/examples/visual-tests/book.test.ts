@@ -5,8 +5,8 @@ import { canvasTest } from 'v-snap';
 import { it } from 'vitest';
 import type { Project } from '../../project-api';
 
-// A still of each of the book's examples, in book/, as examples.test.ts
-// takes one of each of the playground's. The book shows it in place of the
+// A still of each of the docs' examples, in book/, as examples.test.ts
+// takes one of each of the playground's. The docs show it in place of the
 // running example until the reader presses Run, and in print. An example
 // says when its still is taken, in its example.ts, as `stillMs`: the moment
 // that best shows what its page is about. The example runs as the

@@ -2,7 +2,7 @@
 
 > Terse, structured reference for AI coding agents. This file is the
 > orientation. For task-specific instructions, load the relevant
-> [skills file](#skills). The book and the repo's own pages are listed under
+> [skills file](#skills). The docs and the repo's own pages are listed under
 > [Documentation](#documentation).
 
 ## Architecture: MVT (Model-View-Ticker)
@@ -43,8 +43,8 @@ packages/
 │   ├── demos/           @mvtjs/demos (private): the demos' site, the same shape
 │   ├── puzzles/         @mvtjs/puzzles (private): the puzzles' site, the same shape
 │   ├── site-kit/        @mvtjs/site-kit (private): what the three sites share, built on the game kit: the page, the card wall, the showcase, highscores, thumbnails, the Vite config and plugins, scripts/ (the one dev server, thumbnails, the pixel font), highscores-worker/ (the Cloudflare Worker that keeps the highscore tables)
-│   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the book's pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
-│   └── docs/            @mvtjs/docs (private): the book, and the pages for working in this repo (VitePress): index.md (the Preface), chapters/, appendices/, working-in-this-repo/, ai-agents/ (the skills, not published)
+│   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the docs' pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
+│   └── docs/            @mvtjs/docs (private): the docs, Building Web Games with MVT, and the pages for working in this repo (VitePress): index.md (the Preface), chapters/, appendices/, working-in-this-repo/, ai-agents/ (the skills, not published)
 └── internal/            What serves this repo only, and never ships
     ├── eslint-plugin/   @mvtjs/eslint-plugin (private): this repo's lint rules, loaded from source by `eslint.config.ts`
     ├── benchmarks/      @mvtjs/benchmarks (private): performance benchmarks, for the libraries and the games
@@ -186,7 +186,7 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 | `npm run build:game -- <id>` / `npm run dev:game -- <id>` | Build one standalone game (type-check, build into its `dist/`, check one copy of `@mvtjs/utils`) / serve it alone |
 | `npm run proprietary -- clone <repo-url>` | Clone a proprietary game into `packages/games/<id>/`; `worktree <id> <branch>` adds a worktree of it inside a worktree of this repo |
 | `npm run build:playground` | Build the playground alone, into `dist/playground/` |
-| `npm run print -w @mvtjs/docs` | Typeset the book as a PDF, `dist/docs/building-web-games-with-mvt.pdf`, from the built site (run `npm run build` first), with Paged.js in Playwright's headless browser. The deploy prints it too, and publishes it beside the docs |
+| `npm run print -w @mvtjs/docs` | Typeset the docs as a book, a PDF at `dist/docs/building-web-games-with-mvt.pdf`, from the built site (run `npm run build` first), with Paged.js in Playwright's headless browser. Kept for later: the deploy doesn't run it, and the site doesn't link to the PDF |
 | `npm run lint`         | Check lint and formatting     |
 | `npm run lint:fix`     | ESLint auto-fix pass          |
 | `npm test`             | Every test but v-snap's and audio90's own: the unit tests, the slow tests and the visual tests (downloads the browser on first run) |
@@ -267,12 +267,12 @@ Load the relevant skills file for task-specific instructions:
 
 ## Documentation
 
-The docs are a book, *Building Web Games with MVT*, plus pages for working in
+The docs are *Building Web Games with MVT*, plus pages for working in
 this repo. The reading order is in `packages/sites/docs/.vitepress/book.ts`.
 
 | Section | Content |
 | --- | --- |
-| [Preface](packages/sites/docs/index.md) | What the book teaches, who it's for, and MVT in a paragraph |
+| [Preface](packages/sites/docs/index.md) | What the docs teach, who they're for, and MVT in a paragraph |
 | [Chapters](packages/sites/docs/chapters/) | `01-games-in-the-browser.md` to `34-using-the-principles.md`, in seven parts, then `conclusion.md`: MVT taught once, in reading order, each idea in one chapter (its home). Part VII is the eight principles, a chapter each, introduced by [Chapter 25](packages/sites/docs/chapters/25-the-eight-principles.md) |
 | [Appendices](packages/sites/docs/appendices/) | [A, MVT on One Page](packages/sites/docs/appendices/a-mvt-on-one-page.md) (every rule), B Glossary, C Measurements, D Measuring Performance, E Timelines with GSAP, F Troubleshooting, G API Cheat Sheets, H MVT Beyond the Web |
 | [Working in This Repo](packages/sites/docs/working-in-this-repo/) | [Code Style](packages/sites/docs/working-in-this-repo/code-style.md), [Project Structure](packages/sites/docs/working-in-this-repo/project-structure.md), [Proprietary Games](packages/sites/docs/working-in-this-repo/proprietary-games.md), and the [Writing Guide](packages/sites/docs/working-in-this-repo/writing-guide.md) (the voice for all prose, and each idea's home) |

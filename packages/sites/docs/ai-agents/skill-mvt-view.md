@@ -1,7 +1,7 @@
 # Skill: Writing MVT Views
 
 > Load before writing or changing anything under a `views/` directory. What
-> a view is, and why, is taught in the book, from
+> a view is, and why, is taught in the docs, from
 > [Chapter 7, Views](../chapters/07-views.md) to
 > [Chapter 14, Lists and Switches](../chapters/14-lists-and-switches.md),
 > with sound in [Chapter 20](../chapters/20-sound-and-music.md) and visual

@@ -4,8 +4,8 @@
 
 /**
  * What the embed page is asked to show, from its hash, such as
- * `#example=bouncing-ball&file=views/ball-view.ts&theme=light`. The book
- * names each example below its embed, and links it to the playground there,
+ * `#example=bouncing-ball&file=views/ball-view.ts&theme=light`. The docs
+ * name each example below its embed, and link it to the playground there,
  * so the embed shows neither unless its hash asks, with `title=1` and
  * `playground-link=1`, for a page that doesn't.
  */

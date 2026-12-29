@@ -78,7 +78,7 @@ other views can watch the same count, for a sound or a red flash, without
 getting in each other's way. And the shake is easy to test, because its
 timer moves only when a test passes it `deltaMs`.
 
-::: info In this book
+::: info In these docs
 `createReaction` and `increased` come from `@mvtjs/utils`. A view sets the
 `update` and `refresh` functions above as its two steps with `setUpdate`
 and `setRefresh`, from the renderer package it uses, such as
@@ -143,7 +143,7 @@ function update(deltaMs: number): void {
 ```
 
 The door looks the same in a running game. Running each view's `refresh`
-straight after its `update`, across the games built with this book's libraries,
+straight after its `update`, across the games built with the `@mvtjs` libraries,
 leaves them all working. One step is simpler to learn, because there's one verb,
 and you never choose which step a line belongs in. A value that `update` works
 out can stay a local variable, and the libraries walk the tree once.

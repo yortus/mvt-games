@@ -55,13 +55,13 @@ So a visual test of an MVT view builds the view, perhaps lets some time
 pass, and returns it. This chapter calls that **posing** the view:
 arranging it in one state for its image.
 
-::: info In this book
+::: info In these docs
 The examples use [v-snap](https://github.com/yortus/mvt-games/blob/main/packages/libraries/v-snap/README.md),
 a visual testing tool that runs on Vitest. Each test has a name, and a
 function, its pose, that returns the posed view. A view drawn on a canvas,
 such as a Pixi or three.js view, is tested with `canvasTest`, and an HTML
 view with `htmlTest`. The reference image is kept beside the test file.
-The v-snap config for this book's examples runs `refreshView` on each
+The v-snap config for these docs' examples runs `refreshView` on each
 posed view before v-snap draws it, so that's the one refresh before the
 image.
 
@@ -256,7 +256,7 @@ Accepting new images without looking defeats the purpose. A test that
 fails and is updated without a look doesn't check anything, and it's
 worse than a missing test, because it looks like a check.
 
-::: info In this book
+::: info In these docs
 v-snap writes a failed test's actual image and diff to a folder that
 isn't committed, and its failure message ends with a command that accepts
 that one image as the new reference. The

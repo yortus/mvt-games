@@ -96,7 +96,7 @@ empty, and the list shrinks again.
 
 <TryIt example="list-bullet-slots" file="views/shooter-view.tsx" />
 
-::: info In this book
+::: info In these docs
 `List`, `Switch` and `Match` come from the JSX runtime of each renderer,
 such as `@mvtjs/pixi`, which also exports the `ListSource` type.
 :::
