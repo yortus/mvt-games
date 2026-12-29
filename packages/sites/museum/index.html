@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <!-- vite.config.ts adds the title, and what a shared link shows -->
+        <style>
+            #loading {
+                position: fixed;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                margin: 0;
+                background: #ece8df;
+                color: #2b2c30;
+                font: 600 20px Georgia, 'Times New Roman', serif;
+                z-index: 1;
+            }
+        </style>
+    </head>
+    <body>
+        <p id="loading">Opening the museum&hellip;</p>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>

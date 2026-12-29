@@ -41,8 +41,8 @@ const DOM_TESTS = globSync('packages/**/*.test.{ts,tsx}', { cwd: ROOT })
 // tests in Node, and the visual tests in a browser. Each vsnap() plugin adds the projects for
 // one package's visual tests when Vitest starts: `visual-canvas` and
 // `visual-html` for the arcade, `visual-demos-*`, `visual-puzzles-*`,
-// `visual-game-kit-*` and `visual-site-kit-*` for the demos, the puzzles,
-// the game kit and the site kit,
+// `visual-museum-*`, `visual-game-kit-*` and `visual-site-kit-*` for the
+// demos, the puzzles, the museum, the game kit and the site kit,
 // `visual-<id>-*` for each standalone game in packages/games/, if there are any,
 // `visual-playground-html` for the playground,
 // and `visual-library-html` for the HTML library's views. They bring
@@ -61,6 +61,7 @@ export default defineConfig({
         vsnap({ root: resolve(ROOT, 'packages/sites/arcade'), viteConfig: './vite.config.ts' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/demos'), viteConfig: './vite.config.ts', name: 'visual-demos' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/puzzles'), viteConfig: './vite.config.ts', name: 'visual-puzzles' }),
+        vsnap({ root: resolve(ROOT, 'packages/sites/museum'), viteConfig: './vite.config.ts', name: 'visual-museum' }),
         vsnap({ root: resolve(ROOT, 'packages/games/game-kit'), name: 'visual-game-kit' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/site-kit'), name: 'visual-site-kit' }),
         // Each standalone game's, built with its own Vite config, as a site's

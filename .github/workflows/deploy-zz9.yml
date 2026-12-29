@@ -1,7 +1,7 @@
 name: Deploy a test copy to zz9
 
-# Builds the site, the playground and the docs from any branch, and deploys
-# them as a test copy at yortus.com/zz9/. Start it by hand, from the Actions
+# Builds the sites, the playground, the museum and the docs from any branch,
+# and deploys them as a test copy at yortus.com/zz9/. Start it by hand, from the Actions
 # tab: "Run workflow", then pick the branch. It leaves out the book's PDF,
 # which deploy.yml prints, to deploy sooner, so the copy's link to the PDF
 # finds nothing.
@@ -58,7 +58,8 @@ jobs:
             # tables in memory, by the Worker's rules, and posts nowhere
             - run: npm run build:sites
             - run: npm run build:playground
-            # With the sites and the playground built: each holds one copy of @mvtjs/utils, as a second throws on load
+            - run: npm run build:museum
+            # With the sites, the playground and the museum built: each holds one copy of @mvtjs/utils, as a second throws on load
             - run: npm run check:one-copy-of-utils
             - run: npm run build:docs
             # With everything built: every page has what a link preview needs

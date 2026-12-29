@@ -1,4 +1,4 @@
-import { ContainerTexture, FlatMaterial, Material3D, Mesh3D, PlaneGeometry } from '@pixi/3d';
+import { ContainerTexture, FlatMaterial, Material3D, Mesh3D, PlaneGeometry, type ShaderBit } from '@pixi/3d';
 import type { ColorSource, Container } from 'pixi.js';
 import { refreshView, setRefresh, setUpdate, updateView } from '@mvtjs/utils';
 import type { ValueOrGetter } from '@mvtjs/utils/jsx';
@@ -39,11 +39,28 @@ export interface ScreenViewBindings {
     /** Whether the content's edges are smoothed as it's drawn. Defaults to false. */
     readonly antialias?: boolean;
     /**
+     * Whether the texture has mipmaps: smaller copies of the picture, which
+     * the GPU reads when the screen covers few pixels. Without them, a far
+     * screen's thin lines and text break up, and shimmer as the camera moves.
+     * They're made again each time the content is drawn, and take a third
+     * more memory. Defaults to false.
+     */
+    readonly hasMipmaps?: boolean;
+    /**
      * Whether a pointer on the screen reaches the content, so the player can
      * press the buttons drawn on it. While it doesn't, a press passes
      * through to whatever is behind the screen. Defaults to false.
      */
     readonly isInteractive?: ValueOrGetter<boolean>;
+    /**
+     * Whether the content runs. While it doesn't, the screen's steps leave
+     * the content alone, and the screen keeps the last picture that it drew,
+     * so a still screen costs no more than any other mesh. The screen always
+     * draws the content once, so it's never blank. Defaults to true.
+     */
+    readonly isLive?: ValueOrGetter<boolean>;
+    /** Shader code to add to the screen's material, such as a colour correction. Read once. */
+    readonly extraBits?: readonly ShaderBit[];
 }
 
 // ---------------------------------------------------------------------------
@@ -66,7 +83,7 @@ export interface ScreenViewBindings {
  * them all when it's destroyed.
  */
 export function ScreenView(bindings: ScreenViewBindings): Mesh3D {
-    const { content, contentWidth, contentHeight, width, height, isInteractive = false } = bindings;
+    const { content, contentWidth, contentHeight, width, height, isInteractive = false, isLive = true } = bindings;
     const texture = new ContainerTexture({
         container: content,
         width: contentWidth,
@@ -76,21 +93,35 @@ export function ScreenView(bindings: ScreenViewBindings): Mesh3D {
         antialias: bindings.antialias ?? false,
     });
     if (bindings.isPixelArt === true) texture.source.scaleMode = 'nearest';
+    if (bindings.hasMipmaps === true) {
+        // Pixi reads this only as it first draws the texture
+        texture.source.autoGenerateMipmaps = true;
+        texture.source.mipmapFilter = 'linear';
+        // Keeps a screen seen from the side as sharp as one seen from the front
+        texture.source.style.maxAnisotropy = 8;
+    }
     const geometry = new PlaneGeometry({ width, height });
+    const extraBits = [...(bindings.extraBits ?? [])];
     const material = bindings.isLit === true
-        ? new Material3D({ baseColorTexture: texture })
-        : new FlatMaterial({ baseColorTexture: texture });
+        ? new Material3D({ baseColorTexture: texture, extraBits })
+        : new FlatMaterial({ baseColorTexture: texture, extraBits });
     const screen = new Mesh3D({ geometry, material });
     const pointer = isInteractive === false
         ? undefined
         : createContentPointerForwarder({ screen, width, height, content, contentWidth, contentHeight });
 
+    // Whether the content has been drawn, so a screen that isn't live still shows a picture
+    let isDrawn = false;
+
     setUpdate(screen, (deltaMs) => {
-        updateView(content, deltaMs);
+        if (readIsLive()) updateView(content, deltaMs);
     });
     setRefresh(screen, () => {
-        refreshView(content);
-        requestScreenRender(screen, texture);
+        if (readIsLive() || !isDrawn) {
+            isDrawn = true;
+            refreshView(content);
+            requestScreenRender(screen, texture);
+        }
         pointer?.setEnabled(typeof isInteractive === 'function' ? isInteractive() : isInteractive);
     });
     screen.on('destroyed', () => {
@@ -101,4 +132,8 @@ export function ScreenView(bindings: ScreenViewBindings): Mesh3D {
         texture.destroy({ container: true });
     });
     return screen;
+
+    function readIsLive(): boolean {
+        return typeof isLive === 'function' ? isLive() : isLive;
+    }
 }

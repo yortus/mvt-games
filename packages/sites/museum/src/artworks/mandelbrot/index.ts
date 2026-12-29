@@ -1,0 +1,1 @@
+export { MANDELBROT } from './mandelbrot';

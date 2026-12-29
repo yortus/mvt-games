@@ -1,0 +1,288 @@
+/** @jsxImportSource @mvtjs/pixi */
+
+import type { Container, Graphics } from 'pixi.js';
+import { isHandheldDevice, isTouchDevice } from '@mvtjs/game-kit/device';
+import { type ArcadeControls, type ControlTable, type Gamepads, listenToControls } from '@mvtjs/game-kit/input';
+import type { PlayRect } from '@mvtjs/game-kit/entry-types';
+import { ArcadeControlsInputView } from '@mvtjs/game-kit/input/pixi';
+import { createReaction, increased } from '@mvtjs/utils';
+import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
+import { Scene3DView } from '@mvtjs/pixi-3d';
+import { LookDragView, type MouseCapture, ShowcaseHudView } from '@mvtjs/site-kit/showcase';
+import type { ArtworkSession } from '../artworks';
+import { FIELD_OF_VIEW } from '../data';
+import type { MuseumModel } from '../models';
+import { type ControlsPanelViewModel, createControlsPanelViewModel } from './controls-panel-view-model';
+import { FootstepAudioView } from './footstep-audio-view';
+import { MuseumSceneView } from './museum-scene-view';
+import { RoomAudioView } from './room-audio-view';
+import { createTapOrHoldViewModel } from './tap-or-hold-view-model';
+
+// ---------------------------------------------------------------------------
+// Bindings
+// ---------------------------------------------------------------------------
+
+export interface MuseumViewBindings {
+    readonly model: MuseumModel;
+    /**
+     * Returns the artwork at `index` in the museum's list, started, or
+     * undefined while it isn't loaded. The view shows its view, and destroys
+     * it once another is there, or none.
+     */
+    readonly sessionAt: (index: number) => ArtworkSession | undefined;
+    /** The chip that the rooms' songs play on, and the one that the footsteps play on. */
+    readonly music: MusicChip<'audio90'>;
+    readonly sfx: SfxChip<'audio90'>;
+    readonly controls: ArcadeControls;
+    /** The page's gamepads, for the controls that the arcade controls leave out, such as sprinting. Without them, only the keys work. */
+    readonly gamepads?: Pick<Gamepads, 'listen'>;
+    /** The page's overlay over the view, which says where the view is on the page. Without it, a captured mouse doesn't look round. */
+    readonly overlay?: HTMLElement;
+    /** Captures the mouse as the visitor clicks, so that moving it looks round. */
+    readonly mouseCapture: MouseCapture;
+    /** How wide the view is, in pixels, which changes to fit the page. */
+    readonly viewWidth: () => number;
+}
+
+/** The play area the museum is designed around, in pixels. It keeps the height, and fits its width to the page. */
+export const SCREEN_WIDTH = 960;
+export const SCREEN_HEIGHT = 540;
+
+// ---------------------------------------------------------------------------
+// View
+// ---------------------------------------------------------------------------
+
+/** The whole museum: the 3D scene, its sounds, a line of help over it, the dot in the middle of the view, and the controls. */
+export function MuseumView({ model, sessionAt, music, sfx, controls, gamepads, overlay, mouseCapture, viewWidth }: MuseumViewBindings): Container {
+    // The daylight that comes from all round, which PixiJS 3D reads each frame. It dims on the way to a dark gallery
+    const daylight = { ...DAYLIGHT, intensity: 1 };
+    const hasTouchPad = isTouchDevice();
+    const isHandheld = isHandheldDevice();
+    // Presentation state: which control the visitor is at, for each artwork that has started
+    const panels = new WeakMap<ArtworkSession, ControlsPanelViewModel>();
+    let hasUsedControls = false;
+    // Presentation state: whether the visitor last looked round by dragging, so they don't need telling to click
+    let isDragging = false;
+    // Held, it brings out the visitor's hand, to use the artworks with the mouse. Tapped, it takes a closer look
+    const handKey = createTapOrHoldViewModel({ onTapped: model.stepUp });
+    const stopListeners = [
+        listenToControls({
+            controls: CONTROLS,
+            gamepads,
+            isActive: () => true,
+            held: { sprint: (isHeld) => { model.isSprinting = isHeld; } },
+        }),
+        listenToControls({
+            controls: CONTROLS,
+            gamepads,
+            isActive: () => model.mode === 'walking',
+            pressed: { stepUp: model.stepUp },
+            held: { hand: handKey.setHeld },
+        }),
+        listenToControls({
+            controls: CONTROLS,
+            gamepads,
+            isActive: () => model.mode === 'viewing',
+            pressed: { stepBack: model.stepBack, press: () => findPanelInView()?.press() },
+            repeating: {
+                previous: () => findPanelInView()?.moveBy(-1),
+                next: () => findPanelInView()?.moveBy(1),
+                less: () => findPanelInView()?.changeBy(-1),
+                more: () => findPanelInView()?.changeBy(1),
+            },
+        }),
+    ];
+    // Presentation state: whether the mouse was captured before the visitor stepped up to an artwork, where they need the cursor
+    let wasMouseCaptured = false;
+    const freeMouseWhenVisitorStepsUp = createReaction({
+        watch: isUpClose,
+        react: (isNowUpClose) => {
+            if (isNowUpClose) {
+                wasMouseCaptured = mouseCapture.isCaptured;
+                mouseCapture.stop();
+            }
+            else if (wasMouseCaptured) mouseCapture.restart();
+        },
+    });
+    // Presentation state: how white the view still is, after the map has taken the visitor somewhere
+    let whiteness = 0;
+    const whitenViewWhenVisitorIsTakenSomewhere = createReaction({
+        watch: () => model.journeyCount,
+        when: increased,
+        react: () => { whiteness = 1; },
+    });
+    return (
+        <container onUpdate={updateView} onRefresh={refreshView} onDestroyed={() => stopListeners.forEach((stop) => stop())}>
+            <ArcadeControlsInputView
+                controls={controls}
+                onXDirectionChanged={(direction) => { model.strafing = direction; }}
+                onYDirectionChanged={(direction) => { model.walking = WALKING[direction]; }}
+            />
+            {/* The 3D scene is built by another JSX runtime, so it's a call, not a tag */}
+            <LookDragView
+                scene={(
+                    <Scene3DView
+                        scene={MuseumSceneView({ model, sessionAt, findPanel, artworkRect, viewWidth, viewHeight: SCREEN_HEIGHT })}
+                        width={viewWidth}
+                        height={SCREEN_HEIGHT}
+                        background={SKY}
+                        environment={daylight}
+                        toneMapping="aces"
+                        shadowQuality="ultra"
+                    />
+                )}
+                width={viewWidth}
+                height={SCREEN_HEIGHT}
+                radiansPerPixel={LOOK_RADIANS_PER_PIXEL}
+                onTurned={turnBy}
+                onTilted={model.tiltBy}
+                overlay={overlay}
+                canLook={() => model.mode === 'walking'}
+                mouseCapture={mouseCapture}
+                isHandOut={() => handKey.isHeld || isUpClose()}
+                onHandUsed={handKey.use}
+            />
+            <graphics ref={drawDot} x={() => viewWidth() / 2} y={SCREEN_HEIGHT / 2} visible={() => mouseCapture.isCaptured && !handKey.isHeld} />
+            <graphics ref={drawWhite} scaleX={viewWidth} scaleY={SCREEN_HEIGHT} alpha={() => whiteness} visible={() => whiteness > 0} />
+            <RoomAudioView music={music} room={() => model.room} />
+            <FootstepAudioView
+                sfx={sfx}
+                footstepCount={() => model.footstepCount}
+                footstepFloor={() => model.footstepFloor}
+                isSprinting={() => model.isSprinting}
+            />
+            <ShowcaseHudView width={viewWidth} height={SCREEN_HEIGHT} hint={hint} cornerLine={NO_CORNER_LINE} />
+        </container>
+    );
+
+    function findPanelInView(): ControlsPanelViewModel | undefined {
+        const session = model.artworkInView === undefined ? undefined : sessionAt(model.artworkInView.index);
+        return session === undefined ? undefined : findPanel(session);
+    }
+
+    function findPanel(session: ArtworkSession): ControlsPanelViewModel {
+        let panel = panels.get(session);
+        if (panel === undefined) {
+            panel = createControlsPanelViewModel(session.controls);
+            panels.set(session, panel);
+        }
+        return panel;
+    }
+
+    function updateView(deltaMs: number): void {
+        handKey.update(deltaMs);
+        whiteness = Math.max(0, whiteness - deltaMs / WHITE_MS);
+    }
+
+    function refreshView(): void {
+        daylight.intensity = Math.max(STARLIGHT, model.daylight ** 2);
+        freeMouseWhenVisitorStepsUp();
+        whitenViewWhenVisitorIsTakenSomewhere();
+        rememberWhetherControlsAreUsed();
+    }
+
+    /** The view, less a strip along its top for the page's buttons, and one down its side for the touch pad. */
+    function artworkRect(): PlayRect {
+        const left = hasTouchPad ? PAD_WIDTH : MARGIN;
+        const top = isHandheld ? HANDHELD_BUTTONS_HEIGHT : BUTTONS_HEIGHT;
+        return { x: left, y: top, width: viewWidth() - left - MARGIN, height: SCREEN_HEIGHT - top - MARGIN };
+    }
+
+    /** Whether the visitor is taking a closer look, or on the way to one. */
+    function isUpClose(): boolean {
+        return model.mode === 'stepping-up' || model.mode === 'viewing';
+    }
+
+    /** Notices the first time that the visitor uses an artwork's controls, so they don't need telling how again. */
+    function rememberWhetherControlsAreUsed(): void {
+        const hung = model.artworkInReach;
+        if (hasUsedControls || hung === undefined) return;
+        const session = sessionAt(hung.index);
+        hasUsedControls = session !== undefined && findPanel(session).isUsed;
+    }
+
+    function turnBy(radians: number): void {
+        isDragging = !mouseCapture.isCaptured;
+        model.turnBy(radians);
+    }
+
+    /** What the visitor hasn't done yet: how to use the controls of the artwork they look at, how to walk, and how to look round. */
+    function hint(): string {
+        if (model.mode !== 'walking') return '';
+        if (model.artworkInReach !== undefined && !hasUsedControls) {
+            // Something with no controls beside it, such as the map, is all there to be pressed
+            const { hasColumn, artwork } = model.artworkInReach;
+            const beside = artwork.hasUsablePicture ? PICTURE_HELP : CONTROLS_HELP;
+            const help = hasColumn ? beside : PRESS_HELP;
+            if (isHandheld) return help.touch;
+            return mouseCapture.isCaptured ? help.hand : help.mouse;
+        }
+        const hasWalked = model.hasVisitorWalked;
+        if (isHandheld) return hasWalked ? '' : TOUCH_HELP;
+        if (mouseCapture.isCaptured || isDragging) return hasWalked ? '' : WALK_HELP;
+        return hasWalked ? LOOK_HELP : FIRST_HELP;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+const WALKING = { up: 'forward', none: 'none', down: 'back' } as const;
+/** What the museum adds to the arcade controls. As the visitor takes a closer look at an artwork, the arrows work its controls, and WASD walks away from it. */
+const CONTROLS = {
+    sprint: { keys: ['Shift'], buttons: ['left-stick'] },
+    hand: { keys: [' '], buttons: [] },
+    stepUp: { keys: ['e'], buttons: ['a'] },
+    stepBack: { keys: ['e', ' ', 'Escape', 'w', 'a', 's', 'd'], buttons: ['b'] },
+    press: { keys: ['Enter'], buttons: ['a'] },
+    previous: { keys: ['ArrowUp'], buttons: ['up'] },
+    next: { keys: ['ArrowDown'], buttons: ['down'] },
+    less: { keys: ['ArrowLeft'], buttons: ['left'] },
+    more: { keys: ['ArrowRight'], buttons: ['right'] },
+} satisfies ControlTable<string>;
+/** What's kept clear of an artwork as the visitor steps up to it, in the view's pixels. */
+const MARGIN = 16;
+const BUTTONS_HEIGHT = 58;
+/** The page's buttons are as big as ever on a small screen, so they cover more of the view. */
+const HANDHELD_BUTTONS_HEIGHT = 88;
+const PAD_WIDTH = 194;
+/** How to use an artwork: with the mouse while it's free, with the hand while it's captured, and by touch. */
+const CONTROLS_HELP = {
+    mouse: 'Click or drag the controls to use them\nTap Space for a closer look',
+    hand: 'Hold Space to use the controls\nTap Space for a closer look',
+    touch: 'Tap or drag the controls to use them',
+};
+const PICTURE_HELP = {
+    mouse: 'Click or drag the picture or its controls\nTap Space for a closer look',
+    hand: 'Hold Space to touch the picture or its controls\nTap Space for a closer look',
+    touch: 'Tap or drag the picture or its controls',
+};
+const PRESS_HELP = {
+    mouse: 'Click to use',
+    hand: 'Hold Space to use',
+    touch: 'Tap to use',
+};
+const TOUCH_HELP = 'Walk with the pad and drag to look around';
+const LOOK_HELP = 'Click to look around with the mouse';
+const WALK_HELP = 'Walk with the arrow keys or WASD. Hold Shift to sprint';
+const FIRST_HELP = `${LOOK_HELP}\n${WALK_HELP}`;
+/** How long the view takes to clear, after the map has taken the visitor somewhere. */
+const WHITE_MS = 700;
+const NO_CORNER_LINE = (): string => '';
+/** A drag across the view's height turns the visitor by twice what they see. */
+const LOOK_RADIANS_PER_PIXEL = (2 * FIELD_OF_VIEW * Math.PI) / 180 / SCREEN_HEIGHT;
+const SKY = { skyColor: 0x86b7ea, groundColor: 0xe6eef2 };
+/** How much of the daylight is left in a dark gallery, so its corners aren't quite lost. */
+const STARLIGHT = 0.02;
+const DAYLIGHT = { skyColor: 0xd6dbe1, groundColor: 0xb8afa3 };
+
+/** Draws the dot that shows where the visitor looks while the cursor is hidden. */
+function drawDot(dot: Graphics): void {
+    dot.circle(0, 0, 3).fill({ color: 0xffffff, alpha: 0.9 }).stroke({ color: 0x000000, alpha: 0.5, width: 1.5 });
+}
+
+/** Draws a white square, a pixel across, to be stretched over the view. */
+function drawWhite(white: Graphics): void {
+    white.rect(0, 0, 1, 1).fill(0xffffff);
+}

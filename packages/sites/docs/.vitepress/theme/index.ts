@@ -70,6 +70,12 @@ const CROSS_LINKS: readonly CrossLink[] = [
         icon: '<path d="M10 2.5l1.7 5.8 5.8 1.7-5.8 1.7L10 17.5l-1.7-5.8L2.5 10l5.8-1.7z"/>',
     },
     {
+        label: 'Museum',
+        href: `${__SITE_ROOT__}museum/`,
+        viewBox: '0 0 20 20',
+        icon: '<path d="M2.5 7.5L10 3l7.5 4.5zM4.5 7.5V15M8.2 7.5V15M11.8 7.5V15M15.5 7.5V15M2.5 17h15"/>',
+    },
+    {
         label: 'Playground',
         href: `${__SITE_ROOT__}playground/`,
         viewBox: '0 0 20 20',

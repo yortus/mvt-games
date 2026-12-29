@@ -1,0 +1,127 @@
+/** @jsxImportSource @mvtjs/pixi-3d */
+
+import { Box, type Container3D, Vector3 } from '@pixi/3d';
+import type { ValueOrGetter } from '@mvtjs/pixi-3d';
+import { setUpdate } from '@mvtjs/pixi-3d';
+import { WalkerCameraView } from '@mvtjs/site-kit/showcase';
+import type { PlayRect } from '@mvtjs/game-kit/entry-types';
+import type { ArtworkSession } from '../artworks';
+import { EYE_HEIGHT, FIELD_OF_VIEW, HUNG_ARTWORKS, ROOM_PLANS, type RoomId } from '../data';
+import type { MuseumModel } from '../models';
+import { ArtworkView } from './artwork-view';
+import { BuildingView } from './building-view';
+import type { ControlsPanelViewModel } from './controls-panel-view-model';
+import { GardenView } from './garden-view';
+import { PlantsView } from './plants-view';
+import { SculpturesView } from './sculptures-view';
+import { SignsView } from './signs-view';
+
+// ---------------------------------------------------------------------------
+// Bindings
+// ---------------------------------------------------------------------------
+
+export interface MuseumSceneViewBindings {
+    readonly model: MuseumModel;
+    /** Returns the artwork at `index` in the museum's list, started, or undefined while it isn't loaded. */
+    readonly sessionAt: (index: number) => ArtworkSession | undefined;
+    /** Returns the controls of an artwork that has started. */
+    readonly findPanel: (session: ArtworkSession) => ControlsPanelViewModel;
+    /** The part of the view that an artwork fills as the visitor steps up to it, in the view's pixels. The artwork keeps its shape, in the middle of it. */
+    readonly artworkRect: () => PlayRect;
+    readonly viewWidth: ValueOrGetter<number>;
+    readonly viewHeight: number;
+}
+
+// ---------------------------------------------------------------------------
+// View
+// ---------------------------------------------------------------------------
+
+/** The museum in 3D, seen through the visitor's eyes. Only the rooms that the visitor could see are shown. */
+export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, viewWidth, viewHeight }: MuseumSceneViewBindings): Container3D {
+    // Presentation state. The sun's shadow is drawn once, from the first frames, and every room must be there to cast it
+    let framesSeen = 0;
+    const isAnyRoomShown = (rooms: readonly RoomId[]): boolean => framesSeen < FRAMES_TO_CAST_SHADOW || model.isAnyRoomVisible(rooms);
+    // The lights are on only where the visitor could see, even in those first frames: PixiJS 3D draws at most 32 lights, and the museum has more
+    const isAnyRoomLit = (rooms: readonly RoomId[]): boolean => model.isAnyRoomVisible(rooms);
+
+    const view = (
+        <group>
+            <WalkerCameraView
+                x={() => model.visitorX}
+                z={() => model.visitorZ}
+                heading={() => model.visitorHeading}
+                pitch={() => model.visitorPitch}
+                eyeHeight={() => model.visitorFloor + EYE_HEIGHT}
+                screenInPlay={() => model.artworkInView?.area}
+                rectInPlay={frameArtworkInView}
+                lean={() => model.lean}
+                viewWidth={viewWidth}
+                viewHeight={viewHeight}
+                fieldOfView={FIELD_OF_VIEW}
+                far={160}
+            />
+            <directionalLight color={0xfff0d6} intensity={() => 4.6 * model.daylight} castShadow={true} shadow={SUN_SHADOW} x={SUN.x} y={SUN.y} z={SUN.z} lookAt={ORIGIN} />
+            {/* A soft light from the window's side, so the faces of a step, and the walls of a room, are each a different shade */}
+            <directionalLight color={0xe4eeff} intensity={() => 0.8 * model.daylight ** 2} x={-7} y={6} z={-9} lookAt={ORIGIN} />
+            {ROOM_PLANS.flatMap(({ room, lamps }) => {
+                const rooms = [room.id];
+                return lamps.map((lamp) => (
+                    <pointLight
+                        color={lamp.colour ?? 0xfff1dc}
+                        intensity={lamp.intensity}
+                        range={lamp.range}
+                        x={lamp.x}
+                        y={lamp.y}
+                        z={lamp.z}
+                        visible={() => isAnyRoomLit(rooms)}
+                    />
+                ));
+            })}
+            <BuildingView isAnyRoomShown={isAnyRoomShown} />
+            <SignsView isAnyRoomShown={isAnyRoomShown} />
+            <PlantsView isAnyRoomShown={isAnyRoomShown} />
+            <SculpturesView isAnyRoomShown={isAnyRoomShown} />
+            {HUNG_ARTWORKS.map((hung, index) => {
+                const rooms = [hung.room];
+                return (
+                    <ArtworkView
+                        hung={hung}
+                        session={() => sessionAt(index)}
+                        findPanel={findPanel}
+                        isRunning={() => model.isRunning(index)}
+                        isUsable={() => model.isUsable(index)}
+                        isInView={() => model.mode === 'viewing' && model.artworkInView === hung}
+                        isShown={() => isAnyRoomShown(rooms)}
+                        isLit={() => isAnyRoomLit(rooms)}
+                    />
+                );
+            })}
+            <GardenView />
+        </group>
+    );
+    setUpdate(view, () => {
+        if (framesSeen < FRAMES_TO_CAST_SHADOW) framesSeen++;
+    });
+    return view;
+
+    /** Returns where the artwork in view goes: as big as fits in the part of the view that's for it. */
+    function frameArtworkInView(): PlayRect | undefined {
+        const area = model.artworkInView?.area;
+        if (area === undefined) return undefined;
+        const rect = artworkRect();
+        const scale = Math.min(rect.width / area.width, rect.height / area.height);
+        const width = area.width * scale;
+        const height = area.height * scale;
+        return { x: rect.x + (rect.width - width) / 2, y: rect.y + (rect.height - height) / 2, width, height };
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+const ORIGIN = { x: 0, y: 0, z: 0 };
+/** The sun is high in the north, a little to the east, so it shines through the tall window and down the stairs. */
+const SUN = { x: 9, y: 24, z: -21 };
+const SUN_SHADOW = { bounds: new Box(new Vector3(-24, -0.5, -24), new Vector3(24, 11, 24.5)), update: 'manual', normalBias: 0.03 } as const;
+const FRAMES_TO_CAST_SHADOW = 3;

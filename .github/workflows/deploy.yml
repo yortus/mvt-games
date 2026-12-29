@@ -1,9 +1,9 @@
 name: Deploy to GitHub Pages
 
-# Builds the site, the playground and the docs, prints the book as a PDF, and
-# deploys them to GitHub Pages. A push that changes only files none of them is
-# built from, such as a README, a changelog, notes, or a package's own docs,
-# deploys nothing.
+# Builds the sites, the playground, the museum and the docs, prints the book as
+# a PDF, and deploys them to GitHub Pages. A push that changes only files none
+# of them is built from, such as a README, a changelog, notes, or a package's
+# own docs, deploys nothing.
 
 on:
     push:
@@ -57,7 +57,8 @@ jobs:
                   # The Worker that keeps the highscore tables (deploy-highscores.yml)
                   VITE_HIGHSCORES_URL: https://highscores.yortus.workers.dev
             - run: npm run build:playground
-            # With the sites and the playground built: each holds one copy of @mvtjs/utils, as a second throws on load
+            - run: npm run build:museum
+            # With the sites, the playground and the museum built: each holds one copy of @mvtjs/utils, as a second throws on load
             - run: npm run check:one-copy-of-utils
             - run: npm run build:docs
             # With everything built: every page has what a link preview needs

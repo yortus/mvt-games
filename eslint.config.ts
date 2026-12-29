@@ -166,7 +166,7 @@ export default tseslint.config(
         },
     },
     {
-        files: ['packages/sites/{site-kit,arcade,demos,puzzles}/src/**/*.{ts,tsx}', 'packages/games/*/src/**/*.{ts,tsx}', 'packages/sites/playground/src/**/*.{ts,tsx}', PLAYGROUND_EXAMPLES],
+        files: ['packages/sites/{site-kit,arcade,demos,puzzles,museum}/src/**/*.{ts,tsx}', 'packages/games/*/src/**/*.{ts,tsx}', 'packages/sites/playground/src/**/*.{ts,tsx}', PLAYGROUND_EXAMPLES],
         rules: {
             'no-restricted-imports': ['error', { patterns: [OWN_BARREL_IMPORT], paths: [VIEW_TICK_API_FROM_RENDERER] }],
         },
@@ -219,7 +219,7 @@ export default tseslint.config(
     // MVT's own rules (packages/internal/eslint-plugin), for models: no wall-clock time, no global random source, no module state, no members named for a control
     {
         files: [
-            'packages/sites/{site-kit,arcade,demos,puzzles}/src/**/models/**/*.{ts,tsx}', 'packages/sites/{site-kit,arcade,demos,puzzles}/src/**/*-model.ts',
+            'packages/sites/{site-kit,arcade,demos,puzzles,museum}/src/**/models/**/*.{ts,tsx}', 'packages/sites/{site-kit,arcade,demos,puzzles,museum}/src/**/*-model.ts',
             'packages/games/*/src/**/models/**/*.{ts,tsx}', 'packages/games/*/src/**/*-model.ts',
             'packages/sites/playground/src/**/models/**/*.{ts,tsx}', 'packages/sites/playground/src/**/*-model.ts',
             'packages/sites/playground/{examples,book,starters}/**/models/**/*.{ts,tsx}', 'packages/sites/playground/{examples,book,starters}/**/*-model.ts',

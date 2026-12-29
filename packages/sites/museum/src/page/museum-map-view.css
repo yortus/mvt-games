@@ -1,0 +1,82 @@
+/* The map in the museum's menu. A phone shows one floor above the other */
+.museum-map-floors {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.museum-map-floor {
+    position: relative;
+    flex: 1 1 320px;
+    /* As wide and as tall as half of the map on the wall */
+    aspect-ratio: 450 / 520;
+    container-type: inline-size;
+}
+
+.museum-map-floor > * {
+    position: absolute;
+    box-sizing: border-box;
+}
+
+.museum-map-outline {
+    outline: 2px solid #2b2c30;
+}
+
+.museum-map-surface {
+    background: #fff;
+}
+
+.museum-map-stairs {
+    background: repeating-linear-gradient(#a9a294 0 1px, #fff 1px 5px);
+}
+
+.museum-map .museum-map-floor-name {
+    inset: 4% 0 auto;
+    margin: 0;
+    font: 600 5.4cqw/1.2 system-ui, sans-serif;
+    text-align: center;
+}
+
+.museum-page .museum-map-gallery {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 2px solid var(--colour);
+    border-radius: 0;
+    background: var(--colour);
+    color: #fff;
+    font-size: 3.7cqw;
+    line-height: 1.3;
+}
+
+.museum-page .museum-map-gallery:hover {
+    border-color: #2b2c30;
+}
+
+/* A dark disc, with a white arrow that points the way the visitor faces: east, before it's turned */
+.museum-map-arrow {
+    width: 5.8cqw;
+    height: 5.8cqw;
+    border-radius: 50%;
+    background: #2b2c30;
+    translate: -50% -50%;
+    pointer-events: none;
+}
+
+.museum-map-arrow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    clip-path: polygon(85% 50%, 27% 75%, 38% 50%, 27% 25%);
+}
+
+.museum-map-artworks h2 {
+    margin: 12px 0 8px;
+    font: 600 20px/1.2 Georgia, 'Times New Roman', serif;
+}
+
+.museum-menu .museum-map-artworks dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px 24px;
+}

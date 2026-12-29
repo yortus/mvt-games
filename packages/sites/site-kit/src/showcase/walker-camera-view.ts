@@ -15,8 +15,8 @@ export interface WalkerCameraViewBindings {
     readonly heading: () => number;
     /** How far the walker looks up, in radians, or down for less than 0. */
     readonly pitch: () => number;
-    /** How high the walker's eyes are above the floor, in metres. */
-    readonly eyeHeight: number;
+    /** How high the walker's eyes are, in metres. It changes in a building where they climb from floor to floor. */
+    readonly eyeHeight: ValueOrGetter<number>;
     /** The screen the walker has stepped up to, or undefined while walking. */
     readonly screenInPlay: () => ScreenPlacement | undefined;
     /** Where that screen should land in the view, in the view's pixels, if somewhere other than the middle. */
@@ -66,10 +66,10 @@ export function WalkerCameraView(bindings: WalkerCameraViewBindings): Camera3D {
         const facing = heading();
         const tilt = pitch();
         let eyeX = x();
-        let eyeY = eyeHeight;
+        let eyeY = typeof eyeHeight === 'function' ? eyeHeight() : eyeHeight;
         let eyeZ = z();
         lookAt.x = eyeX + Math.cos(facing) * Math.cos(tilt);
-        lookAt.y = eyeHeight + Math.sin(tilt);
+        lookAt.y = eyeY + Math.sin(tilt);
         lookAt.z = eyeZ + Math.sin(facing) * Math.cos(tilt);
         const amount = lean();
         if (framing !== undefined && amount > 0) {

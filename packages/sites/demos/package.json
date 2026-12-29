@@ -6,7 +6,8 @@
     "exports": {
         "./entries": "./src/entries/index.ts",
         "./entries/falling-sand/models": "./src/entries/falling-sand/models/index.ts",
-        "./entries/falling-sand/views": "./src/entries/falling-sand/views/index.ts"
+        "./entries/falling-sand/views": "./src/entries/falling-sand/views/index.ts",
+        "./entries/penrose-tiling/models": "./src/entries/penrose-tiling/models/index.ts"
     },
     "imports": {
         "#tunes": "./src/tunes/index.ts"

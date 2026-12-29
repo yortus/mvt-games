@@ -1,0 +1,52 @@
+import type { Artwork, VisitorPlace } from '../artworks';
+import { CHAOS_GALLERY_PLAN } from './chaos-gallery-plan';
+import { FILM_GALLERY_PLAN } from './film-gallery-plan';
+import type { GalleryRoomPlan } from './gallery-room-plan';
+import { LOGIC_GALLERY_PLAN } from './logic-gallery-plan';
+import { MATHEMATICS_GALLERY_PLAN } from './mathematics-gallery-plan';
+import { NATURE_GALLERY_PLAN } from './nature-gallery-plan';
+import { NIGHT_ROOM_PLAN } from './night-room-plan';
+import { PAINTING_GALLERY_PLAN } from './painting-gallery-plan';
+
+// ---------------------------------------------------------------------------
+// Interface
+// ---------------------------------------------------------------------------
+
+/** A gallery, as the map shows it. */
+export interface Gallery {
+    readonly name: string;
+    /** Its colour on the map. */
+    readonly colour: number;
+    readonly floor: number;
+    readonly minX: number;
+    readonly maxX: number;
+    readonly minZ: number;
+    readonly maxZ: number;
+    /** Where the map takes the visitor: just inside. */
+    readonly arrival: VisitorPlace;
+    readonly artworks: readonly Artwork[];
+}
+
+// ---------------------------------------------------------------------------
+// Data
+// ---------------------------------------------------------------------------
+
+/** Every gallery, in the order the museum opens them. */
+export const GALLERIES: readonly Gallery[] = [
+    createGallery('Chaos', 0xc2492f, CHAOS_GALLERY_PLAN),
+    createGallery('Mathematics', 0x2f6f8f, MATHEMATICS_GALLERY_PLAN),
+    createGallery('Nature', 0x4f8a3f, NATURE_GALLERY_PLAN),
+    createGallery('Logic', 0x7a5ba8, LOGIC_GALLERY_PLAN),
+    createGallery('Night Room', 0x3a3a5c, NIGHT_ROOM_PLAN),
+    createGallery('Painting', 0xb9801f, PAINTING_GALLERY_PLAN),
+    createGallery('Film', 0x8d4059, FILM_GALLERY_PLAN),
+];
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+function createGallery(name: string, colour: number, { room, artworks, arrival }: GalleryRoomPlan): Gallery {
+    const { minX, maxX, minZ, maxZ } = room;
+    return { name, colour, floor: arrival.floor, minX, maxX, minZ, maxZ, arrival, artworks: artworks.map((spot) => spot.artwork) };
+}

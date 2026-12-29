@@ -116,3 +116,14 @@ it, because it imports PixiJS 3D.
   the DOM over its screen. `LookDragView` holds the scene and looks round
   as the visitor drags, unless a screen handles the press. `ShowcaseHudView`
   draws a line of help.
+- `createMouseCapture` lets the mouse look round without a button held, as
+  in a first-person game. Pass it to `LookDragView`, and a click on the
+  scene captures the mouse. Escape frees it, and calls `onLost`, where the
+  page can open its menu. While the mouse is captured there's no cursor, so
+  `LookDragView`'s `isHandOut` brings out a hand, such as while the visitor
+  holds a key. The mouse then moves the hand and the view stays still. The
+  hand works any button or slider on an interactive screen (`ScreenView`'s
+  `isInteractive`), as a cursor does. With a free mouse, the hand takes the
+  cursor's place.
+- `LookDragView`'s `canLook` stops presses from looking round, such as while
+  the visitor takes a closer look at something.

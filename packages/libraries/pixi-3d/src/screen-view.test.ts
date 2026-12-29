@@ -30,6 +30,29 @@ describe('ScreenView', () => {
         expect(refreshes).toBe(1);
     });
 
+    it('leaves its content alone while it is not live, but for one refresh, so it is never blank', () => {
+        const board = new Container();
+        let updates = 0;
+        let refreshes = 0;
+        setUpdate(board, () => void updates++);
+        setRefresh(board, () => void refreshes++);
+        const view = connectScene(new View3D());
+        let isLive = false;
+        view.root.addChild(ScreenView({ content: board, contentWidth: 16, contentHeight: 16, width: 2, height: 2, isLive: () => isLive }));
+        const stage = new Container({ children: [view] });
+
+        for (let i = 0; i < 3; i++) {
+            updateView(stage, 16);
+            refreshView(stage);
+        }
+        expect([updates, refreshes]).toEqual([0, 1]);
+
+        isLive = true;
+        updateView(stage, 16);
+        refreshView(stage);
+        expect([updates, refreshes]).toEqual([1, 2]);
+    });
+
     it('destroys its content, and frees its plane, material and texture, when it is destroyed', () => {
         const board = new Container();
         const screen = ScreenView({ content: board, contentWidth: 16, contentHeight: 16, width: 2, height: 2, isLit: true });

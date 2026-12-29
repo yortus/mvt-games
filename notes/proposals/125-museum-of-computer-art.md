@@ -10,12 +10,16 @@
 > to one, read its label, and change it with the controls beside it. The
 > museum opens with one gallery, then grows a gallery at a time.
 
-**Status:** proposed, not yet built.
+**Status:** all five stages are done, with seven galleries: Chaos, Mathematics,
+Nature, Logic, the Night Room, Painting and Film. It's called the Museum of
+Living Pictures.
+[What the spike found](#13-what-the-spike-found)
+is at the end, with what it changed.
 
 **Written:** 2026-12-28, on `vnext` at `22b9355f`, from the code of the
 demos' Gallery, the site kit's showcase parts, the game kit's game page and
-PixiJS 3D 0.1.0's own guide. This proposal doesn't include any
-measurements. The questions that need them are in the spike (stage 0).
+PixiJS 3D 0.1.0's own guide. Sections 1 to 12 were written before the spike,
+so the measurements are all in section 13.
 
 **Related:**
 [the demos' Gallery](../../packages/sites/demos/src/showcase/),
@@ -33,7 +37,7 @@ The demos site's own showcase is always "the demos' Gallery" here.
 | # | Decision or recommendation | Section |
 | --- | --- | --- |
 | 1 | Make it a site of its own, `packages/sites/museum/` (`@mvtjs/museum`), served at `/museum/` | 3 |
-| 2 | Choose another public title before it opens. A Museum of Computer Art already exists | 3.3 |
+| 2 | Call it the Museum of Living Pictures. A Museum of Computer Art already exists | 3.3 |
 | 3 | Two floors round an atrium, seven galleries, and corridors with sculptures | 4 |
 | 4 | Every artwork is a small model and a Pixi view of its own, and describes its controls as data | 6 |
 | 5 | You use an artwork where it hangs. The museum never launches it full screen | 6.3 |
@@ -129,16 +133,17 @@ and it shows fractals among other things. Ours would have the same name, in
 the same medium, on the same subject. The originality rules say that a title
 must be our own, so I recommend choosing another before the museum opens.
 
-Here are some to start from. I haven't searched for any of them yet:
+**It's the Museum of Living Pictures, for now.** A search found none of
+these four names in use:
 
 - The Museum of Moving Pictures by Numbers
 - The Museum of Living Pictures
 - The Museum of Calculated Art
 - The Computed Art Museum
 
-Until then, this proposal and the code can just say "the museum". The title
-appears in only a few places, such as the entrance wall and the page's
-title, so a late change is cheap.
+A late change is cheap. The title is in one place in the code,
+`museum-name.ts`, and the entrance wall, the menu, the page's title and the
+link preview all read it from there.
 
 ## 4. The Building
 
@@ -207,7 +212,9 @@ These sizes are a starting point:
 | A gallery | 12 m by 14 m, with room for 8 to 10 artworks |
 
 A sculpture stands on the half landing, where everyone passes it. The Night
-Room's doorway is beneath the landing. It's low, dark and easy to miss.
+Room's doorway is to the left of the stairs, low and dark, where you can see
+it from the front door. It was beneath the landing at first, and too easy to
+miss.
 
 ### 4.4 The corridors and their sculptures
 
@@ -222,10 +229,10 @@ gallery. The sculptures are the only artworks in 3D.
 | Corridor to | Sculptures |
 | --- | --- |
 | Chaos | A strange attractor as a bronze tube, and a Menger sponge |
-| Mathematics | A glass Klein bottle, and a Möbius band |
-| Logic | A cube of cells that grows by a rule, one layer at a time |
+| Mathematics | A Möbius band, and a curved tower of straight rods. The glass Klein bottle stands on the landing |
+| Logic | A pyramid of cells that grows by a rule, one layer at a time, and a knight's tour of a chessboard, as one bent rod that rises with each move |
 | Nature | A seed head with its spirals of seeds, and a shell |
-| Painting | A torus knot covered in brush strokes |
+| Painting | A torus knot covered in brush strokes, and one brush stroke on its own, standing in the air |
 | Film | A wireframe head, turning, lit from inside |
 | Night Room | The corridor stays empty, and gets darker as you walk |
 
@@ -272,15 +279,16 @@ Here, each one has a frame of its own.
 - An ant that follows two rules, and builds a road
 - Rock, paper, scissors between neighbouring cells, which makes spirals
 - A maze that grows, is solved, and is swept away
-- Falling sand*, in a frame that you can turn over
+- Falling sand, in a frame that you can turn over
 - Threads that sort themselves by colour, one swap at a time
+- Marbles that count, rolling down through switches that each one flips
+- A map that a computer colours with four colours, backing up when it's stuck
 
 ### 5.4 Nature
 
 Your notes left this one open. I'd fill it with things that grow, flock and
 flow:
 
-- Coral* that spreads across its frame
 - A flock at dusk*
 - Seed heads, where one slider changes the angle between seeds
 - Frost that creeps in from the edges of a window
@@ -288,6 +296,11 @@ flow:
 - Leaf veins that grow towards the light
 - Slime mould, finding the shortest way between crumbs
 - Animal coats, from spots to stripes on one slider
+- A river, with every bed that it has left behind
+- Jellyfish, drifting toward your light
+
+Coral was on this list too. It's left out, because it makes the same kind of
+pattern as the animal coats, in much the same way.
 
 ### 5.5 Painting
 
@@ -336,6 +349,8 @@ The pictures are the only light in this room, and they glow on the floor.
 - The aurora
 - Curves on an oscilloscope
 - A galaxy that winds up its arms
+- Lightning that feels its way down to a plain
+- Particles that leave trails of bubbles in a magnet's field
 
 ## 6. An Artwork
 
@@ -403,20 +418,33 @@ Three controls is plenty for one artwork, and some don't need any. An
 artwork can also respond to a pointer on the picture itself, as the pond
 does.
 
-The panel is a Pixi view on a small stand below the frame. The demos have a
-Pixi slider already, in Boids, which is a good start for the one here.
+The panel is a Pixi view on a card beside the frame, under the label. A
+stand below the frame would be too low to read from close by.
 
 ### 6.3 Coming close
 
 There are three distances:
 
 1. **Across the room**, you see the pictures move.
-2. **Within a step or two**, you can read the label. The panel lights up,
-   and the pointer works on it and on the picture.
-3. **Stepped up**, with the primary button, the camera glides in until the
-   picture and its panel fill the view. Up and down choose a control, and
-   left and right change it. The secondary button steps back. So a
-   keyboard or a gamepad can do everything that a pointer can.
+2. **Within a step or two**, you can read the label and use the artwork
+   where you stand. The controls work, and so does the picture, if it can
+   be dragged.
+3. **A closer look**, with a tap of Space, is there for anyone who wants it. The camera
+   glides in until the picture, its label and its panel fill the view. The
+   up and down arrows choose a control, left and right change it, and Enter
+   presses a button. Space, Escape, a right-click or the Step back button steps
+   back, and so does walking away with W, A, S or D. A gamepad's A and B
+   buttons step up and back, and its d-pad works the panel. A phone has a
+   button for it, since the panel is small there.
+
+The first click captures the mouse, and moving it then looks round. Further
+clicks do nothing. While you hold Space, your hand comes out in the middle
+of the view. The mouse moves the hand and the view stays still, so you can
+press the controls and drag the pictures nearby. Let go of Space, and the
+mouse looks round again. If you let go within a quarter of a second, and
+didn't move or press the hand, it was a tap, and the closer look starts. A closer look frees the mouse, with the same hand
+in place of the cursor. Stepping back captures the mouse again if it was
+captured before.
 
 The demos' Gallery launches the page's own copy of a demo at step 3. The
 museum doesn't. The artwork on the wall is the one you were watching, and
@@ -432,7 +460,7 @@ then holds about 40 characters to a line, and 60 words fit in roughly ten
 lines.
 
 A phone's screen is too small for that. So the label also opens as an HTML
-panel, from the hint that shows when you're close. The map's menu lists
+panel, from a button that shows during a closer look. The map's menu lists
 every artwork with its text as well. That covers screen readers, and anyone
 who can't or doesn't want to walk round.
 
@@ -562,7 +590,7 @@ run, so an artwork's picture should be small and quick to pose.
 
 Each stage ends with something you can walk round and review.
 
-0. **A spike, to decide whether to go on.** Build one bright room and one
+0. **A spike, to decide whether to go on (done).** Build one bright room and one
    dark room, joined by a staircase, with grey boxes for most of the
    detail. Hang ten artworks, including two fractal shaders. It answers
    these questions:
@@ -572,33 +600,342 @@ Each stage ends with something you can walk round and review.
      as it should?
    - Which answer to the tone curve looks right (section 8.4)?
    - Is a label comfortable to read?
-1. **The building.** The museum's package and page, floors and flights for
+1. **The building (done).** The museum's package and page, floors and flights for
    the walker, the rooms you could see, and the entrance, atrium and one
    corridor. Its other doorways are closed off, with a sign.
-2. **Artworks.** The `Artwork` type, frames, labels, the controls panel,
+2. **Artworks (done).** The `Artwork` type, frames, labels, the controls panel,
    stepping up, and standing still. Three artworks prove it.
-3. **Chaos, then open.** The first full gallery, the desk and ticket, the
+3. **Chaos, then open (done).** The first full gallery, the desk and ticket, the
    map, the final title, a link preview and the nav's link. This is the
    first version for the public.
-4. **A gallery at a time.** Mathematics first, since Penrose Tiling's
-   mathematics is ready. Then Nature, Logic, the Night Room, Painting and
-   Film. Film comes last because its later screens are the hardest work
-   here. Each gallery brings its corridor's sculptures with it.
-5. **Sound.** Footsteps that change with the floor, and a quiet sound for
+4. **A gallery at a time.** Mathematics first (done), since Penrose Tiling's
+   mathematics is ready. Then Nature, Logic, the Night Room, Painting and Film
+   (all done). Film came last because its later screens were the hardest
+   work here. Each gallery brings its corridor's sculptures with it.
+5. **Sound (done).** Footsteps that change with the floor, and a quiet sound for
    each room, on the Audio90.
 
 ## 12. Open Questions
 
-1. **What's the title?** Section 3.3 says why "Museum of Computer Art"
-   isn't free. It's needed by stage 3, not before.
-2. **Should the ticket be the seed?** I recommend yes. The alternative is
-   one museum that looks the same for everyone.
-3. **Should the museum have the sites' nav across the top?** I recommend a
-   full window with its own small menu, and a link to it from the other
-   sites. The nav would keep it closer to its siblings, but it spoils the
-   illusion.
-4. **Is Mathematics the right second gallery?** Nature has just as much
-   code to start from, if you'd rather see it sooner.
+1. **Is the title right?** Stage 3 went ahead with "The Museum of Living
+   Pictures" (section 3.3).
+2. **Should the ticket be the seed?** Stage 3 went ahead with yes.
+3. **Should the museum have the sites' nav across the top?** Stage 3 went
+   ahead without it. The museum fills the window, with its own small menu,
+   and the other sites' navs link to it.
+4. **Is Mathematics the right second gallery?** Yes, and Nature was the
+   third, Logic the fourth, the Night Room the fifth and Painting the sixth.
+   Film was the last.
 5. **What happens to artworks on a slow phone?** The spike may find that
    only one or two can run at once. The others could stand still, or tick
    in turn at a lower rate.
+
+## 13. What the Spike Found
+
+The spike hung ten artworks: six of the demos as they are, two fractal
+shaders, and two new pieces. The times are from one laptop (an RTX 4070
+Laptop GPU) in Chrome at 1920 by 1080, as whole frames.
+
+| Artworks running | CPU per frame | Frames a second |
+| --- | --- | --- |
+| 0 | 0.7 ms | 57 |
+| 3 | 8.2 ms | 57 |
+| 6 | 12.2 ms | 56 |
+| 10 | 18.4 ms | 51 |
+
+**How many can run at once depends on which ones they are.** Coral took 4.7 ms
+of the CPU alone, and Fractal Forest 4.1 ms. The two shaders took 0.1 ms or
+less. With the CPU slowed four times, two artworks ran at 56 frames a second,
+and Coral as the third brought that down to 15. So the museum should give each
+artwork a time budget, and not only count them. The heavy ones, such as Coral,
+should become shaders. No real phone has been measured yet.
+
+**The tone curve is undone for the art** (section 8.4). The building keeps the
+`'aces'` curve, and the material of a picture or a card undoes it. A picture
+then matched its own colours to within 1 part in 255. This has only a WebGL
+version so far.
+
+**A label needs a closer view on a phone.** At 1080p, its letters are about
+17 pixels tall from 1.7 m. On a phone held sideways they're 6 to 8, even
+stepped up. So the HTML panel in section 6.4 is needed, not only useful.
+
+**The Perfmon's GPU figure reads too low here.** It takes the middle time of
+the frame's separate drawing calls, and each running `ScreenView` is one.
+
+### What changed in the building
+
+- **The Film gallery's doorway is at the north end of the east balcony.** The
+  tall window over the landing fills the middle of the north wall, where
+  section 4.1 had put it. So the balcony runs round three sides, not four.
+- **Corners are shaded once, as the building loads.** White walls in even
+  light looked flat. Each vertex now holds how much of the room around it is
+  open, so corners and the undersides of the balcony are darker. It costs
+  nothing each frame.
+- **The doorways, the corridor and the entrance all see each other**, so
+  stage 1 has every room showing. The test of the sight lines matters from
+  stage 3, when the first gallery is hidden from the atrium.
+- **A click captures the mouse**, and moving it then looks round, as in a
+  first-person game. Escape frees it and opens the menu, and closing the
+  menu captures it again. A press that moves still drags, and touch works as
+  it did. Holding Shift sprints.
+- **The nav, the deploy and the link preview wait for stage 3**, when the
+  museum opens. Until then `npm run dev` serves it, at `/museum/`.
+
+### What the artworks found
+
+- **Three artworks hang in the corridor to the Chaos gallery**, on the walls
+  that face the windows: a Julia set, a hundred double pendulums and a
+  Barnsley fern. They can move into the gallery when it opens.
+- **Stepping up isn't needed to use an artwork.** The first version made a
+  click glide the camera in, and the controls worked only from there. It
+  felt artificial, because you stopped being a visitor each time. Now the
+  controls work from wherever you stand, and the closer look is an extra.
+- **Holding Space brings out a hand.** We tried two other ways first. One was
+  a dot in the middle of the view that worked the controls when you pressed.
+  The other was a click that switched between looking round and a cursor.
+  With a key to hold, a click only ever uses something, and there's no mode
+  to forget.
+- **All three are cheap.** On a laptop with an RTX 4070, Julia takes 0.02 ms
+  of the CPU's time a frame, the pendulums 0.2 ms, and the fern up to 0.3 ms
+  as it grows. The museum allows 6 ms between them.
+- **The panel is small on a phone.** Each row is about 30 pixels tall on a
+  screen 360 pixels high. A press anywhere in a row counts, but it still
+  needs trying with a real finger.
+- **The artworks all load as the museum opens.** Loading them a gallery at a
+  time, and releasing them, waits for stage 3, when there are enough of them
+  to matter.
+
+### What opening the museum found
+
+- **Nine artworks hang in the Chaos gallery.** The six new ones are a dive
+  into the Mandelbrot set, the Burning Ship, Newton's pinwheel, a batik fold,
+  a snowflake curve and a tree through the seasons. The Phoenix fractal is
+  left out, since three walls of three were full.
+- **The sculptures are for looking at.** The sponge and the attractor stand
+  in the corridor, and the corridor's walls hold only a few words about the
+  gallery, so the first artworks you meet are in the gallery itself.
+- **The map and the ticket machine are artworks to the code.** They hang,
+  load and take presses as an artwork does, and they're passed the visit,
+  which they show and change. An artwork is passed it too, and has no need
+  of it.
+- **The first ticket is for the museum you're already in.** A visit has a
+  number from the start. Buying a ticket shows it to you, and puts it in the
+  page's address. The next coin buys another museum.
+- **A gallery loads as you reach its corridor**, and is released once you're
+  two rooms away. Its artworks start 200 ms apart. Each one's first picture
+  takes a frame of 35 to 60 ms, as its shader compiles, so starting them
+  together would be a pause you'd notice.
+- **A mesh without texture coordinates needs a shader of its own.** The bronze
+  attractor was the first of its kind to come into view, and compiling its
+  shader stopped the museum for 0.2 s. Giving it coordinates that nothing
+  reads fixed that.
+- **The first build couldn't draw the gallery**, though the dev server could.
+  Pixi's renderer reads which kinds of display object it can draw as it
+  starts, and the build had put meshes in the artworks' own files, which load
+  later. The museum now registers every kind before it starts. So a stage
+  isn't finished until someone has walked round a build.
+- **The gallery is quick on a laptop.** With all of it in view at 1920 by
+  1080, a frame takes about 2 ms on an RTX 4070 Laptop GPU. Neither a phone nor
+  a slower graphics chip has been measured.
+
+### What the Mathematics gallery found
+
+- **Nine artworks hang in it.** They're a curve that fills a square, two pens
+  on pendulums, circles that turn on circles, star patterns, Penrose's tiles,
+  a floor in hyperbolic space, a soap film, times tables round a circle, and
+  the primes in a spiral. You can use five of the pictures themselves. For
+  example, you can sketch a shape for the circles to learn, or pop a bubble.
+- **Penrose Tiling's mathematics is used as it is.** The demo's package now
+  exports its models, as the puzzles' package exports Sudoku's grid.
+- **The second gallery is mostly data.** Its corridor mirrors Chaos's, and its
+  room is the same shape, so both now come from shared plans.
+- **Thin lines broke into dashes from across the room.** A screen's texture
+  had no mipmaps, the smaller copies that the GPU reads from far away.
+  `ScreenView` now makes them if you ask (`hasMipmaps`), and every picture and
+  panel in the museum does.
+- **Shaders now compile in the background.** The Mathematics shaders are longer,
+  and on the walk in, the worst frame took 164 ms. An artwork now shows once its
+  shaders are ready, and the worst frame is about 40 ms. The Chaos gallery's
+  worst went from about 80 ms to 50 ms.
+- **It costs no more than Chaos.** With all of it in view at 1920 by 1080, a
+  frame takes under 2 ms on the same laptop. Phones and slower graphics chips
+  still haven't been measured.
+
+### What the Nature gallery found
+
+- **Nine artworks hang in it.** They're a flock at dusk, rain on a pond, a
+  river's old beds, a seed head, jellyfish, a leaf's veins, an animal's coat, a
+  slime mould, and frost on a window. You can use six of the pictures
+  themselves. For example, you can send a hawk into the flock, or breathe on
+  the frost.
+- **It's the first gallery upstairs.** The corridor and the room share their
+  plans with the ones below, and now take their floor from the doorway.
+  Skylights light them, and put patches of sun on the floor.
+- **Simulations on a grid draw smoothly.** The coats and the slime mould are
+  worked out on coarse grids. The shader blends the cells, so you can't see
+  the squares even up close.
+- **The tests found what a glance missed.** At times the whole flock had left
+  the picture, and slow jellyfish rose out of the top of theirs. The plan's test
+  also needed to learn about floors, since one gallery is now above another.
+- **One sculpture stopped the page for 0.3 seconds.** The shell needed a shader
+  that nothing else used, and you could see it from the stairs. It now compiles
+  while the museum is opening.
+- **It costs about as much as the others.** With all of it in view at 1920 by
+  1080, a frame takes about 2 ms on the same laptop, and the longest frame on
+  the walk in is about 50 ms.
+
+### What the Logic gallery found
+
+- **Nine artworks hang in it.** They're the Game of Life along a whole wall, a
+  cloth woven by one-line rules, an ant that builds a road, spirals of rock,
+  paper, scissors, a maze, sand in a frame that turns over, threads that sort
+  themselves, marbles that count, and a map that needs only four colours. The
+  last two weren't on the list. You can use eight of the pictures themselves.
+- **The room has a shape of its own.** It's wider than it is deep, and lies
+  along the south side of the museum. Its corridor runs along the atrium's
+  wall before it turns. So its plans are written out, not shared.
+  The part of the shared plan that hangs pictures on a wall now works for any
+  room.
+- **It stands over the front steps.** Seen from the street, the wing had
+  nothing under it. The entrance now has a porch, with four stone pillars.
+- **Falling sand has a model of its own.** The demos' grains are one colour,
+  and these have to keep theirs as the frame turns over, so none of the
+  demo's code is here.
+- **The sight-line test earned its place.** It found that you can see from
+  the Logic corridor right across the balcony into Nature's, which the plan
+  had missed.
+- **The museum's first frames had too many lights.** Every room is there for
+  the first three frames, to cast the sun's shadow, and every light was on
+  too. That's more than the 32 that PixiJS 3D shades, so some were left out. A
+  visual test drew one of those frames. The lights now follow only the rooms
+  that you could see.
+- **It costs about as much as the others.** With all of it in view, a frame
+  takes about 2 ms on the same laptop, and the longest frame on the walk in
+  is about 40 ms.
+
+### What the Night Room found
+
+- **Seven artworks hang in it.** They're the five on the list, and two more:
+  lightning, and the tracks that particles leave in a bubble chamber. You can
+  use every one of the pictures themselves.
+- **The room is a low wing in the garden.** Its doorway was under the landing,
+  behind the staircase, until the Film gallery was built. It has grass on its roof, so the tall window over the
+  landing still looks out on green.
+- **The pictures are the only light.** Each artwork says what colour it glows
+  and how brightly, and a light in front of the picture follows it. The
+  label and the controls are dark cards with pale letters, because white ones
+  would shine brighter than the art.
+- **The floor is a mirror without a mirror's cost.** It's dark glass over a pit
+  as deep as the room is high, and every picture hangs a second time in the
+  pit, upside down. The two share one texture, so no picture is drawn twice.
+- **The daylight follows the visitor.** It fades with each step along the
+  corridor. A test found that it came back in the middle of the room, which
+  is nearer the atrium in a straight line than the way in is.
+- **A light that fills a room must not flash quickly.** More than three flashes
+  in a second can bring on a seizure. Tests check the fireworks, the
+  lightning and the fireflies, and touch the first two as fast as anyone
+  could. The fireworks failed at first, so their light now falls slowly while
+  the sky is busy.
+- **The fireworks have a model of their own.** The demo draws about 2,400
+  separate shapes, which is too many for one picture among seven. Here a
+  spark's place comes from a formula that the GPU works out.
+- **It costs a little more than the others.** With all of it in view, a frame
+  takes about 3.5 ms on the same laptop, and half of that is the aurora. The
+  longest frame on the walk in is about 30 ms.
+
+### What the Painting gallery found
+
+- **Eight artworks hang in it**, the eight on the list. You can use every
+  picture itself but the landscape, which has its seasons beside it.
+- **The room looks like a gallery of paintings.** It's right above
+  Mathematics and has the same shape, but its walls are deep green and its
+  frames are gilt. Both are options of the shared room plan.
+- **A painting starts partly done.** Otherwise the first visitor would find
+  eight blank canvases. It's then finished, rests for a while, and is wiped
+  off for the next one.
+- **The painters decide as they go.** The landscape chose all of its 6,460
+  strokes as it started, and that held up the walk in for 60 ms. Now each
+  painter chooses its next strokes in batches.
+- **The small brush looks before it paints.** It tries a few places, and paints
+  where the colours differ most. That's enough to bring out the roof, the
+  river and the trees, though it was never told what they are.
+- **Water carries colour to the edge only if the colour stays in it.** The
+  watercolour had no dark rims at first, because its colour settled too soon.
+- **Some pictures can't be balanced by sliding their lines.** A test tried
+  twelve, and at least one got stuck. After a few seconds, the picture now
+  repaints the one block that helps most.
+- **It costs a little more than the Night Room.** With all of it in view, a
+  frame takes about 4.5 ms on the same laptop. The two paintings made of brush
+  strokes cost the most. The longest frame on the walk in is about 35 ms.
+
+### What the Film gallery found
+
+- **Eight artworks hang in it**: the five screens over the valley, and an
+  ocean, a city at night and a planet made of noise. You can use every one of
+  the pictures themselves. Press on any of the five screens, and you steer
+  them all.
+- **One model has five views.** The museum used to pass each artwork only its
+  own model. Now artworks can share one, which the first of them to start
+  creates. The museum updates it once a frame, however many screens show it.
+- **The first three screens work as their eras did.** The green lines have
+  nothing hidden. The flat triangles are painted from the back to the front.
+  The third draws the land in upright columns, on the CPU, with no triangles
+  at all. The last two are shaders.
+- **The room is a small cinema on pillars in the garden.** You come in behind
+  three rows of seats, with the big screen straight ahead. The four older
+  screens lead up to it along the left wall, each larger than the last.
+- **A dark gallery needs a light trap.** From some places on the balcony, there
+  was a line of sight through two doorways into the room. A short wall beside
+  the inner doorway hides it, as in a real cinema. The Night Room now has one
+  too.
+- **The Night Room was too easy to miss.** Its doorway is now to the left of
+  the stairs, with its name over it, and you can see both from the front door.
+  Its corridor runs straight, and gets dark in half the distance.
+- **Closed doors are gone.** Every gallery is open, so the doors, their cards
+  and the map's "Opens later" had no more use.
+- **It costs about as much as the Night Room.** With all of it in view, a frame
+  takes about 3 to 4 ms on the same laptop. The longest frame on the walk in
+  is about 50 ms, once, at the corridor's doorway, where the land is worked
+  out. If you jump there by the map the first time, the big screen stays dark
+  for about three seconds, while its shader compiles. On foot, the corridor
+  covers that.
+
+### What the labels needed
+
+- **Visitors said that the labels sounded as if an AI had written them.** They
+  were right. The sentences were all short, most labels ended with a twist,
+  "nobody" was everywhere, and the titles were slogans.
+- **Every piece of text was written again**: the titles, the labels, the panels
+  outside the galleries, the controls, the menu and the hints. Titles are now
+  the names that a museum would use, such as "Hilbert Curve" and "Murmuration".
+  Labels say where an idea comes from, with names and dates.
+- **The README says how to write one**, so that a new label suits the others.
+
+### What sound found
+
+- **Every room has a quiet song on the Audio90.** The atrium has wide, slow
+  chords, and the corridors with windows have the garden's wind and birds.
+  Each gallery's song comes from its theme:
+  - **Chaos** has a dripping tap, whose gaps follow the logistic map.
+  - **Mathematics** has three glasses, which strike every third, fourth and
+    fifth beat.
+  - **Nature** has a stream.
+  - **Logic** has five lamps that count in twos, each with a note.
+  - **The Night Room** has crickets, and an owl once a minute.
+  - **Painting** has slow strings and a far piano.
+  - **Film** has a projector.
+- **One song fades out before the next fades in.** The chip plays one song at a
+  time, so they never overlap. A new song waits half a second, so lingering in
+  a doorway doesn't keep starting songs.
+- **Footsteps need no new data.** The model counts one for each stride, and
+  finds the floor's look in the plans. Stone, oak, slate and the Night Room's
+  polished floor each have a sound of their own.
+- **The menu has two sliders, for the rooms and the footsteps**, and M turns
+  all of it off. The browser keeps the choice. On a phone the sound starts off,
+  as it does on the other sites. The menu stops the museum's sound, so each
+  slider plays a short sample as it moves.
+- **It costs almost nothing.** With sound and without it, the built museum opens
+  in about 1.5 seconds on the same laptop, and keeps to 60 frames a second.
+- **Nobody had listened to it before the review.** The songs were balanced by
+  measuring each part's loudness and by looking at their spectrograms. Levels
+  and tastes need a pair of ears.

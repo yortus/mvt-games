@@ -70,7 +70,12 @@ renders.
   the stage, and draws it before each render. Because of this, the screen
   shows its content from the first frame, in a visual test as well as in
   the game. With `isInteractive`, a pointer on the screen reaches the
-  buttons drawn on it.
+  buttons drawn on it. While `isLive` is false, the 2D view stands still
+  and the screen keeps its last picture, so a scene can hold many screens
+  and run only the ones near the player. With `hasMipmaps`, thin lines and
+  text stay smooth when the player sees the screen from far away.
+  `extraBits` adds shader code to the screen's material, such as a colour
+  correction.
 - **`ScreenAnchorView`** places a 2D view over a point in the scene, such
   as a name tag over a car. The 2D view stays crisp, and draws over the
   scene. It reads its point in its own refresh, after any list it's in has

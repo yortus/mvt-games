@@ -9,6 +9,7 @@ export { LiveElementView, type LiveElementViewBindings } from './live-element-vi
 export { createLiveEntriesHost, type LiveEntriesHost, type LiveEntriesHostOptions, type LiveEntry } from './live-entries-host';
 export { LiveScreenView, type LiveScreenViewBindings } from './live-screen-view';
 export { LookDragView, type LookDragViewBindings } from './look-drag-view';
+export { createMouseCapture, type MouseCapture, type MouseCaptureOptions } from './mouse-capture';
 export { placeScreen, type PlaceScreenOptions, type ScreenPlacement } from './place-screen';
 export { ShowcaseHudView, type ShowcaseHudViewBindings } from './showcase-hud-view';
 export { WalkerCameraView, type WalkerCameraViewBindings } from './walker-camera-view';

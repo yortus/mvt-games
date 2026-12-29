@@ -26,9 +26,9 @@ function inNav(isOpen: boolean): HTMLElement {
     return page;
 }
 
-// Wider than the nav's fold (820px), so the nav is laid out as on a desktop
-htmlTest('in the nav', { viewport: { width: 900, height: 56 } }, () => inNav(false));
+// Wider than the nav's fold (905px), so the nav is laid out as on a desktop
+htmlTest('in the nav', { viewport: { width: 1000, height: 56 } }, () => inNav(false));
 
-htmlTest('open', { viewport: { width: 900, height: 260 } }, () => inNav(true));
+htmlTest('open', { viewport: { width: 1000, height: 260 } }, () => inNav(true));
 
 htmlTest('open, on a narrow screen', { viewport: { width: 360, height: 260 } }, () => inNav(true));

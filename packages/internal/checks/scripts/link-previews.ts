@@ -3,7 +3,7 @@
 // page's Open Graph tags, as the page is served, without running its
 // scripts. So the tags are checked in the built pages, in `dist/`: each
 // site's (the arcade's, the demos', the puzzles'), each entry's, the site's
-// root, the playground's and every page of the docs. Several builds write
+// root, the playground's, the museum's and every page of the docs. Several builds write
 // them, each its own way, and nothing else would notice one of them going
 // missing until a link was shared. A page that only sends the visitor on, as
 // a moved entry's old address does, says so (`noindex`), and is left out.
