@@ -78,7 +78,7 @@ export const LOGIC_CORRIDOR_PLAN: RoomPlan = {
     artworks: [],
     wallTexts: [{
         title: 'Logic',
-        text: 'The works in this gallery follow short lists of instructions, one step at a time, as a computer does. Several began as pencil-and-paper puzzles or as games with counters. In 1936 Alan Turing proved that there is no general method for telling whether a set of instructions will ever come to an end. With many of the systems shown here, the only way to find out what happens is to let them run.',
+        text: 'The works in this gallery follow short lists of instructions, one step at a time, as a computer does. Several began as pencil-and-paper puzzles or as games with counters. It follows from a paper that Alan Turing wrote in 1936 that there is no general method for telling whether a set of instructions will ever come to an end. With many of the systems shown here, the only way to find out what happens is to let them run.',
         x: 4.4, y: FLOOR + 1.62, z: NORTH_Z, facing: SOUTH, width: 1.5,
     }],
 };

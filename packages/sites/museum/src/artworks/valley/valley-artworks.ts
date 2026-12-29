@@ -43,7 +43,7 @@ export const VALLEY_COLUMNS: Artwork = {
 export const VALLEY_WEATHER: Artwork = {
     id: 'valley-weather',
     title: 'Valley in Haze',
-    description: 'In the early 2000s graphics chips became able to run a small program for every pixel. Games soon had soft shadows, misty distances and rivers that reflected the hills. They also had strong colours, and a fashion for lens flare, the rings of light that appear in a photograph taken towards the sun.',
+    description: 'In the early 2000s graphics chips became able to run a small program for every pixel. Games soon had soft shadows, misty distances and rivers that reflected the hills. They also had strong colours, and a fondness left over from the 1990s for lens flare, the rings of light that appear in a photograph taken towards the sun.',
     width: 640,
     height: 360,
     costMs: 0.1,
