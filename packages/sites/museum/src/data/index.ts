@@ -15,5 +15,6 @@ export { MOBIUS_BAND_SPOT, STRAIGHT_RODS_SPOT } from './mathematics-corridor-pla
 export { SEED_HEAD_SPOT, SHELL_SPOT } from './nature-corridor-plan';
 export { MUSEUM_NAME, MUSEUM_NAME_LINES } from './museum-name';
 export { BRUSH_STROKE_SPOT, PAINTED_KNOT_SPOT } from './painting-corridor-plan';
-export type { CeilingPanel, DaylightFade, FloorSpot, Lamp, Room, RoomId, RoomPlan, WalkingSurface, WallText } from './room-plan';
+export type { CeilingPanel, DaylightFade, Direction, FloorSpot, Lamp, Room, RoomId, RoomPlan, WalkingSurface, WallText } from './room-plan';
+export { IMPOSSIBLE_TRIANGLE_SPOT, IMPOSSIBLE_TRIANGLE_VIEWPOINT, TWO_SHADOWS_SPOT, TWO_SHADOWS_WALLS } from './seeing-corridor-plan';
 export { LANDING } from './staircase-plan';

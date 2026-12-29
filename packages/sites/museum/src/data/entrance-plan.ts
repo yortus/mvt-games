@@ -1,6 +1,7 @@
 import { MAP, TICKET_MACHINE } from '../fittings';
 import { type Block, createBlock, type Extent } from './block';
-import { NORTH, SOUTH, WALL_THICKNESS } from './constants';
+import { NORTH, SOUTH, WALL_THICKNESS, WEST } from './constants';
+import { createDoorway, createDoorwayBlocks, createDoorwayOpening, type Doorway } from './doorway';
 import { createBench, createFloor, createPlantBlock } from './furniture';
 import type { FloorSpot, RoomId, RoomPlan } from './room-plan';
 import { createWall, type WallOpening } from './wall';
@@ -8,7 +9,8 @@ import { createWall, type WallOpening } from './wall';
 // The entrance is a low hall on the south side of the atrium. The visitor
 // comes in through glass doors, with the desk and the museum's name to the
 // right, and the staircase straight ahead through a wide opening. The hall is
-// low so that the atrium feels tall.
+// low so that the atrium feels tall. The way down to the lower floor is on
+// the right too, nearer the doors than the desk is.
 
 // ---------------------------------------------------------------------------
 // Data
@@ -23,6 +25,9 @@ const DOORS: WallOpening = { along: [-2, 2], y: [0, 3] };
 const WINDOWS: readonly WallOpening[] = [{ along: [-5.2, -3], y: [0.7, 3] }, { along: [3, 5.2], y: [0.7, 3] }];
 const PLANTS: readonly FloorSpot[] = [{ x: -5.4, z: 16.2, floor: 0 }, { x: 5.4, z: 16.2, floor: 0 }];
 
+/** The way down to the Seeing gallery. The visitor starts beside it and facing past it, so a line over the way in to the atrium points to it. */
+export const SEEING_DOORWAY: Doorway = createDoorway({ gallery: 'Seeing', rooms: ROOMS, x: HALF_WIDTH, z: 14.3, facing: WEST });
+
 /** The ticket machine: its middle, and its front, on the desk. The visitor sees it from where they start. */
 const MACHINE_X = 2.95;
 const MACHINE_Z = 11.9;
@@ -35,11 +40,12 @@ export const NAME_SIGN = { x: 3.95, y: 2.85, z: NORTH_Z, facing: SOUTH } as cons
 export const ENTRANCE_PLAN: RoomPlan = {
     room: {
         id: 'entrance', minX: -HALF_WIDTH - WALL_THICKNESS, maxX: HALF_WIDTH + WALL_THICKNESS, minY: -1, maxY: 4, minZ: NORTH_Z - 0.15, maxZ: SOUTH_Z + WALL_THICKNESS,
-        visibleRooms: ['entrance', 'atrium', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'painting-corridor', 'night-corridor', 'film-corridor'],
+        visibleRooms: ['entrance', 'atrium', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'painting-corridor', 'night-corridor', 'film-corridor', 'seeing-corridor'],
     },
     blocks: [
         ...createWalls(),
         ...createGlazing(),
+        ...createDoorwayBlocks(SEEING_DOORWAY),
         createBlock({ look: 'stone', rooms: ROOMS, x: [-HALF_WIDTH, HALF_WIDTH], y: [-0.3, 0], z: [NORTH_Z, SOUTH_Z + WALL_THICKNESS], isPassable: true }),
         createBlock({
             look: 'plaster', rooms: ROOMS, x: [-HALF_WIDTH, HALF_WIDTH], y: [CEILING, CEILING + 0.2], z: [NORTH_Z, SOUTH_Z + WALL_THICKNESS], isPassable: true,
@@ -58,7 +64,7 @@ export const ENTRANCE_PLAN: RoomPlan = {
         ...PLANTS.map((spot) => createPlantBlock(ROOMS, spot)),
     ],
     walkingSurfaces: [createFloor([-HALF_WIDTH, HALF_WIDTH], [NORTH_Z - WALL_THICKNESS, SOUTH_Z], 0)],
-    doorways: [],
+    doorways: [SEEING_DOORWAY],
     lamps: [
         { x: -3.4, y: 2.7, z: 13.4, intensity: 7, range: 6.5 },
         { x: 3.4, y: 2.7, z: 12.6, intensity: 7, range: 6.5 },
@@ -66,9 +72,10 @@ export const ENTRANCE_PLAN: RoomPlan = {
     ],
     ceilingPanels: [-3.6, 0, 3.6].flatMap((x) => [12.2, 15].map((z) => ({ x, z, ceiling: CEILING, sizeX: 1.8, sizeZ: 0.5 }))),
     plants: PLANTS,
+    directions: [{ text: 'Seeing, downstairs \u2192', size: 0.2, x: 0, y: 3.3, z: NORTH_Z, facing: SOUTH }],
     // Not artworks, but they hang and work just as an artwork does
     artworks: [
-        { artwork: MAP, x: -4.55, z: NORTH_Z, floor: 0, ceiling: CEILING, facing: SOUTH },
+        { artwork: MAP, x: -4.5, z: NORTH_Z, floor: 0, ceiling: CEILING, facing: SOUTH, pictureHeight: 1.6 },
         {
             artwork: TICKET_MACHINE, x: MACHINE_X, z: MACHINE_Z, floor: 0, ceiling: CEILING, facing: SOUTH, middleHeight: 1.42, pictureHeight: 0.54, hasColumn: false,
         },
@@ -84,7 +91,7 @@ function createWalls(): Block[] {
     const side: Extent = [NORTH_Z, SOUTH_Z + WALL_THICKNESS];
     return [
         ...createWall({ rooms: ROOMS, axis: 'z', along: side, lowSide: -HALF_WIDTH - WALL_THICKNESS, y, skirtings: [{ side: 'high', floor: 0 }] }),
-        ...createWall({ rooms: ROOMS, axis: 'z', along: side, lowSide: HALF_WIDTH, y, skirtings: [{ side: 'low', floor: 0 }] }),
+        ...createWall({ rooms: ROOMS, axis: 'z', along: side, lowSide: HALF_WIDTH, y, openings: [createDoorwayOpening(SEEING_DOORWAY)], skirtings: [{ side: 'low', floor: 0 }] }),
         ...createWall({
             rooms: ROOMS, axis: 'x', along: [-HALF_WIDTH, HALF_WIDTH], lowSide: SOUTH_Z, y, openings: [DOORS, ...WINDOWS], skirtings: [{ side: 'low', floor: 0 }],
         }),

@@ -2,7 +2,7 @@
 
 import type { Artwork, Visit } from '../artworks';
 import { GALLERIES, type Gallery } from '../data';
-import { findMapFloor, GALLERY_RECTS, MAP_FLOOR_WIDTH, MAP_FLOORS, MAP_HEIGHT, type MapFloor, type MapRect, toMapX, toMapY } from '../map';
+import { findMapFloor, GALLERY_RECTS, MAP_FLOORS, type MapFloor, type MapRect, toMapX, toMapY } from '../map';
 import './museum-map-view.css';
 
 // ---------------------------------------------------------------------------
@@ -30,7 +30,7 @@ export function MuseumMapView({ visit, onGalleryPressed }: MuseumMapViewBindings
     return (
         <div class="museum-map">
             <div class="museum-map-floors">
-                {MAP_FLOORS.map((floor, index) => <FloorView floor={floor} mapFloor={index === 0 ? 0 : 1} visit={visit} onGalleryPressed={onGalleryPressed} />)}
+                {MAP_FLOORS.map((floor) => <FloorView floor={floor} visit={visit} onGalleryPressed={onGalleryPressed} />)}
             </div>
             {GALLERIES.map((gallery) => (
                 <section class="museum-map-artworks">
@@ -48,19 +48,19 @@ export function MuseumMapView({ visit, onGalleryPressed }: MuseumMapViewBindings
 
 interface FloorViewBindings extends MuseumMapViewBindings {
     readonly floor: MapFloor;
-    readonly mapFloor: 0 | 1;
 }
 
 /** One floor. Its parts are placed by how far across it they are, so it can be any width. */
-function FloorView({ floor, mapFloor, visit, onGalleryPressed }: FloorViewBindings): Element {
+function FloorView({ floor, visit, onGalleryPressed }: FloorViewBindings): Element {
+    const { index: mapFloor, area } = floor;
     let arrow: HTMLElement | undefined;
     return (
-        <div class="museum-map-floor" onRefresh={placeArrow}>
+        <div class="museum-map-floor" style={`aspect-ratio: ${area.width} / ${area.height};`} onRefresh={placeArrow}>
             {/* The shape of the floor, outlined: every part of it, drawn a little larger underneath */}
             {floor.floors.map((rect) => <div class="museum-map-outline" style={toStyle(rect)} />)}
             {floor.floors.map((rect) => <div class="museum-map-surface" style={toStyle(rect)} />)}
             {floor.stairs.map((rect) => <div class="museum-map-stairs" style={toStyle(rect)} />)}
-            <h2 class="museum-map-floor-name" text={floor.name} />
+            <h2 class="museum-map-floor-name" style={`top: ${toTop(floor.nameY)};`} text={floor.name} />
             {GALLERIES.map((gallery, index) => ({ gallery, rect: GALLERY_RECTS[index] })).filter(({ gallery }) => findMapFloor(gallery.floor) === mapFloor).map(({ gallery, rect }) => (
                 <button
                     type="button"
@@ -79,21 +79,21 @@ function FloorView({ floor, mapFloor, visit, onGalleryPressed }: FloorViewBindin
     function placeArrow(): void {
         if (arrow === undefined || findMapFloor(visit.visitorFloor) !== mapFloor) return;
         arrow.style.left = toLeft(toMapX(visit.visitorX, mapFloor));
-        arrow.style.top = toTop(toMapY(visit.visitorZ));
+        arrow.style.top = toTop(toMapY(visit.visitorZ, mapFloor));
         arrow.style.rotate = `${visit.visitorHeading.toFixed(3)}rad`;
     }
 
     function toStyle({ x, y, width, height }: MapRect): string {
-        return `left: ${toLeft(x)}; top: ${toTop(y)}; width: ${toPercent(width / MAP_FLOOR_WIDTH)}; height: ${toPercent(height / MAP_HEIGHT)};`;
+        return `left: ${toLeft(x)}; top: ${toTop(y)}; width: ${toPercent(width / area.width)}; height: ${toPercent(height / area.height)};`;
     }
 
-    /** Returns how far across this floor something is. The floors are side by side on the wall's map, and each is on its own here. */
+    /** Returns how far across this floor something is. The wall's map shows every floor, and each is on its own here. */
     function toLeft(x: number): string {
-        return toPercent(x / MAP_FLOOR_WIDTH - mapFloor);
+        return toPercent((x - area.x) / area.width);
     }
 
     function toTop(y: number): string {
-        return toPercent(y / MAP_HEIGHT);
+        return toPercent((y - area.y) / area.height);
     }
 }
 

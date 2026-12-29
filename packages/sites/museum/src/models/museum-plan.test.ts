@@ -56,9 +56,14 @@ describe('the plan of the museum', () => {
         const hidden = new Set<string>();
         const isClear = createSightCheck(BLOCKS.filter((block) => block.look !== 'glass' && block.look !== 'hidden'));
         // A visitor who sees one place from another could be seen from there too, so each pair of rooms is tried one way round
-        const placesIn = (room: Room, spacing: number): Place[] => places.filter(({ x, z, floor }) => (
-            floor >= room.minY && floor <= room.maxY && x >= room.minX && x <= room.maxX && z >= room.minZ && z <= room.maxZ && isOnGrid(x, spacing) && isOnGrid(z, spacing)
-        ));
+        // Two rooms' boxes can overlap, and a place is in the first of them, as it is for the visitor
+        const holds = (room: Room, { x, z, floor }: Place): boolean => (
+            floor >= room.minY && floor <= room.maxY && x >= room.minX && x <= room.maxX && z >= room.minZ && z <= room.maxZ
+        );
+        const roomOfPlace = new Map(places.map((place) => [place, ROOMS.find((room) => holds(room, place))]));
+        const placesIn = (room: Room, spacing: number): Place[] => (
+            places.filter((place) => roomOfPlace.get(place) === room && isOnGrid(place.x, spacing) && isOnGrid(place.z, spacing))
+        );
         for (let i = 0; i < ROOMS.length; i++) {
             for (let j = i + 1; j < ROOMS.length; j++) {
                 const [from, to] = [ROOMS[i], ROOMS[j]];

@@ -14,9 +14,12 @@ export function startThreads({ random }: ArtworkOptions): ArtworkSession {
         view: ThreadsView({ model, width: THREADS.width, height: THREADS.height }),
         controls: [
             {
-                kind: 'choice', label: 'Method', options: WAYS_TO_SORT.map((way) => way.name),
-                index: () => model.wayIndex,
-                onIndexChanged: (index) => { model.wayIndex = index; },
+                kind: 'choice', label: 'Method', options: [...WAYS_TO_SORT.map((way) => way.name), 'You'],
+                index: () => (model.isByHand ? WAYS_TO_SORT.length : model.wayIndex),
+                onIndexChanged: (index) => {
+                    if (index === WAYS_TO_SORT.length) model.sortByHand();
+                    else model.wayIndex = index;
+                },
             },
             {
                 kind: 'slider', label: 'Speed', min: 0, max: 4,

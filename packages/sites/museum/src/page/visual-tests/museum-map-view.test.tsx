@@ -4,9 +4,9 @@ import { htmlTest } from 'v-snap';
 import { FIRST_FLOOR, WEST } from '../../data';
 import { MuseumMapView } from '../museum-map-view';
 
-// The floors are side by side, or one above the other on a phone
-htmlTest('on the balcony', { width: 850, height: 560 }, () => createMap(850));
-htmlTest('on a phone', { viewport: { width: 400, height: 800 }, width: 340, height: 800 }, () => createMap(340));
+// The lower floor is below the other two, which are side by side, or one above the other on a phone
+htmlTest('on the balcony', { width: 760, height: 652 }, () => createMap(760));
+htmlTest('on a phone', { viewport: { width: 400, height: 800 }, width: 270, height: 780 }, () => createMap(270));
 
 function createMap(width: number): Element {
     return (

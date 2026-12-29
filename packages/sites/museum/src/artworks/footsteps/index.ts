@@ -1,0 +1,1 @@
+export { FOOTSTEPS } from './footsteps';

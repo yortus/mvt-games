@@ -27,8 +27,9 @@ export const HEAD_HEIGHT = 1.75;
 /** The camera's field of view, top to bottom, in degrees. */
 export const FIELD_OF_VIEW = 60;
 
-/** How high the first floor is above the ground floor. */
+/** How high the first floor is above the ground floor, and the lower floor, which is under the ground. */
 export const FIRST_FLOOR = 5;
+export const LOWER_FLOOR = -5;
 export const WALL_THICKNESS = 0.3;
 
 /** The most lights that PixiJS 3D shades in one view. It ignores the rest. */

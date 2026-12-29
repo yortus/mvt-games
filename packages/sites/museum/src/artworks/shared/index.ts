@@ -1,3 +1,4 @@
+export { type BlinkCycle, type BlinkCycleOptions, createBlinkCycle } from './create-blink-cycle';
 export { type CanvasCycle, type CanvasCycleOptions, createCanvasCycle } from './create-canvas-cycle';
 export { type CanvasPicture, createCanvasPicture } from './create-canvas-picture';
 export { createLinesPicture, type LinesPicture, type LinesPictureOptions } from './create-lines-picture';

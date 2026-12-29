@@ -118,10 +118,29 @@ out.
    museum shows only those, and loads only the artworks in them. PixiJS 3D
    shades 32 lights at most, and every artwork has one. The tests check both
    the lights and the lines of sight.
-3. Give it a doorway in the atrium's plan.
+3. Give it a doorway in the plan of the room before it. For most galleries
+   that's the atrium. The stairs down to the Seeing gallery start in the
+   entrance hall, so its doorway is in
+   [entrance-plan.ts](./src/data/entrance-plan.ts). If a doorway is easy to
+   miss, add a sign that points to it, in the plan's `directions`.
 4. List it in [galleries.ts](./src/data/galleries.ts), so both maps show it.
 5. Choose its song, and its corridor's, in
    [room-songs.ts](./src/sounds/room-songs.ts).
+
+## Mark a place to stand
+
+Two works in the Seeing gallery and its corridor look right from only one
+place: the stretched eye, and the impossible triangle. A flat sticker on the
+floor marks each place, with footprints that point the way to look. To add
+one, list the place in the room's `viewpoints`. Work it out from where the work hangs, as
+[seeing-gallery-plan.ts](./src/data/seeing-gallery-plan.ts) does, so that the
+sticker moves whenever the work does.
+
+## Keep a visitor steady
+
+Some of the works in the Seeing gallery move in ways that can make a visitor
+feel dizzy. If yours could, start it gently, and give it a control that slows
+it to a stop. The gallery's wall text tells visitors that they can.
 
 ## Give a room its sound
 

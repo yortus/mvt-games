@@ -11,8 +11,8 @@ import { createWall, type WallOpening } from './wall';
 
 // The atrium is 16 m by 20 m and 10 m high, with a glass roof. A balcony runs
 // along its west, south and east sides, and the grand staircase climbs to it.
-// Every gallery's doorway is here, three on the ground floor and four on the
-// first.
+// The ways to seven of the galleries are here, three on the ground floor and
+// four on the first. The way down to the eighth is in the entrance.
 
 // ---------------------------------------------------------------------------
 // Data
@@ -70,7 +70,7 @@ const DOORWAYS: readonly Doorway[] = [CHAOS_DOORWAY, MATHEMATICS_DOORWAY, NIGHT_
 export const ATRIUM_PLAN: RoomPlan = {
     room: {
         id: 'atrium', minX: -HALF_WIDTH - 0.15, maxX: HALF_WIDTH + 0.15, minY: -1, maxY: 11, minZ: -HALF_LENGTH - WALL_THICKNESS, maxZ: HALF_LENGTH + 0.15,
-        visibleRooms: ['atrium', 'entrance', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'logic-corridor', 'night-corridor', 'painting-corridor', 'film-corridor'],
+        visibleRooms: ['atrium', 'entrance', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'logic-corridor', 'night-corridor', 'painting-corridor', 'film-corridor', 'seeing-corridor'],
     },
     blocks: [
         ...createWalls(),

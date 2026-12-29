@@ -939,3 +939,73 @@ the frame's separate drawing calls, and each running `ScreenView` is one.
 - **Nobody had listened to it before the review.** The songs were balanced by
   measuring each part's loudness and by looking at their spectrograms. Levels
   and tastes need a pair of ears.
+
+### What touching more of the pictures found
+
+Six pictures that visitors could only watch, or change with a slider, now answer
+to a touch on the picture itself:
+
+- **A Hundred Pendulums** come together at your hand, and fall from wherever you
+  let go.
+- **Harmonograph** draws from where you release the pen. A flick as you let go
+  carries on into the drawing.
+- **Fern** bends by any of its leaves. A drag changes one of the four rules, so
+  every other leaf changes too. Held early on, the fern grows quickly, because
+  there was only an empty sheet to hold at first.
+- **Pinwheel** has a ring on each answer. The shader used a short cut that only
+  works for answers spaced evenly round a circle, so it now follows Newton's
+  method for answers anywhere.
+- **The Mandelbrot Set** falls toward the place that you touch. Most points lead
+  to a plain colour or to solid black, so at first the model looked for a better
+  place on the edge nearby. That felt wrong, because the picture went somewhere
+  other than where you'd pointed. Now the very place you touch glides to the
+  middle, and the fall stops sooner where there's nothing more to see.
+- **Sorted Threads** has 12 threads to sort by hand. Afterward it compares your
+  swaps with the fewest possible, and with each method's. Some of the colours
+  are close, so a thread in its right place joins up with its colour.
+
+Each one goes back to what it was doing once the visitor has left it alone for a
+while, so the next visitor finds it as it should be.
+
+### What the Seeing gallery found
+
+The eighth gallery is about seeing itself: nine pictures that the eye gets
+wrong. It's on a new lower floor. The stairs down to it start in the entrance
+hall, and a sign over the way to the atrium points to them.
+
+- **Walking is part of three works.** The cat turns into tiles as you walk up
+  to it. The eye looks round from one place on the floor, and the triangle
+  joins up from another. A flat page could only imitate these. Footprints mark
+  the places, on flat stickers. We tried brass rings first, but in a real
+  museum they'd trip people up.
+- **An impossible triangle has to be built for one eye.** We worked its beams
+  out as they'd look from very far away. Then we moved each corner along its
+  own line to the visitor's eye, so it looks the same from the footprints. Its three
+  colours are flat, because a light would shade the two ends differently and
+  show where they really are.
+- **An illusion has to work at once.** An early animation toy and a waterfall
+  that leaves the rocks drifting both needed patience, and weren't much fun. In
+  their places are bars that seem to take steps, and balls that seem to change
+  colour.
+- **Strong patterns hide a picture better than fine lines.** The cat was first
+  hidden behind a town drawn in thin lines, and you could see it from anywhere.
+  Now it's made of tiles, each with a bright pattern that averages out to the
+  cat's colour there. The patterns are much stronger than the cat, so they hide
+  it up close, and they blur away over a distance.
+- **Hidden faces show.** At first the beams overlapped, and a thin line showed
+  along the edge of each hidden face. Now the beams only touch, and the faces
+  that touch are left out.
+- **The block's shadows are painted.** The museum's lamps don't cast shadows,
+  so each shadow is a picture on its wall, made from the same outline as the
+  block.
+- **The sun shone underground.** The sun lights whatever is outside the part of
+  the world that its shadow covers, and the lower floor was outside it. The
+  shadow now reaches down that far. Its detail is spread a little thinner, so
+  the edges of the sunlight in the atrium moved by a pixel or so.
+- **A test for one sculpture shouldn't draw the museum.** Each test of a whole
+  screen draws every room, to cast the sun's shadow, and takes about 15
+  seconds. The triangle has a small scene of its own instead, which takes a
+  fifth of a second.
+- **A visitor can slow or stop anything that could make them dizzy**: the
+  bars, the balls, the sails, the walker and the drift of the Moiré sheets.
+  The wall text says so.

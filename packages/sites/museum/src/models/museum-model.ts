@@ -23,8 +23,8 @@ import { findSurfaceHeight } from './find-surface-height';
 export type VisitorMode = 'walking' | 'stepping-up' | 'viewing' | 'stepping-back';
 
 /**
- * The museum, and the visitor walking round it. It has two floors, joined by
- * a staircase. The visitor is a circle on the floor, seen from above, at the
+ * The museum, and the visitor walking round it. It has three floors, joined
+ * by stairs. The visitor is a circle on the floor, seen from above, at the
  * height of the floor or the stair that they stand on. Walls, balustrades
  * and furniture keep them out, but only those at the visitor's own height,
  * so they can walk under the balcony and over the doorways beneath it.

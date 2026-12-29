@@ -91,16 +91,27 @@ const TREES: readonly (readonly [number, number, number])[] = [
     [-9, 34, 4], [10, 36, 4.4], [-18, 42, 5.6], [20, 44, 5.8], [-10, 52, 5], [11, 55, 5.4],
 ];
 
-/** Returns the parts of the lawn, which goes all round the wing. The Night Room's floor needs what's below it to be clear. */
+/**
+ * Returns the parts of the lawn, which goes all round the wing, since the
+ * Night Room's floor needs what's below it to be clear. It also leaves out
+ * the way down to the lower floor.
+ */
 function listLawnParts(): readonly (readonly [x: Extent, z: Extent])[] {
     const all: Extent = [-LAWN_REACH, LAWN_REACH];
     return [
         [all, [-LAWN_REACH, WING_Z[0]]],
         [[-LAWN_REACH, WING_X[0]], WING_Z],
         [[WING_X[1], LAWN_REACH], WING_Z],
-        [all, [WING_Z[1], LAWN_REACH]],
+        [all, [WING_Z[1], STAIRWELL_Z[0]]],
+        [[-LAWN_REACH, STAIRWELL_X[0]], STAIRWELL_Z],
+        [[STAIRWELL_X[1], LAWN_REACH], STAIRWELL_Z],
+        [all, [STAIRWELL_Z[1], LAWN_REACH]],
     ];
 }
+
+/** The stairs down to the lower floor, from the edge of the lobby to the wall beyond the landing. */
+const STAIRWELL_X: Extent = [6.2, 10.2];
+const STAIRWELL_Z: Extent = [15.5, 22.8];
 
 type Face = 'west' | 'north' | 'east' | 'south' | 'top' | 'bottom';
 

@@ -1,1 +1,1 @@
-export { ANSWER_COUNTS, createPinwheelModel, type PinwheelModel } from './pinwheel-model';
+export { ANSWER_COUNTS, createPinwheelModel, MOST_ANSWERS, type PinwheelModel } from './pinwheel-model';

@@ -8,9 +8,9 @@ import type { Artwork } from '../../artworks';
 export const MAP: Artwork = {
     id: 'map',
     title: 'Map',
-    description: 'The museum has seven galleries on two floors, joined by the main staircase. Press a gallery to go to it. The arrow shows where you are and which way you are facing.',
+    description: 'The museum has eight galleries on three floors. The main staircase leads up to the first floor, and the stairs to the lower floor start in this hall. Press a gallery to go to it. The arrow shows where you are and which way you are facing.',
     width: 900,
-    height: 520,
+    height: 760,
     costMs: 0.1,
     hasUsablePicture: true,
     load: async () => (await import('./start-map')).startMap,

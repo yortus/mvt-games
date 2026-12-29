@@ -1,5 +1,6 @@
-import type { Container } from 'pixi.js';
-import { setRefresh } from '@mvtjs/pixi';
+import { Container, Graphics } from 'pixi.js';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
+import { setRefresh, setUpdate } from '@mvtjs/pixi';
 import { createShaderPicture } from '../../shared';
 import type { MandelbrotModel, MandelbrotPalette } from '../models';
 
@@ -8,7 +9,7 @@ import type { MandelbrotModel, MandelbrotPalette } from '../models';
 // ---------------------------------------------------------------------------
 
 export interface MandelbrotViewBindings {
-    /** A fixed value. The view reads all of it. */
+    /** A fixed value. The view reads all of it, and a press chooses a place to fall toward. */
     readonly model: MandelbrotModel;
     readonly width: number;
     readonly height: number;
@@ -20,12 +21,30 @@ export interface MandelbrotViewBindings {
 // View
 // ---------------------------------------------------------------------------
 
-/** Draws the Mandelbrot set with a shader, which works out each pixel's colour on the GPU. */
+/** Draws the Mandelbrot set with a shader, which works out each pixel's colour on the GPU. A ring closes in on a place that the visitor chooses. */
 export function MandelbrotView({ model, width, height, maxSteps = MAX_STEPS }: MandelbrotViewBindings): Container {
     const picture = createShaderPicture({
         name: 'mandelbrot', width, height, numbers: ['uColourShift', 'uSteps'], pairs: ['uCentre', 'uSpan'], triples: ['uOffsets', 'uInk'], fragment: FRAGMENT,
     });
-    setRefresh(picture.view, () => {
+    const ring = new Graphics().circle(0, 0, 20).stroke({ color: 0x14101f, alpha: 0.6, width: 6 }).circle(0, 0, 20).stroke({ color: 0xffffff, width: 2.5 });
+    const view = new Container({ children: [picture.view, ring] });
+    view.cursor = 'pointer';
+    let seenChoices = model.choiceCount;
+    let ringMs = 0;
+    listenToPointer({
+        target: view,
+        onPressed: (x, y) => {
+            const unitsPerPixel = model.spanY / height;
+            model.fallToward(model.centreX + (x - width / 2) * unitsPerPixel, model.centreY - (y - height / 2) * unitsPerPixel);
+        },
+    });
+    setUpdate(view, (deltaMs) => {
+        ringMs = Math.max(0, ringMs - deltaMs);
+        if (model.choiceCount === seenChoices) return;
+        seenChoices = model.choiceCount;
+        ringMs = RING_MS;
+    });
+    setRefresh(view, () => {
         const { spanY } = model;
         const { offsets, ink } = PALETTES[model.palette];
         picture.setPair('uCentre', model.centreX, model.centreY);
@@ -36,8 +55,13 @@ export function MandelbrotView({ model, width, height, maxSteps = MAX_STEPS }: M
         picture.setTriple('uOffsets', offsets);
         picture.setTriple('uInk', ink);
         picture.apply();
+        const left = ringMs / RING_MS;
+        ring.visible = left > 0;
+        ring.alpha = Math.min(1, left * 2);
+        ring.scale.set(0.6 + 0.8 * left * left);
+        ring.position.set(width / 2 + ((model.chosenX - model.centreX) * height) / spanY, height / 2 - ((model.chosenY - model.centreY) * height) / spanY);
     });
-    return picture.view;
+    return view;
 }
 
 // ---------------------------------------------------------------------------
@@ -45,6 +69,7 @@ export function MandelbrotView({ model, width, height, maxSteps = MAX_STEPS }: M
 // ---------------------------------------------------------------------------
 
 const MAX_STEPS = 600;
+const RING_MS = 2200;
 
 /** A round of colours: how far out of step its red, green and blue waves are, and the colour of the points that stay. */
 interface Palette {

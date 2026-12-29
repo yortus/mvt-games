@@ -19,7 +19,7 @@ export interface SignsViewBindings {
 // View
 // ---------------------------------------------------------------------------
 
-/** The museum's name behind the desk, each gallery's name over its doorway, and the words on the walls. */
+/** The museum's name behind the desk, each gallery's name over its doorway, the letters that point the way, and the words on the walls. */
 export function SignsView({ isAnyRoomShown }: SignsViewBindings): Container3D {
     return (
         <group>
@@ -45,6 +45,10 @@ export function SignsView({ isAnyRoomShown }: SignsViewBindings): Container3D {
                     isShown={() => isAnyRoomShown(doorway.rooms)}
                 />
             ))}
+            {ROOM_PLANS.flatMap(({ room, directions = [] }) => {
+                const rooms = [room.id];
+                return directions.map((direction) => <LettersView {...direction} isShown={() => isAnyRoomShown(rooms)} />);
+            })}
             {ROOM_PLANS.flatMap(({ room, wallTexts = [] }) => {
                 const rooms = [room.id];
                 return wallTexts.map((wallText) => <WallTextView wallText={wallText} isShown={() => isAnyRoomShown(rooms)} />);

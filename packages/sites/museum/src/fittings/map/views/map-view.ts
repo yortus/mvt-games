@@ -19,7 +19,7 @@ export interface MapViewBindings {
 // View
 // ---------------------------------------------------------------------------
 
-/** Draws both floors side by side, with each gallery in its own colour, and an arrow where the visitor is. */
+/** Draws every floor, with each gallery in its own colour, and an arrow where the visitor is. */
 export function MapView({ visit, onGalleryPressed }: MapViewBindings): Container {
     const plan = new Graphics().rect(0, 0, MAP_WIDTH, MAP_HEIGHT).fill(PAPER);
     for (const { floors, stairs } of MAP_FLOORS) {
@@ -32,14 +32,14 @@ export function MapView({ visit, onGalleryPressed }: MapViewBindings): Container
         }
     }
     const view: Container = new Container({ children: [plan] });
-    for (const { name, middleX } of MAP_FLOORS) view.addChild(createText(name, middleX, 34, 26, INK));
+    for (const { name, nameX, nameY } of MAP_FLOORS) view.addChild(createText(name, nameX, nameY, 26, INK));
     GALLERIES.forEach((gallery, index) => view.addChild(GalleryView({ gallery, rect: GALLERY_RECTS[index], onPressed: () => onGalleryPressed(gallery) })));
 
     const arrow = new Graphics().circle(0, 0, 13).fill(INK).poly([9, 0, -6, 6.5, -3, 0, -6, -6.5]).fill(0xffffff);
     view.addChild(arrow);
     setRefresh(view, () => {
         const mapFloor = findMapFloor(visit.visitorFloor);
-        arrow.position.set(toMapX(visit.visitorX, mapFloor), toMapY(visit.visitorZ));
+        arrow.position.set(toMapX(visit.visitorX, mapFloor), toMapY(visit.visitorZ, mapFloor));
         arrow.rotation = visit.visitorHeading;
     });
     return view;

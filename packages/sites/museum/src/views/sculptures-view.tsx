@@ -9,6 +9,7 @@ import {
 import { createAttractorGeometry } from './attractor-geometry';
 import { createBrushStrokeGeometry } from './brush-stroke-geometry';
 import { createGrownPyramidGeometry } from './grown-pyramid-geometry';
+import { ImpossibleTriangleView } from './impossible-triangle-view';
 import { createKleinBottleGeometry } from './klein-bottle-geometry';
 import { createKnightsTourGeometry } from './knights-tour-geometry';
 import { createMobiusBandGeometry } from './mobius-band-geometry';
@@ -17,6 +18,7 @@ import { createSeedHeadGeometry } from './seed-head-geometry';
 import { createShellGeometry } from './shell-geometry';
 import { createSpongeGeometry } from './sponge-geometry';
 import { createStraightRodsGeometry } from './straight-rods-geometry';
+import { TwoShadowsView } from './two-shadows-view';
 import { UNDO_ACES_BIT } from './undo-aces-bit';
 import { createWireframeHead } from './wireframe-head-geometry';
 
@@ -35,7 +37,9 @@ export interface SculpturesViewBindings {
 
 /**
  * The sculptures: a glass Klein bottle on the landing, two on the way to most
- * of the galleries, and one on the way to Film. They turn slowly, which is presentation state.
+ * of the galleries, and one on the way to Film. They turn slowly, which is
+ * presentation state. The two on the way to Seeing stand still, since each
+ * has to be seen from the right side.
  */
 export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Container3D {
     const bottle = createKleinBottleGeometry();
@@ -73,6 +77,7 @@ export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Cont
     const isNatureShown = (): boolean => isAnyRoomShown(NATURE_CORRIDOR);
     const isLogicShown = (): boolean => isAnyRoomShown(LOGIC_CORRIDOR);
     const isPaintingShown = (): boolean => isAnyRoomShown(PAINTING_CORRIDOR);
+    const isSeeingShown = (): boolean => isAnyRoomShown(SEEING_CORRIDOR);
     const isFilmShown = (): boolean => isAnyRoomShown(FILM_CORRIDOR);
     const view = (
         <group owns={[bottle, glass, sponge, clay, attractor, bronze, band, enamel, rods, metal, seedHead, husk, shell, pearl, pyramid, lacquer, tour, knot, stroke, head.lines, head.surface, phosphor, blackGlass]}>
@@ -90,6 +95,8 @@ export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Cont
             {/* Lines that shine, on a head as dark as a screen that's switched off */}
             <SculptureView geometry={head.lines} material={phosphor} spot={WIREFRAME_HEAD_SPOT} turn={turnHead} isShown={isFilmShown} />
             <SculptureView geometry={head.surface} material={blackGlass} spot={WIREFRAME_HEAD_SPOT} turn={turnHead} isShown={isFilmShown} />
+            <ImpossibleTriangleView isShown={isSeeingShown} />
+            <TwoShadowsView isShown={isSeeingShown} />
             {/* The shell and the brush stroke need a shader for colours on both sides, which takes a third of a second to compile. A speck in front of the visitor has it compiled in the first frame, while the page still says that the museum is opening. */}
             <mesh geometry={shell} material={pearl} castShadow={false} x={START.x} y={START.floor + 1} z={START.z - 2} scale={0.001} visible={() => frameCount < 2} />
         </group>
@@ -112,6 +119,7 @@ const NATURE_CORRIDOR: readonly RoomId[] = ['nature-corridor'];
 const LOGIC_CORRIDOR: readonly RoomId[] = ['logic-corridor'];
 const PAINTING_CORRIDOR: readonly RoomId[] = ['painting-corridor'];
 const FILM_CORRIDOR: readonly RoomId[] = ['film-corridor'];
+const SEEING_CORRIDOR: readonly RoomId[] = ['seeing-corridor'];
 const TURN_MS = 45_000;
 
 interface SculptureViewBindings {

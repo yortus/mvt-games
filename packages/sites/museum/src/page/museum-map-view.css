@@ -1,14 +1,16 @@
-/* The map in the museum's menu. A phone shows one floor above the other */
+/* The map in the museum's menu. A phone shows each floor below the last */
 .museum-map-floors {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
+    /* Small enough that all three floors fit in a window that isn't tall, but wide enough for two side by side */
+    max-width: max(640px, (100dvh - 130px) * 900 / 760);
+    margin-inline: auto;
 }
 
 .museum-map-floor {
     position: relative;
-    flex: 1 1 320px;
-    /* As wide and as tall as half of the map on the wall */
-    aspect-ratio: 450 / 520;
+    flex: 0 1 max(50%, 320px);
     container-type: inline-size;
 }
 
@@ -30,8 +32,9 @@
 }
 
 .museum-map .museum-map-floor-name {
-    inset: 4% 0 auto;
+    inset-inline: 0;
     margin: 0;
+    translate: 0 -50%;
     font: 600 5.4cqw/1.2 system-ui, sans-serif;
     text-align: center;
 }

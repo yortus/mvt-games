@@ -1,3 +1,4 @@
+import type { VisitorPlace } from '../artworks';
 import type { Block } from './block';
 import type { Doorway } from './doorway';
 import type { ArtworkSpot } from './hung-artwork';
@@ -15,7 +16,8 @@ export type RoomId =
     | 'logic-corridor' | 'logic-gallery'
     | 'night-corridor' | 'night-room'
     | 'painting-corridor' | 'painting-gallery'
-    | 'film-corridor' | 'film-gallery';
+    | 'film-corridor' | 'film-gallery'
+    | 'seeing-corridor' | 'seeing-gallery';
 
 /** Everything that the building's data says about one room. */
 export interface RoomPlan {
@@ -29,6 +31,10 @@ export interface RoomPlan {
     readonly artworks: readonly ArtworkSpot[];
     /** Words on the walls, such as what a gallery is about. */
     readonly wallTexts?: readonly WallText[];
+    /** Letters on the walls that point the way. */
+    readonly directions?: readonly Direction[];
+    /** Places to stand to see something that looks right only from there. Each has footprints on the floor, which point the way to look. */
+    readonly viewpoints?: readonly VisitorPlace[];
 }
 
 /** The space that a room takes up, for telling which one the visitor is in. */
@@ -104,6 +110,18 @@ export interface WallText {
     readonly width: number;
     /** Whether it's a dark card with pale letters, for a dark place. */
     readonly isDark?: boolean;
+}
+
+/** A line of letters on a wall that points the way somewhere, by the middle of it, on the face of the wall. */
+export interface Direction {
+    readonly text: string;
+    /** How tall the letters are. */
+    readonly size: number;
+    readonly x: number;
+    readonly y: number;
+    readonly z: number;
+    /** The way the wall faces. */
+    readonly facing: number;
 }
 
 /** A panel that glows in a ceiling. It's only a picture of a light, and the lamps do the lighting. */

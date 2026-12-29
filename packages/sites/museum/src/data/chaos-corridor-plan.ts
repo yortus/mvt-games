@@ -18,7 +18,7 @@ export const CHAOS_CORRIDOR_PLAN: CornerCorridorPlan = createCornerCorridorPlan(
     gallery: 'Chaos',
     side: WEST,
     atriumDoorway: CHAOS_DOORWAY,
-    visibleRooms: ['chaos-corridor', 'chaos-gallery', 'atrium', 'entrance', 'mathematics-corridor', 'painting-corridor', 'film-corridor'],
+    visibleRooms: ['chaos-corridor', 'chaos-gallery', 'atrium', 'entrance', 'mathematics-corridor', 'painting-corridor', 'film-corridor', 'seeing-corridor'],
     sculptureSpots: [SPONGE_SPOT, ATTRACTOR_SPOT],
     wallText: {
         title: 'Chaos',

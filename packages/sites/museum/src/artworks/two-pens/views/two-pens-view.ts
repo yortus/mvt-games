@@ -1,4 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
 import { createLinesPicture } from '../../shared';
 import { LINES_PER_PEN, type TwoPensModel } from '../models';
@@ -8,7 +9,8 @@ import { LINES_PER_PEN, type TwoPensModel } from '../models';
 // ---------------------------------------------------------------------------
 
 export interface TwoPensViewBindings {
-    readonly model: Pick<TwoPensModel, 'paths' | 'version' | 'drawnLines' | 'ink'>;
+    /** A fixed value. The view reads nearly all of it, and a drag pulls the first pen aside. */
+    readonly model: TwoPensModel;
     readonly width: number;
     readonly height: number;
 }
@@ -30,12 +32,15 @@ export function TwoPensView({ model, width, height }: TwoPensViewBindings): Cont
         ink.view.blendMode = 'multiply';
         return ink;
     });
-    const nibs = INKS.map(([red, green, blue]) => new Graphics().circle(0, 0, 4).fill([red, green, blue]));
+    const nibs = INKS.map(([red, green, blue]) => new Graphics().circle(0, 0, 6).fill([red, green, blue]));
     const paper = new Graphics().rect(0, 0, width, height).fill(0xf6f1e4);
     const view = new Container({ children: [paper, ...inks.map((ink) => ink.view), ...nibs] });
+    view.cursor = 'grab';
+    const holdPenUnder = (x: number, y: number): void => model.holdPenAt((x - width / 2) / reach, (y - height / 2) / reach);
+    listenToPointer({ target: view, onPressed: holdPenUnder, onMoved: holdPenUnder, onReleased: model.releasePen });
     let drawnVersion = model.version;
     setRefresh(view, () => {
-        const { paths, version, drawnLines } = model;
+        const { pens, version, drawnLines, arePensOut } = model;
         const isRedrawn = version !== drawnVersion;
         drawnVersion = version;
         for (let pen = 0; pen < inks.length; pen++) {
@@ -45,8 +50,8 @@ export function TwoPensView({ model, width, height }: TwoPensViewBindings): Cont
             ink.showLines(drawnLines);
             ink.apply();
             const nib = nibs[pen];
-            nib.visible = drawnLines < LINES_PER_PEN;
-            nib.position.set(width / 2 + reach * paths[pen][drawnLines * 2], height / 2 + reach * paths[pen][drawnLines * 2 + 1]);
+            nib.visible = arePensOut;
+            nib.position.set(width / 2 + reach * pens[pen * 2], height / 2 + reach * pens[pen * 2 + 1]);
         }
     });
     return view;

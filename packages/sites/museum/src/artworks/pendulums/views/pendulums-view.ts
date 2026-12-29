@@ -1,4 +1,5 @@
 import { Buffer, BufferUsage, Container, Geometry, GlProgram, Graphics, Mesh, Shader } from 'pixi.js';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
 import { PENDULUM_COUNT, type PendulumsModel, TRAIL_LENGTH } from '../models';
 
@@ -7,7 +8,8 @@ import { PENDULUM_COUNT, type PendulumsModel, TRAIL_LENGTH } from '../models';
 // ---------------------------------------------------------------------------
 
 export interface PendulumsViewBindings {
-    readonly model: Pick<PendulumsModel, 'joints' | 'trails' | 'newestInTrail'>;
+    /** A fixed value. The view reads where every pendulum is, and a drag holds them by their tips. */
+    readonly model: Pick<PendulumsModel, 'joints' | 'trails' | 'newestInTrail' | 'holdTipsAt' | 'release'>;
     readonly width: number;
     readonly height: number;
 }
@@ -43,6 +45,9 @@ export function PendulumsView({ model, width, height }: PendulumsViewBindings): 
     const pivot = new Graphics().circle(width / 2, height / 2, 3).fill(0xffffff);
     const view = new Container({ children: [background, lines, pivot] });
     const pixelsPerMetre = height * 0.27;
+    view.cursor = 'grab';
+    const holdTipsUnder = (x: number, y: number): void => model.holdTipsAt((x - width / 2) / pixelsPerMetre, (y - height / 2) / pixelsPerMetre);
+    listenToPointer({ target: view, onPressed: holdTipsUnder, onMoved: holdTipsUnder, onReleased: model.release });
     /** Where the next corner goes in `corners`. */
     let at = 0;
 

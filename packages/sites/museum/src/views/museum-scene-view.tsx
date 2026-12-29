@@ -15,6 +15,7 @@ import { GardenView } from './garden-view';
 import { PlantsView } from './plants-view';
 import { SculpturesView } from './sculptures-view';
 import { SignsView } from './signs-view';
+import { ViewpointsView } from './viewpoints-view';
 
 // ---------------------------------------------------------------------------
 // Bindings
@@ -79,6 +80,7 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
             })}
             <BuildingView isAnyRoomShown={isAnyRoomShown} />
             <SignsView isAnyRoomShown={isAnyRoomShown} />
+            <ViewpointsView isAnyRoomShown={isAnyRoomShown} />
             <PlantsView isAnyRoomShown={isAnyRoomShown} />
             <SculpturesView isAnyRoomShown={isAnyRoomShown} />
             {HUNG_ARTWORKS.map((hung, index) => {
@@ -123,5 +125,6 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
 const ORIGIN = { x: 0, y: 0, z: 0 };
 /** The sun is high in the north, a little to the east, so it shines through the tall window and down the stairs. */
 const SUN = { x: 9, y: 24, z: -21 };
-const SUN_SHADOW = { bounds: new Box(new Vector3(-24, -0.5, -24), new Vector3(24, 11, 24.5)), update: 'manual', normalBias: 0.03 } as const;
+/** Down past the lower floor, since the sun shines on anything outside the shadow's bounds. */
+const SUN_SHADOW = { bounds: new Box(new Vector3(-24, -5.5, -24), new Vector3(24, 11, 24.5)), update: 'manual', normalBias: 0.03 } as const;
 const FRAMES_TO_CAST_SHADOW = 3;

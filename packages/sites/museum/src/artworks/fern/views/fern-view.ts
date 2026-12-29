@@ -1,4 +1,5 @@
 import { Buffer, BufferUsage, Container, Geometry, GlProgram, Graphics, Mesh, Shader, UniformGroup } from 'pixi.js';
+import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
 import { DOT_COUNT, FERN_HEIGHT, type FernModel } from '../models';
 
@@ -7,7 +8,8 @@ import { DOT_COUNT, FERN_HEIGHT, type FernModel } from '../models';
 // ---------------------------------------------------------------------------
 
 export interface FernViewBindings {
-    readonly model: Pick<FernModel, 'dots' | 'rules' | 'landedCount' | 'version'>;
+    /** A fixed value. The view reads nearly all of it, and a drag bends a leaf. */
+    readonly model: FernModel;
     readonly width: number;
     readonly height: number;
 }
@@ -16,8 +18,11 @@ export interface FernViewBindings {
 // View
 // ---------------------------------------------------------------------------
 
-/** Draws the fern's dots in green ink on cream paper. The newest dots are red, so you can see where the dot is jumping. */
+/** Draws the fern's dots in green ink on cream paper. The newest dots are red, so you can see where the dot is jumping. A ring marks the tip of a leaf that's held. */
 export function FernView({ model, width, height }: FernViewBindings): Container {
+    const footX = width * 0.47;
+    const footY = height * 0.95;
+    const pixelsPerUnit = (height * 0.87) / FERN_HEIGHT;
     const dotBuffer = new Buffer({ data: model.dots, usage: BufferUsage.VERTEX | BufferUsage.COPY_DST });
     // Each dot's place in the order, and the rule it followed, which never change
     const facts = new Float32Array(DOT_COUNT * 2);
@@ -27,8 +32,8 @@ export function FernView({ model, width, height }: FernViewBindings): Container 
     }
     const uniforms = new UniformGroup({
         uLandedCount: { value: 0, type: 'f32' },
-        uFoot: { value: new Float32Array([width * 0.47, height * 0.95]), type: 'vec2<f32>' },
-        uPixelsPerUnit: { value: (height * 0.87) / FERN_HEIGHT, type: 'f32' },
+        uFoot: { value: new Float32Array([footX, footY]), type: 'vec2<f32>' },
+        uPixelsPerUnit: { value: pixelsPerUnit, type: 'f32' },
     });
     const geometry = new Geometry({
         attributes: {
@@ -42,10 +47,20 @@ export function FernView({ model, width, height }: FernViewBindings): Container 
     const shader = new Shader({ glProgram: GlProgram.from({ vertex: VERTEX, fragment: FRAGMENT, name: 'museum-fern' }), resources: { fern: uniforms } });
     const ink = new Mesh({ geometry, shader });
     const paper = new Graphics().rect(0, 0, width, height).fill(0xf3eddd);
-    const view = new Container({ children: [paper, ink] });
+    const ring = new Graphics().circle(0, 0, 9).stroke({ color: 0xc4472e, width: 2.5 });
+    const view = new Container({ children: [paper, ink, ring] });
+    view.cursor = 'grab';
+    listenToPointer({
+        target: view,
+        onPressed: (x, y) => model.holdLeafNear((x - footX) / pixelsPerUnit, (footY - y) / pixelsPerUnit),
+        onMoved: (x, y) => model.moveLeafTo((x - footX) / pixelsPerUnit, (footY - y) / pixelsPerUnit),
+        onReleased: model.releaseLeaf,
+    });
     let drawnVersion = -1;
 
     setRefresh(view, () => {
+        ring.visible = model.isLeafHeld;
+        ring.position.set(footX + model.heldX * pixelsPerUnit, footY - model.heldY * pixelsPerUnit);
         if (model.version === drawnVersion) return;
         drawnVersion = model.version;
         dotBuffer.update();
