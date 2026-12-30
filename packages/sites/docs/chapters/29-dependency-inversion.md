@@ -273,7 +273,7 @@ to replace in a test, and slow to change.
   variables, a shared game-state object, the clock, the global random
   source.
 - **Not a framework.** Dependency injection is often sold with containers,
-  decorators and registries. This book doesn't need or use any of them. A
+  decorators and registries. These docs don't need or use any of them. A
   component takes its needs as options, and its parent passes them.
 - **Not an interface in front of everything.** A top-level view may take
   its model directly ([B-reusable](../appendices/a-mvt-on-one-page.md#binding-rules)). It is

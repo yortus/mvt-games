@@ -78,9 +78,10 @@ container. In a tree of views, it matters where that wiring sits.
 The top-level view takes the model itself as its main binding, as
 [Chapter 8](08-bindings.md#when-to-pass-the-whole-model) explains, because
 it belongs to one game and will never be reused. Anything from outside
-the model, such as a player's setting, comes in beside it. Every view
-below it takes query bindings for what it shows and relay bindings for the
-input it reports. So the wiring, the place
+the model, such as a player's setting, comes in beside it. The views
+below it take query bindings for what they show and relay bindings for the
+input they report, apart from the odd one that shows nearly all of one
+model, and takes that. So the wiring, the place
 where `model.score` meets `score`, is all in the parents, and mostly in
 the top-level view.
 
@@ -294,9 +295,9 @@ instead.
 An animation runs at double speed, or a view deep in the tree never moves.
 A parent view is calling its children's steps by hand, so they run once
 from the walk and once from the parent, or a parent that's meant to pass
-the tick on to its children skips one of them. In this book, never call a child's
-`update` or `refresh` yourself. Set each view's steps on its own
-container, and let `updateView` and `refreshView` reach it.
+the tick on to its children skips one of them. In these docs, never
+call a child's `update` or `refresh` yourself. Set each view's steps on
+its own container, and let `updateView` and `refreshView` reach it.
 
 ## Summary
 

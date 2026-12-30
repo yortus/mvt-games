@@ -1,11 +1,11 @@
 # Measurements
 
-> This appendix shows MVT's performance cost, as the book's benchmarks
+> This appendix shows MVT's performance cost, as the docs' benchmarks
 > measure it. Polling a thousand Pixi containers takes a few microseconds
 > a frame, and hand-written refresh methods don't leave any garbage.
 > Signals beat polling only when very little changes, and the time that
 > polling takes grows with the size of the scene. Each figure comes with
-> an explanation of what it means, and the rest of the book quotes the
+> an explanation of what it means, and the rest of the docs quote the
 > short version below.
 
 **Related:** [Why Performance Matters](../chapters/23-why-performance-matters.md) ·

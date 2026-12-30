@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
-import { createSidebar, fillSectionReferences, numberExperiments, numberHeadings, PRINTED_BOOK_FILE, toBookTitle, writeRedirects } from './book';
+import { createSidebar, fillSectionReferences, numberExperiments, numberHeadings, toBookTitle, writeRedirects } from './book';
 import { deferSearchIndexPlugin } from './defer-search-index-plugin';
 import { createSearchRender } from './search-render';
 
@@ -29,14 +29,14 @@ const shareImage = {
 };
 
 export default withMermaid(defineConfig({
-    // The site's name, shared with the Arcade and the playground. The book's
-    // own title, Building Web Games with MVT, heads its preface and sidebar.
+    // The site's name, shared with the Arcade and the playground. The docs'
+    // own title, Building Web Games with MVT, heads their preface and sidebar.
     title: 'MVT Games',
-    description: 'Building Web Games with MVT: a book about the Model-View-Ticker architecture for games that run in the browser, with examples that run in the page.',
+    description: 'Building Web Games with MVT: docs for the Model-View-Ticker architecture for games that run in the browser, with examples that run in the page.',
     base,
     outDir: '../../../dist/docs',
     // articles/ holds drafts that are not published yet, and ai-agents/ holds
-    // the skills for AI agents, which link into the book but aren't part of it.
+    // the skills for AI agents, which link into the docs but aren't published.
     srcExclude: ['articles/**', 'ai-agents/**'],
     ignoreDeadLinks: [
         /^\/playground\//,
@@ -62,7 +62,7 @@ export default withMermaid(defineConfig({
         pageData.title = toBookTitle(pageData.relativePath, pageData.title);
     },
 
-    // Keeps the book's old addresses working (book.ts)
+    // Keeps the docs' old addresses working (book.ts)
     buildEnd(siteConfig) {
         writeRedirects({ outDir: siteConfig.outDir, base: siteConfig.site.base });
     },
@@ -121,9 +121,9 @@ export default withMermaid(defineConfig({
         // taking the link as a page of the docs.
         logoLink: { link: `${siteBase}arcade/`, target: '_self' },
 
-        // The book: its parts, its appendices and the pages for working in
-        // this repo, in reading order, with a link to the printed book (book.ts)
-        sidebar: createSidebar(`${base}${PRINTED_BOOK_FILE}`),
+        // The docs' parts, their appendices and the pages for working in this
+        // repo, in reading order (book.ts)
+        sidebar: createSidebar(),
 
         // Appendix G's cheat sheets are written out for the index, since
         // the search doesn't run the component that draws them

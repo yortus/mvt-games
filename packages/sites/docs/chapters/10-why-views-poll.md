@@ -225,7 +225,7 @@ frame, however you arrange it, and its model keeps plain arrays.
 ### A little work every frame
 
 Polling reads every value, every frame, even when the values haven't
-changed. Measured for this book, keeping 1000 Pixi containers in step with
+changed. Measured for these docs, keeping 1000 Pixi containers in step with
 a model by polling takes about 4-19 µs per frame, and doesn't leave any
 garbage for the collector, however much changes
 ([Appendix C](../appendices/c-measurements.md)). A frame at 60 frames a
@@ -302,7 +302,7 @@ there are two consumers, you have to decide which of them clears it.
 
 With **snapshots and diffs**, an engine copies the state each frame and
 compares it automatically. That is polling done by a framework, for
-everything. Change detection in this book is the same idea, applied only
+everything. Change detection in these docs is the same idea, applied only
 where you choose.
 
 Finding a change by comparing a value with what it was, rather than

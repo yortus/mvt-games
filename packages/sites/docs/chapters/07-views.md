@@ -103,7 +103,7 @@ Everything else is your choice. Views can be functions or classes. They
 can be Pixi containers, DOM elements or three.js objects. The ticker can
 find their refresh methods by walking a tree, or call each one by hand.
 
-When this book says a view is "stateless", it always means it doesn't
+When these docs say a view is "stateless", they always mean it doesn't
 hold any *domain* state. A view does hold things. It holds its display
 objects, which last from frame to frame. Some views also hold a little
 state of their own for a fade or a smooth count-up, which the model
@@ -157,7 +157,7 @@ can receive functions to call when the player does something, such as
 `onTapped`.
 [Chapter 8](08-bindings.md) covers both kinds.
 
-::: info In this book
+::: info In these docs
 A view is a function named for what it shows, such as `BulletView`. It
 takes one bindings object and returns a Pixi `Container`. The name starts
 with a capital letter so that the function can be used as a JSX tag
@@ -369,7 +369,7 @@ with them:
 
 Release each one where you acquire it, so the two can't drift apart.
 
-::: info In this book
+::: info In these docs
 A view releases these on Pixi's `'destroyed'` event, set up right where it
 acquires them:
 

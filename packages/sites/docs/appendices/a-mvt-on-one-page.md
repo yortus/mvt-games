@@ -5,7 +5,7 @@
 > happens, views that show it, and a ticker that keeps time. Each tick
 > moves the models on, then the views, then draws. The rules hold in any
 > language and with any renderer, and each one names the principles it
-> serves and the chapter that teaches it. The book also teaches practices
+> serves and the chapter that teaches it. The docs also teach practices
 > that aren't rules, and the last section lists them.
 
 **Related:** [Why MVT](../chapters/02-why-mvt.md) ·
@@ -14,7 +14,7 @@
 [Glossary](b-glossary.md) ·
 [MVT Beyond the Web](h-mvt-beyond-the-web.md)
 
-This page summarises the book. It doesn't teach anything that the
+This page summarises the docs. It doesn't teach anything that the
 chapters don't, and each rule links to the chapter where you'll find it
 explained, with examples. When a rule doesn't cover a case, the principle
 pages in the **Serves** column explain the reasoning, so that you can
@@ -116,7 +116,7 @@ a tick through in detail.
 | --- | --- | --- | --- |
 | **B-contract** | A view's bindings are its contract with the rest of the game. Query bindings carry state in, from model to view. Relay bindings carry input out, from view to model. The bindings' type lists everything the view depends on. | [CQS](../chapters/28-command-query-separation.md), [DIP](../chapters/29-dependency-inversion.md), [DbC](../chapters/31-design-by-contract.md) | [Chapter 8](../chapters/08-bindings.md) |
 | **B-outside** | A view calls its relay bindings only between frames: from an event that the browser delivers, from a microtask for something noticed during a tick and timed in game time, from the ticker's poll of a gamepad before the models update, or through a helper that does one of these. An event that your own code causes during a tick arrives while the frame is still running, so its handler never calls a relay binding. | [CQS](../chapters/28-command-query-separation.md) | [Chapter 8](../chapters/08-bindings.md), [Chapter 18](../chapters/18-growing-a-complex-view.md) |
-| **B-reusable** | A reusable leaf view takes query and relay bindings. A top-level view may take its model as one binding, a fixed value, since it's specific to its game, and a binding for each property wouldn't gain anything. | [DIP](../chapters/29-dependency-inversion.md), [CRP](../chapters/30-composite-reuse.md) | [Chapter 8](../chapters/08-bindings.md) |
+| **B-reusable** | A reusable leaf view takes query and relay bindings. A top-level view may take its model as one binding, a fixed value, since it's specific to its game, and a binding for each property wouldn't gain anything. Another view written for one game may do the same with a model that it reads nearly all of. | [DIP](../chapters/29-dependency-inversion.md), [CRP](../chapters/30-composite-reuse.md) | [Chapter 8](../chapters/08-bindings.md) |
 | **B-optional** | Relay bindings are usually optional, so a view can be used where its input isn't needed. | [DbC](../chapters/31-design-by-contract.md) | [Chapter 8](../chapters/08-bindings.md) |
 | **B-wiring** | Bindings are wired where the view is built. The view's code doesn't depend on how it's connected to the rest of the game. | [DIP](../chapters/29-dependency-inversion.md) | [Chapter 8](../chapters/08-bindings.md), [Chapter 13](../chapters/13-composing-views.md) |
 
@@ -136,9 +136,9 @@ everything they call.
 | **H-cost** | Keep the work done each tick small. Prefer a lookup that takes the same time however big the collection to a search through it, and don't work out an unchanged value again. | [Chapter 24](../chapters/24-hot-paths.md) |
 | **H-change** | When slow work depends on a value that changes rarely, check the value every tick, and do the work only when it changes. | [Chapter 24](../chapters/24-hot-paths.md), [Chapter 9](../chapters/09-noticing-changes.md) |
 
-## Practices the Book Teaches
+## Practices the Docs Teach
 
-The rules above are MVT's core. The book also teaches practices that
+The rules above are MVT's core. The docs also teach practices that
 follow from them. They don't have names of their own, and each is taught
 where its link leads.
 

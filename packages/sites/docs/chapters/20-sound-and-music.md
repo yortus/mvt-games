@@ -149,7 +149,7 @@ A reaction never reacts to its first read. So a sound for the state that
 the view starts in, such as a fanfare as the game begins, is played by the
 view itself, as it's made.
 
-::: info In this book
+::: info In these docs
 Audio views play on a virtual sound chip, a sound chip simulated in code,
 from the `audio90` package. There are two kinds. The **Audio80** is in the
 spirit of the 1980s home computers, with four mono voices. The
@@ -317,7 +317,7 @@ beat, which it reads from the chip's `beat`.
 
 <TryIt example="stage-music" file="views/music-view.ts" />
 
-::: info In this book
+::: info In these docs
 Playing a song on a chip also cancels any song queued after the old one.
 `play` and `queue` each return an id for the play, and `stop(id)` stops
 only that play. A song's `durationMs` is the length of one pass through
@@ -352,7 +352,7 @@ controls, or its results would depend on how fast the machine runs, so
 tests play on a chip, or a stand-in, whose time moves only with the
 ticks.
 
-::: info In this book
+::: info In these docs
 Each chip plays its songs on a sequencer of its own. In a browser, the
 sequencer runs on the audio thread, on the sound card's clock, so a late
 frame never holds the music up. The chip reports the song, such as its
@@ -463,7 +463,7 @@ and rendering a whole song takes seconds, so they pay off most for a sound
 library's own reference sounds, where one mistake would change every
 game's sound at once.
 
-::: info In this book
+::: info In these docs
 `createHeadlessAudio80` and `createHeadlessAudio90` come from
 `audio90/headless`. A headless chip accepts every call that a chip in a
 browser accepts, and checks each one the same way, but doesn't make a

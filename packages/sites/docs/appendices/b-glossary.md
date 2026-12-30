@@ -1,10 +1,10 @@
 # Glossary
 
-> Every term the book uses that you might want to look up, in one or two
+> Every term the docs use that you might want to look up, in one or two
 > sentences each, with a link to the section that teaches it. The first
-> part holds MVT's own terms, and the general terms the book leans on. The
-> second holds the names of the libraries and tools that the book uses
-> for its examples.
+> part holds MVT's own terms, and the general terms the docs lean on. The
+> second holds the names of the libraries and tools that the docs use
+> for their examples.
 
 **Related:** [MVT on One Page](a-mvt-on-one-page.md) ·
 [The Eight Principles](../chapters/25-the-eight-principles.md) ·
@@ -53,7 +53,7 @@ with examples, and says why it matters.
 | **Effect** | In a library of signals, code that reads signals, and that the library runs again whenever one of them changes. [§](../chapters/10-why-views-poll.md#three-ways-to-detect-a-change) |
 | **Entity component system (ECS)** | A way of building game objects from pieces of plain data, its own "components", which separate systems process. It works at a different level from MVT, and the two fit together. [§](../chapters/30-composite-reuse.md#common-misreadings) |
 | **Events** | A way of learning about a change in which the model sends a named notification, and each listener that registered for it runs at once. It's also called the observer pattern. [§](../chapters/10-why-views-poll.md#three-ways-to-detect-a-change) |
-| **Factory function** | A function named `createXxx` that takes one options object and returns a plain object that matches an interface. This book writes models this way, but MVT doesn't require it. [§](../chapters/04-models.md#writing-a-model-as-a-factory) |
+| **Factory function** | A function named `createXxx` that takes one options object and returns a plain object that matches an interface. These docs write models this way, but MVT doesn't require it. [§](../chapters/04-models.md#writing-a-model-as-a-factory) |
 | **Fixed value** | A query binding given as a plain value, such as `tileSize: 20`, rather than a getter. The view reads it once, when it's made. A binding declared as a plain `T` takes only a fixed value, so its type says the view won't follow a change. [§](../chapters/08-bindings.md#fixed-values-and-getters) |
 | **Forced layout** | The layout work that a browser must do at once when code reads a size after writing to the page. A refresh step that forces it for each element can make a frame late. [§](../chapters/21-reading-layout-back.md#why-not-measure-in-the-refresh-step) |
 | **Frame** | The browser's call to the ticker each time it's about to draw a new picture. A running game ticks once a frame, so "every frame" and "every tick" usually mean the same, but a test ticks without any frames, a paused game has frames whose models aren't ticked, and fast-forward can tick the models many times in one frame. [§](../chapters/05-the-tick.md#ticks) |
@@ -80,7 +80,7 @@ with examples, and says why it matters.
 | **Passive View** | A form of Model-View-Presenter in which a presenter reads the model and pushes each value into a view that doesn't have any logic. MVT's views share its aim of keeping domain logic out of views, but they read the state themselves, every frame. [§](../chapters/02-why-mvt.md#patterns-you-may-know) |
 | **Phase** | The named stage something is in, such as `'opening'` or `'open'`, given as a string-literal union. A model is in exactly one phase at a time. [§](../chapters/06-time-and-phases.md#phases-and-progress) |
 | **Polling** | Learning about a change by reading the current state at a point that comes round regularly. MVT views poll, in `refresh()`. [§](../chapters/10-why-views-poll.md#three-ways-to-detect-a-change) |
-| **Practices** | Habits the book teaches that follow from MVT's rules but aren't rules themselves, such as actions that say what the player means. Appendix A lists them, each with a link to where it's taught. [§](a-mvt-on-one-page.md#practices-the-book-teaches) |
+| **Practices** | Habits the docs teach that follow from MVT's rules but aren't rules themselves, such as actions that say what the player means. Appendix A lists them, each with a link to where it's taught. [§](a-mvt-on-one-page.md#practices-the-docs-teach) |
 | **Pool** | A set of objects made once and reused, such as the views of short-lived bullets, so that objects aren't built or destroyed every frame. [§](../chapters/14-lists-and-switches.md#pools-of-short-lived-items) |
 | **Presentation state** | State that a view keeps only for how things are shown, such as how far a fade has got. The view owns it, keeps it private, and moves it on in its own `update(deltaMs)`. [§](../chapters/11-presentation-state.md#presentation-state-and-domain-state) |
 | **Principles** | The eight design principles that MVT's rules come from: SoC, SSOT, CQS, DIP, CRP, DbC, MISU and DfT. Each has a chapter of its own. [§](../chapters/25-the-eight-principles.md#the-eight-principles) |
@@ -102,7 +102,7 @@ with examples, and says why it matters.
 | **Single Responsibility Principle (SRP)** | Cohesion taken to its limit: a module should be responsible to one group of people whose requests change it. [§](../chapters/26-separation-of-concerns.md#applied-to-mvt-cohesion-and-coupling) |
 | **Single Source of Truth (SSOT)** | The principle that each piece of domain state lives in exactly one model. Everything else reads it, or works out what it needs from it, and doesn't keep a copy. [Single Source of Truth (SSOT)](../chapters/27-single-source-of-truth.md) |
 | **Spiral of death** | A loop that runs the models in fixed steps, several a frame when it's behind, falls further behind every frame if each step takes longer than the time it covers. A ticker that updates the models once a frame never has this problem. [§](../chapters/05-the-tick.md#the-delta-cap) |
-| **Stateless view** | In this book, a view that doesn't hold any domain state. It still holds its display objects, and it may hold presentation state. [§](../chapters/07-views.md#the-role-of-a-view) |
+| **Stateless view** | In these docs, a view that doesn't hold any domain state. It still holds its display objects, and it may hold presentation state. [§](../chapters/07-views.md#the-role-of-a-view) |
 | **Stand-in binding** | A getter or function that a test supplies in place of a model's, such as `() => 100` for a bullet's position. It lets a test put a view in any state without building a game. [§](../chapters/16-testing-views.md#the-steps-of-a-view-test) |
 | **Static property** | In the measurements, a property of a Pixi container that is set once, when the scene is built, and doesn't take any time per frame. [§](c-measurements.md#the-benchmark-setup) |
 | **Static state** | State that never changes while the game runs, such as a tile size. A view reads it once, when it's made. [§](../chapters/09-noticing-changes.md#when-to-use-change-detection) |
@@ -127,10 +127,10 @@ with examples, and says why it matters.
 | **Watcher** | A tool you poll once in each step. Its reading reports, for each getter it watches, the current and previous values and whether the value changed. [§](../chapters/09-noticing-changes.md#watchers-what-changed-for-logic-in-a-step) |
 | **Wiring** | The code that makes a view, and supplies each of its bindings: query bindings from the models or with fixed values, relay bindings with the models' methods. [§](../chapters/08-bindings.md#wiring-bindings) |
 
-## Terms From the Book's Libraries
+## Terms From the Libraries
 
 These come from the `@mvtjs` libraries, `audio90` and v-snap. MVT doesn't
-require any of them. They're one way of meeting its rules, and the book's
+require any of them. They're one way of meeting its rules, and the docs'
 examples use them.
 
 | Term | Meaning |
@@ -138,7 +138,7 @@ examples use them.
 | **Actual image** | The image a visual test makes on this run. When it differs from the reference image, the test fails, and v-snap keeps the actual image and a diff for you to look at. [§](../chapters/17-visual-tests.md#reviewing-a-change) |
 | **`advanceTime`** | A test helper that moves models and views on by some milliseconds, in steps of 16 ms, updating the models before the views. It doesn't refresh. Always `await` it. [§](../chapters/15-testing-models.md#moving-time-on-with-advancetime) |
 | **Attribute** | In JSX, a `name={value}` on a tag. On an intrinsic element it sets a property, and on a view's tag it supplies one of the view's bindings. Other JSX libraries call these *props*. [§](../chapters/12-writing-views-in-jsx.md#setting-up-a-jsx-file) |
-| **Audio80, Audio90** | The book's two virtual sound chips, from the `audio90` package. The Audio80 is in the spirit of the 1980s home computers, with four mono voices, and the Audio90 in the spirit of the 1990s, with sixteen stereo voices. [§](../chapters/20-sound-and-music.md#play-on-a-change-never-on-a-state) |
+| **Audio80, Audio90** | The two virtual sound chips that the docs use, from the `audio90` package. The Audio80 is in the spirit of the 1980s home computers, with four mono voices, and the Audio90 in the spirit of the 1990s, with sixteen stereo voices. [§](../chapters/20-sound-and-music.md#play-on-a-change-never-on-a-state) |
 | **BooleanTween** | Presentation state made with `createBooleanTween`, which moves a number smoothly between two values as a flag changes, and turns round from where it is if the flag flips back. [§](../chapters/18-growing-a-complex-view.md#tweening-a-boolean) |
 | **`canvasTest`, `pixiTest`, `threeTest`** | v-snap's test functions, one for each type of view: `pixiTest` for a Pixi container, `threeTest` for a three.js object, and `canvasTest` for a canvas that the pose drew itself. [§](../chapters/17-visual-tests.md#why-mvt-views-suit-visual-tests) |
 | **`createReaction`, `watch`, `createComputed`** | The functions that make reactions, watchers and computed values, from `@mvtjs/utils`, with the conditions `increased`, `decreased` and `changedFrom`. [§](../chapters/09-noticing-changes.md#three-tools-one-idea) |
@@ -175,7 +175,7 @@ examples use them.
 | **Storage slot** | The slot an item keeps for its whole life in an `OrderedSlotList`, however the order changes. Its index is the item's identity. [§](../chapters/19-lists-in-motion.md#in-an-orderedslotlist-storage-slots) |
 | **`<Switch>`** | A view that shows the first of its `<Match>` branches whose `when` is `true`. Every branch is built up front, and a hidden branch doesn't take any time. [§](../chapters/14-lists-and-switches.md#showing-one-of-several-switch) |
 | **`updateView`** | `updateView(view, deltaMs)` calls every update method in a view's tree, each once, parents before children. The ticker calls it on the stage once a frame, after the models and before `refreshView`. [§](../chapters/07-views.md#updating-and-refreshing-views-with-the-mvtjs-libraries) |
-| **v-snap** | The book's visual testing tool, which runs on Vitest, and draws the same image on every machine. [§](../chapters/17-visual-tests.md#why-mvt-views-suit-visual-tests) |
+| **v-snap** | The visual testing tool that the docs use, which runs on Vitest, and draws the same image on every machine. [§](../chapters/17-visual-tests.md#why-mvt-views-suit-visual-tests) |
 | **`ValueOrGetter<T>`** | A binding type that accepts a fixed value or a getter, `T \| (() => T)`. The view tells the two apart as it reads. [§](../chapters/08-bindings.md#accepting-either) |
 | **View tick API** | The functions that update and refresh views: `updateView` and `refreshView` for the ticker, and `setUpdate`, `setRefresh` and `SKIP_DESCENDANTS` for views. Every renderer package exports them. [§](../chapters/07-views.md#updating-and-refreshing-views-with-the-mvtjs-libraries) |
 | **Windowed list** | A `<List>` over a fixed number of rows that read through a scroll offset, so scrolling doesn't cause any work for the list. [§](../chapters/14-lists-and-switches.md#windowed-lists) |

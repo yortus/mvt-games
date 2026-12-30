@@ -191,7 +191,7 @@ The view itself, with its observer, needs a real page to lay it out. So
 cover it with a [visual test](17-visual-tests.md), in a tool that takes
 screenshots of HTML.
 
-::: info In this book
+::: info In these docs
 The website's card wall, which lists the games on each of its pages,
 does both. `card-wall-view.tsx` measures its width
 and each card's height with a `ResizeObserver`, and reports them to its

@@ -64,7 +64,7 @@ only when what it watches changes.
 end of the chapter, helps you choose one, and shows when you don't need
 any of them.
 
-::: info In this book
+::: info In these docs
 `createReaction`, `watch` and `createComputed`, and the conditions
 `increased`, `decreased` and `changedFrom`, come from `@mvtjs/utils`.
 They're the `@mvtjs` libraries' helpers, not part of MVT. The idea underneath,
@@ -136,7 +136,7 @@ const playStopSoundWhenEachReelSettles = createReaction({
 
 The `map` runs once, when the reaction is made, not every frame.
 
-::: info In this book
+::: info In these docs
 A reaction is named for what it does, then what sets it off:
 `updateTextureWhenPhaseChanges`, `playPumpSoundWhenInflationRises`. `When`
 is for a value that changes or reaches a state, and `OnEach` is for a

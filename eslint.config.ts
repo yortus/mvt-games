@@ -9,7 +9,7 @@ import tseslint from 'typescript-eslint';
 // with only the `node` and `import` conditions, never `@mvtjs/source`.
 import mvt from '#eslint-plugin';
 
-// The playground's examples, the book's and the starting projects: small
+// The playground's examples, the docs' and the starting projects: small
 // projects, written as an entry's code is, and linted by the same rules.
 const PLAYGROUND_EXAMPLES = 'packages/sites/playground/{examples,book,starters}/**/*.{ts,tsx}';
 

@@ -98,7 +98,7 @@ still turning, while the line at the top says the ship isn't shielded.
 
 <TryIt example="jsx-ship-shield" file="views/ship-view.tsx" />
 
-::: info In this book
+::: info In these docs
 MVT doesn't require JSX. The `@mvtjs` libraries have a small JSX runtime
 for each renderer they support: `@mvtjs/pixi`, `@mvtjs/html` for the DOM,
 `@mvtjs/three` for three.js, and `@mvtjs/pixi-3d` for PixiJS 3D. All four
@@ -123,12 +123,12 @@ Tags come in two kinds:
   calls `ShipView`, with the tag's attributes as its bindings object.
 
 TypeScript only treats a tag as your own function if its name starts with
-a capital letter. That's why views in this book are named `ShipView`, not
+a capital letter. That's why views in these docs are named `ShipView`, not
 `createShipView`. The same function then works as a tag,
 `<ShipView x={...} />`, and as a plain call, `ShipView({ x: ... })`.
 
 Other JSX libraries call a tag's attributes *props*. On a view's tag, the
-attributes are the view's bindings, and this book keeps that word.
+attributes are the view's bindings, and these docs keep that word.
 
 ## Fixed Values and Getters
 
@@ -319,7 +319,7 @@ decides what that call does:
 | --- | --- | --- |
 | React | Again on every change | It compares the new tree with the old one, and applies the differences |
 | Solid | Once | Its compiler wraps each JSX expression, so the expression runs again when a signal it read changes |
-| This book's libraries | Once | Every getter is read again every frame, and the runtime doesn't track what it read. [Chapter 10](10-why-views-poll.md) explains why |
+| The `@mvtjs` libraries | Once | Every getter is read again every frame, and the runtime doesn't track what it read. [Chapter 10](10-why-views-poll.md) explains why |
 
 If you've used React or Solid, two things here will catch you out, and
 both come from the view being built once: a

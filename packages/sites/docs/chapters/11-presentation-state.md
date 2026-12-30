@@ -183,7 +183,7 @@ change
 
 <TryIt example="door-slide" file="views/door-view.ts" />
 
-::: info In this book
+::: info In these docs
 `setUpdate(view, update)`, from `@mvtjs/pixi`, sets a view's update step
 on its container, as `setRefresh` sets its refresh step. In a JSX body,
 the `onUpdate` attribute does the same. `updateView`, from
@@ -333,7 +333,7 @@ both directions in one element, so three things need care:
    apart. It can count the writes it makes and skip their events, or skip
    any input that already matches the model's state.
 
-::: info In this book
+::: info In these docs
 The DOM JSX runtime in `@mvtjs/html` doesn't write a text field's `value`
 while the field has the focus. A value the model changed in the meantime
 shows once the field loses the focus.

@@ -80,7 +80,7 @@ export function createBallModel(options: BallModelOptions): BallModel {
 ```
 
 The constants at the top are its tunables: the numbers you'd change to
-make the ball feel different. This book puts them first in a file, so
+make the ball feel different. These docs put them first in a file, so
 they're easy to find. There are three more things to notice here.
 
 - **Its units are its own.** The box is measured in world units, not
@@ -95,7 +95,7 @@ they're easy to find. There are three more things to notice here.
   current value.
 
 Writing a model as a function that returns an object, rather than as a
-class, is this book's style, not something MVT requires.
+class, is these docs' style, not something MVT requires.
 [Chapter 4](04-models.md) explains the style, and everything else that a
 model does.
 
@@ -128,7 +128,7 @@ export function BallView(bindings: BallViewBindings): Container {
 }
 ```
 
-A view in this book is a function that takes one object, its bindings,
+A view in these docs is a function that takes one object, its bindings,
 and returns what it draws into, here a Pixi `Container`. The bindings are
 how the view reads the state that it shows. This view shows the whole
 game, so its one binding is the model itself. Smaller views, such as a
@@ -149,7 +149,7 @@ unit is drawn as one pixel, but the view decides that, not the model. To
 draw the game twice as big, the view could set `view.scale.set(2)`, and
 the model wouldn't change at all.
 
-::: info In this book
+::: info In these docs
 `setRefresh`, from `@mvtjs/pixi`, sets a container's refresh step. You
 don't call that step yourself. The loop calls every refresh step in the
 scene at once, as the next section shows.
@@ -188,7 +188,7 @@ have an update step, but the flash from Chapter 2 would have one.
 `refreshView` calls every view's refresh step. Pixi draws after the
 function returns.
 
-::: info In this book
+::: info In these docs
 `updateView` and `refreshView`, from `@mvtjs/pixi`, find every update
 step and every refresh step in the stage, and call them, parents before
 children. MVT requires only that views read the models after the models move

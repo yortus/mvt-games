@@ -57,7 +57,7 @@ around it? For an MVT model the answer comes in three parts.
 
 The timer test uses all three. It chooses the duration, it chooses how much
 time passes, and it reads `remainingMs` any number of times. This chapter
-is about using them. The book's last part comes back to why they matter,
+is about using them. The last part of the docs comes back to why they matter,
 and how the rest of MVT's design provides them, in the
 [DfT chapter](33-design-for-testability.md).
 
@@ -79,7 +79,7 @@ state, an `update(deltaMs)` that advances it, and it doesn't draw
 anything, so it gets the same tests as a model. Everything below applies
 to it unchanged.
 
-::: info In this book
+::: info In these docs
 Every test runs on [Vitest](https://vitest.dev/). Model tests are ordinary
 unit tests that run in Node, with no browser. The examples use Vitest's
 `describe`, `it` and `expect`, but any test runner works the same way.
@@ -185,7 +185,7 @@ and [Chapter 17](17-visual-tests.md) uses it to pose one. The ticker
 updates the models before the views, so `advanceTime` does too, whatever
 order you pass them in. It doesn't refresh any views.
 
-::: info In this book
+::: info In these docs
 `advanceTime` comes from `@mvtjs/utils`, and each renderer package, such
 as `@mvtjs/pixi`, exports it too. It throws if you pass it something that
 isn't a view and doesn't have an `update` method, so a typo can't make a test

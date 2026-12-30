@@ -76,7 +76,7 @@ const CROSS_LINKS: readonly CrossLink[] = [
         icon: '<path d="M3 17.5V4M7 17.5V4M3 7.5h4M3 11h4M3 14.5h4"/><path d="M7 4c3.5 0 4.5 2.5 6 6.5s2.5 6 5.5 6"/>',
     },
     {
-        label: 'Book',
+        label: 'Docs',
         href: `${__SITE_ROOT__}docs/`,
         isActive: true,
         viewBox: '0 0 20 20',

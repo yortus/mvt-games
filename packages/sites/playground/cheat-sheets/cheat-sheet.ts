@@ -45,7 +45,7 @@ export interface CheatSheetEntry {
     readonly snippet?: string;
     /** A signature written by hand, for syntax, or in place of a generated one that's hard to read. */
     readonly signature?: string;
-    /** The page of the book that teaches it, by its path in the docs, such as `chapters/09-noticing-changes`. */
+    /** The page of the docs that teaches it, by its path there, such as `chapters/09-noticing-changes`. */
     readonly chapter?: string;
 }
 

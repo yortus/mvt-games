@@ -113,6 +113,34 @@ one. So a change to the game kit can break a game without this repo's
 checks noticing. Before you push a change to the game kit, run the checks
 with your games cloned.
 
+## Instructions for Agents, and a Playbook
+
+A game can hold instructions for coding agents, in an `AGENTS.md` of its own.
+Claude Code reads a file named `CLAUDE.md`, so put one beside it that holds
+the single line `@AGENTS.md`. An agent working from this repo's root loads
+them once it reads or edits one of the game's files. Searching the game's
+folder isn't enough, which is why this repo's own `AGENTS.md` says to read
+the game's first.
+
+A game can also keep a *playbook*, in `playbook/`. It's a page for each kind
+of work, such as levels or sounds, with what the game's playtests have taught
+about it, and what to check before the work is done. Start with a
+`playbook/README.md` that lists the pages, and link each one from the game's
+`AGENTS.md`.
+
+The `/retro` skill keeps the playbook up to date. It reads what you've typed
+to Claude Code about the game since the last retro, and proposes changes for
+you to approve. It finds your messages in the transcripts that Claude Code
+saves on your computer, so it covers sessions you've archived too. Claude Code
+deletes a transcript after 30 days, unless you set `cleanupPeriodDays` in your
+own `~/.claude/settings.json` to keep them for longer.
+
+You don't have to remember to run it. A hook in `.claude/settings.json` counts
+your messages about each game that has a playbook. Once there are 50 since its
+last retro, Claude ends a reply with a reminder, at most once a day. When each
+game was last covered is kept in `~/.claude/retros.json`, on each computer,
+since each has transcripts of its own.
+
 ## Checking and Deploying a Game
 
 A game's repo runs its checks and its deploys with two reusable workflows

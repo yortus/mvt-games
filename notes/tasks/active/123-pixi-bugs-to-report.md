@@ -4,14 +4,15 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-12-23 |
-| Updated  | 2026-12-23 |
+| Updated  | 2026-12-25 |
 
 ## Description
 
 Over time, this repo has found a few bugs in Pixi (`pixi.js`) and worked
 around each one in its own code. Two more are in PixiJS 3D, and are listed
-after Pixi's. The last three are in the code that runs Pixi's own visual
-tests, so they never affect this repo. The workarounds were meant to be
+after Pixi's. Three are in the code that runs Pixi's own visual tests, so
+they never affect this repo. Each item keeps the number it was added with,
+so item 9 comes after item 3, with the rest of Pixi's. The workarounds were meant to be
 temporary, but we haven't reported any of the bugs yet. This task puts
 them in one place, so you can work through them one at a time. For each,
 confirm it against the latest Pixi and report it with a small repro. Where
@@ -21,7 +22,7 @@ installed, take out the workaround.
 Each item says what goes wrong, where it is in Pixi's source, how this repo
 works around it, and what to remove once Pixi fixes it. Source paths are
 under `node_modules/pixi.js/lib/`. Items 1 to 3 were last checked against Pixi
-8.23.0, the version this repo installs.
+8.23.0, the version this repo installs. Item 9 was checked against 8.24.0 too.
 
 Before filing, search Pixi's issues and its `dev` branch. Someone may have
 reported or fixed it already.
@@ -146,6 +147,89 @@ texture. A 3D scene on a showcase screen may be soft for that reason.
 
 **Once fixed.** The stage and the thumbnail page can go back to setting the
 source's default alone, and the three places above are right as they are.
+
+### 9. A new depth texture stays bound while it is being drawn to
+
+**Confidence:** a bug, confirmed with a repro in Pixi 8.23.0 and 8.24.0.
+**Found:** 2026-12-25, in 8.23.0, with a filter over a whole scene that
+had 3D in it. The code is the same on Pixi's `dev` branch at `faa85b9db`
+(2026-12-18), and a search of its issues found no report.
+
+**What goes wrong.** WebGL refuses to draw while a texture that's being drawn
+to is also bound for a shader to read. So `startRenderPass`, in
+`rendering/renderers/gl/renderTarget/GlRenderTargetAdaptor.mjs`, first
+unbinds the render target's colour textures. It doesn't unbind the depth
+texture. That matters the first time a depth texture is used:
+`_attachDepthStencilTexture` calls `getGlSource`, which makes the texture on
+the GPU, and leaves it bound to whichever texture slot was used last. If the
+next draw doesn't put another texture in that slot, WebGL drops the draw, and
+logs "Feedback loop formed between Framebuffer and active Texture". The error
+is `GL_INVALID_OPERATION`.
+
+It needs all of these at once, which may be why nobody has reported it:
+
+- **A depth texture, made partway through a frame,** on a render target that
+  is being drawn to. PixiJS 3D does this when a `View3D` is behind a filter,
+  because it calls `ensureDepthStencilTexture` on the filter's texture. A
+  stencil mask doesn't, since Pixi gives it a renderbuffer instead.
+- **Several textures drawn before it, and fewer after it,** so the slot
+  isn't used again.
+- **Nearest filtering,** as pixel art sets by default. With linear
+  filtering, WebGL doesn't count a depth texture as readable, so it doesn't
+  raise the error.
+
+What you see is 2D missing for one frame, over the 3D. It happens on the
+first frame, and again each time the canvas changes size, because the filter
+then uses a new texture. So the 2D flickers as you drag the window's edge.
+
+**Repro.** Plain Pixi, without PixiJS 3D. The render container stands in for
+what a `View3D` does. `makeTexture` returns a new 8 by 8 texture each time.
+
+```ts
+TextureSource.defaultOptions.scaleMode = 'nearest';
+TextureStyle.defaultOptions.scaleMode = 'nearest';
+
+const view = new Container();
+view.filters = [new AlphaFilter({ alpha: 0.99 })];
+stage.addChild(view);
+
+// Eight textures, so the last slot used is a high one
+for (let i = 0; i < 8; i++) {
+    const sprite = new Sprite(makeTexture());
+    sprite.position.set(i * 14, 20);
+    view.addChild(sprite);
+}
+view.addChild(new RenderContainer({
+    render: ({ renderTarget: system }) => {
+        const target = system.renderTarget;
+        target.ensureDepthStencilTexture();
+        system.adaptor.startRenderPass(target, false, undefined, system.viewport);
+    },
+}));
+// Only one after it, which the first frame leaves out
+view.addChild(new Sprite(makeTexture()));
+
+renderer.render(stage);
+```
+
+The first render logs the error, and the second doesn't. With eight sprites
+after the render container instead of one, neither does.
+
+**The fix to offer.** One line, at the end of `_attachDepthStencilTexture`:
+`renderer.texture.unbind(source);`. Patched in from outside, it stops the
+error in the repro, in both versions. Adding the depth texture to the colour
+textures that `startRenderPass` unbinds at its start isn't enough, because
+the texture may not have been made by then. Small enough for a pull request
+with the issue.
+
+**How this repo works round it.** It doesn't need to yet, since nothing here
+puts a filter over a `View3D`. If something does, add a `RenderContainer`
+as the filtered container's first child. Its `render` calls
+`ensureDepthStencilTexture` on the current render target, binds and unbinds
+that texture with `renderer.texture`, then calls `startRenderPass` as the
+repro does. The texture is then made, and unbound, before anything needs it.
+
+**Once fixed.** Nothing here to remove.
 
 ## PixiJS 3D
 
@@ -335,6 +419,8 @@ context on purpose needed a renderer of their own too.
       issue's link recorded here, and a pull request offered if Pixi wants one
 - [ ] Item 3 confirmed against 8.20 and the latest Pixi, and reported; the
       issue's link recorded here
+- [ ] Item 9 reported with its repro, and offered as a pull request; the
+      issue's link recorded here
 - [ ] Item 4 confirmed on PixiJS 3D 0.2.1 with its repro, and reported,
       asking for a near-plane option; the issue's link recorded here
 - [ ] Item 5 tried on 0.1.0 and 0.2.1 with its repro, and reported if it
@@ -366,3 +452,6 @@ context on purpose needed a renderer of their own too.
   by running a scene with no reference image as CI would. The changed
   resolution in `text-dynamic-res.scene.ts` isn't an item of its own, since
   it does no harm until renderers are shared (item 8).
+- 2026-12-25: Added item 9, a depth texture that Pixi leaves bound while it is
+  being drawn to. Confirmed it with a repro in plain Pixi, on 8.23.0 and
+  8.24.0, and confirmed that the one-line fix stops it.

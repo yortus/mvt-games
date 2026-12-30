@@ -1,5 +1,5 @@
 // The playground's cheat sheets, for Appendix G: made as the site builds, by
-// the generator the playground uses, so the book shows the same signatures
+// the generator the playground uses, so the docs show the same signatures
 // and summaries, read from the libraries' declarations. It takes a few
 // seconds, since it loads every library's types. In development, a change to
 // a sheet makes them again. They're imported by path, as TryIt.vue finds the

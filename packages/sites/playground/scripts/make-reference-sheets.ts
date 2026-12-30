@@ -293,11 +293,11 @@ function resolveAlias(checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol {
     return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 }
 
-/** A page of the book, by its path, with its name as the book cites it: "Chapter 9, Noticing Changes", or "Appendix E, Timelines with GSAP". */
+/** A page of the docs, by its path, with its name as the docs cite it: "Chapter 9, Noticing Changes", or "Appendix E, Timelines with GSAP". */
 function findChapter(path: string, report: (problem: string) => void): { path: string; title: string } | undefined {
     const file = join(DOCS, `${path}.md`);
     if (!existsSync(file)) {
-        report(`the book has no page ${path}.`);
+        report(`the docs have no page ${path}.`);
         return undefined;
     }
     const heading = /^# (.+)$/m.exec(readFileSync(file, 'utf8'))?.[1].trim() ?? path;

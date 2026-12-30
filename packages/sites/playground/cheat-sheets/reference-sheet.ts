@@ -9,7 +9,7 @@ import type { CheatSheetLink } from './cheat-sheet';
 /**
  * A cheat sheet as the build makes it: each entry with its signature, its
  * summary and its import line, read from the library's declarations. The
- * playground's pane, the embed's drawer and the book's appendix all show
+ * playground's pane, the embed's drawer and the docs' appendix all show
  * these.
  */
 export interface ReferenceSheet {
@@ -46,13 +46,13 @@ export interface ReferenceEntry {
     /** When you'd reach for it. Code is in backticks. */
     readonly useFor: string;
     readonly snippet?: string;
-    /** The page of the book that teaches it. */
+    /** The page of the docs that teaches it. */
     readonly chapter?: ReferenceChapter;
 }
 
 export interface ReferenceChapter {
     /** Its path in the docs, such as `chapters/09-noticing-changes`. */
     readonly path: string;
-    /** Its name in the book, such as `Chapter 9, Noticing Changes`. */
+    /** Its name in the docs, such as `Chapter 9, Noticing Changes`. */
     readonly title: string;
 }

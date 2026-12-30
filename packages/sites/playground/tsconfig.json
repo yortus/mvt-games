@@ -1,7 +1,7 @@
 {
     "extends": "../../../tsconfig.base.json",
     "compilerOptions": {
-        // The examples, the book's and the starters import `playground` as a
+        // The examples, the docs' and the starters import `playground` as a
         // project in the playground does. Here it is the module's source.
         "paths": {
             "playground": ["./src/project-api/index.ts"]
