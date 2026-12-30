@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-12-23 |
-| Updated  | 2026-12-25 |
+| Updated  | 2026-12-30 |
 
 ## Description
 
@@ -22,15 +22,22 @@ installed, take out the workaround.
 Each item says what goes wrong, where it is in Pixi's source, how this repo
 works around it, and what to remove once Pixi fixes it. Source paths are
 under `node_modules/pixi.js/lib/`. Items 1 to 3 were last checked against Pixi
-8.23.0, the version this repo installs. Item 9 was checked against 8.24.0 too.
+8.23.0, the version this repo installs. Items 1 and 9 were checked against
+8.24.0 too.
 
 Before filing, search Pixi's issues and its `dev` branch. Someone may have
-reported or fixed it already.
+reported or fixed it already. Pixi closes a bug report that doesn't link to a
+live repro, so put each repro on JSFiddle or StackBlitz first. Pull requests
+come from the fork, `yortus/pixijs`, and go to `dev`.
 
 ### 1. A pooled `BatchableGraphics` keeps `roundPixels`
 
 **Confidence:** a bug. **Found:** 2026-10-07, in Pixi 8.21, while building
-v-snap (042, "Consistency within a run", item 2).
+v-snap (042, "Consistency within a run", item 2). **Status:** confirmed in
+8.24.0, and reported on 2026-12-30 as
+[#12651](https://github.com/pixijs/pixijs/issues/12651), with the fix
+offered in [#12652](https://github.com/pixijs/pixijs/pull/12652). Both are
+open.
 
 **What goes wrong.** `reset()` in
 `scene/graphics/shared/AbstractBatchableGraphics.mjs` clears
@@ -42,12 +49,25 @@ to whole pixels. So how a smooth view draws depends on what was drawn before
 it. In v-snap, it showed as one MSAA sample's difference at rounded
 corners, and only when the tests ran in a different order.
 
-**Repro to write.** Draw a `Graphics` with rounding on, destroy it, then
-draw a large smooth `roundRect` with rounding off. Compare its pixels with
-the same `roundRect` drawn on a fresh page.
+It needs both of these:
 
-**The fix to offer.** One line, `this.roundPixels = 0;`, in `reset()`.
-Small enough for a pull request with the issue.
+- **A graphic too big to batch.** That is one with 400 or more values in its
+  `vertices`, or with `batchMode: 'no-batch'`. Pixi sets the flag afresh on
+  the batches of a smaller graphic, so those are drawn correctly.
+- **More shapes in that graphic than in the rounded one.** The pool hands
+  out the batches it got back last. Destroying a graphic returns its rounded
+  batches first and its clean ones on top, so a graphic with only as many
+  shapes gets the clean ones.
+
+**Repro.** Draw 100 small dots in one `Graphics`. Then draw a `Graphics` of
+40 rectangles with `roundPixels: true`, and destroy it. Draw the dots again,
+and four rows of them turn square. In the released 8.24.0, on WebGL, 520
+pixels differ. With the fix added to that same build, 0 do. It hasn't been
+run on WebGPU.
+
+**The fix we offered.** One line, `this.roundPixels = 0;`, in `reset()`, with
+a unit test that fails without it. The branch is `fix/pooled-round-pixels`,
+in `yortus/pixijs`.
 
 **How this repo works round it.** v-snap patches `reset` once per page
 (`patchPixiPools`, in `packages/libraries/v-snap/src/pixi/pixi-test.ts`).
@@ -64,7 +84,11 @@ details of the libraries...") that names it.
 
 **Confidence:** a bug, or at least a gap in what Pixi's API offers.
 **Found:** 2026-11, in Pixi 8.21, while working on input across the sites.
-It is 095's section 10, and 098 worked round it here.
+It is 095's section 10, and 098 worked round it here. **Status:** already
+reported, as [#9538](https://github.com/pixijs/pixijs/issues/9538)
+(2023-07-11), and
+[#12210](https://github.com/pixijs/pixijs/pull/12210) offers a fix. Both were
+open on 2026-12-30, so we don't need to file it.
 
 **What goes wrong.** `events/EventSystem.mjs` listens for the DOM's
 pointer down, move, up, over and out, but not for `pointercancel`. It
@@ -79,15 +103,12 @@ down a notification. Pixi's own types offer `pointercancel` and
 record of the cancelled pointer isn't cleared either, though a later press
 overwrites it.
 
-**Repro to write.** A container with `pointerdown` and `pointercancel`
-listeners, and a test that dispatches a DOM `pointerdown` and then a
-`pointercancel` on the canvas. The container's `pointercancel` listener
-never runs.
-
-**The fix to offer.** Larger than item 1: `EventSystem` would listen for
-the DOM's `pointercancel`, and `EventBoundary` would dispatch it to the
-targets of the pointer's press. Report it first and ask whether Pixi wants
-a pull request, and how a cancel should reach the targets.
+**The fix on offer.** #12210 does what we would have suggested.
+`EventSystem` listens for the DOM's `pointercancel`, and `EventBoundary`
+dispatches it to the targets of the pointer's press. It then clears the
+press, so a later `pointerup` can't finish a click. We have read its diff,
+but haven't run it. Trying it here, and saying on the pull request how it
+went, may help it along.
 
 **How this repo works round it.** `listenToPointerLoss`
 (`packages/games/game-kit/src/input/pixi/listen-to-pointer-loss.ts`)
@@ -413,10 +434,10 @@ context on purpose needed a renderer of their own too.
 
 ## Acceptance Criteria
 
-- [ ] Item 1 confirmed on the latest Pixi, reported with its repro, and
-      offered as a pull request; the issue's link recorded here
-- [ ] Item 2 confirmed on the latest Pixi, and reported with its repro; the
-      issue's link recorded here, and a pull request offered if Pixi wants one
+- [x] Item 1 confirmed on the latest Pixi, reported with its repro (#12651),
+      and offered as a pull request (#12652)
+- [x] Item 2 reported, and its link recorded here: others had already
+      reported it (#9538) and offered a fix (#12210)
 - [ ] Item 3 confirmed against 8.20 and the latest Pixi, and reported; the
       issue's link recorded here
 - [ ] Item 9 reported with its repro, and offered as a pull request; the
@@ -455,3 +476,8 @@ context on purpose needed a renderer of their own too.
 - 2026-12-25: Added item 9, a depth texture that Pixi leaves bound while it is
   being drawn to. Confirmed it with a repro in plain Pixi, on 8.23.0 and
   8.24.0, and confirmed that the one-line fix stops it.
+- 2026-12-30: Confirmed item 1 in 8.24.0, reported it as #12651, and offered
+  its fix, with a test, as #12652. Found what the bug needs before it shows,
+  and replaced the repro suggested here, which draws one shape after one
+  shape and so may never show it. Found that item 2 is already reported, as
+  #9538, with a fix offered in #12210.
