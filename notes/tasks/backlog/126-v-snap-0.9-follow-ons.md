@@ -15,9 +15,8 @@ naming one exact version of Playwright. This task holds what was left to do
 afterwards. The items don't depend on each other, except that the first two
 could share a release.
 
-Two follow-ups are tracked elsewhere: moving the standalone games to the new
-API is in [119](./119-proprietary-games-follow-ons.md), and which arm64
-runner CI should use is in [114](./114-v-snap-shader-compiler-loose-ends.md).
+One follow-up is tracked elsewhere: which arm64 runner CI should use is in
+[114](./114-v-snap-shader-compiler-loose-ends.md).
 
 ### For the next release
 

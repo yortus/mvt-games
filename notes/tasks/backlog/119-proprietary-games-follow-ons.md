@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | low        |
 | Created  | 2026-12-06 |
-| Updated  | 2026-12-11 |
+| Updated  | 2026-12-30 |
 
 ## Description
 
@@ -57,13 +57,6 @@ Start it when the game's owner wants a demo that stops changing.
   the dev server or the texture scripts' runner.
 - `run-dev-server.ts` had a type error when checked by hand, from
   VitePress's older copy of Vite. It shows up once the item above is done.
-- Each game's visual tests need to move to v-snap 0.9's API
-  ([121](../../archive/121-v-snap-canvas-only.md)), which is now on `main`.
-  Until they do, a game that follows `@main` fails its CI. In each game,
-  `canvasTest` becomes `pixiTest`, from `v-snap/pixi`, or `threeTest`, from
-  `v-snap/three`, without its `kind` option. Its HTML tests, if it has any,
-  go. Its `vsnap.config.ts` can stay as it is if all it does is export the
-  game kit's. Its reference images shouldn't change.
 
 ## Acceptance Criteria
 
@@ -71,7 +64,7 @@ Start it when the game's owner wants a demo that stops changing.
       it unchanged
 - [ ] Renovate opens a pull request that bumps a game's pin
 - [ ] `npm run typecheck` covers the kits' `scripts/`, and passes
-- [ ] Each game's visual tests use `pixiTest` and `threeTest`, and pass
+- [x] Each game's visual tests use `pixiTest` and `threeTest`, and pass
 
 ## Progress Log
 
@@ -101,3 +94,12 @@ Start it when the game's owner wants a demo that stops changing.
 - `listenToKeys` no longer starts a hold from the repeats of a key that
   was pressed while a dialog was open. A key that closed a pause menu, and
   was still down a moment later, reached the game as a new press.
+
+### 2026-12-30
+
+- Done: the loose end from
+  [121](../../archive/121-v-snap-canvas-only.md), that each game's visual
+  tests had to move to v-snap 0.9's API. The one game there is now uses
+  `pixiTest`, and its only HTML test is gone. Its `vsnap.config.ts` and its
+  other reference images didn't change. Its type-check, lint, build and
+  visual tests pass locally, and its CI has yet to run on the change.
