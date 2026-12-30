@@ -113,8 +113,11 @@ Chromium's switches fix most of what differs between machines, and
 
 ### Upgrading Playwright
 
-A new minor version of Playwright brings a new build of Chromium, which
-can draw differently. The repository's `playwright-releases` workflow
+A new version of Playwright can bring a new build of Chromium, which can
+draw differently. Even a patch release can: 1.65.1 moved from Chrome 158 to
+159, and v-snap 0.8.1, which allowed any patch release of 1.65, stopped
+working in new projects. So v-snap names one exact version, never a range,
+and a unit test checks that it does. The repository's `playwright-releases` workflow
 (`.github/workflows/playwright-releases.yml`) checks for one weekly. When
 one is out, the workflow opens an issue with these steps. Then it tries
 the new version, and comments on the issue with what changed: the new
@@ -124,9 +127,11 @@ review.
 
 To upgrade:
 
-1. Change the `playwright` range in v-snap's `package.json`, in both
-   `peerDependencies` and `devDependencies`, and in the repository root's
-   `devDependencies`. Then run `npm install` at the root.
+1. Change the `playwright` version in v-snap's `package.json`, in both
+   `peerDependencies` and `devDependencies`, in the repository root's
+   `devDependencies`, and in `packages/sites/docs/package.json`. Name the
+   exact version in each, so that the repository keeps one copy. Then run
+   `npm install` at the root.
 2. Run `npm run test:visual:environment`. It reruns v-snap's own visual
    tests in an environment mode, which writes the new fingerprint and the
    calibration set's references instead of checking them.
@@ -136,7 +141,8 @@ To upgrade:
 4. Run the Arcade's visual tests from the root, with
    `npm run test:visual`, and look at any image that changed.
 5. Change the Playwright version that the docs name: the README's badge
-   and Requirements table, and Getting Started's requirements.
+   and Requirements table, and Getting Started's requirements and
+   Playwright Versions.
 6. Add a changeset that gives `v-snap` a minor version.
 7. Let the visual tests' CI workflow run on Linux, Windows and macOS. A
    change of Playwright's version makes it run on all three, and their

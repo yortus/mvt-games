@@ -164,6 +164,16 @@ open. Each item says when and how it was done, and keeps its sections from
   and `advanceTime` is async, so moving to it means awaiting each call.
   Teach `advanceTime` in both docs, and switch the tests.
 
+- ~~**A new install of v-snap doesn't run.**~~ Done 2026-12-23, in the code but
+  not yet released. v-snap 0.8.1 allowed Playwright `~1.65.0`. Then 1.65.1
+  moved from Chrome 158 to 159, so npm installed a browser that v-snap doesn't
+  know, and every run stopped at the environment check. This repo's
+  lockfile kept 1.65.0, so it never showed here. v-snap now names exactly
+  1.65.0. A range can't work, since Playwright 1.55.1 and 1.66.1 changed the
+  build in a patch release too. A unit test checks that the version is exact,
+  and the `playwright-releases` workflow now watches for patch releases.
+  Found by [124](./124-v-snap-for-pixis-visual-tests.md).
+
 ### Decide
 
 - ~~**Old playground links that assign `view.onRefresh`.** Since task 028, the
@@ -268,7 +278,9 @@ open. Each item says when and how it was done, and keeps its sections from
 - [x] Pixi's texture cache warnings fixed, or recorded as harmless
 - [x] Vite's config-loader warning gone
 - [x] A `<List>` item view's update step sees the current item, or the hazards are documented
+- [x] A new install of v-snap runs, and a new patch release of Playwright can't stop it
 
 ## Progress Log
 
 - 2026-10-18: Split out of 017, with its finished items.
+- 2026-12-23: Took in the install of v-snap, from 017.

@@ -112,9 +112,9 @@ other setup. `npm ci` installs everything but the browser, and the first
 run downloads that.
 
 - **The browser** is always the same build of Chromium, Playwright's
-  Chrome Headless Shell. Each minor version of Playwright names one
-  build, and each release of v-snap accepts one minor version of
-  Playwright. So every machine gets the same build.
+  Chrome Headless Shell. Each version of Playwright names one build,
+  and each release of v-snap accepts one exact version of Playwright. So
+  every machine gets the same build.
   [Playwright Versions](getting-started.md#playwright-versions) says more.
 - **No graphics card takes part.** WebGL runs on the CPU, in SwiftShader,
   a software GPU that comes with Chromium. 2D canvas drawing and

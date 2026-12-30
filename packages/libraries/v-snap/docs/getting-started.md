@@ -27,8 +27,8 @@ version.
   Vitest config doesn't include, point v-snap's `viteConfig` option at it.
   If you build with something else, write a small Vite config with the
   aliases and plugins that your views rely on.
-- **Playwright 1.65, any patch release,** and Vitest's Playwright
-  provider, `@vitest/browser-playwright`, at the same version as `vitest`.
+- **Playwright 1.65.0 exactly,** and Vitest's Playwright provider,
+  `@vitest/browser-playwright`, at the same version as `vitest`.
   The provider is the package that lets Vitest drive Playwright's browser.
   They're peer dependencies, so npm installs them along with v-snap. Make
   sure that your project has only one copy of Playwright
@@ -61,21 +61,23 @@ Nobody would see the difference, but the pixels change, so every
 reference made with the old build could fail. The images are the same on
 every machine only because every machine draws them with the same build.
 
-Each version of Playwright names one build of Chromium. Playwright moves
-to a new build in its minor versions, such as 1.64 to 1.65. Its patch
-releases, such as 1.64.1, fix Playwright itself, and keep the build. So
-the browser changes with Playwright's minor version, and v-snap follows
-Playwright one minor version at a time.
+Each version of Playwright names one build of Chromium. A new minor
+version, such as 1.65, brings a new build. A patch release sometimes does
+too. Playwright 1.65.0 draws with Chrome 158, and 1.65.1 with Chrome 159.
+So only an exact version of Playwright is sure to give you the same
+browser.
 
-- Each release of v-snap supports one minor version of Playwright, such as
-  1.64, with its patch releases.
-- When Playwright releases a new minor version, v-snap follows it with a
-  release of its own, checked against the new build.
+- Each release of v-snap supports one exact version of Playwright, such as
+  1.65.0. npm installs that version along with v-snap.
+- When Playwright releases a new version, v-snap follows it with a release
+  of its own, checked against the new build.
 - Each run checks the browser's fingerprint, which names its exact build.
-  So if a patch release ever changed the build, the run would stop and
-  tell you, rather than quietly change the images.
+  So if another version is installed, the run stops and tells you, rather
+  than quietly changing the images.
+- If your project lists `playwright` in its own `package.json`, list the
+  same exact version there, such as `"1.65.0"` and not `"^1.65.0"`.
 - If you also use Playwright for other tests, they share v-snap's version.
-  So you move them to a new minor version when v-snap moves.
+  So you move them to a new version when v-snap moves.
 
 ## Adding v-snap to a Project
 

@@ -1,14 +1,14 @@
 name: Playwright releases
 
-# This workflow watches for new minor versions of Playwright, for v-snap.
+# This workflow watches for new versions of Playwright, for v-snap.
 #
-# Each minor version of Playwright brings a new build of Chromium, which can
-# draw some images differently. So v-snap supports one minor version at a
-# time, and follows each new one with a release of its own (Playwright
-# Versions, in packages/libraries/v-snap/docs/getting-started.md).
+# A new version of Playwright, even a patch release, can bring a new build of
+# Chromium, which can draw some images differently. So v-snap supports one
+# exact version at a time, and follows each new one with a release of its own
+# (Playwright Versions, in packages/libraries/v-snap/docs/getting-started.md).
 #
 # Weekly, and on demand, the workflow compares Playwright's latest version
-# with the one v-snap supports. When a newer minor version is out, and no
+# with the one v-snap supports. When a newer version is out, and no
 # open issue says so yet, it opens one, with the steps to follow. Then it
 # tries the new version: it installs it, rewrites v-snap's environment
 # fingerprint and calibration images, runs the site's visual tests against
@@ -16,7 +16,7 @@ name: Playwright releases
 # images are uploaded for the reviewer. Nothing is committed.
 #
 # A run by hand tries the new version again, even if the issue was already
-# open, such as after a patch release of it.
+# open.
 on:
     schedule:
         - cron: '0 4 * * 1'
@@ -46,16 +46,14 @@ jobs:
             - name: Compare Playwright's latest version with v-snap's
               id: versions
               run: |
-                  supported=$(node -p "require('./packages/libraries/v-snap/package.json').peerDependencies.playwright.replace(/^[~^]/, '').split('.').slice(0, 2).join('.')")
+                  supported=$(node -p "require('./packages/libraries/v-snap/package.json').peerDependencies.playwright")
                   latest=$(npm view playwright version)
-                  minor=$(echo "$latest" | cut -d. -f1,2)
-                  newest=$(printf '%s\n%s\n' "$supported" "$minor" | sort -V | tail -n 1)
+                  newest=$(printf '%s\n%s\n' "$supported" "$latest" | sort -V | tail -n 1)
                   echo "v-snap supports Playwright $supported. The latest is $latest."
                   {
                       echo "supported=$supported"
                       echo "latest=$latest"
-                      echo "minor=$minor"
-                      if [ "$minor" != "$supported" ] && [ "$newest" = "$minor" ]; then echo "found=true"; else echo "found=false"; fi
+                      if [ "$latest" != "$supported" ] && [ "$newest" = "$latest" ]; then echo "found=true"; else echo "found=false"; fi
                   } >> "$GITHUB_OUTPUT"
 
             - name: Find or open the issue
@@ -64,9 +62,8 @@ jobs:
               env:
                   SUPPORTED: ${{ steps.versions.outputs.supported }}
                   LATEST: ${{ steps.versions.outputs.latest }}
-                  MINOR: ${{ steps.versions.outputs.minor }}
               run: |
-                  title="v-snap: Playwright $MINOR is out"
+                  title="v-snap: Playwright $LATEST is out"
                   number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
                   if [ -n "$number" ]; then
                       echo "Issue #$number already says so."
@@ -74,13 +71,13 @@ jobs:
                       exit 0
                   fi
                   cat > issue.md <<EOF
-                  Playwright $LATEST is out. v-snap supports Playwright $SUPPORTED, and each minor version of Playwright brings a new build of Chromium, which can draw some images differently. So v-snap needs a release that supports $MINOR.
+                  Playwright $LATEST is out. v-snap supports only Playwright $SUPPORTED, because a new version of Playwright can bring a new build of Chromium, which can draw some images differently. So v-snap needs a release that supports $LATEST.
 
                   This workflow tries the new version, and comments here with what changed.
 
-                  To move v-snap to Playwright $MINOR:
+                  To move v-snap to Playwright $LATEST:
 
-                  1. Set \`playwright\` to \`~$LATEST\` in the root \`package.json\`'s \`devDependencies\`, and in \`packages/libraries/v-snap/package.json\`'s \`peerDependencies\` and \`devDependencies\`. Then run \`npm install\`.
+                  1. Set \`playwright\` to exactly \`$LATEST\` in the root \`package.json\`'s \`devDependencies\`, in \`packages/libraries/v-snap/package.json\`'s \`peerDependencies\` and \`devDependencies\`, and in \`packages/sites/docs/package.json\`. Then run \`npm install\`.
                   2. Run \`npx playwright install chromium-headless-shell\`, then \`npm run test:visual:environment -w v-snap\`. It rewrites \`packages/libraries/v-snap/visual-environment.json\` and the calibration images. Look at each changed image.
                   3. Run \`npm test\` and \`npm run test:vsnap\`. If a site's or v-snap's reference image changed, look at it, and update it with \`-u\`.
                   4. Update the Playwright version in v-snap's README badge and Requirements table, and in Getting Started.
@@ -103,11 +100,12 @@ jobs:
                       const fs = require('fs');
                       const set = (file, groups) => {
                           const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
-                          for (const group of groups) pkg[group].playwright = '~' + process.argv[1];
+                          for (const group of groups) pkg[group].playwright = process.argv[1];
                           fs.writeFileSync(file, JSON.stringify(pkg, undefined, 4) + '\n');
                       };
                       set('package.json', ['devDependencies']);
                       set('packages/libraries/v-snap/package.json', ['peerDependencies', 'devDependencies']);
+                      set('packages/sites/docs/package.json', ['devDependencies']);
                   " "$LATEST"
                   npm install
                   npm ls playwright
