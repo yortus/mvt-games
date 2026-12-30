@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | low        |
 | Created  | 2026-11-24 |
-| Updated  | 2026-11-24 |
+| Updated  | 2026-12-30 |
 
 ## Description
 
@@ -14,9 +14,12 @@ and LLVM on arm64, by the one-sample rule. It left these questions open.
 They don't block anything today, since every image in the repo passes.
 
 - **Ubuntu on arm64 instead of macOS in CI.** `ubuntu-24.04-arm` draws
-  the same images as `macos-latest`, and it usually starts faster. But
-  the macOS runner also checks that macOS composites HTML the same way, so
-  it may still earn its place in `visual.yml`.
+  the same images as `macos-latest`, and it usually starts faster. One
+  reason to keep the macOS runner has gone: it checked that macOS
+  composites HTML the same way, and v-snap no longer tests HTML
+  ([121](../../archive/121-v-snap-canvas-only.md)). What's left to weigh is
+  that v-snap promises the same images on macOS, and only a macOS runner
+  checks that directly.
 - **Clipping and the Arcade Hall's edge.** 20 pixels along one shallow
   edge of the nearest cabinet moved by one sample on LLVM. That cabinet
   runs out of the frame toward the camera, so the clipper cuts it. One
@@ -48,3 +51,5 @@ They don't block anything today, since every image in the repo passes.
 ## Progress Log
 
 - 2026-11-24: Created from 113's open questions, as 113 was archived.
+- 2026-12-30: v-snap 0.9.0 removed HTML tests, which takes away one reason to
+  keep the macOS runner. The choice of runner is still open.

@@ -21,13 +21,13 @@ isn't built yet.
 
 **Written:** 2026-12-15, against `vnext` at `080c37dc` and v-snap 0.8.1. The
 design uses the test functions of proposal 121 (`pixiTest`, `threeTest`),
-which is built on the `v-snap-canvas-only` branch. This work starts once
-that branch merges.
+which were released in v-snap 0.9.0, so this work can start.
 
 **Related:** [v-snap's README](../../packages/libraries/v-snap/README.md),
 [Chapter 17, Visual Tests](../../packages/sites/docs/chapters/17-visual-tests.md),
 [042](../archive/042-visual-snapshot-tests.md), which designed v-snap, and
-121, on the `v-snap-canvas-only` branch.
+[121](../archive/121-v-snap-canvas-only.md), which gave each renderer its own
+test function.
 
 | # | Decision or recommendation | Section |
 | --- | --- | --- |

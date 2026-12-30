@@ -1,9 +1,9 @@
 // The site's options for the Pixi views that its visual tests pose. It runs in
-// the test page, before the tests. An MVT view writes its state to its display objects in its
-// refresh step, so each view is refreshed once before its image is taken, as
-// the game loop refreshes once a frame. Afterwards it is destroyed the MVT
-// way, which runs the cleanup that its views registered. A Pixi container's
-// own destroy does that, so Pixi views keep v-snap's default.
+// the test page, before the tests. An MVT view writes its state to its display
+// objects in its refresh step, so each view is refreshed once before its image
+// is taken, as the game loop refreshes once a frame. Afterwards it is
+// destroyed the MVT way, which runs the cleanup that its views registered. A
+// Pixi container's own destroy does that, so Pixi views keep v-snap's default.
 //
 // PixiJS 3D adds itself to a Pixi renderer only as the renderer starts, and
 // so does the renderer system that @mvtjs/pixi-3d draws a `ScreenView` with.

@@ -75,8 +75,7 @@ things the big frameworks don't:
   effect, with a cleanup, and tested with fake timers. In MVT each is a
   number in a model, counted down by `update`, and a test calls `update(3000)`.
 - **Tests need no DOM.** Models carry all the behaviour, so most tests are
-  plain function calls. Views get pixel tests from v-snap, posed through
-  bindings.
+  plain function calls. Views get screenshot tests, posed through bindings.
 - **A session can be replayed.** If the inputs and the `deltaMs` of every
   tick are recorded, a session replays exactly, because nothing else feeds
   the models. Time-travel debugging, bug reports with a recording attached,
@@ -381,8 +380,10 @@ for full control, or let the view create one for simple use.
 **Unstyled first, with a theme.** The views ship without visual styles,
 with stable class names and data attributes. A default theme in CSS custom
 properties makes them look finished out of the box. Every widget gets
-v-snap visual tests in the default theme, light and dark, and in each
-state it can be posed into.
+visual tests in the default theme, light and dark, and in each state it
+can be posed into. v-snap can't draw them, since 0.9 no longer tests HTML
+([121](../archive/121-v-snap-canvas-only.md)). Vitest's `toMatchScreenshot`
+can, but it's slower, and needs a set of references for each system.
 
 **Tiers:**
 

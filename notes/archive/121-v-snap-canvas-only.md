@@ -14,15 +14,17 @@
 >
 > Both are breaking changes, so they go out together, in 0.9.0.
 
-**Status:** built in the `v-snap-canvas-only` worktree, awaiting review.
-Not released. The standalone games still use the old API (section 7).
+**Status:** done, and archived on 2026-12-30. Released in v-snap 0.9.0. The
+standalone games still have to move to the new API, which is in
+[119](../tasks/backlog/119-proprietary-games-follow-ons.md). Section 7 says
+how each open question was settled.
 
 **Written:** 2026-12-11, against `vnext` at `84173ac3` and v-snap 0.8.1.
 
 **Related:** [v-snap's README](../../packages/libraries/v-snap/README.md),
 [Chapter 17, Visual Tests](../../packages/sites/docs/chapters/17-visual-tests.md),
-[042](../archive/042-visual-snapshot-tests.md), which designed v-snap,
-[113](../archive/113-v-snap-on-machines-that-draw-differently.md), on shader
+[042](./042-visual-snapshot-tests.md), which designed v-snap,
+[113](./113-v-snap-on-machines-that-draw-differently.md), on shader
 compilers, and [114](../tasks/backlog/114-v-snap-shader-compiler-loose-ends.md).
 
 | Decision | Section |
@@ -229,28 +231,33 @@ It can be added later without breaking canvas tests, if it keeps apart:
 
 The last commit with the HTML code is `84173ac3`, if you need it.
 
-## 7. Open Questions
+## 7. Open Questions, and How They Were Settled
 
 - **The standalone games.** Their CI follows this repo's `main`, so it fails
-  once this merges, until each game's tests move to the new API. That was
+  from this merge until each game's tests move to the new API. That was
   left out of this work on purpose. Each game needs its config and its
-  tests' imports changed, as section 4 describes.
+  tests' imports changed, as section 4 describes. **Moved to
+  [119](../tasks/backlog/119-proprietary-games-follow-ons.md).**
 - **macOS and Linux.** This was built and tested on Windows. The browser's
   switches and the calibration images for canvas are the same, so nothing
-  should change there, but CI has to confirm it.
-- **Playwright 1.65.1 and 1.65.2 bring a new Chromium.** v-snap accepts any
-  1.65 release, because a patch release has always kept the build. These two
+  should change there, but CI has to confirm it. **Settled:** the visual
+  tests passed in CI on all three systems before the release.
+- **Playwright 1.65.1 and 1.65.2 bring a new Chromium.** v-snap 0.8.1 accepts
+  any 1.65 release, because a patch release had always kept the build. These two
   moved it from 158 to 159, so a new install of v-snap gets a browser that
   its environment check rejects, and every visual test fails. That's true of
   the published 0.8.1 too. This repo's lockfile holds 1.65.0, so it isn't
   affected. Before 0.9.0 goes out, either move v-snap to 1.65.2 or 1.66, as
   its CONTRIBUTING describes, or narrow its range to 1.65.0. Getting
   Started's "Playwright Versions" also needs correcting, since it says that
-  patch releases keep the build.
+  patch releases keep the build. **Settled:** v-snap 0.9.0 needs exactly
+  Playwright 1.65.0, and Getting Started says why.
 - **Two other proposals count on HTML visual tests.**
-  [077](./077-audio90-studio.md) tests the Studio's HTML panels with v-snap,
-  and [083](./083-tock-mvt-for-web-apps.md) tests Tock's widgets. Each
-  needs another way to check them, or section 6.
+  [077](../proposals/077-audio90-studio.md) tests the Studio's HTML panels with v-snap,
+  and [083](../proposals/083-tock-mvt-for-web-apps.md) tests Tock's widgets. Each
+  needs another way to check them, or section 6. **Settled:** both now say
+  that v-snap can't test their HTML, and point to Vitest's
+  `toMatchScreenshot`.
 
 ## 8. Implementation Steps
 
@@ -265,7 +272,7 @@ The last commit with the HTML code is `84173ac3`, if you need it.
 6. ~~Add the changeset.~~ Done.
 7. ~~Run every check, and try the packed package in a project outside the
    repo.~~ Done, on Windows, with Playwright 1.65.0.
-8. Decide what to do about Playwright's patch releases (section 7), before
-   the release.
-9. After the merge, move the standalone games (section 7, and task
-   [119](../tasks/backlog/119-proprietary-games-follow-ons.md)).
+8. ~~Decide what to do about Playwright's patch releases (section 7), before
+   the release.~~ Done. v-snap names one exact version.
+9. After the merge, move the standalone games. Left to task
+   [119](../tasks/backlog/119-proprietary-games-follow-ons.md).
