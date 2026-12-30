@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-09-26 |
-| Updated  | 2026-12-23 |
+| Updated  | 2026-12-30 |
 
 ## Description
 
@@ -55,12 +55,6 @@ Settled questions that should not be reopened without new information are in
   question for `@mvtjs/utils/jsx`, not a fix in the HTML target alone. Found
   building the fruit machine's wins list (033), which still has the wrapper:
   `packages/sites/demos/src/entries/fruit-machine/views/panel/wins-list-view.tsx`.
-
-- **v-snap can't load a variable font in WOFF2.** Registering one with
-  `vsnap({ fonts })` fails inside fontkit, with `Cannot read properties of
-  undefined (reading 'tables')`. The same font converted to TTF works. Fix it,
-  or say so as the config loads, with the advice to convert it. Found by
-  [124](../../archive/124-v-snap-for-pixis-visual-tests.md), with Outfit.
 
 ### Decide
 
@@ -271,7 +265,7 @@ falling-sand demo. Each is a new variant, measured with
 - [ ] Parked items each still parked, or moved into their own task
 - [ ] `<List>` builds list items straight into a list element, with no wrapper
 - [ ] 089's cheat sheet follow-ups each built or dropped, and F1 checked in Firefox and Safari
-- [ ] v-snap loads a variable WOFF2 font, or says clearly that it can't
+- [x] v-snap's variable WOFF2 fonts moved into their own task
 - [x] The win banner's count scaled by `deltaMs` alone
 - [x] `arcade-view.tsx` moves its own `layout` on
 
@@ -390,3 +384,6 @@ falling-sand demo. Each is a new variant, measured with
   install that doesn't run and variable WOFF2 fonts.
 - 2026-12-23: Fixed the install of v-snap, and moved its item to
   [017a](../../archive/017a-misc-loose-ends-done.md). It isn't released yet.
+- 2026-12-30: Moved v-snap's variable WOFF2 fonts (Fix) to task
+  [126](./126-v-snap-0.9-follow-ons.md), with the other follow-ups from
+  v-snap 0.9.0.
