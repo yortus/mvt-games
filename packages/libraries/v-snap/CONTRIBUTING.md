@@ -231,6 +231,13 @@ Projects name their browser in the file.
 5. Let the visual tests' CI workflow run on Linux, Windows and macOS, whose
    images must match.
 
+To drop an old browser, remove it from the list, and delete its `calibration`
+folder if no other browser uses it. That's a breaking change. In the changelog,
+name the last version of v-snap that can draw with both the old browser and a
+newer one, so that projects can upgrade their browser there first. Don't drop the
+browser that `DEFAULT_BROWSER_VERSION` names without a plan for projects that
+have references but no `vsnap-browser.json`.
+
 The Playwright version in `devDependencies` is only the one that this
 repository installs. The repository's `playwright-releases` workflow
 (`.github/workflows/playwright-releases.yml`) looks for a newer one weekly. When

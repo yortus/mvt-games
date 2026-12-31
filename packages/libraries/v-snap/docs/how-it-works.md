@@ -111,11 +111,12 @@ fixes each of them inside the browser. So you don't need Docker or any
 other setup. `npm ci` installs everything but the browser, and the first
 run downloads that.
 
-- **The browser** is always the same build of Chromium, Playwright's
-  Chrome Headless Shell. Each version of Playwright names one build,
-  and each release of v-snap accepts one exact version of Playwright. So
-  every machine gets the same build.
-  [Playwright Versions](getting-started.md#playwright-versions) says more.
+- **The browser** is the same build of Chromium on every machine. It's
+  Playwright's Chrome Headless Shell, and your project names the exact build in
+  `vsnap-browser.json`. The build alone decides the images, whichever version of
+  Playwright starts it. That was checked by drawing the same images with
+  several versions of Playwright, on Windows, Linux and macOS.
+  [The Browser](getting-started.md#the-browser) says more.
 - **No graphics card takes part.** WebGL runs on the CPU, in SwiftShader,
   a software GPU that comes with Chromium. 2D canvas drawing and
   compositing, which puts the page's layers together, run on the CPU
@@ -227,8 +228,8 @@ and forth between machines.
 Before any test runs, v-snap checks that your machine draws the way its
 reference images expect. First it reads the browser's fingerprint. That
 is a short record of the browser's exact build, its WebGL renderer, its
-locale and time zone, and the screen's scale. v-snap compares it with
-the fingerprint that it was released with. Then it draws a calibration
+locale and time zone, and the screen's scale. The build must be the one that
+your project names, and the rest are the same for every project. Then it draws a calibration
 set, which is a set of small images. Each image tests one way that
 drawing can differ between machines. They cover shapes, images, text, and
 WebGL shading and textures.
@@ -252,4 +253,4 @@ There are two usual answers to images that differ between machines.
   for a system that they don't have.
 
 v-snap needs neither. `npm ci` installs everything but the browser, which
-the first run downloads once, into Playwright's cache.
+the first run downloads once.

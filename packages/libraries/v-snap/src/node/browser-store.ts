@@ -4,7 +4,10 @@
  * Playwright comes with the browser that v-snap needs, they share it.
  * Otherwise, v-snap keeps its own copy, in a `v-snap` folder inside
  * Playwright's. Playwright deletes the browsers in its own folder that no
- * installed version of it uses, but leaves that one alone.
+ * installed version of it uses, but leaves that one alone. A browser counts as
+ * installed in either place, whichever Playwright the project has now. So an
+ * upgrade of Playwright doesn't download it again, even in CI, which keeps the
+ * folder in a cache.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -24,11 +27,15 @@ import type { SupportedBrowser } from './supported-browsers.ts';
  * complete, so half a download doesn't count.
  */
 export function findExecutable(browser: SupportedBrowser): string | undefined {
-    const folder = join(findStore(browser).folder, `chromium_headless_shell-${browser.revision}`);
-    if (!existsSync(join(folder, 'INSTALLATION_COMPLETE'))) return undefined;
-    // Playwright has changed the names inside the folder before, so the file is searched for.
-    const path = readdirSync(folder, { recursive: true, encoding: 'utf8' }).find((name) => EXECUTABLE.test(name));
-    return path === undefined ? undefined : join(folder, path);
+    const playwrights = findPlaywrightFolder(findPlaywright().coreDir);
+    for (const store of [playwrights, join(playwrights, OWN_FOLDER)]) {
+        const folder = join(store, `chromium_headless_shell-${browser.revision}`);
+        if (!existsSync(join(folder, 'INSTALLATION_COMPLETE'))) continue;
+        // Playwright has changed the names inside the folder before, so the file is searched for.
+        const path = readdirSync(folder, { recursive: true, encoding: 'utf8' }).find((name) => EXECUTABLE.test(name));
+        if (path !== undefined) return join(folder, path);
+    }
+    return undefined;
 }
 
 /**
@@ -59,16 +66,19 @@ export function installBrowser(browser: SupportedBrowser): void {
 // Internals
 // ---------------------------------------------------------------------------
 
+/** The folder of v-snap's own browsers, inside Playwright's. */
+const OWN_FOLDER = 'v-snap';
+
 /** Matches the headless shell's executable, by its path. Playwright's older builds for Linux on arm64 use the second name. */
 const EXECUTABLE = /(^|[\\/])(chrome-headless-shell|headless_shell)(\.exe)?$/;
 
-/** Returns the folder that a browser is kept in, and the command of the project's own Playwright, if that comes with the browser. */
+/** Returns the folder to install a browser in, and the command of the project's own Playwright, if that comes with the browser. */
 function findStore(browser: SupportedBrowser): { readonly folder: string; readonly cli: string | undefined } {
     const { dir, coreDir } = findPlaywright();
     const playwrights = findPlaywrightFolder(coreDir);
     const { browsers } = JSON.parse(readFileSync(join(coreDir, 'browsers.json'), 'utf8')) as { browsers: { name: string; browserVersion?: string }[] };
     const isShared = browsers.some((b) => b.name === 'chromium-headless-shell' && b.browserVersion === browser.version);
-    return isShared ? { folder: playwrights, cli: join(dir, 'cli.js') } : { folder: join(playwrights, 'v-snap'), cli: undefined };
+    return isShared ? { folder: playwrights, cli: join(dir, 'cli.js') } : { folder: join(playwrights, OWN_FOLDER), cli: undefined };
 }
 
 /** Returns the folder where Playwright keeps its browsers, as its documentation says it chooses it. */

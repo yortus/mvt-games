@@ -5,9 +5,9 @@ name: Visual tests
 # - On every push, they run on Ubuntu. A push or pull request that changes
 #   only Markdown, notes or agent instructions skips them, since no image
 #   depends on those.
-# - When Playwright's version or the test harness changes, they also run on
-#   Windows and macOS. A new Chromium, or a change to how the harness sets
-#   it up, is what could make the three systems draw differently.
+# - When the browser, Playwright's version or the test harness changes, they
+#   also run on Windows and macOS. Those are what could make the three systems
+#   draw differently. A vsnap-browser.json names the browser.
 # - Weekly, and on demand, they run on all three systems, because the
 #   runner images change over time. The tests run in a shuffled
 #   order, to show that no test's actual image depends on the tests
@@ -81,9 +81,9 @@ jobs:
                       echo "os=[]" >> "$GITHUB_OUTPUT"; exit 0
                   fi
                   # The harness fixes everything that could differ between systems, such
-                  # as the fonts and the browser's switches. So a change
-                  # to it is checked on every system too. Its Markdown is not part of it.
-                  harness=$(git diff --name-only FETCH_HEAD HEAD -- packages/libraries/v-snap .github/workflows/visual.yml ':!*.md')
+                  # as the fonts and the browser's switches. So a change to it, or to
+                  # the browser, is checked on every system too. Its Markdown is not part of it.
+                  harness=$(git diff --name-only FETCH_HEAD HEAD -- packages/libraries/v-snap .github/workflows/visual.yml ':(glob)**/vsnap-browser.json' ':!*.md')
                   echo "Harness changes: ${harness:-none}"
                   if [ "$was" = "$now" ] && [ -z "$harness" ]; then echo 'os=["ubuntu-latest"]' >> "$GITHUB_OUTPUT"
                   else echo "os=$all" >> "$GITHUB_OUTPUT"; fi
@@ -107,28 +107,21 @@ jobs:
                   node-version-file: .node-version
                   cache: npm
 
-            - run: npm ci
-
-            - name: Where Playwright keeps its browser
-              id: playwright
-              run: |
-                  echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
-                  echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
-              working-directory: packages/libraries/v-snap
+            # The tests' browsers come from the cache, or v-snap downloads them as
+            # the tests start. The site's tests draw with the one that
+            # vsnap-browser.json names, and v-snap's own tests with every one that
+            # it supports. This comes before npm ci, so that hashFiles doesn't
+            # search node_modules. The runners already have the libraries that the
+            # browsers need.
+            - name: Where the browsers are kept
+              run: echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
 
             - uses: actions/cache@v4
               with:
                   path: ${{ runner.temp }}/ms-playwright
-                  key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+                  key: vsnap-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/vsnap-browser.json', 'packages/libraries/v-snap/supported-browsers.json') }}
 
-            # The browser comes from the cache, or is downloaded. This does not use
-            # --with-deps. The runners already have the libraries the browser needs.
-            # The fonts that --with-deps would add are never used, because the harness
-            # draws all text itself. They also come from a mirror that can take
-            # minutes.
-            - name: Playwright's headless shell
-              run: npx playwright install chromium-headless-shell
-              working-directory: packages/libraries/v-snap
+            - run: npm ci
 
             # Two Vitest runs: the site's visual tests, from the repo's root config,
             # then v-snap's own tests, from its package's config. Weekly and on

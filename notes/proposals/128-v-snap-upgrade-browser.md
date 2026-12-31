@@ -397,12 +397,18 @@ Stop for review after each stage.
      even if a newer browser is available.
    - The sheet shows the part of each image that changed, enlarged, since a whole
      image with 5 changed pixels looks the same before and after.
-4. **Docs and release.** Rewrite Getting Started's "Playwright Versions", and
+4. **Docs and release.** ~~Rewrite Getting Started's "Playwright Versions", and
    the README's lines about one exact version. Change the browser cache's key in
    the docs' CI example, and in this repo's workflows, from Playwright's version
    to `vsnap-browser.json`. This repo's key also needs v-snap's
    `supported-browsers.json`, since v-snap's own tests draw with every browser.
    Until then, CI downloads Chrome 161 on each run. Write the changeset, which
-   stages 2 and 3 left for this one. Then release.
+   stages 2 and 3 left for this one.~~ Then release. The docs, workflows and
+   changesets were done on 2026-12-31, and only the release is left. The command
+   has a docs page of its own, `upgrading-the-browser.md`. The packed package was
+   tried on a project made with v-snap 0.10. It kept Chrome 158 after moving to
+   Playwright 1.66.1, then moved to Chrome 161 with the command. v-snap now looks
+   for its browser both in Playwright's folder and in its own. Otherwise, an
+   upgrade of Playwright would have made CI miss the browser in its cache.
 5. **Use it here.** Move this repo to the newest browser with the command, and
    note what was awkward. Then do the same for the standalone game.
