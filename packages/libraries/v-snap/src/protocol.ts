@@ -122,6 +122,49 @@ export interface VisualImagePayload extends VisualImageId {
     readonly pixels: string;
 }
 
+/**
+ * A picture that the `draw` command asked for, as sent to Node, which saves
+ * it. Its pixels are RGBA, with rows from the top, encoded in base64.
+ */
+export interface VisualPicture {
+    /**
+     * What the picture's file is named for: the test's image name, and for a
+     * frame of a filmstrip, an underscore and the frame's own name. An image
+     * name never has an underscore.
+     */
+    readonly name: string;
+    /** For a frame of a filmstrip, what the sheet calls it, and whether it's of a chosen moment. */
+    readonly frame?: { readonly label: string; readonly isMoment: boolean };
+    readonly width: number;
+    readonly height: number;
+    readonly pixels: string;
+    /** The test's full name, or the frame's time, drawn as an image, to go above the picture on a sheet. */
+    readonly label: VisualLabel;
+    /** The label of the picture that is shown beside it, for a run that shows one. */
+    readonly besideLabel?: VisualLabel;
+    /** The shader compiler that drew the picture. */
+    readonly shaderCompiler: string;
+}
+
+/** A line or more of text, drawn as an image, with its pixels as a picture's are. */
+export interface VisualLabel {
+    readonly width: number;
+    readonly height: number;
+    readonly pixels: string;
+}
+
+/** What changed in a filmstrip on one tick, since the tick before. */
+export interface VisualTick {
+    /** The filmstrip's time at the end of the tick. */
+    readonly ms: number;
+    /** The share of the pixels that changed, from 0 to 1. */
+    readonly share: number;
+    /** How much they changed by, in total. A pixel that goes from black to white counts as 1. */
+    readonly amount: number;
+    /** The pixels that changed on this tick and returned to their old colours on the next, and the smallest rectangle that holds them. The last tick doesn't have a next one, so it doesn't say. */
+    readonly changedBack?: { readonly count: number; readonly rect?: VisualRect };
+}
+
 /** A rectangle of the top-level page, in whole CSS pixels. */
 export interface VisualRect {
     readonly x: number;
@@ -184,6 +227,10 @@ export interface VsnapTestRecord {
     readonly image: string;
     /** The test's outcome, size and timings, once its image is judged. */
     readonly result?: VisualTestMeta;
+    /** For the `draw` command, what to say about the picture, once it's saved, such as that it's blank. */
+    readonly pictureNotes?: readonly string[];
+    /** For a filmstrip with a change log, what changed on each tick. */
+    readonly changeLog?: readonly VisualTick[];
 }
 
 declare module 'vitest' {
@@ -198,6 +245,10 @@ declare module 'vitest' {
         vsnapConfigFile: string;
         /** The font families that the project registers for canvas text (`fonts`). */
         vsnapFonts: readonly ProvidedFontFamily[];
+        /** Whether the `draw` command runs the tests, to save their images, and not to compare them. */
+        vsnapIsDrawing: boolean;
+        /** For the `draw` command, the name of what it shows beside each picture, such as `last`, or an empty string if it shows the pictures alone. */
+        vsnapBeside: string;
     }
 }
 
@@ -220,4 +271,6 @@ export interface VisualCommands {
     recordVisualCalibration: (names: readonly string[]) => Promise<void>;
     /** Stops the run before any more tests, with one error. */
     abortVisualRun: (message: string) => Promise<void>;
+    /** Saves a picture of a test, by the test's id, for the `draw` command, whose project has this command alone. A filmstrip sends each of its frames. */
+    saveVisualPicture: (picture: VisualPicture, testId: string) => Promise<void>;
 }

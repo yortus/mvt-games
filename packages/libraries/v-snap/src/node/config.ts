@@ -22,9 +22,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { playwright } from '@vitest/browser-playwright';
 import { configDefaults, type Plugin, type TestProjectInlineConfiguration } from 'vitest/config';
-import type { Reporter } from 'vitest/node';
+import type { BrowserConfigOptions, Reporter } from 'vitest/node';
 import { createRunState, createVisualCommands } from './commands.ts';
 import { type FontFamilies, resolveFonts, type ResolvedFonts } from './fonts.ts';
+import { recordInDrawMode } from './draw-mode.ts';
 import { createLayout } from './layout.ts';
 import { toDisplayPath } from './paths.ts';
 import { forgetFingerprint, isLeftOutByCommandLine, mustRebundle, recordFingerprint } from './rebundle.ts';
@@ -130,6 +131,8 @@ export const DEFAULT_NAME = 'visual';
  * test files themselves.
  */
 export function vsnapProjects(options: VsnapOptions = {}): TestProjectInlineConfiguration[] {
+    // The draw command adds a project of its own, for the file that it draws.
+    if (recordInDrawMode({ options, isPlugin: false })) return [];
     return createVsnapProjects(options).projects;
 }
 
@@ -166,10 +169,48 @@ export function createVsnapProjects(options: VsnapOptions): { projects: TestProj
         viewConfig,
         plugin,
         maxPixels: options.maxPixels ?? DEFAULT_MAX_PIXELS,
+        beside: undefined,
         viteConfig: options.viteConfig,
         fonts,
     });
     return { projects: [project], plugin };
+}
+
+/**
+ * Returns the project that draws one file for the `draw` command, with the
+ * settings of the `vsnap` call that covers the file. It has a name of its
+ * own, and so a cache of bundled libraries of its own, so that drawing
+ * doesn't disturb the cache of the visual tests.
+ */
+export function createDrawProject(options: {
+    readonly call: VsnapOptions & { readonly root: string };
+    /** The file to draw, as an absolute path. */
+    readonly file: string;
+    readonly maxPixels: number;
+    /** What the command shows beside each picture, if anything. */
+    readonly beside: string | undefined;
+    readonly commands: NonNullable<BrowserConfigOptions['commands']>;
+}): TestProjectInlineConfiguration {
+    const { call, file } = options;
+    const { root } = call;
+    const source = { name: `${call.name ?? DEFAULT_NAME}-draw`, root, extraSources: dirname(file) };
+    const viewConfig = findViewConfig(root, call.vsnapConfig);
+    if (viewConfig !== undefined) checkViewConfig(viewConfig);
+    const rebundle = mustRebundle(source);
+    recordFingerprint(source);
+    return createVisualProject({
+        rebundle,
+        root,
+        name: source.name,
+        files: [relative(root, file).replaceAll('\\', '/')],
+        commands: options.commands,
+        viewConfig,
+        plugin: { name: 'v-snap' },
+        maxPixels: options.maxPixels,
+        beside: options.beside ?? '',
+        viteConfig: call.viteConfig,
+        fonts: resolveFonts(root, call.fonts),
+    });
 }
 
 // ---------------------------------------------------------------------------
@@ -182,12 +223,14 @@ function createVisualProject(options: {
     readonly rebundle: boolean;
     readonly root: string;
     readonly maxPixels: number;
+    /** What the `draw` command shows beside each picture, or an empty string if it shows the pictures alone. For a project that runs tests, it's undefined. */
+    readonly beside: string | undefined;
     readonly viteConfig: string | undefined;
     /** The project's own fonts, checked. */
     readonly fonts: ResolvedFonts;
     readonly name: string;
     readonly files: readonly string[];
-    readonly commands: ReturnType<typeof createVisualCommands>;
+    readonly commands: NonNullable<BrowserConfigOptions['commands']>;
     /** The project's `vsnap.config.ts`, if it has one. */
     readonly viewConfig: string | undefined;
     readonly plugin: Plugin;
@@ -214,6 +257,8 @@ function createVisualProject(options: {
             vsnapMaxPixels: options.maxPixels,
             vsnapConfigFile: toDisplayPath(options.viewConfig ?? join(options.root, VIEW_CONFIG_NAMES[0])),
             vsnapFonts: options.fonts.families,
+            vsnapIsDrawing: options.beside !== undefined,
+            vsnapBeside: options.beside ?? '',
         },
         browser: {
             enabled: true,

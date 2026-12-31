@@ -17,9 +17,10 @@
 > later stage keeps a browser running between calls, which saves about 6
 > seconds a look.
 
-**Status:** proposed. Prototypes of filmstrips were drawn and tried twice
-(sections 2 and 5), and a warm browser was timed (section 7). They were thrown
-away afterwards, and the design below isn't built yet.
+**Status:** stages 1 to 3 of section 12, the `draw` command, before and after,
+and filmstrips, are built. The rest is proposed. Before that, prototypes of
+filmstrips were drawn and tried twice (sections 2 and 5), and a warm browser
+was timed (section 7). They were thrown away afterwards.
 
 **Written:** 2026-12-15, against `vnext` at `080c37dc` and v-snap 0.8.1.
 **Revised:** 2026-12-30, against `0fecb87e` and v-snap 0.9.0, after checking
@@ -41,7 +42,7 @@ test function.
 | 5 | Make zoom, crop and the choice of pictures flags of the command | 3.4 |
 | 6 | Keep the throwaway files and all images in `.vsnap/`, which ignores itself | 3.5 |
 | 7 | Search upwards for the config, and load only the project that is drawn | 3.6 |
-| 8 | Keep each picture's previous version, and show the two side by side | 4 |
+| 8 | Keep the pictures from before the latest change, and show the two side by side | 4 |
 | 9 | Draw animations as filmstrips, for looking only, and not as snapshot tests | 5, 9 |
 | 10 | Let a filmstrip's pose choose its moments, by time or by a condition | 5.2 |
 | 11 | Offer a change log with a filmstrip, and count the pixels that change and then change back. It needs a still camera | 5.3 |
@@ -159,9 +160,12 @@ npx v-snap draw .vsnap/lever.tsx
 It draws every view that the file poses, and prints what to open next:
 
 ```
-sheet       V:/games/fruit/.vsnap/images/lever/sheet.png       1712 x 1012, 4 pictures
-            at rest, pulled halfway, pulled, sprung back
-pictures    V:/games/fruit/.vsnap/images/lever/
+sheet       V:/games/fruit/.vsnap/images/lever/sheet.png   1752 x 1066, 4 pictures
+            at rest
+            pulled halfway
+            pulled
+            sprung back
+pictures    V:/games/fruit/.vsnap/images/lever/   each 852 x 480
 ```
 
 It also prints what the poses wrote with `console.log`, under each picture's
@@ -267,8 +271,14 @@ and packages as usual.
         ├── sheet.png
         ├── at-rest.png
         ├── pulled.png
-        └── last/        Each picture's previous version (section 4)
+        ├── last/        Each picture before the latest change (section 4)
+        └── kept/        The sets that `--keep` kept (section 4)
 ```
+
+A file outside `.vsnap/`, such as a project's own visual test file, keeps its
+path in the name of its folder, such as
+`images/src/hud/visual-tests/hud-view/`. Two folders may each have a file of
+one name.
 
 The command writes the `.gitignore`, so you don't have to set the folder up.
 v-snap's search for visual tests already skips folders whose names start with
@@ -316,14 +326,22 @@ reach a view that it shouldn't have.
 
 | `--beside` | What it shows beside each picture |
 | --- | --- |
-| `last` | The picture's previous version |
+| `last` | The picture from before the latest change |
 | `reference` | The test's reference image, if the file is a visual test file |
 | Any other name | The pictures that an earlier `draw --keep <name>` kept |
 
 - **`last` is kept without being asked for.** It's easy to think of saving the
-  "before" only once the change is made. `last` holds each picture's most recent
-  version that was different. So drawing twice without a change, such as to zoom
-  in, doesn't lose it.
+  "before" only once the change is made. When a draw changes any
+  picture, `last` becomes a copy of all of them as they were. So drawing twice
+  without a change, such as to zoom in, doesn't lose it.
+- **`last` changes as a whole.** The first design kept each picture's own most
+  recent version that was different. A picture that the latest change missed
+  would then be shown beside a much older one, as if the change had reached
+  it. The cost is that a draw of one picture with `-t` moves the others on
+  too, so a change that takes several tries needs `--keep`.
+- **The output says where each picture changed,** as a rectangle that `--crop`
+  takes. If a crop misses the change, a note says so.
+- **With `reference`, a picture is unchanged if its test would pass.**
 - **`--keep <name>` keeps a set for longer.** Use it before a change that will
   take several tries, or to compare three designs of one thing.
 - **`--crop` and `--zoom` apply to both sides,** because full-size images are
@@ -349,7 +367,7 @@ one moment, and a filmstrip's needs a way to move time on. The functions are
 import { advanceTime } from '@mvtjs/pixi';
 import { pixiFilmstrip } from 'v-snap/pixi';
 
-pixiFilmstrip('the pull', { width: 240, height: 300, frames: 12, everyMs: 60 }, () => {
+pixiFilmstrip('the pull', { width: 240, height: 300, frames: 12, everyMs: 64 }, () => {
     const lever = createLever();
     return { view: lever, advance: (ms) => advanceTime(ms, lever) };
 });
@@ -366,7 +384,9 @@ step. Like the rest of v-snap, they don't depend on MVT. `advance` can also
 change the view's state part way through, such as by releasing a button at
 300 ms.
 
-v-snap calls `advance` one tick at a time, which is 16 ms by default. After
+v-snap calls `advance` one tick at a time, which is 16 ms by default, and waits
+for it if it returns a promise, as `advanceTime` does. A frame is drawn on the
+first tick that reaches its time, so ticks are never cut short. After
 each tick that it draws, it first runs the project's `prepare` step. For an
 MVT view, `prepare` refreshes it, as a game loop would. A test runs `prepare`
 once for each view, and a filmstrip runs it many times, so the docs must say so.
@@ -384,6 +404,15 @@ its time. Four details came out of the prototypes:
   frames on a sheet, at full size.
 - **A filmstrip function only works in `draw`.** In a visual test run, it
   throws an error that says so.
+
+Three more came out of building it:
+
+- **Each filmstrip has sheets of its own,** and each frame is saved as a picture
+  too. So `--beside`, `--keep`, `--crop` and `--zoom` work on frames.
+- **If every frame is the same, a note says so.** The usual cause is an
+  `advance` that doesn't move the view.
+- **A filmstrip has at most 64 million pixels,** since Node holds every frame
+  until the run ends. That is 156 of the standalone game's screens.
 
 ### 5.2 Frames at Chosen Moments
 
@@ -414,7 +443,8 @@ pixiFilmstrip('through the airlock', { width: 852, height: 480 }, () => {
 v-snap steps the filmstrip until the next moment arrives, and draws it. A
 filmstrip stops after 20 seconds of its own time by default, so that a
 condition that never holds doesn't run for ever. It then draws the moments
-that it reached, and names the one that it was waiting for.
+that it reached, names the one that it was waiting for, and exits with an
+error, since a picture that was asked for is missing.
 
 ### 5.3 The Change Log
 
@@ -453,6 +483,35 @@ alone would take between 1 and 2 s.
 - **A filmstrip with chosen moments doesn't,** unless it sets
   `changeLog: true`. It can run for many seconds of play, and every tick would
   have to be drawn.
+
+### 5.4 The Trial on Real Views
+
+Section 2's trial was run again on the finished command, on 2026-12-31. The
+views were the fruit machine's lever, which is a three.js object, and the
+standalone game's whole screen, with its camera still. One fresh agent judged
+all the versions of each view, from the sheets and the logs. Neither was told
+how many had bugs.
+
+| View | Versions | Bugs found | Correct versions passed |
+| --- | --- | --- | --- |
+| The lever, 12 frames, one every 64 ms | 5 | 4 of 4 | 1 of 1 |
+| The game's screen, 6 frames, one every 96 ms | 4 | 3 of 3 | 1 of 1 |
+
+- **Only the log showed three of the seven bugs,** each of which lasted for one
+  tick between two frames: a white square of 16 by 16 pixels, a jump of the
+  whole screen, and the lever vanishing.
+- **A fast-moving view is harder to judge.** When the lever vanished, its log's
+  numbers went down, since a fast swing changes back on every tick anyway. The
+  agent found it from the place that changed back, which was the lever's base,
+  and by comparing the log with the other versions'.
+- **Having a correct version to compare with helped both agents.** An agent at
+  work often doesn't have one, so these results may flatter the log.
+- **Both agents asked for a picture of each odd tick.** They would have to draw
+  again for it, with a moment at that time. The command could save the ticks
+  that stand out, but it would need a rule for which those are, so this waits
+  for stage 4 to show whether agents miss it.
+
+This too was a small trial, with one agent for each view.
 
 ## 6. When to Use Something Else
 
@@ -548,7 +607,7 @@ The explicit commands are still there for when an agent needs them:
   short section, and the docs a page.
 - **One file has two meanings.** `pixiTest` in a file that `draw` runs doesn't
   test anything. The folder makes that clear for a throwaway file, and the
-  command's output says that the images weren't compared.
+  command's help and docs say that it compares nothing.
 - **Types aren't checked.** Vitest removes the types without checking them.
   So a pose that passes a wrong argument may draw a blank image. The first
   prototype did exactly that. Reporting blank pictures covers the worst of it.
@@ -611,19 +670,24 @@ revised:
 
 Stop for review after each stage.
 
-1. **Pictures.** Add the `v-snap` command with `draw`, its search for the
+1. ~~**Pictures.** Add the `v-snap` command with `draw`, its search for the
    config, the `.vsnap/` folder, sheets, `-t`, `--crop` and `--zoom`, and the
    poses' `console.log` output. Test the command on a small project, as
    `plugin-project` tests the plugin, with a second project whose own
    `vite.config.ts` is nearer than the config that calls `vsnap()`. Ignore
    `.vsnap/` in this repo's ESLint config. Write the docs page, and add the
-   notes for agents.
-2. **Before and after.** Add `--beside` and `--keep`. Test that drawing twice
-   without a change keeps the last different version.
-3. **Filmstrips.** Add `pixiFilmstrip`, `threeFilmstrip` and
+   notes for agents.~~ Done. The docs page is
+   [Looking at Views](../../packages/libraries/v-snap/docs/looking-at-views.md).
+   A small view takes about 3 s from the command line, and ten whole screens
+   of the standalone game took 10 s.
+2. ~~**Before and after.** Add `--beside` and `--keep`. Test that drawing twice
+   without a change keeps the last different version.~~ Done, with `last`
+   changed as section 4 says. On the standalone game, comparing 26 scenes with
+   their references took 7 s.
+3. ~~**Filmstrips.** Add `pixiFilmstrip`, `threeFilmstrip` and
    `canvasFilmstrip`, with regular times, chosen moments, the change log and
    the blank check. Run section 2's trial again on two real views, one of them
-   in a standalone game.
+   in a standalone game.~~ Done. Section 5.4 has the trial.
 4. **Check that agents use it.** After a few weeks of sessions, count the
    throwaway visual tests, the scripts that join images, and the browser
    scripts again, against section 1. If agents still write throwaway tests in

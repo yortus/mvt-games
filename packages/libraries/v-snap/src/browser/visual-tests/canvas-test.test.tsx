@@ -9,6 +9,7 @@ import { getPixiRenderer, pixiTest } from '../../pixi';
 import { type ThreeImageOptions, threeTest } from '../../three';
 import { canvasTest, createCanvasTest } from '../canvas-test';
 import { OWN_BASE } from '../declaration';
+import { canvasFilmstrip } from '../filmstrip';
 import { loadVsnapConfig } from '../vsnap-config';
 
 const KNOT: ThreeImageOptions = { width: 200, height: 150, camera: createKnotCamera };
@@ -250,6 +251,8 @@ describe('a view of another renderer', () => {
     canvasTest('posed for canvasTest', { fails: true }, view);
     threeTest('posed for threeTest', { ...KNOT, fails: true }, view);
     pixiTest('a canvas, posed for pixiTest', { fails: true }, () => new OffscreenCanvas(10, 10) as never);
+    // Only the draw command draws a filmstrip.
+    canvasFilmstrip('a filmstrip', { fails: true, frames: 1, everyMs: 16 }, () => ({ view: new OffscreenCanvas(10, 10), advance: () => undefined }));
 });
 
 function createKnot(): Group {

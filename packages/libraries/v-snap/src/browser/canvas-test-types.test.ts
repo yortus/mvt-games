@@ -1,9 +1,10 @@
 import { Graphics } from 'pixi.js';
 import { Group, PerspectiveCamera } from 'three';
 import { describe, expect, it } from 'vitest';
-import type { pixiTest } from '../pixi';
+import type { pixiFilmstrip, pixiTest } from '../pixi';
 import type { threeTest } from '../three';
 import type { canvasTest } from './canvas-test';
+import type { canvasFilmstrip } from './filmstrip';
 
 type Functions = { readonly canvasTest: typeof canvasTest; readonly pixiTest: typeof pixiTest; readonly threeTest: typeof threeTest };
 
@@ -28,6 +29,22 @@ describe('the test functions\' types', () => {
             canvasTest('a Pixi view', () => new Graphics());
         };
         expect(declareTests).toBeTypeOf('function');
+    });
+
+    it('check what a filmstrip returns, and that its frames have a size', () => {
+        const declareFilmstrips = (functions: { readonly canvasFilmstrip: typeof canvasFilmstrip; readonly pixiFilmstrip: typeof pixiFilmstrip }): void => {
+            const { canvasFilmstrip, pixiFilmstrip } = functions;
+            const size = { width: 80, height: 60 };
+            const advance = (deltaMs: number): void => void deltaMs;
+            pixiFilmstrip('regular frames', { ...size, pixelArt: true, frames: 12, everyMs: 64 }, () => ({ view: new Graphics(), advance }));
+            pixiFilmstrip('moments', size, () => ({ view: new Graphics(), advance: async (ms) => advance(ms), moments: [{ label: 'a', atMs: 0 }, { label: 'b', when: () => true }] }));
+            canvasFilmstrip('no options', () => ({ view: new OffscreenCanvas(8, 8), advance, moments: [{ label: 'a', atMs: 0 }] }));
+            // @ts-expect-error: a view's bounds change as it moves, so the frames need a size.
+            pixiFilmstrip('no size', { frames: 12, everyMs: 64 }, () => ({ view: new Graphics(), advance }));
+            // @ts-expect-error: the pose returns the view alone.
+            pixiFilmstrip('a view alone', size, () => new Graphics());
+        };
+        expect(declareFilmstrips).toBeTypeOf('function');
     });
 
     it('chain each and for after skip, only, skipIf and runIf, as Vitest does', () => {

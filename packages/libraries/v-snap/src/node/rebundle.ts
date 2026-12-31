@@ -24,7 +24,7 @@
 import { createHash } from 'node:crypto';
 import { type Dirent, existsSync, globSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { OUT_DIR, REPO_ROOT } from './paths.ts';
+import { findOutDir, findRepoRoot } from './paths.ts';
 import { toFileKey } from './references.ts';
 import { isSkippedFolder } from './test-files.ts';
 
@@ -40,6 +40,12 @@ import { isSkippedFolder } from './test-files.ts';
 export interface VsnapCall {
     readonly name: string;
     readonly root: string;
+    /**
+     * A folder to read as well as the repository's sources, for the `draw`
+     * command, whose files are usually in `.vsnap/`. The search for the
+     * sources skips folders whose names start with a dot.
+     */
+    readonly extraSources?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -53,7 +59,7 @@ export interface VsnapCall {
  * stays the same, since Vitest loads its config several times in a run.
  */
 export function mustRebundle(call: VsnapCall): boolean {
-    const fingerprint = findFingerprint();
+    const fingerprint = findFingerprint(call);
     const file = fingerprintFile(call);
     const known = memory().decisions.get(file);
     if (known !== undefined && known.fingerprint === fingerprint) return known.mustRebundle;
@@ -83,9 +89,9 @@ export function isLeftOutByCommandLine(projectNames: readonly string[], argv: re
  * reads now.
  */
 export function recordFingerprint(call: VsnapCall): void {
-    mkdirSync(OUT_DIR, { recursive: true });
-    writeFileSync(fingerprintFile(call), findFingerprint());
-    rmSync(join(OUT_DIR, `${call.name}.sources-fingerprint`), { force: true });
+    mkdirSync(findOutDir(), { recursive: true });
+    writeFileSync(fingerprintFile(call), findFingerprint(call));
+    rmSync(join(findOutDir(), `${call.name}.sources-fingerprint`), { force: true });
 }
 
 /** Forgets the fingerprint, after a source file changed in watch mode, so that the next decision reads the sources again. */
@@ -139,10 +145,10 @@ function memory(): Memory {
     return process.vsnapRebundle;
 }
 
-function findFingerprint(): string {
+function findFingerprint(call: VsnapCall): string {
     const remembered = memory();
-    remembered.fingerprint ??= fingerprintSources(REPO_ROOT);
-    return remembered.fingerprint;
+    remembered.fingerprint ??= fingerprintSources(findRepoRoot());
+    return call.extraSources === undefined ? remembered.fingerprint : `${remembered.fingerprint} ${fingerprintSources(call.extraSources)}`;
 }
 
 /**
@@ -183,5 +189,5 @@ function escapeRegExp(text: string): string {
 /** Returns the file that holds a call's fingerprint, named for the call and a hash of its root. */
 function fingerprintFile(call: VsnapCall): string {
     const root = createHash('sha256').update(toFileKey(call.root)).digest('hex').slice(0, 8);
-    return join(OUT_DIR, `${call.name}-${root}.sources-fingerprint`);
+    return join(findOutDir(), `${call.name}-${root}.sources-fingerprint`);
 }

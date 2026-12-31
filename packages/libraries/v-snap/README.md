@@ -96,6 +96,21 @@ with a command that makes this one image the new reference. The Vitest UI
 shows the same three images, with a slider that lets you compare the
 reference and the actual image.
 
+## Looking at a View Without a Test
+
+While you work on a view, you can see what it draws without testing it:
+
+```sh
+npx v-snap draw src/hud/visual-tests/hud-view.test.tsx
+```
+
+The command draws every view in the file, and puts the pictures side by side
+on one labelled image, called a sheet. It prints the sheet's path for you, or
+your AI agent, to open. The file can also be a throwaway one, which you don't
+commit. After a change, `--beside last` shows each picture that changed next
+to its old one. The command can also draw an animation, as a filmstrip of
+still frames. [Looking at Views](docs/looking-at-views.md) covers all of this.
+
 ## How Much Faster is v-snap?
 
 Here are the times for the same 1000 images of Pixi views, checked with
@@ -188,6 +203,8 @@ add v-snap to a config that already has settings or projects.
   project, its options, and where test files and references go.
 - **[Running the Tests](docs/running-tests.md)** covers the commands, the
   checks of the references, reviewing a failed image, CI and watch mode.
+- **[Looking at Views](docs/looking-at-views.md)** covers the `v-snap draw`
+  command, which draws views for you to look at, without testing them.
 - **[How It Works](docs/how-it-works.md)** explains what makes v-snap
   fast, how the benchmark works, and how every machine draws the same
   images.
@@ -206,16 +223,23 @@ in code it's `vsnap`, as in `vsnap()`, `defineVsnapConfig` and
 | --- | --- | --- |
 | `v-snap` | `canvasTest(name, options?, pose)` | Declares a test of a canvas that its pose drew. It has Vitest's modifiers, such as `.skip`, `.only` and `.each` |
 | | `createCanvasTest(definition)` | Returns a test function for another renderer's views, with the same modifiers |
+| | `canvasFilmstrip(name, options?, pose)` | Declares a filmstrip of a canvas, for `v-snap draw` |
 | | `defineVsnapConfig(config)` | Returns a `vsnap.config.ts` config unchanged, so that TypeScript checks it as you write it |
 | | `shaderCompiler` | The shader compiler that SwiftShader uses on this machine, `subzero` or `llvm`, for skipping a test on one as a last resort |
 | | `fitImage`, `readCanvas` | Help you write a test function for another renderer. `fitImage` returns how an image fits the size budget, which is the most pixels an image may have. `readCanvas` returns a canvas's pixels |
 | `v-snap/pixi` | `pixiTest(name, options?, pose)` | Declares a test of a Pixi container, with the same modifiers |
-| | `pixiViews(options)` | Sets options for every `pixiTest`, in `vsnap.config.ts` |
+| | `pixiFilmstrip(name, options, pose)` | Declares a filmstrip of a Pixi container, for `v-snap draw` |
+| | `pixiViews(options)` | Sets options for every `pixiTest` and `pixiFilmstrip`, in `vsnap.config.ts` |
 | | `getPixiRenderer()` | Returns a promise of the Pixi renderer that draws the images, for a view that needs one to build itself |
 | `v-snap/three` | `threeTest(name, options, pose)` | Declares a test of a three.js object, with the same modifiers |
-| | `threeViews(options)` | Sets options for every `threeTest`, in `vsnap.config.ts` |
+| | `threeFilmstrip(name, options, pose)` | Declares a filmstrip of a three.js object, for `v-snap draw` |
+| | `threeViews(options)` | Sets options for every `threeTest` and `threeFilmstrip`, in `vsnap.config.ts` |
 | `v-snap/vitest` | `vsnap(options?)` | Returns a Vitest plugin. When Vitest starts, it adds v-snap's project, which runs the visual tests, and leaves the visual test files out of your other tests |
 | | `vsnapProjects(options?)` | Returns v-snap's Vitest project, in an array, for a config that lists its projects itself |
+
+The package also has a command, `v-snap draw <file>`, which draws a visual
+test file's views without testing them. [Looking at
+Views](docs/looking-at-views.md) lists its options.
 
 ## Requirements
 

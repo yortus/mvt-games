@@ -33,6 +33,10 @@ by path works. A browser starts only when v-snap's project runs.
 | `vitest <path>` | Watches the visual tests, and reruns a test file when it or its view changes. See [Watch Mode](#watch-mode) |
 | `vitest run <path> --sequence.shuffle` | Runs the visual tests in a random order. This finds any test that depends on the ones before it. Vitest prints the order's seed, and adding `--sequence.seed=<seed>` repeats that order |
 
+To look at a view without comparing it with its reference image, use
+`npx v-snap draw <file>`. [Looking at Views](looking-at-views.md) describes
+it.
+
 If you list v-snap's project yourself, with `vsnapProjects()`, you can
 also pick it by name, as `vitest run -p visual` does. With the `vsnap()`
 plugin, you can't. The plugin adds v-snap's project from inside your

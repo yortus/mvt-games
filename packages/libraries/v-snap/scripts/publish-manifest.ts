@@ -2,8 +2,8 @@
  * Swaps the package's `package.json` for the published one while npm packs
  * it, and back afterwards.
  *
- * In this repository, each entry point in `exports` names its TypeScript
- * source, so nothing needs building to run the tests, and a Vitest config
+ * In this repository, each entry point in `exports`, and the command in
+ * `bin`, names its TypeScript source, so nothing needs building to run the tests, and a Vitest config
  * can import `v-snap/vitest` by name. Node runs TypeScript itself, but never
  * inside `node_modules`, so the published package names the built files in
  * `lib/` instead, with their declarations.
@@ -49,14 +49,15 @@ else throw new Error(`Unknown command ${JSON.stringify(command)}: use apply or r
 async function apply(): Promise<void> {
     if (existsSync(KEPT)) throw new Error(`${KEPT} exists, from a pack that didn't finish. Rename it to package.json, then pack again.`);
     const text = readFileSync(MANIFEST, 'utf8');
-    const manifest = JSON.parse(text) as { exports: Record<string, { default: string }> };
+    const manifest = JSON.parse(text) as { exports: Record<string, { default: string }>; bin: Record<string, string> };
     const exports: Record<string, { types: string; default: string }> = {};
     for (const [path, entry] of Object.entries(manifest.exports)) {
-        const built = entry.default.replace(/^\.\/src\//, './lib/').replace(/\.ts$/, '');
+        const built = toBuiltPath(entry.default);
         exports[path] = { types: `${built}.d.ts`, default: `${built}.js` };
     }
+    const bin = Object.fromEntries(Object.entries(manifest.bin).map(([name, path]) => [name, `${toBuiltPath(path)}.js`]));
     renameSync(MANIFEST, KEPT);
-    writeFileSync(MANIFEST, `${JSON.stringify({ ...manifest, exports }, undefined, 4)}\n`);
+    writeFileSync(MANIFEST, `${JSON.stringify({ ...manifest, exports, bin }, undefined, 4)}\n`);
     try {
         await check();
     }
@@ -73,6 +74,11 @@ function restore(): void {
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
+
+/** Returns the path of a source file's build, without its extension. */
+function toBuiltPath(path: string): string {
+    return path.replace(/^\.\/src\//, './lib/').replace(/\.ts$/, '');
+}
 
 /** Checks the published package with publint and attw, as the `@mvtjs` libraries' builds do. */
 async function check(): Promise<void> {
