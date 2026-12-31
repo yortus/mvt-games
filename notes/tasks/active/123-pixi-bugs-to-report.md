@@ -368,7 +368,8 @@ Source paths are in Pixi's repo. Each was checked at 8.24.0 (`faa85b9db`,
 
 ### 6. A scene with no reference image passes, even in CI
 
-**Confidence:** a bug, confirmed by running it.
+**Confidence:** a bug, confirmed by running it. **Status:** the fix and the
+pull request are drafted, and wait for review (2026-12-31).
 
 **What goes wrong.** `renderTest`, in `tests/visual/tester.ts`, saves the
 image it has just drawn when the scene has no reference image. Then it loads
@@ -376,19 +377,26 @@ that same file and compares the two, so the test always passes. That
 suits a new scene on the author's own machine. In CI, it means that a pull
 request can add a scene and forget its reference images, or lose one by
 renaming a scene, and the check still passes. From then on, that scene
-tests nothing, until somebody runs it and commits the images.
+tests nothing, until somebody runs it and commits the images. It has
+happened: Pixi's #11299 (March 2025) and #12092 (July 2026) each added a
+scene without its images, which came in a later pull request.
 
 **Repro.** Add a scene that draws one rectangle, with no reference images.
 Run it with `GITHUB_ACTIONS=true`, which is how the harness knows that it's in
 CI. It passes on all four backends, and leaves four new images in
 `tests/visual/snapshots/`.
 
-**The fix to offer.** When `isCI` is true and the reference is missing, throw
-an error that names the file. PixiJS 3D's harness already does this
-(`compareScreenshot`, in its `scripts/test/compare-command.mts`), and its
-message is a good one to copy. `isCI` is in `tests/utils/basePath.ts`. First
-check that every scene has its images, so that the fix doesn't fail CI
-itself. At 8.24.0, they all do, except the scenes marked `skip`.
+**The fix to offer.** When `isCI` is true and the reference is missing,
+`renderTest` throws an error that names the file, before it draws anything.
+PixiJS 3D's harness already does much the same (`compareScreenshot`, in its
+`scripts/test/compare-command.mts`). At 8.24.0, every scene has its images,
+except the two marked `skip`, so the fix doesn't fail CI itself. The fix and
+its test are uncommitted edits on the branch
+`fix/visual-test-missing-reference`, in the local clone of Pixi's repo. The
+draft is beside that clone, in
+`pixijs-drafts/visual-test-missing-reference/`. It needs no issue: Pixi takes
+changes to its harness as a pull request alone, and its bug form needs a live
+repro, which this can't have.
 
 ### 7. A scene can be drawn by a different renderer from the one its test names
 
@@ -500,3 +508,6 @@ context on purpose needed a renderer of their own too.
   #12652 gets a first response, or in mid-January if it hasn't by then.
 - 2026-12-31: #12652 was approved by a Pixi member, with its CI passing.
   Reported item 9 as #12666, and offered its fix, with two tests, as #12667.
+- 2026-12-31: Drafted item 6's fix, with its test and pull request. Found two
+  scenes that were merged into Pixi without their images. We plan to submit it
+  once #12652 or #12667 merges, so that Pixi doesn't get three at once.
