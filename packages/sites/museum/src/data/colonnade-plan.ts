@@ -16,7 +16,7 @@ import type { FloorSpot, Lamp, RoomId, WalkingSurface } from './room-plan';
 // Data
 // ---------------------------------------------------------------------------
 
-const ROOMS: readonly RoomId[] = ['seeing-corridor'];
+const ROOMS: readonly RoomId[] = ['illusions-corridor'];
 const EYE_LEVEL = 1.6;
 /** Its size at the way in. */
 const HALF_WIDTH = 1.15;

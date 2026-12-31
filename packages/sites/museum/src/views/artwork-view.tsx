@@ -152,7 +152,7 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
         if (!hasColumn) return;
         const panel = findPanel(next);
         if (panel.controls.length === 0) return;
-        const contentHeight = computePanelHeight(panel.controls.length);
+        const contentHeight = computePanelHeight(panel);
         const panelHeight = (contentHeight / PANEL_WIDTH) * COLUMN_WIDTH;
         const card = ScreenView({
             content: ControlsPanelView({ panel, isWorkedByKeys: isInView, isDark: isInTheDark }),

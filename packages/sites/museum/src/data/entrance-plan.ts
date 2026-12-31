@@ -34,8 +34,8 @@ const FRONT: Frame = {
 const FRONT_LENGTH = (Math.PI - 2 * FRONT.turn) * FRONT_RADIUS;
 const PLANTS: readonly FloorSpot[] = [{ x: -5.45, z: 15.6, floor: 0 }, { x: 5.45, z: 15.85, floor: 0 }];
 
-/** The way down to the Seeing gallery. The visitor starts beside it and facing past it, so a line over the way in to the atrium points to it. */
-export const SEEING_DOORWAY: Doorway = createDoorway({ gallery: 'Seeing', rooms: ROOMS, x: HALF_WIDTH, z: 14.1, facing: WEST });
+/** The way down to the Illusions gallery. The visitor starts beside it and facing past it, so a line over the way in to the atrium points to it. */
+export const ILLUSIONS_DOORWAY: Doorway = createDoorway({ gallery: 'Illusions', rooms: ROOMS, x: HALF_WIDTH, z: 14.1, facing: WEST });
 
 /** The middle of the circle that the desk bends round, and how far out its front is. */
 const DESK: Frame = { x: 3.8, z: 10, turn: 0.42, radius: 2.15 };
@@ -52,12 +52,12 @@ export const NAME_SIGN = { x: 3.95, y: 2.85, z: ENTRANCE_NORTH_Z, facing: SOUTH 
 export const ENTRANCE_PLAN: RoomPlan = {
     room: {
         id: 'entrance',
-        visibleRooms: ['entrance', 'atrium', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'painting-corridor', 'night-corridor', 'film-corridor', 'seeing-corridor', 'lower-stairs'],
+        visibleRooms: ['entrance', 'atrium', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'painting-corridor', 'night-corridor', 'film-corridor', 'illusions-corridor', 'lower-stairs'],
     },
     blocks: [
         ...createWalls(),
         ...createGlassFront(),
-        ...createDoorwayBlocks(SEEING_DOORWAY),
+        ...createDoorwayBlocks(ILLUSIONS_DOORWAY),
         ...createSlabs('stone', -0.3, 0),
         ...createSlabs('plaster', CEILING, CEILING + 0.2),
         // Through the opening from the atrium, just below its own floor
@@ -80,7 +80,7 @@ export const ENTRANCE_PLAN: RoomPlan = {
         createFloor([-ENTRANCE_HALF_WIDTH, ENTRANCE_HALF_WIDTH], [9.55, ENTRANCE_NORTH_Z], 0),
         createFloor([0, FRONT_LENGTH], [0, 4], 0, FRONT),
     ],
-    doorways: [SEEING_DOORWAY],
+    doorways: [ILLUSIONS_DOORWAY],
     lamps: [
         { x: -3.4, y: 2.7, z: 13.2, intensity: 7, range: 6.5 },
         { x: 3.4, y: 2.7, z: 13, intensity: 7, range: 6.5 },
@@ -89,7 +89,7 @@ export const ENTRANCE_PLAN: RoomPlan = {
     // Lines of light that follow the front
     ceilingPanels: [],
     plants: PLANTS,
-    directions: [{ text: 'Seeing, downstairs \u2192', size: 0.2, x: 0, y: 3.3, z: ENTRANCE_NORTH_Z, facing: SOUTH }],
+    directions: [{ text: 'Illusions, downstairs \u2192', size: 0.2, x: 0, y: 3.3, z: ENTRANCE_NORTH_Z, facing: SOUTH }],
     // Not artworks, but they hang and work just as an artwork does
     artworks: [
         { artwork: MAP, x: -4.5, z: ENTRANCE_NORTH_Z, floor: 0, ceiling: CEILING, facing: SOUTH, pictureHeight: 1.6 },
@@ -117,7 +117,7 @@ function createWalls(): Block[] {
     const lowSide = ENTRANCE_NORTH_Z - WALL_THICKNESS;
     return [
         ...createWall({ rooms: ROOMS, axis: 'z', along: side, lowSide: -HALF_WIDTH - WALL_THICKNESS, y, skirtings: [{ side: 'high', floor: 0 }] }),
-        ...createWall({ rooms: ROOMS, axis: 'z', along: side, lowSide: HALF_WIDTH, y, openings: [createDoorwayOpening(SEEING_DOORWAY)], skirtings: [{ side: 'low', floor: 0 }] }),
+        ...createWall({ rooms: ROOMS, axis: 'z', along: side, lowSide: HALF_WIDTH, y, openings: [createDoorwayOpening(ILLUSIONS_DOORWAY)], skirtings: [{ side: 'low', floor: 0 }] }),
         ...createWall({
             rooms: ROOMS, axis: 'x', along: [-HALF_WIDTH - WALL_THICKNESS, HALF_WIDTH + WALL_THICKNESS], lowSide, y,
             openings: [{ along: [-ENTRANCE_HALF_WIDTH, ENTRANCE_HALF_WIDTH], y: [-0.3, ENTRANCE_HEIGHT] }], skirtings: [{ side: 'high', floor: 0, along: [-HALF_WIDTH, HALF_WIDTH] }],

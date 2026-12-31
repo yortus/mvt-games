@@ -46,7 +46,7 @@ export const LOWER_STAIRS_PLAN: RoomPlan = {
     room: {
         id: 'lower-stairs',
         // Its top is in the atrium, and sees through every doorway there
-        visibleRooms: ['lower-stairs', 'lower-hall', 'atrium', 'entrance', 'chaos-corridor', 'mathematics-corridor', 'night-corridor', 'logic-corridor', 'painting-corridor', 'film-corridor', 'seeing-corridor'],
+        visibleRooms: ['lower-stairs', 'lower-hall', 'atrium', 'entrance', 'chaos-corridor', 'mathematics-corridor', 'night-corridor', 'logic-corridor', 'painting-corridor', 'film-corridor', 'illusions-corridor'],
     },
     blocks: [
         ...createSteps(), ...createWalls(), ...createBalustrade(), ...way.blocks,

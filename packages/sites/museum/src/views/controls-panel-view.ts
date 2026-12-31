@@ -21,24 +21,25 @@ export interface ControlsPanelViewBindings {
 /** How wide the panel is, in its own pixels. */
 export const PANEL_WIDTH = 620;
 
-/** Returns how tall the panel is for `count` controls, in its own pixels. */
-export function computePanelHeight(count: number): number {
-    return 2 * PADDING + count * ROW_HEIGHT;
+/** Returns how tall the panel is, in its own pixels. */
+export function computePanelHeight({ controls, columnCount }: ControlsPanelViewModel): number {
+    return 2 * PADDING + Math.ceil(controls.length / columnCount) * ROW_HEIGHT;
 }
 
 // ---------------------------------------------------------------------------
 // View
 // ---------------------------------------------------------------------------
 
-/** A card with an artwork's controls on it, one under another. It looks and works the same beside every artwork. */
+/** A card with an artwork's controls on it, one under another, or in two columns for a long list of buttons. It looks and works the same beside every artwork. */
 export function ControlsPanelView({ panel, isWorkedByKeys, isDark = false }: ControlsPanelViewBindings): Container {
-    const { controls } = panel;
+    const { controls, columnCount } = panel;
+    const columnWidth = (PANEL_WIDTH - PADDING) / columnCount;
     const colours = isDark ? DARK_COLOURS : PALE_COLOURS;
-    const card = new Graphics().rect(0, 0, PANEL_WIDTH, computePanelHeight(controls.length)).fill(colours.card);
-    const highlight = new Graphics().roundRect(PADDING / 2, 0, PANEL_WIDTH - PADDING, ROW_HEIGHT, 14).fill(colours.highlight);
+    const card = new Graphics().rect(0, 0, PANEL_WIDTH, computePanelHeight(panel)).fill(colours.card);
+    const highlight = new Graphics().roundRect(PADDING / 2, 0, columnWidth, ROW_HEIGHT, 14).fill(colours.highlight);
     const rows = controls.map((control, index) => {
-        const row = createRow(control, colours, () => panel.choose(index));
-        row.y = PADDING + index * ROW_HEIGHT;
+        const row = createRow(control, colours, PANEL_WIDTH / columnCount, () => panel.choose(index));
+        row.position.set((index % columnCount) * (PANEL_WIDTH / columnCount), PADDING + Math.floor(index / columnCount) * ROW_HEIGHT);
         row.eventMode = 'static';
         row.on('pointerenter', () => panel.hover(index));
         row.on('pointerleave', () => {
@@ -50,7 +51,7 @@ export function ControlsPanelView({ panel, isWorkedByKeys, isDark = false }: Con
     setRefresh(view, () => {
         const index = isWorkedByKeys() ? panel.chosenIndex : panel.hoveredIndex;
         highlight.visible = index !== undefined;
-        if (index !== undefined) highlight.y = PADDING + index * ROW_HEIGHT;
+        if (index !== undefined) highlight.position.set((index % columnCount) * columnWidth, PADDING + Math.floor(index / columnCount) * ROW_HEIGHT);
     });
     return view;
 }
@@ -64,6 +65,8 @@ const ROW_HEIGHT = 136;
 /** Where a row's track, options or button are, from side to side. */
 const LEFT = 40;
 const RIGHT = PANEL_WIDTH - 40;
+/** The same for a button in one of two columns, from the side of its column. */
+const NARROW_LEFT = 24;
 const LABEL_Y = 12;
 /** The middle of a row's track or options. */
 const MIDDLE_Y = 94;
@@ -87,14 +90,15 @@ const DARK_COLOURS: PanelColours = { card: 0x1b1a22, highlight: 0x2a2935, ink: 0
 const LABEL_STYLE: TextStyleOptions = { fontFamily: TEXT_FONT, fontSize: 38, fontWeight: '600' };
 const OPTION_STYLE: TextStyleOptions = { ...LABEL_STYLE, fontSize: 34 };
 
-function createRow(control: ArtworkControl, colours: PanelColours, onChosen: () => void): Container {
+/** `width` is how wide the row is. Only buttons are ever set out in two columns, so the others fill the panel. */
+function createRow(control: ArtworkControl, colours: PanelColours, width: number, onChosen: () => void): Container {
     switch (control.kind) {
         case 'slider':
             return SliderRowView({ control, colours, onChosen });
         case 'choice':
             return ChoiceRowView({ control, colours, onChosen });
         case 'button':
-            return ButtonRowView({ control, colours, onChosen });
+            return ButtonRowView({ control, colours, width, onChosen });
     }
 }
 
@@ -170,14 +174,15 @@ function ChoiceRowView({ control, colours, onChosen }: RowViewBindings<ArtworkCh
     return view;
 }
 
-/** A button as wide as the row. */
-function ButtonRowView({ control, colours, onChosen }: RowViewBindings<ArtworkButton>): Container {
+/** A button as wide as the row, which is narrower in two columns. */
+function ButtonRowView({ control, colours, width, onChosen }: RowViewBindings<ArtworkButton> & { readonly width: number }): Container {
+    const side = width === PANEL_WIDTH ? LEFT : NARROW_LEFT;
     const height = 84;
     const top = (ROW_HEIGHT - height) / 2;
-    const face = new Graphics().roundRect(LEFT, top, RIGHT - LEFT, height, 12).fill(0xffffff);
-    const text = createText(control.label, { ...LABEL_STYLE, fill: 0xffffff }, PANEL_WIDTH / 2, ROW_HEIGHT / 2);
+    const face = new Graphics().roundRect(side, top, width - 2 * side, height, 12).fill(0xffffff);
+    const text = createText(control.label, { ...LABEL_STYLE, fill: 0xffffff }, width / 2, ROW_HEIGHT / 2);
     text.anchor.set(0.5);
-    const area = createPressArea(0, 0, PANEL_WIDTH, ROW_HEIGHT);
+    const area = createPressArea(0, 0, width, ROW_HEIGHT);
     // Presentation state: whether a pointer is holding the button down
     let isHeld = false;
     listenToPointer({

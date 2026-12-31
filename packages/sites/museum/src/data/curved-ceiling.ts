@@ -31,7 +31,10 @@ export interface Dome extends CurvedCeilingParts {
     /** Its middle. */
     readonly x: number;
     readonly z: number;
+    /** How far out its foot is from its middle. */
     readonly radius: number;
+    /** How far out its foot is to the north and the south, for an oval one. The same as to the east and the west, when it's absent. */
+    readonly northRadius?: number;
     /** The radius of the hole at its top. 0 closes it. */
     readonly holeRadius: number;
     /** How many flat sides it has, for one that isn't round. Its radius is then measured to its corners. */

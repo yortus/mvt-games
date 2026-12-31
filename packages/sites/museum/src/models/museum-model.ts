@@ -2,7 +2,7 @@ import { createRandom, type Random } from '@mvtjs/game-kit/random';
 import { createWalkerModel, type Stand, type Strafing, type Walking } from '@mvtjs/site-kit/showcase';
 import type { Visit, VisitorPlace } from '../artworks';
 import {
-    ARTWORK_BUDGET_MS, EYE_HEIGHT, type FloorLook, FLOORS, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, LAST_TICKET, OBSTACLES, REACH, ROOM_PLANS, type RoomId, SPRINT_SPEED, SPRINTING_STRIDE, START, STEP_MS,
+    ARTWORK_BUDGET_MS, EYE_HEIGHT, type FloorLook, FLOORS, type FloorSpot, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, LAST_TICKET, OBSTACLES, PENDULUM_ROW_SPOT, REACH, ROOM_PLANS, type RoomId, SPRINT_SPEED, SPRINTING_STRIDE, START, STEP_MS,
     STEP_OVER_HEIGHT, TWO_SHADOWS_SPOT, VISITOR_RADIUS, WALK_SPEED, WALKING_STRIDE, WALKING_SURFACES,
 } from '../data';
 import { findArtworkLookedAt } from './find-artwork-looked-at';
@@ -10,6 +10,7 @@ import { findDaylight } from './find-daylight';
 import { findFloorLook } from './find-floor-look';
 import { findRoom } from './find-room';
 import { findSurfaceHeight } from './find-surface-height';
+import { createPendulumRowModel, type PendulumRowModel } from './pendulum-row-model';
 import { createTurntableModel, type TurntableModel } from './turntable-model';
 
 // ---------------------------------------------------------------------------
@@ -72,10 +73,20 @@ export interface MuseumModel extends Visit {
     readonly lean: number;
     /** Whether the artwork at `index` in the museum's list runs, rather than standing still. */
     readonly isRunning: (index: number) => boolean;
+    /**
+     * Whether the artwork at `index` in the museum's list can be heard. Only
+     * one can at a time: the one in view, or the last one that the visitor
+     * looked at from close by, for as long as they stay in front of it.
+     */
+    readonly isHeard: (index: number) => boolean;
     /** The turntable that the block with two shadows is on. */
     readonly turntable: TurntableModel;
     /** Whether the visitor can turn the turntable by hand: as they walk, if it's close and in front of them. */
     readonly isTurntableInReach: boolean;
+    /** The row of pendulums on the way to the Sound gallery. */
+    readonly pendulumRow: PendulumRowModel;
+    /** Whether the visitor can start the pendulums again: as they walk, if they're close and in front of them. */
+    readonly isPendulumRowInReach: boolean;
     walking: Walking;
     /** Stepping sideways, without turning. */
     strafing: Strafing;
@@ -139,11 +150,13 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
     let mode: VisitorMode = 'walking';
     let artworkInReach: HungArtwork | undefined;
     let artworkInView: HungArtwork | undefined;
+    let artworkHeard: HungArtwork | undefined;
     /** How long the step up or back has lasted. */
     let stepMs = 0;
     /** Whether each artwork runs, by its index. */
     const running = HUNG_ARTWORKS.map(() => false);
     const turntable = createTurntableModel();
+    const pendulumRow = createPendulumRowModel();
     const gaze = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };
 
     const model: MuseumModel = {
@@ -219,12 +232,14 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
             const hung = HUNG_ARTWORKS[index];
             return mode === 'walking' ? isClose(hung) : mode === 'viewing' && artworkInView === hung;
         },
+        isHeard: (index) => artworkHeard?.index === index,
         turntable,
         get isTurntableInReach() {
-            const { x, z, floor } = TWO_SHADOWS_SPOT;
-            const dx = x - visitor.x;
-            const dz = z - visitor.z;
-            return mode === 'walking' && visitorFloor === floor && Math.hypot(dx, dz) <= REACH && isAhead(dx, dz);
+            return isSpotInReach(TWO_SHADOWS_SPOT);
+        },
+        pendulumRow,
+        get isPendulumRowInReach() {
+            return isSpotInReach(PENDULUM_ROW_SPOT);
         },
         get walking() {
             return visitor.walking;
@@ -290,8 +305,10 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
             else if (mode === 'walking') walk(deltaMs);
             // The visitor may have turned since the last tick, even with no time passing
             artworkInReach = mode === 'walking' ? findArtworkInReach() : undefined;
+            artworkHeard = findArtworkHeard();
             chooseRunningArtworks();
             turntable.update(deltaMs);
+            pendulumRow.update(deltaMs);
         },
     };
     model.update(0);
@@ -371,6 +388,19 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
         gaze.heading = visitor.heading;
         gaze.pitch = visitor.pitch;
         return findArtworkLookedAt(HUNG_ARTWORKS, gaze);
+    }
+
+    function findArtworkHeard(): HungArtwork | undefined {
+        const looked = artworkInView ?? artworkInReach;
+        if (looked !== undefined) return looked;
+        return artworkHeard !== undefined && isClose(artworkHeard) ? artworkHeard : undefined;
+    }
+
+    /** Whether something that stands on the floor is close to the visitor and in front of them, as they walk. */
+    function isSpotInReach({ x, z, floor }: FloorSpot): boolean {
+        const dx = x - visitor.x;
+        const dz = z - visitor.z;
+        return mode === 'walking' && visitorFloor === floor && Math.hypot(dx, dz) <= REACH && isAhead(dx, dz);
     }
 
     /**

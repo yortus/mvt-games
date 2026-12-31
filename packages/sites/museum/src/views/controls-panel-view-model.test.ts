@@ -29,3 +29,17 @@ it('changes the chosen control, and stops at the ends of the panel, a slider and
     panel.press();
     expect({ speed, colour, pressCount }).toEqual({ speed: 2, colour: 1, pressCount: 1 });
 });
+
+it('moves both ways through a long list of buttons, and never off the end of a row that is not full', () => {
+    const controls = Array.from({ length: 9 }, (_, i): ArtworkControl => ({ kind: 'button', label: String(i), onPressed: () => {} }));
+    const panel = createControlsPanelViewModel(controls);
+    panel.changeBy(1);
+    panel.changeBy(1);
+    expect(panel.chosenIndex).toBe(1);
+    panel.moveBy(10);
+    expect(panel.chosenIndex).toBe(7);
+    panel.changeBy(-1);
+    panel.moveBy(1);
+    panel.changeBy(1);
+    expect(panel.chosenIndex).toBe(8);
+});

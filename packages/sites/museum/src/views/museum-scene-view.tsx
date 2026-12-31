@@ -13,6 +13,7 @@ import { BuildingView } from './building-view';
 import type { ControlsPanelViewModel } from './controls-panel-view-model';
 import { GardenView } from './garden-view';
 import { NightSkyView } from './night-sky-view';
+import { PendulumRowView } from './pendulum-row-view';
 import { PlantsView } from './plants-view';
 import { SculptureLabelsView } from './sculpture-labels-view';
 import { SculpturesView } from './sculptures-view';
@@ -90,11 +91,17 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
             <TwoShadowsView
                 turn={() => model.turntable.turn}
                 isUsable={() => model.isTurntableInReach}
-                isShown={() => isAnyRoomShown(SEEING_CORRIDOR)}
+                isShown={() => isAnyRoomShown(ILLUSIONS_CORRIDOR)}
                 // PixiJS 3D draws the sun's shadow afresh when the first other light with one comes on, with only what's shown then to cast it. So this one is on from the start, for as long as every room is there
                 isLit={() => framesSeen < FRAMES_TO_CAST_SHADOW || TWO_SHADOWS_LAMP_ROOMS.includes(model.room)}
                 onHeldChanged={(isHeld) => { model.turntable.isHeld = isHeld; }}
                 onTurned={model.turntable.turnBy}
+            />
+            <PendulumRowView
+                angles={model.pendulumRow.angles}
+                isUsable={() => model.isPendulumRowInReach}
+                isShown={() => isAnyRoomShown(SOUND_CORRIDOR)}
+                onPressed={model.pendulumRow.startAgain}
             />
             <SculptureLabelsView isAnyRoomShown={isAnyRoomShown} />
             {HUNG_ARTWORKS.map((hung, index) => {
@@ -137,7 +144,8 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
 // ---------------------------------------------------------------------------
 
 const NIGHT_ROOM: readonly RoomId[] = ['night-room'];
-const SEEING_CORRIDOR: readonly RoomId[] = ['seeing-corridor'];
+const ILLUSIONS_CORRIDOR: readonly RoomId[] = ['illusions-corridor'];
+const SOUND_CORRIDOR: readonly RoomId[] = ['sound-corridor'];
 const ORIGIN = { x: 0, y: 0, z: 0 };
 /** The sun is high in the north, a little to the east, so it shines through the tall window and down the stairs. */
 const SUN = { x: 9, y: 24, z: -21 };

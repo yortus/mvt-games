@@ -1,6 +1,6 @@
 import type { Container } from 'pixi.js';
 import type { Random } from '@mvtjs/game-kit/random';
-import type { Artwork, ArtworkSession, SharedModel, SharedModelSource, ShareModel, StartArtwork } from './artwork';
+import type { Artwork, ArtworkSession, PlaySound, SharedModel, SharedModelSource, ShareModel, StartArtwork } from './artwork';
 import type { Visit } from './visit';
 
 // ---------------------------------------------------------------------------
@@ -38,6 +38,8 @@ export interface ArtworkLoaderOptions {
     /** Creates what an artwork or a shared model grows from, by its id. It's called each time one starts. */
     readonly createRandomFor: (id: string) => Random;
     readonly visit: Visit;
+    /** Returns what the artwork at `index` plays its sounds with. */
+    readonly createSoundPlayerFor: (index: number) => PlaySound;
     /**
      * Prepares an artwork's view to be drawn, such as by compiling its
      * shaders in the background. Returns a function that checks whether it's
@@ -50,8 +52,8 @@ export interface ArtworkLoaderOptions {
 // Factory
 // ---------------------------------------------------------------------------
 
-export function createArtworkLoader({ artworks, isNeeded, isRunning, createRandomFor, visit, prepareView }: ArtworkLoaderOptions): ArtworkLoader {
-    const slots: Slot[] = artworks.map((artwork) => ({ artwork, loading: undefined, start: undefined, session: undefined, isReady: undefined }));
+export function createArtworkLoader({ artworks, isNeeded, isRunning, createRandomFor, visit, createSoundPlayerFor, prepareView }: ArtworkLoaderOptions): ArtworkLoader {
+    const slots: Slot[] = artworks.map((artwork, index) => ({ artwork, index, loading: undefined, start: undefined, session: undefined, isReady: undefined }));
     const sharedModels: SharedModelInUse[] = [];
     let msToNextStart = 0;
     return {
@@ -94,7 +96,7 @@ export function createArtworkLoader({ artworks, isNeeded, isRunning, createRando
 
     function start(slot: Slot): void {
         const shareModel: ShareModel = (source) => findSharedModel(source, slot);
-        slot.session = slot.start?.({ random: createRandomFor(slot.artwork.id), visit, shareModel });
+        slot.session = slot.start?.({ random: createRandomFor(slot.artwork.id), visit, shareModel, playSound: createSoundPlayerFor(slot.index) });
         if (slot.session === undefined) return;
         slot.isReady = prepareView?.(slot.session.view);
         checkReady(slot);
@@ -144,6 +146,7 @@ export function createArtworkLoader({ artworks, isNeeded, isRunning, createRando
 
 interface Slot {
     readonly artwork: Artwork;
+    readonly index: number;
     /** The load that's under way, if there is one. */
     loading: Promise<void> | undefined;
     start: StartArtwork | undefined;

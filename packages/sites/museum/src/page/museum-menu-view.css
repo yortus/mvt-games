@@ -111,9 +111,10 @@
     gap: 12px;
 }
 
-/* As wide as the longer name, so the sliders line up when they're one above the other */
+/* As wide as the longer name on two lines, so the sliders line up when they're one above the other */
 .museum-menu-volume span {
-    flex: 0 0 72px;
+    flex: 0 0 96px;
+    line-height: 1.25;
 }
 
 /* Drawn here too, for the same reason as the outline */

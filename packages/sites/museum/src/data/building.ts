@@ -25,8 +25,10 @@ import { PIXELS_CORRIDOR_PLAN } from './pixels-corridor-plan';
 import { PIXELS_GALLERY_PLAN } from './pixels-gallery-plan';
 import type { Room, RoomId, RoomPlan, WalkingSurface } from './room-plan';
 import { createLabelStand } from './sculpture-label';
-import { SEEING_CORRIDOR_PLAN } from './seeing-corridor-plan';
-import { SEEING_GALLERY_PLAN } from './seeing-gallery-plan';
+import { ILLUSIONS_CORRIDOR_PLAN } from './illusions-corridor-plan';
+import { ILLUSIONS_GALLERY_PLAN } from './illusions-gallery-plan';
+import { SOUND_CORRIDOR_PLAN } from './sound-corridor-plan';
+import { SOUND_GALLERY_PLAN } from './sound-gallery-plan';
 
 // The whole museum. North is -z, and the visitor comes in from the south.
 //
@@ -49,9 +51,9 @@ import { SEEING_GALLERY_PLAN } from './seeing-gallery-plan';
 // it. All three stand on pillars. Logic is over the entrance.
 //
 // Downstairs, the Lower Hall is a round hall under the atrium's glass floor.
-// Seeing is to the south of it, under the entrance, and Pixels is to the
-// west. One way down is from the atrium, under the west flight of stairs. The
-// other is to the east of the entrance, and comes out by Seeing.
+// Illusions is to the south of it, under the entrance, Pixels is to the west,
+// and Sound is to the east. One way down is from the atrium, under the west flight of stairs. The
+// other is to the east of the entrance, and comes out by Illusions.
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -74,7 +76,8 @@ export const ROOM_PLANS: readonly RoomPlan[] = [
     ENTRANCE_PLAN, ATRIUM_PLAN, CHAOS_CORRIDOR_PLAN, CHAOS_GALLERY_PLAN, MATHEMATICS_CORRIDOR_PLAN, MATHEMATICS_GALLERY_PLAN,
     NATURE_CORRIDOR_PLAN, NATURE_GALLERY_PLAN, LOGIC_GALLERY_PLAN, LOGIC_CORRIDOR_PLAN,
     NIGHT_ROOM_PLAN, NIGHT_CORRIDOR_PLAN, PAINTING_CORRIDOR_PLAN, PAINTING_GALLERY_PLAN, FILM_CORRIDOR_PLAN, FILM_GALLERY_PLAN,
-    SEEING_CORRIDOR_PLAN, SEEING_GALLERY_PLAN, LOWER_HALL_PLAN, LOWER_STAIRS_PLAN, PIXELS_CORRIDOR_PLAN, PIXELS_GALLERY_PLAN,
+    ILLUSIONS_CORRIDOR_PLAN, ILLUSIONS_GALLERY_PLAN, LOWER_HALL_PLAN, LOWER_STAIRS_PLAN, PIXELS_CORRIDOR_PLAN, PIXELS_GALLERY_PLAN,
+    SOUND_CORRIDOR_PLAN, SOUND_GALLERY_PLAN,
 ];
 
 export const ROOMS: readonly Room[] = ROOM_PLANS.map((plan) => plan.room);

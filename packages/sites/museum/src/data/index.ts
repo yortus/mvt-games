@@ -32,4 +32,6 @@ export { BRUSH_STROKE_SPOT } from './painting-gallery-plan';
 export { CUBE_FOX_SPOT } from './pixels-corridor-plan';
 export type { CeilingPanel, DaylightFade, Direction, FloorSpot, Lamp, Room, RoomId, RoomPlan, WalkingSurface, WallText } from './room-plan';
 export { CARD_HEIGHT, CARD_LEAN, findReadingPlace, type SculptureLabel } from './sculpture-label';
-export { IMPOSSIBLE_TRIANGLE_SPOT, IMPOSSIBLE_TRIANGLE_VIEWPOINT, STAIRWELL, TWO_SHADOWS_LAMP, TWO_SHADOWS_LAMP_ROOMS, TWO_SHADOWS_SPOT, TWO_SHADOWS_STAND_HEIGHT, TWO_SHADOWS_STAND_RADIUS } from './seeing-corridor-plan';
+export { IMPOSSIBLE_TRIANGLE_SPOT, IMPOSSIBLE_TRIANGLE_VIEWPOINT, STAIRWELL, TWO_SHADOWS_LAMP, TWO_SHADOWS_LAMP_ROOMS, TWO_SHADOWS_SPOT, TWO_SHADOWS_STAND_HEIGHT, TWO_SHADOWS_STAND_RADIUS } from './illusions-corridor-plan';
+export { PENDULUM_GAP, PENDULUM_ROW_HEIGHTS, PENDULUM_ROW_ROOMS, PENDULUM_ROW_SPOT } from './sound-corridor-plan';
+export { SOUND_ROOMS } from './sound-gallery-plan';

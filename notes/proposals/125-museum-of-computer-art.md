@@ -10,9 +10,9 @@
 > to one, read its label, and change it with the controls beside it. The
 > museum opens with one gallery, then grows a gallery at a time.
 
-**Status:** all five stages are done, and it has grown since, to nine
+**Status:** all five stages are done, and it has grown since, to ten
 galleries: Chaos, Mathematics, Nature, Logic, the Night Room, Painting, Film,
-Seeing and Pixels. The Lower Hall has room for two more. It's called the Museum
+Illusions, Pixels and Sound. The Lower Hall has room for one more. It's called the Museum
 of Living Pictures. [What the spike found](#13-what-the-spike-found) is at the
 end, with what it changed.
 
@@ -967,11 +967,12 @@ to a touch on the picture itself:
 Each one goes back to what it was doing once the visitor has left it alone for a
 while, so the next visitor finds it as it should be.
 
-### What the Seeing gallery found
+### What the Illusions gallery found
 
 The eighth gallery is about seeing itself: nine pictures that the eye gets
 wrong. It's on a new lower floor. The stairs down to it start in the entrance
-hall, and a sign over the way to the atrium points to them.
+hall, and a sign over the way to the atrium points to them. It was called
+Seeing at first, which said too little about what's in it.
 
 - **Walking is part of three works.** The cat turns into tiles as you walk up
   to it. The eye looks round from one place on the floor, and the triangle
@@ -1019,7 +1020,7 @@ same rectangle. Now most of the galleries have a shape of their own.
   stairs curving up each side; Chaos in a spiral; Mathematics with ten sides;
   Nature round, under a dome; Film like a fan; the Night Room round, under
   stars; Painting as long as a palace's gallery, under a vault; and Logic and
-  Seeing still straight. The corridors curve too, and one ends in a small round
+  Illusions still straight. The corridors curve too, and one ends in a small round
   room.
 - **A curve is a bent axis.** A wall is planned as if it were straight, and its
   frame bends it. So a curved room is built with the same walls, floors and
@@ -1029,7 +1030,7 @@ same rectangle. Now most of the galleries have a shape of their own.
   the next; a sphere that opens and closes; a surface that twists from one
   curve into another; three double pendulums that start together and part; a
   triangle that swings round into a square; and a flower.
-- **A colonnade off the Seeing gallery's hall looks three times as long as it
+- **A colonnade off the Illusions gallery's hall looks three times as long as it
   is**, after the one in the Palazzo Spada in Rome.
 - **Eight real works hang in the corridors**, from Wikimedia Commons: seven
   that play on the eye, by Jacob Wexler, Henrique Matos and Gianni Sarcone, and
@@ -1062,7 +1063,7 @@ same rectangle. Now most of the galleries have a shape of their own.
   jumped out most, 8 dB above the rest of the garden. They now sing lower and further off,
   and the glass is struck more softly. In that range, the loudest moments are
   10 to 18 dB quieter in the hall, the garden corridors, Mathematics, Nature,
-  the Night Room and Seeing.
+  the Night Room and Illusions.
 
 ### What the Lower Hall and Pixels found
 
@@ -1124,3 +1125,47 @@ A second visit asked for two more:
   shadow maps again when it needs one more, and the sun's was drawn only once,
   while every room was there. So the new lamp is on for those first frames
   too. It makes no difference to the frame time that we could measure.
+
+### What the Sound gallery found
+
+The tenth gallery is off the Lower Hall, to the north east. Its pictures draw
+sounds, and you hear each one as it's drawn.
+
+- **Six pictures hang in it**: sand on a metal plate that settles into a new
+  figure for each note, a string to pluck anywhere along its length, balls that
+  ring on bars that you draw, two copies of a tune that drift apart and meet
+  again, a staircase of notes that always seems to climb, and sound bouncing
+  round an oval room.
+- **A row of pendulums hangs in the corridor**, each with a note of its own.
+  They start together, drift into waves, and come back into line. A click starts
+  them again.
+- **A whisper came out after the first visit.** The room is an oval, and
+  footprints marked its two foci. A whisper played when you stood on either. It
+  sounded creepy, and it was only a recording that your feet set off: the shape
+  of the room had nothing to do with it. It wasn't a picture either.
+- **The oval picture does honestly what the whisper pretended to.** It's a plan of
+  the same room, with real waves in it. A knock at one focus gathers at the
+  other because of the walls, and no rule says that it should. You hear what
+  reaches an ear, which you can drag about. The echo has about 60 times the
+  power at the focus that any wave has a few steps away. A round room and a
+  square one are there to compare.
+- **Walls that cut through a grid need care.** At first each cell was either in
+  the room or out of it, and the wave crackled as it bounced off the steps. Each
+  cell along the wall now counts for as much of it as is open, and the echo is clean.
+- **The gallery has to belong in a museum of pictures.** Its introduction used to
+  talk only about listening. Now it starts with the machine that first drew a
+  voice, in 1857, and the README asks that a picture with a sound is a picture
+  first.
+- **You hear only the picture you're at.** The museum decides that, not the
+  artworks. In the middle of the room, all six are silent.
+- **Pictures about sound need the sound on.** A phone starts with it off, so a
+  button in these two rooms offers to turn it on. Each picture also shows what
+  you'd hear.
+- **Sunlight leaked into the pendulums' niche.** The sun's shadow misses walls
+  10 cm thick. The niche's are 50 cm.
+- **It costs no more than the others.** Everywhere we measured, on the dev
+  server and in the build, it runs at 60 frames a second on the same laptop.
+- **The map in the entrance ran out of room.** It has a button for each gallery,
+  and the tenth reached up into the map's label, where the two flickered through
+  each other. A long list of buttons is now in two columns. We measured the other
+  88 works with a label, and each has at least half a metre to spare.

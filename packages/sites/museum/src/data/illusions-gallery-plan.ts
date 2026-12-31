@@ -6,12 +6,12 @@ import { EAST, LOWER_FLOOR, NORTH, SOUTH, WALL_THICKNESS, WEST } from './constan
 import { createDoorwayBlocks, createDoorwayOpening } from './doorway';
 import { createBench, createFloor, createPlantBlock } from './furniture';
 import type { FloorSpot, GalleryPlan, RoomId } from './room-plan';
-import { SEEING_GALLERY_DOORWAY } from './seeing-corridor-plan';
+import { ILLUSIONS_GALLERY_DOORWAY } from './illusions-corridor-plan';
 import { CEILING_THICKNESS, createCeiling } from './skylight';
 import { createWall } from './wall';
 import { hangOnWall } from './wall-spot';
 
-// The Seeing gallery is below the ground, under the entrance hall and the
+// The Illusions gallery is below the ground, under the entrance hall and the
 // atrium. It's long, so that the visitor first sees the picture on its far
 // wall from the other end, where it looks like something else.
 
@@ -19,14 +19,14 @@ import { hangOnWall } from './wall-spot';
 // Data
 // ---------------------------------------------------------------------------
 
-const ROOMS: readonly RoomId[] = ['seeing-gallery'];
+const ROOMS: readonly RoomId[] = ['illusions-gallery'];
 const FLOOR = LOWER_FLOOR;
 const WEST_X = -10;
 const EAST_X = 6;
 const NORTH_Z = 4.9;
 const SOUTH_Z = 15.1;
 const CEILING = FLOOR + 3.6;
-const DOORWAY = { ...SEEING_GALLERY_DOORWAY, rooms: ROOMS, x: EAST_X, facing: WEST };
+const DOORWAY = { ...ILLUSIONS_GALLERY_DOORWAY, rooms: ROOMS, x: EAST_X, facing: WEST };
 const PLACE = { floor: FLOOR, ceiling: CEILING };
 /** The stretched eye, on the south wall, and how tall it is. */
 const EYE_FROM_LEFT = 5.35;
@@ -35,13 +35,13 @@ const EYE_HEIGHT = 1.2;
 const LAMP_XS = [-7, -2, 3];
 const PLANTS: readonly FloorSpot[] = [NORTH_Z + 0.4, SOUTH_Z - 0.4].map((z) => ({ x: WEST_X + 0.4, z, floor: FLOOR }));
 
-export const SEEING_GALLERY_PLAN: GalleryPlan = {
-    room: { id: 'seeing-gallery', visibleRooms: ['seeing-gallery', 'seeing-corridor'] },
+export const ILLUSIONS_GALLERY_PLAN: GalleryPlan = {
+    room: { id: 'illusions-gallery', visibleRooms: ['illusions-gallery', 'illusions-corridor'] },
     blocks: [
         ...createWalls(),
         createSlab([WEST_X, EAST_X], [NORTH_Z, SOUTH_Z]),
         // The doorway's sill
-        createSlab([EAST_X, EAST_X + WALL_THICKNESS], createDoorwayOpening(SEEING_GALLERY_DOORWAY).along),
+        createSlab([EAST_X, EAST_X + WALL_THICKNESS], createDoorwayOpening(ILLUSIONS_GALLERY_DOORWAY).along),
         ...createCeiling({ rooms: ROOMS, x: [WEST_X, EAST_X], z: [NORTH_Z, SOUTH_Z], ceiling: CEILING }),
         ...createDoorwayBlocks(DOORWAY),
         ...[-4.6, 0.9].flatMap((x) => createBench(ROOMS, { x, z: DOORWAY.z, floor: FLOOR }, 'x')),
@@ -84,7 +84,7 @@ function createSlab(x: Extent, z: Extent): Block {
 
 function createWalls(): Block[] {
     const y: Extent = [FLOOR, CEILING + CEILING_THICKNESS];
-    const [doorwayNorth, doorwaySouth] = createDoorwayOpening(SEEING_GALLERY_DOORWAY).along;
+    const [doorwayNorth, doorwaySouth] = createDoorwayOpening(ILLUSIONS_GALLERY_DOORWAY).along;
     return [
         ...createWall({
             rooms: ROOMS, axis: 'z', along: [NORTH_Z - WALL_THICKNESS, SOUTH_Z + WALL_THICKNESS], lowSide: WEST_X - WALL_THICKNESS, y,

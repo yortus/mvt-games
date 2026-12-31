@@ -15,7 +15,7 @@ import { createWall, type WallOpening } from './wall';
 // The atrium is an oval hall, 16 m by 24 m, under an arched glass roof. A
 // balcony runs round it, and two curved flights of stairs climb to it round
 // the north end, below a row of tall windows. The ways to seven of the
-// galleries are here, three on the ground floor and four on the first. Two
+// galleries are here, three on the ground floor and four on the first. Three
 // more are on the lower floor. A round glass floor in the middle looks down
 // into the hall there, and stairs go down to it under the west flight.
 
@@ -67,7 +67,7 @@ const PLANTS: readonly FloorSpot[] = [-1, 1].flatMap((side) => [
 export const ATRIUM_PLAN: RoomPlan = {
     room: {
         id: 'atrium',
-        visibleRooms: ['atrium', 'entrance', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'logic-corridor', 'night-corridor', 'painting-corridor', 'film-corridor', 'seeing-corridor', 'lower-hall', 'lower-stairs', 'chaos-gallery', 'painting-gallery'],
+        visibleRooms: ['atrium', 'entrance', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'logic-corridor', 'night-corridor', 'painting-corridor', 'film-corridor', 'illusions-corridor', 'lower-hall', 'lower-stairs', 'chaos-gallery', 'painting-gallery'],
         farRooms: ['chaos-gallery', 'painting-gallery'],
     },
     blocks: [
@@ -107,7 +107,7 @@ export const ATRIUM_PLAN: RoomPlan = {
     plants: PLANTS,
     artworks: [],
     // Beside the top of the stairs, which are under the west flight, where a visitor could walk past them
-    directions: [{ text: 'Pixels and Seeing, downstairs \u2192', size: 0.16, x: -ATRIUM_RADIUS, y: 1.9, z: -3.9, facing: EAST }],
+    directions: [{ text: 'Pixels, Illusions and Sound, downstairs \u2192', size: 0.16, x: -ATRIUM_RADIUS, y: 1.9, z: -3.9, facing: EAST }],
     ribs: createRoofRibs(),
     sculptureLabels: [{
         title: 'Suspended Spheres',

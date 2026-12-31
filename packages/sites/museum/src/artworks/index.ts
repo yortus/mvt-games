@@ -1,5 +1,5 @@
 export type {
-    Artwork, ArtworkButton, ArtworkChoice, ArtworkControl, ArtworkGlow, ArtworkOptions, ArtworkSession, ArtworkSlider, LoanDetails, SharedModel, SharedModelSource, ShareModel, StartArtwork,
+    Artwork, ArtworkButton, ArtworkChoice, ArtworkControl, ArtworkGlow, ArtworkOptions, ArtworkSession, ArtworkSlider, LoanDetails, PlaySound, SharedModel, SharedModelSource, ShareModel, StartArtwork,
 } from './artwork';
 export { type ArtworkLoader, type ArtworkLoaderOptions, createArtworkLoader } from './artwork-loader';
 export { ANT } from './ant';
@@ -19,6 +19,8 @@ export { CREATURE } from './creature';
 export { DOTS } from './dots';
 export { DRIPS } from './drips';
 export { ENDLESS_FLOOR } from './endless-floor';
+export { ENDLESS_STAIRS } from './endless-stairs';
+export { FALLING_BALLS } from './falling-balls';
 export { FERN } from './fern';
 export { FEW_COLOURS } from './few-colours';
 export { FIRE } from './fire';
@@ -46,10 +48,13 @@ export { MOIRE } from './moire';
 export { MUNKER } from './munker';
 export { OCEAN } from './ocean';
 export { ONE_LINE } from './one-line';
+export { OVAL_ROOM } from './oval-room';
 export { PENDULUMS } from './pendulums';
 export { PENROSE } from './penrose';
 export { PINWHEEL } from './pinwheel';
 export { PLANET } from './planet';
+export { PLATE } from './plate';
+export { PLUCKED_STRING } from './plucked-string';
 export { POND } from './pond';
 export { PRIMES } from './primes';
 export { RIVER } from './river';
@@ -67,6 +72,7 @@ export { THREADS } from './threads';
 export { TIMES_TABLES } from './times-tables';
 export { TRACKS } from './tracks';
 export { TREE } from './tree';
+export { TWO_LOOPS } from './two-loops';
 export { TWO_PENS } from './two-pens';
 export { VALLEY_COLUMNS, VALLEY_FLAT, VALLEY_LIGHT, VALLEY_LINES, VALLEY_WEATHER } from './valley';
 export { WALKING_DOTS } from './walking-dots';

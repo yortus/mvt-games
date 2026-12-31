@@ -10,7 +10,8 @@ import { NATURE_SONG } from './nature-song';
 import { NIGHT_SONG } from './night-song';
 import { PAINTING_SONG } from './painting-song';
 import { PIXELS_SONG } from './pixels-song';
-import { SEEING_SONG } from './seeing-song';
+import { ILLUSIONS_SONG } from './illusions-song';
+import { SOUND_GALLERY_SONG } from './sound-gallery-song';
 
 // Each room's own quiet sound, for the Audio90. They're songs, but slow ones,
 // about a minute long, that go round for as long as the visitor stays. What
@@ -18,8 +19,9 @@ import { SEEING_SONG } from './seeing-song';
 // song goes back to the pattern after it, so the wind never starts again.
 //
 // Every song is written to about -24 LUFS, the unit for how loud something
-// sounds, so no room is louder than the last. A game's music is written to
-// -20, but these are there to be looked past. `npm run audio:render` with a
+// sounds, so no room is louder than the last. The Sound gallery's is far
+// quieter, since its pictures have sounds of their own. A game's music is
+// written to -20, but these are there to be looked past. `npm run audio:render` with a
 // song's file measures it.
 
 // ---------------------------------------------------------------------------
@@ -44,10 +46,12 @@ export const ROOM_SONGS: Readonly<Record<RoomId, Audio90Song>> = {
     'painting-gallery': PAINTING_SONG,
     'film-corridor': FILM_SONG,
     'film-gallery': FILM_SONG,
-    'seeing-corridor': SEEING_SONG,
-    'seeing-gallery': SEEING_SONG,
+    'illusions-corridor': ILLUSIONS_SONG,
+    'illusions-gallery': ILLUSIONS_SONG,
     'lower-hall': HALL_SONG,
     'lower-stairs': HALL_SONG,
     'pixels-corridor': PIXELS_SONG,
     'pixels-gallery': PIXELS_SONG,
+    'sound-corridor': SOUND_GALLERY_SONG,
+    'sound-gallery': SOUND_GALLERY_SONG,
 };

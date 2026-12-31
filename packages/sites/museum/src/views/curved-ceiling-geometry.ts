@@ -109,7 +109,7 @@ const THICKNESS = 0.12;
 /** How many pieces go round a dome. */
 const DOME_PIECES = 64;
 
-function createDomePlacer({ x, z, radius, holeRadius, base, rise, sides, turn = 0 }: Dome): Placer {
+function createDomePlacer({ x, z, radius, northRadius = radius, holeRadius, base, rise, sides, turn = 0 }: Dome): Placer {
     const lastAngle = Math.acos(holeRadius / radius);
     return (along, up, out) => {
         const angle = turn + along * 2 * Math.PI;
@@ -117,7 +117,7 @@ function createDomePlacer({ x, z, radius, holeRadius, base, rise, sides, turn = 
         const isRound = sides === undefined;
         const outward = isRound ? (radius + out) * Math.cos(up * lastAngle) : radius + out + (holeRadius - radius) * up;
         const height = isRound ? (rise + Math.sign(rise) * out) * Math.sin(up * lastAngle) : rise * up + Math.sign(rise) * out;
-        return [x + outward * Math.cos(angle), base + height, z + outward * Math.sin(angle)];
+        return [x + outward * Math.cos(angle), base + height, z + outward * Math.sin(angle) * (northRadius / radius)];
     };
 }
 

@@ -180,6 +180,22 @@ describe('a visit', () => {
     });
 });
 
+describe('what the visitor hears', () => {
+    it('is the picture that they looked at last, until they walk away from it', async () => {
+        const hung = findArtwork('plate');
+        const heading = findHeadingToward(hung);
+        const { x, z, normalX, normalZ } = hung.area;
+        const model = createMuseumModel({ start: { x: x + 1.6 * normalX, z: z + 1.6 * normalZ, floor: LOWER_FLOOR, heading } });
+        expect(model.isHeard(hung.index)).toBe(true);
+        model.turnBy(Math.PI);
+        model.update(0);
+        expect(model.artworkInReach).toBeUndefined();
+        expect(model.isHeard(hung.index)).toBe(true);
+        await walk(model, heading + Math.PI, 3);
+        expect(model.isHeard(hung.index)).toBe(false);
+    });
+});
+
 describe('the visitor\'s footsteps', () => {
     it('come once a stride, on whatever the floor is made of', async () => {
         const model = createMuseumModel({ start: { ...START, heading: NORTH } });

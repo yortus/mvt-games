@@ -211,5 +211,5 @@ function goesThrough(ceiling: CurvedCeiling, from: Place, to: Place): boolean {
     const z = from.z + share * (to.z - from.z);
     return ceiling.kind === 'vault'
         ? x > ceiling.x[0] && x < ceiling.x[1] && z > ceiling.z[0] && z < ceiling.z[1]
-        : Math.hypot(x - ceiling.x, z - ceiling.z) < ceiling.radius;
+        : Math.hypot(x - ceiling.x, ((z - ceiling.z) * ceiling.radius) / (ceiling.northRadius ?? ceiling.radius)) < ceiling.radius;
 }

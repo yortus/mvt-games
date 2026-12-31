@@ -15,13 +15,13 @@ const MOST_VOLUME = 8;
 const ROW_COUNT = 4 * SCALE.length * BEATS_PER_NOTE;
 
 /**
- * The Seeing gallery, whose song fools the ear. Its notes seem to climb for
+ * The Illusions gallery, whose song fools the ear. Its notes seem to climb for
  * ever, and never arrive anywhere. Five glasses play each note together, an
  * octave apart. The lowest fades in as it climbs, and the highest fades out,
  * so after an octave each one is where the one above it was. Roger Shepard
  * made the first scale like this, in 1964.
  */
-export const SEEING_SONG = createAudio90Song({
+export const ILLUSIONS_SONG = createAudio90Song({
     bpm: 72,
     rowsPerBeat: 1,
     volume: 0.88,

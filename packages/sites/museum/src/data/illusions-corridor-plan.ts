@@ -3,16 +3,16 @@ import { type Block, createBlock, type Extent } from './block';
 import { COLONNADE_BLOCKS, COLONNADE_LAMPS, COLONNADE_OPENING, COLONNADE_SURFACES } from './colonnade-plan';
 import { EAST, LOWER_FLOOR, SOUTH, WALL_THICKNESS, WEST } from './constants';
 import { createDoorway, createDoorwayBlocks, createDoorwayOpening, type Doorway } from './doorway';
-import { ENTRANCE_SOUTH_Z, SEEING_DOORWAY } from './entrance-plan';
+import { ENTRANCE_SOUTH_Z, ILLUSIONS_DOORWAY } from './entrance-plan';
 import { createFloor, createPlantBlock, createPlinth, createRoundStand } from './furniture';
-import { SEEING_PASSAGE_END } from './lower-hall-plan';
+import { ILLUSIONS_PASSAGE_END } from './lower-hall-plan';
 import type { FloorSpot, RoomId, RoomPlan, WalkingSurface } from './room-plan';
 import { placeLabel } from './sculpture-label';
 import { CEILING_THICKNESS, createCeiling } from './skylight';
 import { createWall, type WallOpening } from './wall';
 import { hangOnWall } from './wall-spot';
 
-// The way down to the Seeing gallery, east of the entrance hall. From a
+// The way down to the Illusions gallery, east of the entrance hall. From a
 // lobby beside the hall, one flight goes down south to a landing under a
 // window, and a second one comes back north, below the lobby. It arrives in a
 // hall below the ground with two sculptures. The gallery is on the left, and
@@ -23,7 +23,7 @@ import { hangOnWall } from './wall-spot';
 // Data
 // ---------------------------------------------------------------------------
 
-const ROOMS: readonly RoomId[] = ['seeing-corridor'];
+const ROOMS: readonly RoomId[] = ['illusions-corridor'];
 const WEST_X = 6.3;
 const EAST_X = 10.1;
 const LOBBY_NORTH_Z = 12.7;
@@ -61,19 +61,19 @@ export const TWO_SHADOWS_STAND_RADIUS = 0.48;
  */
 export const TWO_SHADOWS_LAMP = { x: WEST_X + 0.27, y: LOWER_FLOOR + 1.95, z: 14.95, wallX: WEST_X } as const;
 /** The rooms that the lamp is lit for. Others can see the stairs down to the hall, but not the corner that the block is in. */
-export const TWO_SHADOWS_LAMP_ROOMS: readonly RoomId[] = ['seeing-corridor', 'seeing-gallery', 'lower-hall'];
+export const TWO_SHADOWS_LAMP_ROOMS: readonly RoomId[] = ['illusions-corridor', 'illusions-gallery', 'lower-hall'];
 
 /** The gallery's own doorway, on the left. */
-export const SEEING_GALLERY_DOORWAY: Doorway = createDoorway({
-    gallery: 'Seeing', rooms: ROOMS, x: WEST_X, z: 10, floor: LOWER_FLOOR, facing: EAST, width: 1.8, height: 2.4,
+export const ILLUSIONS_GALLERY_DOORWAY: Doorway = createDoorway({
+    gallery: 'Illusions', rooms: ROOMS, x: WEST_X, z: 10, floor: LOWER_FLOOR, facing: EAST, width: 1.8, height: 2.4,
 });
 const PLACE = { floor: LOWER_FLOOR, ceiling: HALL_CEILING, hasLights: false };
 const PLANTS: readonly FloorSpot[] = [{ x: EAST_X - 0.4, z: LOBBY_NORTH_Z + 0.4, floor: 0 }];
 
-export const SEEING_CORRIDOR_PLAN: RoomPlan = {
+export const ILLUSIONS_CORRIDOR_PLAN: RoomPlan = {
     room: {
-        id: 'seeing-corridor',
-        visibleRooms: ['seeing-corridor', 'seeing-gallery', 'entrance', 'atrium', 'chaos-corridor', 'lower-hall', 'lower-stairs'],
+        id: 'illusions-corridor',
+        visibleRooms: ['illusions-corridor', 'illusions-gallery', 'entrance', 'atrium', 'chaos-corridor', 'lower-hall', 'lower-stairs'],
     },
     blocks: [
         ...createWalls(),
@@ -81,15 +81,15 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
         ...createWindowBars(),
         createSlab([WEST_X, EAST_X], [LOBBY_NORTH_Z, STAIRS_NORTH_Z], 0),
         // The floor reaches through the doorway from the entrance hall
-        createSlab([WEST_X - WALL_THICKNESS, WEST_X], createDoorwayOpening(SEEING_DOORWAY).along, 0),
+        createSlab([WEST_X - WALL_THICKNESS, WEST_X], createDoorwayOpening(ILLUSIONS_DOORWAY).along, 0),
         createSlab([WEST_X, EAST_X], [STAIRS_SOUTH_Z, LANDING_SOUTH_Z], LANDING),
         createSlab([WEST_X, EAST_X], [HALL_NORTH_Z, STAIRS_NORTH_Z], LOWER_FLOOR),
         // Through the opening from the Lower Hall's passage
-        createSlab(SEEING_PASSAGE_END.x, [HALL_NORTH_Z - WALL_THICKNESS, HALL_NORTH_Z], LOWER_FLOOR),
+        createSlab(ILLUSIONS_PASSAGE_END.x, [HALL_NORTH_Z - WALL_THICKNESS, HALL_NORTH_Z], LOWER_FLOOR),
         ...createCeiling({ rooms: ROOMS, x: [WEST_X, EAST_X], z: [LOBBY_NORTH_Z, LANDING_SOUTH_Z], ceiling: CEILING }),
         ...createCeiling({ rooms: ROOMS, x: [WEST_X, EAST_X], z: [HALL_NORTH_Z, STAIRS_NORTH_Z], ceiling: HALL_CEILING }),
-        ...createDoorwayBlocks({ ...SEEING_DOORWAY, rooms: ROOMS, x: WEST_X, facing: EAST }),
-        ...createDoorwayBlocks(SEEING_GALLERY_DOORWAY),
+        ...createDoorwayBlocks({ ...ILLUSIONS_DOORWAY, rooms: ROOMS, x: WEST_X, facing: EAST }),
+        ...createDoorwayBlocks(ILLUSIONS_GALLERY_DOORWAY),
         createPlinth(ROOMS, IMPOSSIBLE_TRIANGLE_SPOT),
         createRoundStand(ROOMS, TWO_SHADOWS_SPOT, TWO_SHADOWS_STAND_RADIUS, TWO_SHADOWS_STAND_HEIGHT),
         ...COLONNADE_BLOCKS,
@@ -104,7 +104,7 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
         createFloor([WEST_X - WALL_THICKNESS, EAST_X], [HALL_NORTH_Z, STAIRS_NORTH_Z], LOWER_FLOOR),
         ...COLONNADE_SURFACES,
     ],
-    doorways: [SEEING_GALLERY_DOORWAY],
+    doorways: [ILLUSIONS_GALLERY_DOORWAY],
     lamps: [
         { x: 8.2, y: 2.2, z: 16.8, intensity: 9, range: 9 },
         { x: 7.6, y: LOWER_FLOOR + 2.6, z: 13.2, intensity: 3.5, range: 6 },
@@ -124,7 +124,7 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
     ],
     viewpoints: [IMPOSSIBLE_TRIANGLE_VIEWPOINT],
     wallTexts: [{
-        title: 'Seeing',
+        title: 'Illusions',
         text: 'The eye takes in patches of light, and the brain works out what they are most likely to be. It is quick and usually right. The works in this gallery are among the pictures that it gets wrong, and many were first made by scientists who wanted to know why. Two of them, here and in the gallery, have footprints on the floor to stand on. Some works move in ways that can cause dizziness. Those can be slowed or stopped with the controls beside them.',
         x: WEST_X, y: LOWER_FLOOR + 1.62, z: 13.3, facing: EAST, width: 1.5,
     }, {
@@ -208,8 +208,8 @@ function createWalls(): Block[] {
         }),
         // Below the ground. The gallery is on the other side of the first one
         ...createWall({
-            rooms: ['seeing-corridor', 'seeing-gallery'], axis: 'z', along: [HALL_NORTH_Z - WALL_THICKNESS, southEnd], lowSide: WEST_X - WALL_THICKNESS, y: [LOWER_FLOOR, 0],
-            openings: [createDoorwayOpening(SEEING_GALLERY_DOORWAY)], skirtings: [{ side: 'high', floor: LOWER_FLOOR, along: hallSkirting }],
+            rooms: ['illusions-corridor', 'illusions-gallery'], axis: 'z', along: [HALL_NORTH_Z - WALL_THICKNESS, southEnd], lowSide: WEST_X - WALL_THICKNESS, y: [LOWER_FLOOR, 0],
+            openings: [createDoorwayOpening(ILLUSIONS_GALLERY_DOORWAY)], skirtings: [{ side: 'high', floor: LOWER_FLOOR, along: hallSkirting }],
         }),
         // Painted green in the hall, since a shadow is hard to see on a white wall that other lamps light too
         ...createWall({
@@ -219,7 +219,7 @@ function createWalls(): Block[] {
         ...createWall({ rooms: ROOMS, axis: 'z', along: [STAIRS_NORTH_Z, southEnd], lowSide: EAST_X, y: [LOWER_FLOOR, 0] }),
         ...createWall({
             rooms: ROOMS, axis: 'x', along: across, lowSide: HALL_NORTH_Z - WALL_THICKNESS, y: [LOWER_FLOOR, HALL_CEILING + CEILING_THICKNESS],
-            openings: [{ along: SEEING_PASSAGE_END.x, y: [LOWER_FLOOR - 0.3, LOWER_FLOOR + 2.7] }], skirtings: [{ side: 'high', floor: LOWER_FLOOR }],
+            openings: [{ along: ILLUSIONS_PASSAGE_END.x, y: [LOWER_FLOOR - 0.3, LOWER_FLOOR + 2.7] }], skirtings: [{ side: 'high', floor: LOWER_FLOOR }],
         }),
     ];
 }

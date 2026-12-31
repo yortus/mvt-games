@@ -58,7 +58,7 @@ const words = writeInCurve({
 export const CHAOS_CORRIDOR_PLAN: RoomPlan = {
     room: {
         id: 'chaos-corridor',
-        visibleRooms: ['chaos-corridor', 'chaos-gallery', 'atrium', 'entrance', 'mathematics-corridor', 'painting-corridor', 'film-corridor', 'seeing-corridor', 'night-corridor', 'lower-stairs'],
+        visibleRooms: ['chaos-corridor', 'chaos-gallery', 'atrium', 'entrance', 'mathematics-corridor', 'painting-corridor', 'film-corridor', 'illusions-corridor', 'night-corridor', 'lower-stairs'],
     },
     blocks: [
         ...passage.blocks,

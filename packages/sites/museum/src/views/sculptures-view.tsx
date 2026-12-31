@@ -39,9 +39,10 @@ export interface SculpturesViewBindings {
 /**
  * The sculptures, in the atrium, along the corridors and in some of the
  * galleries. Most turn slowly, and eight change shape, which is presentation
- * state. Two on the way to Seeing stand still, since each has to be seen
- * from the right side. The block with two shadows isn't here, since the
- * visitor can turn it (`TwoShadowsView`).
+ * state. Two on the way to Illusions stand still, since each has to be seen
+ * from the right side. The block with two shadows and the row of
+ * pendulums aren't here, since the visitor can move them (`TwoShadowsView` and
+ * `PendulumRowView`).
  */
 export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Container3D {
     const bottle = createKleinBottleGeometry();
@@ -81,7 +82,7 @@ export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Cont
     const isLogicShown = (): boolean => isAnyRoomShown(LOGIC_CORRIDOR);
     const isPaintingShown = (): boolean => isAnyRoomShown(PAINTING_CORRIDOR);
     const isPaintingGalleryShown = (): boolean => isAnyRoomShown(PAINTING_GALLERY);
-    const isSeeingShown = (): boolean => isAnyRoomShown(SEEING_CORRIDOR);
+    const isSeeingShown = (): boolean => isAnyRoomShown(ILLUSIONS_CORRIDOR);
     const isFilmShown = (): boolean => isAnyRoomShown(FILM_CORRIDOR);
     const isPixelsShown = (): boolean => isAnyRoomShown(PIXELS_CORRIDOR);
     const view = (
@@ -154,7 +155,7 @@ const MATHEMATICS_GALLERY: readonly RoomId[] = ['mathematics-gallery'];
 const NATURE_GALLERY: readonly RoomId[] = ['nature-gallery'];
 const PAINTING_GALLERY: readonly RoomId[] = ['painting-gallery'];
 const FILM_CORRIDOR: readonly RoomId[] = ['film-corridor'];
-const SEEING_CORRIDOR: readonly RoomId[] = ['seeing-corridor'];
+const ILLUSIONS_CORRIDOR: readonly RoomId[] = ['illusions-corridor'];
 const PIXELS_CORRIDOR: readonly RoomId[] = ['pixels-corridor'];
 const TURN_MS = 45_000;
 

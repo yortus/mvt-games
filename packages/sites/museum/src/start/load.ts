@@ -1,5 +1,6 @@
 import { definePixiLoader } from '@mvtjs/game-kit/entry-types';
 import { createRandom } from '@mvtjs/game-kit/random';
+import type { SfxChip } from '@mvtjs/game-kit/sound';
 import { fitShowcaseWidth, type MouseCapture } from '@mvtjs/site-kit/showcase';
 import { createArtworkLoader, createShaderPrecompiler } from '../artworks';
 import { HUNG_ARTWORKS } from '../data';
@@ -30,6 +31,8 @@ export interface LoadOptions {
  */
 export const load = ({ model, mouseCapture }: LoadOptions) => definePixiLoader(async () => {
     const roomsByArtwork = HUNG_ARTWORKS.map(({ room }) => [room]);
+    // The page creates the chip after the first artworks have started
+    let chip: SfxChip<'audio90'> | undefined;
     const loader = createArtworkLoader({
         artworks: HUNG_ARTWORKS.map(({ artwork }) => artwork),
         isNeeded: (index) => model.isAnyRoomVisible(roomsByArtwork[index]),
@@ -37,6 +40,9 @@ export const load = ({ model, mouseCapture }: LoadOptions) => definePixiLoader(a
         prepareView: createShaderPrecompiler().precompile,
         createRandomFor: (id) => createRandom({ seed: toSeed(model.ticket, id) }),
         visit: model,
+        createSoundPlayerFor: (index) => (sound, options) => {
+            if (model.isHeard(index)) chip?.play(sound, options);
+        },
     });
     await Promise.all([loader.loadNeeded(), loadFonts()]);
     let viewWidth = SCREEN_WIDTH;
@@ -54,6 +60,7 @@ export const load = ({ model, mouseCapture }: LoadOptions) => definePixiLoader(a
         arcadeControls: { showDpad: true, showPrimary: false },
 
         start({ stage, music, sfx, controls, gamepads, overlay }) {
+            chip = sfx;
             const view = MuseumView({ model, sessionAt: loader.sessionAt, music, sfx, controls, gamepads, overlay, mouseCapture, viewWidth: () => viewWidth });
             stage.addChild(view);
             return {
@@ -62,6 +69,7 @@ export const load = ({ model, mouseCapture }: LoadOptions) => definePixiLoader(a
                     loader.update(deltaMs);
                 },
                 destroy() {
+                    chip = undefined;
                     stage.removeChild(view);
                     view.destroy({ children: true });
                 },

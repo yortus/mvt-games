@@ -1,3 +1,4 @@
+import type { Audio90PlayOptions, Audio90Sound } from 'audio90';
 import type { Container } from 'pixi.js';
 import type { Random } from '@mvtjs/game-kit/random';
 import type { Visit } from './visit';
@@ -66,7 +67,16 @@ export interface ArtworkOptions {
      * start creates it, and the others receive the same one.
      */
     readonly shareModel: ShareModel;
+    /**
+     * Plays one of the artwork's own sounds. Only the artwork that the
+     * visitor is at is heard, so that two are never heard at once, and
+     * nothing plays for the others.
+     */
+    readonly playSound: PlaySound;
 }
+
+/** Plays a sound once, as an Audio90's own `play` does. */
+export type PlaySound = (sound: Audio90Sound, options?: Audio90PlayOptions) => void;
 
 export type ShareModel = <Model extends SharedModel>(source: SharedModelSource<Model>) => Model;
 

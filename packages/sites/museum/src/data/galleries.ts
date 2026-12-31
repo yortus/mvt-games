@@ -9,7 +9,8 @@ import { NIGHT_ROOM_PLAN } from './night-room-plan';
 import { PAINTING_GALLERY_PLAN } from './painting-gallery-plan';
 import { PIXELS_GALLERY_PLAN } from './pixels-gallery-plan';
 import type { GalleryPlan, WalkingSurface } from './room-plan';
-import { SEEING_GALLERY_PLAN } from './seeing-gallery-plan';
+import { ILLUSIONS_GALLERY_PLAN } from './illusions-gallery-plan';
+import { SOUND_GALLERY_PLAN } from './sound-gallery-plan';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -43,8 +44,9 @@ export const GALLERIES: readonly Gallery[] = [
     createGallery('Night Room', 0x3a3a5c, NIGHT_ROOM_PLAN),
     createGallery('Painting', 0xb9801f, PAINTING_GALLERY_PLAN),
     createGallery('Film', 0x8d4059, FILM_GALLERY_PLAN),
-    createGallery('Seeing', 0x2c7f78, SEEING_GALLERY_PLAN),
+    createGallery('Illusions', 0x2c7f78, ILLUSIONS_GALLERY_PLAN),
     createGallery('Pixels', 0x2b4a9b, PIXELS_GALLERY_PLAN),
+    createGallery('Sound', 0x7f6a2e, SOUND_GALLERY_PLAN),
 ];
 
 // ---------------------------------------------------------------------------

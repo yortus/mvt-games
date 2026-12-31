@@ -42,7 +42,7 @@ export const PIXELS_GALLERY_DOORWAY: Doorway = createDoorway({
 });
 
 export const PIXELS_CORRIDOR_PLAN: RoomPlan = {
-    room: { id: 'pixels-corridor', visibleRooms: ['pixels-corridor', 'pixels-gallery', 'lower-hall'], fade: PIXELS_FADE },
+    room: { id: 'pixels-corridor', visibleRooms: ['pixels-corridor', 'pixels-gallery', 'lower-hall', 'sound-corridor'], fade: PIXELS_FADE },
     blocks: [
         ...createWalls(),
         createSlab('slate', ROOMS, [ALCOVE_X, START_X], FIRST_Z, FLOOR),

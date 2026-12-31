@@ -3,8 +3,9 @@ import { type GamePage, startGamePage } from '@mvtjs/game-kit/game-page';
 import { createGamePageModel } from '@mvtjs/game-kit/game-page/plain';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { createMouseCapture } from '@mvtjs/site-kit/showcase';
+import { SOUND_ROOMS } from './data';
 import { createMuseumModel } from './models';
-import { CloserLookView, createMuseumLink, findTicketInLink, MuseumMenuView, TicketAddressView, VolumePreviewAudioView } from './page';
+import { CloserLookView, createMuseumLink, findTicketInLink, MuseumMenuView, SoundOfferView, TicketAddressView, VolumePreviewAudioView } from './page';
 import { load } from './start';
 
 const model = createMuseumModel({
@@ -91,6 +92,10 @@ function addMenu(page: GamePage): void {
             settings.sfxVolume = volume;
         },
     }));
+    page.element.append(SoundOfferView({
+        isOffered: () => settings.isMuted && !page.isPaused && SOUND_ROOMS.includes(model.room),
+        onAccepted: turnSoundOn,
+    }));
     page.element.append(VolumePreviewAudioView({
         music: page.sound.pageMusic,
         sfx: page.sound.pageSfx,
@@ -98,7 +103,7 @@ function addMenu(page: GamePage): void {
         footstepsVolume: () => settings.sfxVolume,
     }));
 
-    /** A visitor who moves a volume slider wants to hear something. */
+    /** A visitor who moves a volume slider wants to hear something, and so does one who accepts the offer. */
     function turnSoundOn(): void {
         if (settings.isMuted) settings.toggleMute();
     }

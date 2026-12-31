@@ -82,7 +82,7 @@ function createView(model: MuseumModel, sessionAt: (index: number) => ArtworkSes
 function startArtworks(model: MuseumModel): Promise<ArtworkSession[]> {
     return Promise.all(HUNG_ARTWORKS.map(async ({ artwork }, index) => {
         const random = createRandom({ seed: index + 1 });
-        return (await artwork.load())({ random, visit: model, shareModel: ({ create }) => create({ random }) });
+        return (await artwork.load())({ random, visit: model, shareModel: ({ create }) => create({ random }), playSound: () => {} });
     }));
 }
 

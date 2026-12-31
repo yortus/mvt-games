@@ -15,6 +15,7 @@ import type { MuseumModel } from '../models';
 import { type ControlsPanelViewModel, createControlsPanelViewModel } from './controls-panel-view-model';
 import { FootstepAudioView } from './footstep-audio-view';
 import { MuseumSceneView } from './museum-scene-view';
+import { PendulumRowAudioView } from './pendulum-row-audio-view';
 import { RoomAudioView } from './room-audio-view';
 import { createTapOrHoldViewModel } from './tap-or-hold-view-model';
 
@@ -30,7 +31,7 @@ export interface MuseumViewBindings {
      * it once another is there, or none.
      */
     readonly sessionAt: (index: number) => ArtworkSession | undefined;
-    /** The chip that the rooms' songs play on, and the one that the footsteps play on. */
+    /** The chip that the rooms' songs play on, and the one that the footsteps and the sculptures play on. */
     readonly music: MusicChip<'audio90'>;
     readonly sfx: SfxChip<'audio90'>;
     readonly controls: ArcadeControls;
@@ -151,6 +152,14 @@ export function MuseumView({ model, sessionAt, music, sfx, controls, gamepads, o
                 footstepFloor={() => model.footstepFloor}
                 isSprinting={() => model.isSprinting}
             />
+            <PendulumRowAudioView
+                sfx={sfx}
+                noteCounts={model.pendulumRow.noteCounts}
+                room={() => model.room}
+                visitorX={() => model.visitorX}
+                visitorZ={() => model.visitorZ}
+                heading={() => model.visitorHeading}
+            />
             <ShowcaseHudView width={viewWidth} height={SCREEN_HEIGHT} hint={hint} cornerLine={NO_CORNER_LINE} />
         </container>
     );
@@ -206,7 +215,7 @@ export function MuseumView({ model, sessionAt, music, sfx, controls, gamepads, o
         model.turnBy(radians);
     }
 
-    /** What the visitor hasn't done yet: how to use the controls of the artwork they look at, how to turn the block that they're close to, how to walk, and how to look round. */
+    /** What the visitor hasn't done yet: how to use the controls of the artwork they look at, how to turn the block or start the pendulums that they're close to, how to walk, and how to look round. */
     function hint(): string {
         if (model.mode !== 'walking') return '';
         if (model.artworkInReach !== undefined && !hasUsedControls) {
@@ -220,6 +229,10 @@ export function MuseumView({ model, sessionAt, music, sfx, controls, gamepads, o
         if (model.isTurntableInReach && !model.turntable.hasBeenTurned) {
             if (isHandheld) return TURN_HELP.touch;
             return mouseCapture.isCaptured ? TURN_HELP.hand : TURN_HELP.mouse;
+        }
+        if (model.isPendulumRowInReach && !model.pendulumRow.hasBeenStartedAgain) {
+            if (isHandheld) return START_AGAIN_HELP.touch;
+            return mouseCapture.isCaptured ? START_AGAIN_HELP.hand : START_AGAIN_HELP.mouse;
         }
         const hasWalked = model.hasVisitorWalked;
         if (isHandheld) return hasWalked ? '' : TOUCH_HELP;
@@ -271,6 +284,11 @@ const TURN_HELP = {
     mouse: 'Drag the block to turn it',
     hand: 'Hold Space to turn the block',
     touch: 'Drag the block to turn it',
+};
+const START_AGAIN_HELP = {
+    mouse: 'Click the pendulums to start them again',
+    hand: 'Hold Space to start the pendulums again',
+    touch: 'Tap the pendulums to start them again',
 };
 const TOUCH_HELP = 'Walk with the pad and drag to look around';
 const LOOK_HELP = 'Click to look around with the mouse';

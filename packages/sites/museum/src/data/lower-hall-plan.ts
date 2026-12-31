@@ -13,9 +13,10 @@ import { writeInCurve } from './wall-spot';
 // The Lower Hall is a round, domed hall under the atrium. At the top of its
 // dome is the atrium's glass floor, so daylight falls into the middle of it,
 // and a visitor can look up through the glass to the hanging spheres and the
-// roof. Its three ways out go to the stairs up to the atrium in the north,
-// to Pixels in the west, and round a curved passage to Seeing in the south
-// east. There's wall to spare for the ways to two more galleries.
+// roof. Its four ways out go to the stairs up to the atrium in the north, to
+// Pixels in the west, to Sound in the north east, and round a curved passage
+// to Illusions in the south east. There's wall to spare for one more, in the
+// south west.
 
 // ---------------------------------------------------------------------------
 // Data
@@ -37,32 +38,36 @@ const DOME_RISE = (SHAFT_FOOT - DOME_FOOT) / Math.sqrt(1 - (DOME_HOLE / RADIUS) 
 /** The way to each place, by how far round from the south it is. */
 const PIXELS_ANGLE = Math.PI / 2;
 const STAIRS_ANGLE = Math.PI;
-const SEEING_ANGLE = (5 * Math.PI) / 3;
+const SOUND_ANGLE = (4 * Math.PI) / 3;
+const ILLUSIONS_ANGLE = (5 * Math.PI) / 3;
 const DOORWAY_SIZE = { width: 1.8, height: 2.4, floor: FLOOR } as const;
 export const PIXELS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Pixels', rooms: ROOMS, frame: WALL, along: PIXELS_ANGLE * RADIUS, ...DOORWAY_SIZE });
 const STAIRS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Atrium', rooms: ROOMS, frame: WALL, along: STAIRS_ANGLE * RADIUS, ...DOORWAY_SIZE });
-const SEEING_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Seeing', rooms: ROOMS, frame: WALL, along: SEEING_ANGLE * RADIUS, ...DOORWAY_SIZE });
-const DOORWAYS: readonly Doorway[] = [PIXELS_DOORWAY, STAIRS_DOORWAY, SEEING_DOORWAY];
+const ILLUSIONS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Illusions', rooms: ROOMS, frame: WALL, along: ILLUSIONS_ANGLE * RADIUS, ...DOORWAY_SIZE });
+export const SOUND_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Sound', rooms: ROOMS, frame: WALL, along: SOUND_ANGLE * RADIUS, ...DOORWAY_SIZE });
+/** The way that the passage to Sound leaves the hall: straight out from the middle. */
+export const SOUND_HEADING = SOUTH + SOUND_ANGLE - 2 * Math.PI;
+const DOORWAYS: readonly Doorway[] = [PIXELS_DOORWAY, STAIRS_DOORWAY, SOUND_DOORWAY, ILLUSIONS_DOORWAY];
 
 /** How far out from the middle the passage starts: a little way inside the wall, which is round. */
 const PASSAGE_START = RADIUS + WALL_THICKNESS - 0.08;
 const PASSAGE_CEILING = FLOOR + 2.7;
 
-/** The passage's end at the north wall of the hall outside Seeing: where that wall's far face is, and from where to where along it. */
-export const SEEING_PASSAGE_END = { z: 4.6, x: [6.35, 8.25] } as const;
-const PASSAGE_WIDTH = SEEING_PASSAGE_END.x[1] - SEEING_PASSAGE_END.x[0];
+/** The passage's end at the north wall of the hall outside Illusions: where that wall's far face is, and from where to where along it. */
+export const ILLUSIONS_PASSAGE_END = { z: 4.6, x: [6.35, 8.25] } as const;
+const PASSAGE_WIDTH = ILLUSIONS_PASSAGE_END.x[1] - ILLUSIONS_PASSAGE_END.x[0];
 /** It leaves the hall straight out from the middle, and bends right by this much until it goes due south. */
-const BEND = 2 * Math.PI - SEEING_ANGLE;
+const BEND = 2 * Math.PI - ILLUSIONS_ANGLE;
 const bendMiddle = findBend();
 const BEND_FRAME: Frame = { x: bendMiddle.x, z: bendMiddle.z, turn: -BEND, radius: bendMiddle.radius + PASSAGE_WIDTH / 2 };
 const passage = createPassage({
     rooms: ROOMS, width: PASSAGE_WIDTH, floor: FLOOR, ceiling: PASSAGE_CEILING, floorLook: 'oak',
     parts: [
         { frame: BEND_FRAME, length: BEND * (bendMiddle.radius + PASSAGE_WIDTH / 2), light: { along: [0.6, BEND * (bendMiddle.radius + PASSAGE_WIDTH / 2) - 0.3], across: [0.92, 1] } },
-        { frame: { x: SEEING_PASSAGE_END.x[1], z: bendMiddle.z, turn: SOUTH }, length: SEEING_PASSAGE_END.z - bendMiddle.z },
+        { frame: { x: ILLUSIONS_PASSAGE_END.x[1], z: bendMiddle.z, turn: SOUTH }, length: ILLUSIONS_PASSAGE_END.z - bendMiddle.z },
     ],
 });
-const PLANTS: readonly FloorSpot[] = [0.62, 2.45, 3.85].map((angle) => ({ ...toMuseum(WALL, angle * RADIUS, 0.5, { x: 0, z: 0 }), floor: FLOOR }));
+const PLANTS: readonly FloorSpot[] = [0.62, 2.45, 3.62].map((angle) => ({ ...toMuseum(WALL, angle * RADIUS, 0.5, { x: 0, z: 0 }), floor: FLOOR }));
 const words = writeInCurve({
     frame: WALL, along: 1.02 * RADIUS, rooms: ROOMS, look: 'plaster', floor: FLOOR, width: 1.4,
     title: 'The Lower Hall',
@@ -74,7 +79,7 @@ const DOMES: readonly CurvedCeiling[] = [{
 }];
 
 export const LOWER_HALL_PLAN: RoomPlan = {
-    room: { id: 'lower-hall', visibleRooms: ['lower-hall', 'lower-stairs', 'atrium', 'entrance', 'seeing-corridor', 'pixels-corridor'] },
+    room: { id: 'lower-hall', visibleRooms: ['lower-hall', 'lower-stairs', 'atrium', 'entrance', 'illusions-corridor', 'pixels-corridor', 'sound-corridor'] },
     blocks: [
         ...createWall({
             rooms: ROOMS, frame: WALL, axis: 'x', along: [0, WALL_LENGTH], lowSide: -WALL_THICKNESS, y: [FLOOR - 0.3, DOME_FOOT + 0.05],
@@ -84,8 +89,8 @@ export const LOWER_HALL_PLAN: RoomPlan = {
         ...DOORWAYS.flatMap(createDoorwayBlocks),
         ...passage.blocks,
         ...createColonnade(),
-        // Three benches round the middle, that face out
-        ...[[1.15, 2], [3.6, 4.3], [5.35, 6.05]].flatMap(([from, to]) => createRoundBench(ROOMS, { ...MIDDLE, floor: FLOOR }, 3, [from, to])),
+        // Three benches round the middle, that face out, clear of the ways through
+        ...[[1.15, 2], [3.6, 4.3], [6, 6.56]].flatMap(([from, to]) => createRoundBench(ROOMS, { ...MIDDLE, floor: FLOOR }, 3, [from, to])),
         words.panel,
         ...PLANTS.map((spot) => createPlantBlock(ROOMS, spot)),
     ],
@@ -94,7 +99,7 @@ export const LOWER_HALL_PLAN: RoomPlan = {
         createFloor([0, WALL_LENGTH], [-WALL_THICKNESS - 0.05, RADIUS], FLOOR, WALL),
         ...passage.walkingSurfaces,
         // Through the wall at the other end of the passage
-        createFloor(SEEING_PASSAGE_END.x, [SEEING_PASSAGE_END.z, SEEING_PASSAGE_END.z + WALL_THICKNESS], FLOOR),
+        createFloor(ILLUSIONS_PASSAGE_END.x, [ILLUSIONS_PASSAGE_END.z, ILLUSIONS_PASSAGE_END.z + WALL_THICKNESS], FLOOR),
     ],
     doorways: DOORWAYS,
     // One under the glass, where the daylight comes from, and one over the landing at the foot of the stairs. They show from the
@@ -120,7 +125,7 @@ export const LOWER_HALL_PLAN: RoomPlan = {
  * due south by the time it's in line with the middle of the passage's end.
  */
 function findBend(): { x: number; z: number; radius: number } {
-    const endX = (SEEING_PASSAGE_END.x[0] + SEEING_PASSAGE_END.x[1]) / 2;
+    const endX = (ILLUSIONS_PASSAGE_END.x[0] + ILLUSIONS_PASSAGE_END.x[1]) / 2;
     const startX = MIDDLE.x + PASSAGE_START * Math.sin(BEND);
     const startZ = MIDDLE.z + PASSAGE_START * Math.cos(BEND);
     const radius = (endX - startX) / (1 - Math.cos(BEND));

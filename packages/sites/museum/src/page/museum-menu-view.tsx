@@ -20,7 +20,7 @@ export interface MuseumMenuViewBindings {
     readonly isPerformanceShown: () => boolean;
     /** Whether every sound is off. */
     readonly isMuted: () => boolean;
-    /** How loud the rooms' own sounds and the visitor's footsteps are, from 0 to 1. */
+    /** How loud the rooms' own sounds are, and how loud the exhibits and the visitor's footsteps are, from 0 to 1. */
     readonly roomsVolume: () => number;
     readonly footstepsVolume: () => number;
     /** The visitor opened the menu. */
@@ -72,7 +72,7 @@ export function MuseumMenuView({
             <div class="museum-menu-backdrop" visible={isOpen} onClick={closeWhenBackdropClicked}>
                 <div class="museum-menu" role="dialog" aria-modal="true" aria-label="Menu" visible={() => !isMapOpen}>
                     <h1 text={MUSEUM_NAME} />
-                    <p text="The museum has nine galleries of moving pictures, all of them drawn by computer as you look. Most can be changed with the controls beside them. On the ground floor, Chaos is to the left of the staircase and Mathematics to the right. The Night Room, which is kept dark, is beyond the stairs on the left. Nature, Logic, Painting and Film are on the first floor. Seeing and Pixels are on the lower floor. One staircase down is to the right of the entrance, and another is beside the main staircase." />
+                    <p text="The museum has ten galleries of moving pictures, all of them drawn by computer as you look. Most can be changed with the controls beside them. On the ground floor, Chaos is to the left of the staircase and Mathematics to the right. The Night Room, which is kept dark, is beyond the stairs on the left. Nature, Logic, Painting and Film are on the first floor. Illusions, Pixels and Sound are on the lower floor. One staircase down is to the right of the entrance, and another is beside the main staircase." />
                     <div class="museum-menu-buttons">
                         <button
                             type="button"
@@ -88,7 +88,7 @@ export function MuseumMenuView({
                     </div>
                     <div class="museum-menu-volumes">
                         <VolumeSliderView label="Rooms" volume={roomsVolume} onChanged={onRoomsVolumeChanged} />
-                        <VolumeSliderView label="Footsteps" volume={footstepsVolume} onChanged={onFootstepsVolumeChanged} />
+                        <VolumeSliderView label="Exhibits and footsteps" volume={footstepsVolume} onChanged={onFootstepsVolumeChanged} />
                     </div>
                     <dl>
                         <dt text="Walk" />

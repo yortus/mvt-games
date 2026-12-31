@@ -69,6 +69,24 @@ Run it with `npm run dev`, and open `http://localhost:5173/museum/`.
    its neighbours, and that a visitor can stand in front of it.
 5. Give it a visual test at its own size, with a fixed seed and a short time.
 
+## Hang an artwork that makes a sound
+
+An artwork is passed `playSound`, which plays a sound on the museum's sound
+effects chip. Write a small audio view that calls it when the model changes, and
+put that view beside the picture in the container that `start-<id>.ts` returns.
+[start-two-loops.ts](./src/artworks/two-loops/start-two-loops.ts) shows how.
+
+- **Only the artwork that the visitor is at is heard.** The museum leaves out the
+  sounds of all the others, so your audio view doesn't need to check.
+- **It's a picture first.** This is a museum of pictures, so draw something about
+  the sound that a visitor couldn't tell by listening alone. It should still make sense
+  with the sound off. Show each sound as it plays, too, such as a ring that spreads from where a ball lands. In the
+  Sound gallery, visitors whose sound is off see a button that turns it on. The
+  rooms that offer it are in `SOUND_ROOMS`.
+- **Measure how loud it is in use**, not one note at a time. A visitor should
+  hear it at about -24 to -28 LUFS. The Sound gallery's own song is much quieter
+  than the other rooms' songs, so that it doesn't compete.
+
 ## Write a label
 
 A visitor reads a label standing up, with the work in front of them. Write it
@@ -126,7 +144,7 @@ out.
    check both the lights and the lines of sight.
 3. Give it a doorway in the plan of the room before it. For most galleries
    that's the atrium. On the lower floor, it's the Lower Hall, whose round
-   wall has room for two more. If a doorway is easy to
+   wall has room for one more, to the south west. If a doorway is easy to
    miss, add a sign that points to it, in the plan's `directions`.
 4. List it in [galleries.ts](./src/data/galleries.ts), so both maps show it.
 5. Choose its song, and its corridor's, in
@@ -148,7 +166,8 @@ is a straight one with a radius.
 - `hangInCurve` hangs pictures round the inside of a curved wall. A picture is
   flat, so it puts a flat panel behind each one. `writeInCurve` does the same
   for a wall text.
-
+- An oval is four arcs, as [sound-gallery-plan.ts](./src/data/sound-gallery-plan.ts)
+  shows, and an oval dome can go over it.
 - `createSteppedRoom` builds a room from a drawing of it in squares, as the
   Pixels gallery is, with a ceiling that can go up in steps too.
 
@@ -167,16 +186,16 @@ slowly.
 
 ## Mark a place to stand
 
-Two works in the Seeing gallery and its corridor look right from only one
+Two works in the Illusions gallery and its corridor look right from only one
 place: the stretched eye, and the impossible triangle. A flat sticker on the
 floor marks each place, with footprints that point the way to look. To add
 one, list the place in the room's `viewpoints`. Work it out from where the work hangs, as
-[seeing-gallery-plan.ts](./src/data/seeing-gallery-plan.ts) does, so that the
+[illusions-gallery-plan.ts](./src/data/illusions-gallery-plan.ts) does, so that the
 sticker moves whenever the work does.
 
 ## Keep a visitor steady
 
-Some of the works in the Seeing gallery move in ways that can make a visitor
+Some of the works in the Illusions gallery move in ways that can make a visitor
 feel dizzy. If yours could, start it gently, and give it a control that slows
 it to a stop. The gallery's wall text tells visitors that they can.
 
