@@ -27,7 +27,7 @@ export function fitImage(options: {
     if (!canScale) {
         return {
             problem: `The image is ${width}x${height}, which is ${count(width * height)} pixels. That is over the budget of ${count(maxPixels)} `
-                + `(v-snap's maxPixels option). ${options.advice ?? ''}`.trimEnd(),
+                + `(v-snap's maxPixels option, or the draw command's own limit). ${options.advice ?? ''}`.trimEnd(),
         };
     }
     let resolution = 1;

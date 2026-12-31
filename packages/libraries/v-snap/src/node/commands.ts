@@ -26,7 +26,7 @@ import { basename, dirname, join } from 'node:path';
 import type { BrowserCommand, BrowserCommandContext } from 'vitest/node';
 import type { VisualEnvironment, VisualEnvironmentCheck, VisualImageId, VisualImagePayload, VisualMode, VisualScope, VisualSession, VisualVerdict } from '../protocol.ts';
 import { compareImages } from './compare.ts';
-import { CALIBRATION_DIR, CHECK_CACHE_FILE, ENVIRONMENT_FILE, toDisplayPath, toOutputBase } from './paths.ts';
+import { CALIBRATION_DIR, ENVIRONMENT_FILE, findCheckCacheFile, toDisplayPath, toOutputBase } from './paths.ts';
 import { matchReferenceName, type ReferencePattern, resolveReferencePath, resolveReferencePattern, type VisualLayout } from './layout.ts';
 import { decodePng, encodePng, hashImage, isLfsPointer, type RgbaImage, readPngHash, readPngShaderCompiler } from './png.ts';
 import { advisePlaywright, findPlaywright } from './playwright-advice.ts';
@@ -84,7 +84,7 @@ export function createVisualCommands(options: { readonly layout: VisualLayout; r
         // references rewrites it. The checks are cached by each file's size
         // and time, so a reference is decoded again only once it changes.
         if (scope.isCalibration !== true) {
-            for (const [file, problem] of checkReferences([...files.keys()], CHECK_CACHE_FILE)) {
+            for (const [file, problem] of checkReferences([...files.keys()], findCheckCacheFile())) {
                 if (problem !== undefined) delete hashes[files.get(file) ?? ''];
             }
         }
@@ -229,7 +229,7 @@ function judge(options: {
     const isWritable = id.isCalibration === true ? mode === 'environment' : isUpdate || (mode === 'new' && !exists);
     // The hash is trusted only if the reference's pixels match it. The
     // check is cached by the file's size and time.
-    const problem = exists && id.isCalibration !== true ? checkReferences([file], CHECK_CACHE_FILE).get(file) : undefined;
+    const problem = exists && id.isCalibration !== true ? checkReferences([file], findCheckCacheFile()).get(file) : undefined;
     if (exists && problem === undefined && readPngHash(file) === hash) return { outcome: same, referenceFile };
 
     let expected: RgbaImage | undefined;

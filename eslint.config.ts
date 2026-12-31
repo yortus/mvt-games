@@ -302,9 +302,10 @@ export default tseslint.config(
         // .vitest/ holds Vitest's output, such as an HTML report's scripts, and
         // packages/libraries/v-snap/lib/ its build. .wrangler/ holds Wrangler's local
         // state, and worker-configuration.d.ts the Worker types it generates.
+        // .vsnap/ holds throwaway files for v-snap's draw command.
         ignores: [
             '**/dist/**', 'node_modules/**', 'packages/sites/docs/.vitepress/**', '.claude/**', '**/.vitest/**', 'packages/libraries/v-snap/lib/**',
-            '**/.wrangler/**', '**/worker-configuration.d.ts',
+            '**/.wrangler/**', '**/worker-configuration.d.ts', '**/.vsnap/**',
         ],
     },
 );

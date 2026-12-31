@@ -2,10 +2,10 @@ import { resolve } from 'node:path';
 import { configDefaults, defineConfig } from 'vitest/config';
 import { vsnapProjects } from 'v-snap/vitest';
 
-// v-snap's own tests: its unit tests in Node, the vsnap() plugin's tests, its
-// visual tests and calibration set, and the fixture project. The plugin's
-// tests run Vitest on a fixture of their own, which starts a browser. So
-// they are left out of the unit tests, which run without a browser
+// v-snap's own tests: its unit tests in Node, the vsnap() plugin's tests, the
+// draw command's tests, its visual tests and calibration set, and the fixture
+// project. The plugin's tests and the command's each run Vitest on a fixture
+// of their own, which starts a browser. So they are left out of the unit tests, which run without a browser
 // installed. The fixture's reference images are named without their
 // test file's stem, so each one belongs to its folder, not to one file. The
 // visual tests draw canvas text in fonts that they register, from the
@@ -36,6 +36,7 @@ export default defineConfig({
                 },
             },
             { test: { name: 'plugin', include: ['fixtures/plugin-project.test.ts'] } },
+            { test: { name: 'draw', include: ['fixtures/draw-project.test.ts'] } },
             ...visual,
             ...fixture,
         ],

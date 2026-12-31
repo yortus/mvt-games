@@ -120,7 +120,15 @@ change. Keep a pose's game time short, starting a model in a state
 through its options rather than playing up to it. Reference images are
 beside the tests, named for the test file's stem and the image, such as
 `hud-view.at-the-start.png`, so a test needs no `describe` block that only
-names its view. See
+names its view.
+To see what a view draws while you work on it, don't write a throwaway test or
+a script. Run `npx v-snap draw <file>` on its visual test file, or on a
+throwaway one in `.vsnap/` in the package's root, which git and lint ignore.
+It prints the path of a labelled sheet of the pictures to open. After a
+change, add `--beside last` to see each picture that changed next to its old
+one. To see an animation or a stretch of play, draw a `pixiFilmstrip` there, or
+a `threeFilmstrip`. A picture isn't a check, so a state worth protecting still
+gets a test. See [Looking at Views](packages/libraries/v-snap/docs/looking-at-views.md),
 [Chapter 17, Visual Tests](packages/sites/docs/chapters/17-visual-tests.md), and the
 Arcade's test options in [Adding an Entry](packages/sites/arcade/src/entries/README.md#step-6-list-it-and-take-its-thumbnail).
 

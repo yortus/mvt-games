@@ -13,6 +13,7 @@ export default defineConfig({
         'browser/setup': 'src/browser/setup.ts',
         'browser/no-config': 'src/browser/no-config.ts',
         'node/index': 'src/node/index.ts',
+        'node/cli': 'src/node/cli.ts',
         'node/install-browser': 'src/node/install-browser.ts',
         'pixi/index': 'src/pixi/index.ts',
         'three/index': 'src/three/index.ts',

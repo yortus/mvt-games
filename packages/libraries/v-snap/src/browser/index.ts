@@ -7,6 +7,8 @@ export {
     type CanvasTest, type CanvasTestDeclarer, type CanvasTestExtras, type CanvasTestForms, canvasTest, type CaseArgs, type CasePose, createCanvasTest, createConfiguredTest,
     type WithModifiers,
 } from './canvas-test';
+export { canvasFilmstrip, createConfiguredFilmstrip, type Filmstrip, type FilmstripFunction, type FilmstripOptions } from './filmstrip';
+export type { FilmstripMoment } from './frame-queue';
 export type { Pose } from './pose';
 export { shaderCompiler } from './shader-compiler';
 export type { VitestTestOptions } from './test-options';

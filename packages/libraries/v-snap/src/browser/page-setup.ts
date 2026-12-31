@@ -27,7 +27,7 @@ export interface PageSetup {
  * Sets the page up once, and returns the setup. It installs the seeded
  * `Math.random`, the test fonts and the canvas text. Then it checks the
  * environment and the calibration set, once per run, and stops the run if
- * they do not match. Then it registers the project's own fonts, which it
+ * they do not match, unless the `draw` command runs the tests. Then it registers the project's own fonts, which it
  * loaded with the test fonts. Last, it loads the project's
  * `vsnap.config.ts`. Every test file's setup awaits the same promise.
  */
@@ -47,7 +47,9 @@ async function setUp(): Promise<PageSetup> {
     const [sans, mono, families] = await Promise.all([loadTestFont(sansFontUrl), loadTestFont(monoFontUrl), loadFamilies(inject('vsnapFonts'))]);
     const canvasText = installCanvasText({ sans, mono });
     document.body.style.margin = '0';
-    await checkCalibration();
+    // The draw command's pictures aren't compared with anything, so they
+    // don't need the reference environment.
+    if (!inject('vsnapIsDrawing')) await checkCalibration();
     // After the calibration set, which checks that the test fonts draw alike
     // on this machine, so that a project's own font for a generic family
     // can't change it. Before any of the project's code, which may draw text

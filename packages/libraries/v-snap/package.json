@@ -27,6 +27,9 @@
             "default": "./src/three/index.ts"
         }
     },
+    "bin": {
+        "v-snap": "./src/node/cli.ts"
+    },
     "files": [
         "lib",
         "src/browser/calibration-images/**",

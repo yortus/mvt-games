@@ -22,6 +22,7 @@
 import { posix, relative, resolve } from 'node:path';
 import { configDefaults, type Plugin, type ViteUserConfig } from 'vitest/config';
 import { createVsnapProjects, DEFAULT_NAME, type VsnapOptions } from './config.ts';
+import { recordInDrawMode } from './draw-mode.ts';
 import { DEFAULT_INCLUDE } from './layout.ts';
 import { listProjectFilters, matchesProjectFilter } from './rebundle.ts';
 
@@ -36,6 +37,8 @@ import { listProjectFilters, matchesProjectFilter } from './rebundle.ts';
  * also its default.
  */
 export function vsnap(options: VsnapOptions = {}): Plugin {
+    // The draw command adds a project of its own, for the file that it draws.
+    if (recordInDrawMode({ options, isPlugin: true })) return { name: 'v-snap' };
     /** The Vitest instances that have v-snap's project, so that it is added once to each. */
     const added = new WeakSet<object>();
     return {

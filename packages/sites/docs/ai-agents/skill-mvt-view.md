@@ -217,6 +217,87 @@ A new or changed view that's drawn on a canvas gets a visual test
   Never accept a change you haven't looked at.
 - Visual runs use Playwright's own browser, so you can repeat them freely.
 
+### Looking at a View While You Work
+
+Use `v-snap draw` to see what a view draws. Don't write a throwaway test in
+`visual-tests/`, or a script that joins, crops or enlarges images. The
+command draws every pose in a visual test file, without testing it, and
+prints the path of a labelled sheet to open:
+
+```sh
+npx v-snap draw src/entries/crumb-chase/views/visual-tests/hud-view.test.tsx
+```
+
+For other states, write a throwaway file in `.vsnap/`, in the root of the
+site or game. It's an ordinary visual test file, and git and lint ignore it:
+
+```tsx
+// .vsnap/hud.tsx
+import { pixiTest } from 'v-snap/pixi';
+import { HudView } from '../src/entries/crumb-chase/views/hud-view';
+
+pixiTest('a high score', () => HudView({ score: () => 98_765, hint: '', width: 560 }));
+pixiTest('a long hint', () => HudView({ score: () => 0, hint: 'Swipe anywhere to steer', width: 560 }));
+```
+
+- `-t <name>` draws some of the poses. `--crop <x,y,width,height>` and
+  `--zoom <n>` show a part of each one, enlarged.
+- After a change, `--beside last` shows each picture that changed next to its
+  old one, and names those that didn't change. Check that both lists are what
+  you meant. Draw the file once before you start, so there is an old one.
+- Before a change that will take several tries, draw with `--keep <name>`,
+  then compare each try with `--beside <name>`. To compare with the committed
+  images, use `--beside reference`.
+- To see an animation, or a stretch of play, draw a filmstrip, as shown below.
+- `console.log` in a pose prints values under the picture's name.
+- If you write the same long set-up in several poses, such as starting a whole
+  game at some place, move it to a function beside the game's visual tests.
+- **A picture isn't a check.** If you fix a bug in how a view looks, or a
+  state is worth protecting, write a visual test as well.
+- **A pose shows one view.** To check input, loading or the page's layout, run
+  the page. To judge how movement feels, ask the user to look.
+
+A filmstrip draws still frames of a view as time moves on, for looking at
+only. Keep it in `.vsnap/`, since it fails in a test run:
+
+```tsx
+// .vsnap/game.tsx
+import { advanceTime } from '@mvtjs/pixi';
+import { pixiFilmstrip } from 'v-snap/pixi';
+import { startGame } from '../src/entries/crumb-chase/views/visual-tests/start-game';
+
+const SCREEN = { width: 320, height: 240 };
+
+// Frames at regular times, for an animation
+pixiFilmstrip('the first second', { ...SCREEN, frames: 11, everyMs: 96 }, () => {
+    const { model, view } = startGame();
+    return { view, advance: (deltaMs) => advanceTime(deltaMs, model, view) };
+});
+
+// Frames at moments that you choose, for a stretch of play
+pixiFilmstrip('losing a life', SCREEN, () => {
+    const { model, view } = startGame();
+    return {
+        view,
+        advance: (deltaMs) => advanceTime(deltaMs, model, view),
+        moments: [
+            { label: 'caught', when: () => model.phase === 'dying' },
+            { label: 'back in play', when: () => model.phase === 'playing' },
+        ],
+    };
+});
+```
+
+- Return the promise from `advanceTime`, so that v-snap waits for it. v-snap
+  refreshes the view before each frame.
+- Regular frames come with a log of what changed on every tick, which finds a
+  glitch between two frames. Look for a tick whose `changed back` count stands
+  out from its neighbours'. A moving camera hides a glitch, so hold it still, or
+  draw one view.
+
+[Looking at Views](../../../libraries/v-snap/docs/looking-at-views.md) has the
+details.
+
 ## Before You Hand Over
 
 - `npm run lint`, `npx tsc -b`, `npm run test:unit` and

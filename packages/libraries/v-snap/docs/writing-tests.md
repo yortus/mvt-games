@@ -115,6 +115,9 @@ and `crypto.randomUUID` to the same fixed starting point, called a seed.
 So a view that uses random numbers gets the same numbers, and draws the
 same image, on every run.
 
+To see a whole animation while you work on it, draw a
+[filmstrip](looking-at-views.md#filmstrips), which isn't a test.
+
 ## Keeping Tests Fast
 
 A small image is quick. A test of a view the size of a game's HUD

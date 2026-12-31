@@ -3,7 +3,8 @@ import { type CanvasImage, checkCanvasBudget, isCanvas, readCanvas } from './can
 import type { CanvasTestDefinition } from './canvas-test-definition';
 import { OWN_BASE, pointAtDeclaration } from './declaration';
 import { describeFailure, hashPixels, isPass, nameImage, openSession, toBase64, visualCommands } from './judge';
-import { setUpPage } from './page-setup';
+import { type PageSetup, setUpPage } from './page-setup';
+import { savePicture } from './save-picture';
 import type { VisualTestMeta, VisualVerdict } from '../protocol';
 import { describeValue, isAllOne } from '../shared';
 import { splitTestOptions, type VitestTestOptions } from './test-options';
@@ -75,6 +76,18 @@ export type CanvasTest<V, O> = WithModifiers<CanvasTestDeclarer<V, O>>;
 /** The arguments that `.each` passes for a case: the case's items if it is an array, as Vitest's `test.each` spreads them, or else the case. */
 export type CaseArgs<T> = T extends readonly unknown[] ? [...T] : [T];
 
+/** What a declared test does as it runs, such as compare its view's image, or draw a filmstrip. */
+export interface TestRunner {
+    readonly run: (options: {
+        readonly task: TestContext['task'];
+        readonly definition: AnyDefinition;
+        readonly pose: () => unknown;
+        readonly options: Record<string, unknown>;
+    }) => Promise<void>;
+    /** The time that it may take, in milliseconds, unless its options say. By default, it's the project's. */
+    readonly timeout?: number;
+}
+
 // ---------------------------------------------------------------------------
 // Functions
 // ---------------------------------------------------------------------------
@@ -124,8 +137,8 @@ type ImageId = ReturnType<typeof nameImage>;
 /** A definition of any type of view. */
 type AnyDefinition = CanvasTestDefinition<unknown, object>;
 
-/** The definition of `canvasTest`, whose view is already drawn. The pose made the canvas, and may draw on it again, so it isn't disposed of. */
-const CANVAS_DEFINITION: CanvasTestDefinition<HTMLCanvasElement | OffscreenCanvas, Record<never, never>> = {
+/** The definition of `canvasTest` and `canvasFilmstrip`, whose view is already drawn. The pose made the canvas, and may draw on it again, so it isn't disposed of. */
+export const CANVAS_DEFINITION: CanvasTestDefinition<HTMLCanvasElement | OffscreenCanvas, Record<never, never>> = {
     viewName: 'a canvas',
     isView: isCanvas,
     draw: (canvas) => canvas,
@@ -145,16 +158,19 @@ type Declare = (name: string, options: TestOptions, fn: (args: readonly unknown[
  * Returns a test function, with Vitest's modifiers, for the views of a
  * definition, which it finds as each test runs. Each declaration keeps its
  * stack, the call in the test file, so that an error that v-snap throws
- * points there.
+ * points there. The runner says what a test does as it runs. By default, it
+ * compares the view's image with its reference. `P` is what its poses
+ * return, and `Q` is the type of its options, if they aren't the view and the
+ * options of the definition alone.
  */
-function createTestFunction<V, O extends object>(findDefinition: () => Promise<CanvasTestDefinition<V, O>>): CanvasTest<V, O> {
+export function createTestFunction<V, O extends object, P = V, Q = O>(findDefinition: () => Promise<CanvasTestDefinition<V, O>>, runner: TestRunner = { run: runTest }): CanvasTest<P, Q> {
     const create = (declare: Declare) => (name: string, optionsOrPose: object | AnyPose, pose?: AnyPose): void => {
         const declaration = new Error().stack;
         const [viewPose, options] = sortArguments(optionsOrPose, pose);
         const { test: testOptions, image } = splitTestOptions(options);
-        declare(name, testOptions, async (args, { task }) => {
+        declare(name, { ...runner.timeout === undefined ? {} : { timeout: runner.timeout }, ...testOptions }, async (args, { task }) => {
             try {
-                await runTest({ task, definition: await findDefinition() as unknown as AnyDefinition, pose: () => viewPose(...args), options: image });
+                await runner.run({ task, definition: await findDefinition() as unknown as AnyDefinition, pose: () => viewPose(...args), options: image });
             }
             catch (error) {
                 throw pointAtDeclaration(error, { declaration, ownBase: OWN_BASE });
@@ -176,7 +192,7 @@ function createTestFunction<V, O extends object>(findDefinition: () => Promise<C
         skipIf: (condition: unknown) => declarer(test.skipIf(condition) as typeof test.skip),
         runIf: (condition: unknown) => declarer(test.runIf(condition) as typeof test.skip),
         todo: (name: string) => test.todo(name),
-    }) as unknown as CanvasTest<V, O>;
+    }) as unknown as CanvasTest<P, Q>;
 }
 
 /**
@@ -190,7 +206,10 @@ function sortArguments(optionsOrPose: object | AnyPose, pose: AnyPose | undefine
     return [pose, optionsOrPose];
 }
 
-/** Runs one test: poses its view, draws it, and compares its image with its reference. */
+/**
+ * Runs one test: poses its view, draws it, and compares its image with its
+ * reference. For the `draw` command, it saves the image instead.
+ */
 async function runTest(options: {
     readonly task: TestContext['task'];
     readonly definition: AnyDefinition;
@@ -208,8 +227,15 @@ async function runTest(options: {
     let t = performance.now();
     const view = await options.pose();
     ms.pose = performance.now() - t;
-    if (!definition.isView(view)) throw new Error(describeMismatch(definition, view, id.test));
-    const image = await drawView(definition, view, imageOptions, ms);
+    checkView(definition, view, id.test);
+    let image: CanvasImage;
+    try {
+        image = await drawView(definition, view, imageOptions, ms);
+    }
+    finally {
+        definition.dispose?.(view);
+    }
+    if (inject('vsnapIsDrawing')) return finishPicture({ task, id, image, canBeBlank: canBeBlank === true, setup });
     if (canBeBlank !== true && isAllOne(image.pixels)) {
         const blankHint = definition.blankHint === undefined ? '' : ` ${definition.blankHint}`;
         throw new Error(`The actual image '${id.name}' is blank. The view drew nothing inside it.${blankHint} A view that is meant to be one colour sets canBeBlank: true.`);
@@ -230,29 +256,29 @@ async function runTest(options: {
     await finishTest(task, { id, verdict, image, ms });
 }
 
-/** Prepares a view as its definition says, draws it, and disposes of it. */
-async function drawView(definition: AnyDefinition, view: unknown, options: object, ms: Record<string, number>): Promise<CanvasImage> {
-    try {
-        let t = performance.now();
-        definition.prepare?.(view);
-        ms.prepare = performance.now() - t;
-        t = performance.now();
-        const maxPixels = inject('vsnapMaxPixels');
-        const drawn = await definition.draw(view, { ...options, maxPixels });
-        let image: CanvasImage;
-        if (isCanvas(drawn)) {
-            checkCanvasBudget(drawn, maxPixels);
-            image = readCanvas(drawn);
-        }
-        else {
-            image = drawn;
-        }
-        ms.draw = performance.now() - t;
-        return image;
+/** Throws if a pose returned something other than a view that its definition can draw. */
+export function checkView(definition: AnyDefinition, view: unknown, test: string): void {
+    if (!definition.isView(view)) throw new Error(describeMismatch(definition, view, test));
+}
+
+/** Prepares a view as its definition says, and draws it. `ms` gets the time that each step takes. */
+export async function drawView(definition: AnyDefinition, view: unknown, options: object, ms: Record<string, number> = {}): Promise<CanvasImage> {
+    let t = performance.now();
+    definition.prepare?.(view);
+    ms.prepare = performance.now() - t;
+    t = performance.now();
+    const maxPixels = inject('vsnapMaxPixels');
+    const drawn = await definition.draw(view, { ...options, maxPixels });
+    let image: CanvasImage;
+    if (isCanvas(drawn)) {
+        checkCanvasBudget(drawn, maxPixels);
+        image = readCanvas(drawn);
     }
-    finally {
-        definition.dispose?.(view);
+    else {
+        image = drawn;
     }
+    ms.draw = performance.now() - t;
+    return image;
 }
 
 /** Describes what a pose returned in place of a view that its test function can draw, and says what to do. */
@@ -286,13 +312,35 @@ const imageNames = new Map<string, { readonly taskId: string; readonly test: str
  * and names that differ only in case give one file on macOS and Windows. A
  * test that runs again, by `retry` or `repeats`, is the same test.
  */
-function claimImageName(taskId: string, id: ImageId): void {
+export function claimImageName(taskId: string, id: ImageId): void {
     const key = id.name.toLowerCase();
     const owner = imageNames.get(key);
     if (owner !== undefined && owner.taskId !== taskId) {
         throw new Error(`'${id.test}' and '${owner.test}' have one reference image, '${id.name}', since their names differ only in punctuation or case, so each would overwrite the other's. Rename one.`);
     }
     imageNames.set(key, { taskId, test: id.test });
+}
+
+/**
+ * Saves a test's image as a picture, for the `draw` command, and records what
+ * to say about it. What would fail a test, but still leaves a picture to
+ * look at, is only a note.
+ */
+async function finishPicture(options: {
+    readonly task: TestContext['task'];
+    readonly id: ImageId;
+    readonly image: CanvasImage;
+    readonly canBeBlank: boolean;
+    readonly setup: PageSetup;
+}): Promise<void> {
+    const { id, image } = options;
+    const pictureNotes: string[] = [];
+    if (!options.canBeBlank && isAllOne(image.pixels)) pictureNotes.push('blank: the picture is one colour all over');
+    const unpinned = options.setup.takeUnpinnedFamilies();
+    if (unpinned.length > 0) pictureNotes.push(`fonts: v-snap doesn't have ${unpinned.join(', ')}, so a test font stands in`);
+    if (image.resolution < 1) pictureNotes.push(`size: drawn at 1/${1 / image.resolution} of its full size, since it's so large`);
+    await savePicture({ name: id.name, label: id.test, testId: options.task.id }, image);
+    options.task.meta.vsnap = { image: id.name, pictureNotes };
 }
 
 /** Records a test's outcome and timings for the run's summary, and fails the test if its image differs. */
