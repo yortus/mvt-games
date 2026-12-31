@@ -40,9 +40,9 @@ export interface SculpturesViewBindings {
  * The sculptures, in the atrium, along the corridors and in some of the
  * galleries. Most turn slowly, and eight change shape, which is presentation
  * state. Two on the way to Illusions stand still, since each has to be seen
- * from the right side. The block with two shadows and the row of
- * pendulums aren't here, since the visitor can move them (`TwoShadowsView` and
- * `PendulumRowView`).
+ * from the right side. The block with two shadows, the row of
+ * pendulums and the wave machine aren't here, since the visitor can move them
+ * (`TwoShadowsView`, `PendulumRowView` and `WaveMachineView`).
  */
 export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Container3D {
     const bottle = createKleinBottleGeometry();

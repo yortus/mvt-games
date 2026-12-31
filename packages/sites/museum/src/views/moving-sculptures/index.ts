@@ -1,3 +1,4 @@
+export { writeBarMatrix, writePlaceMatrix } from './bar-matrix';
 export { BreathingSphereView } from './breathing-sphere-view';
 export { CubeFoxView } from './cube-fox-view';
 export { DoublePendulumView } from './double-pendulum-view';

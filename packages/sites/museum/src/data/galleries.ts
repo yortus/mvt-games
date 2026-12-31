@@ -3,6 +3,7 @@ import { CHAOS_GALLERY_PLAN } from './chaos-gallery-plan';
 import { FILM_GALLERY_PLAN } from './film-gallery-plan';
 import type { FloorPoint } from './frame';
 import { LOGIC_GALLERY_PLAN } from './logic-gallery-plan';
+import { MACHINES_GALLERY_PLAN } from './machines-gallery-plan';
 import { MATHEMATICS_GALLERY_PLAN } from './mathematics-gallery-plan';
 import { NATURE_GALLERY_PLAN } from './nature-gallery-plan';
 import { NIGHT_ROOM_PLAN } from './night-room-plan';
@@ -47,6 +48,7 @@ export const GALLERIES: readonly Gallery[] = [
     createGallery('Illusions', 0x2c7f78, ILLUSIONS_GALLERY_PLAN),
     createGallery('Pixels', 0x2b4a9b, PIXELS_GALLERY_PLAN),
     createGallery('Sound', 0x7f6a2e, SOUND_GALLERY_PLAN),
+    createGallery('Machines', 0x8a5a2b, MACHINES_GALLERY_PLAN),
 ];
 
 // ---------------------------------------------------------------------------

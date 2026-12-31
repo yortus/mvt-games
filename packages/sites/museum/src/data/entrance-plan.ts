@@ -34,7 +34,7 @@ const FRONT: Frame = {
 const FRONT_LENGTH = (Math.PI - 2 * FRONT.turn) * FRONT_RADIUS;
 const PLANTS: readonly FloorSpot[] = [{ x: -5.45, z: 15.6, floor: 0 }, { x: 5.45, z: 15.85, floor: 0 }];
 
-/** The way down to the Illusions gallery. The visitor starts beside it and facing past it, so a line over the way in to the atrium points to it. */
+/** The way down to the Illusions gallery. */
 export const ILLUSIONS_DOORWAY: Doorway = createDoorway({ gallery: 'Illusions', rooms: ROOMS, x: HALF_WIDTH, z: 14.1, facing: WEST });
 
 /** The middle of the circle that the desk bends round, and how far out its front is. */
@@ -89,7 +89,6 @@ export const ENTRANCE_PLAN: RoomPlan = {
     // Lines of light that follow the front
     ceilingPanels: [],
     plants: PLANTS,
-    directions: [{ text: 'Illusions, downstairs \u2192', size: 0.2, x: 0, y: 3.3, z: ENTRANCE_NORTH_Z, facing: SOUTH }],
     // Not artworks, but they hang and work just as an artwork does
     artworks: [
         { artwork: MAP, x: -4.5, z: ENTRANCE_NORTH_Z, floor: 0, ceiling: CEILING, facing: SOUTH, pictureHeight: 1.6 },

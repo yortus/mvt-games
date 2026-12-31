@@ -13,10 +13,9 @@ import { writeInCurve } from './wall-spot';
 // The Lower Hall is a round, domed hall under the atrium. At the top of its
 // dome is the atrium's glass floor, so daylight falls into the middle of it,
 // and a visitor can look up through the glass to the hanging spheres and the
-// roof. Its four ways out go to the stairs up to the atrium in the north, to
-// Pixels in the west, to Sound in the north east, and round a curved passage
-// to Illusions in the south east. There's wall to spare for one more, in the
-// south west.
+// roof. Its five ways out go to the stairs up to the atrium in the north, to
+// Pixels in the west, to Machines in the south west, to Sound in the north
+// east, and round a curved passage to Illusions in the south east.
 
 // ---------------------------------------------------------------------------
 // Data
@@ -36,18 +35,21 @@ const DOME_HOLE = GLASS_FLOOR.radius;
 const DOME_RISE = (SHAFT_FOOT - DOME_FOOT) / Math.sqrt(1 - (DOME_HOLE / RADIUS) ** 2);
 
 /** The way to each place, by how far round from the south it is. */
+const MACHINES_ANGLE = Math.PI / 3;
 const PIXELS_ANGLE = Math.PI / 2;
 const STAIRS_ANGLE = Math.PI;
 const SOUND_ANGLE = (4 * Math.PI) / 3;
 const ILLUSIONS_ANGLE = (5 * Math.PI) / 3;
 const DOORWAY_SIZE = { width: 1.8, height: 2.4, floor: FLOOR } as const;
+export const MACHINES_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Machines', rooms: ROOMS, frame: WALL, along: MACHINES_ANGLE * RADIUS, ...DOORWAY_SIZE });
 export const PIXELS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Pixels', rooms: ROOMS, frame: WALL, along: PIXELS_ANGLE * RADIUS, ...DOORWAY_SIZE });
 const STAIRS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Atrium', rooms: ROOMS, frame: WALL, along: STAIRS_ANGLE * RADIUS, ...DOORWAY_SIZE });
 const ILLUSIONS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Illusions', rooms: ROOMS, frame: WALL, along: ILLUSIONS_ANGLE * RADIUS, ...DOORWAY_SIZE });
 export const SOUND_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Sound', rooms: ROOMS, frame: WALL, along: SOUND_ANGLE * RADIUS, ...DOORWAY_SIZE });
-/** The way that the passage to Sound leaves the hall: straight out from the middle. */
+/** The ways that the passages to Machines and Sound leave the hall: straight out from the middle. */
+export const MACHINES_HEADING = SOUTH + MACHINES_ANGLE;
 export const SOUND_HEADING = SOUTH + SOUND_ANGLE - 2 * Math.PI;
-const DOORWAYS: readonly Doorway[] = [PIXELS_DOORWAY, STAIRS_DOORWAY, SOUND_DOORWAY, ILLUSIONS_DOORWAY];
+const DOORWAYS: readonly Doorway[] = [MACHINES_DOORWAY, PIXELS_DOORWAY, STAIRS_DOORWAY, SOUND_DOORWAY, ILLUSIONS_DOORWAY];
 
 /** How far out from the middle the passage starts: a little way inside the wall, which is round. */
 const PASSAGE_START = RADIUS + WALL_THICKNESS - 0.08;
@@ -67,9 +69,9 @@ const passage = createPassage({
         { frame: { x: ILLUSIONS_PASSAGE_END.x[1], z: bendMiddle.z, turn: SOUTH }, length: ILLUSIONS_PASSAGE_END.z - bendMiddle.z },
     ],
 });
-const PLANTS: readonly FloorSpot[] = [0.62, 2.45, 3.62].map((angle) => ({ ...toMuseum(WALL, angle * RADIUS, 0.5, { x: 0, z: 0 }), floor: FLOOR }));
+const PLANTS: readonly FloorSpot[] = [0.75, 2.45, 3.62].map((angle) => ({ ...toMuseum(WALL, angle * RADIUS, 0.5, { x: 0, z: 0 }), floor: FLOOR }));
 const words = writeInCurve({
-    frame: WALL, along: 1.02 * RADIUS, rooms: ROOMS, look: 'plaster', floor: FLOOR, width: 1.4,
+    frame: WALL, along: 0.48 * RADIUS, rooms: ROOMS, look: 'plaster', floor: FLOOR, width: 1.4,
     title: 'The Lower Hall',
     text: 'The round window at the top of the dome is also the floor of the atrium. It is made of three sheets of glass bonded together, laid on steel beams, and visitors upstairs are welcome to walk across it. On a clear day the sun makes a bright circle on the floor of this hall. The hanging spheres can be seen from below by standing in the middle and looking up.',
 });
@@ -79,7 +81,7 @@ const DOMES: readonly CurvedCeiling[] = [{
 }];
 
 export const LOWER_HALL_PLAN: RoomPlan = {
-    room: { id: 'lower-hall', visibleRooms: ['lower-hall', 'lower-stairs', 'atrium', 'entrance', 'illusions-corridor', 'pixels-corridor', 'sound-corridor'] },
+    room: { id: 'lower-hall', visibleRooms: ['lower-hall', 'lower-stairs', 'atrium', 'entrance', 'illusions-corridor', 'pixels-corridor', 'sound-corridor', 'machines-corridor'] },
     blocks: [
         ...createWall({
             rooms: ROOMS, frame: WALL, axis: 'x', along: [0, WALL_LENGTH], lowSide: -WALL_THICKNESS, y: [FLOOR - 0.3, DOME_FOOT + 0.05],

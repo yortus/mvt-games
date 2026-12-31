@@ -5,6 +5,7 @@ import { FILM_SONG } from './film-song';
 import { GARDEN_SONG } from './garden-song';
 import { HALL_SONG } from './hall-song';
 import { LOGIC_SONG } from './logic-song';
+import { MACHINES_SONG } from './machines-song';
 import { MATHEMATICS_SONG } from './mathematics-song';
 import { NATURE_SONG } from './nature-song';
 import { NIGHT_SONG } from './night-song';
@@ -20,7 +21,8 @@ import { SOUND_GALLERY_SONG } from './sound-gallery-song';
 //
 // Every song is written to about -24 LUFS, the unit for how loud something
 // sounds, so no room is louder than the last. The Sound gallery's is far
-// quieter, since its pictures have sounds of their own. A game's music is
+// quieter, and the Machines gallery's a little, since their pictures have
+// sounds of their own. A game's music is
 // written to -20, but these are there to be looked past. `npm run audio:render` with a
 // song's file measures it.
 
@@ -54,4 +56,6 @@ export const ROOM_SONGS: Readonly<Record<RoomId, Audio90Song>> = {
     'pixels-gallery': PIXELS_SONG,
     'sound-corridor': SOUND_GALLERY_SONG,
     'sound-gallery': SOUND_GALLERY_SONG,
+    'machines-corridor': MACHINES_SONG,
+    'machines-gallery': MACHINES_SONG,
 };

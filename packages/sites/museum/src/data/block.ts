@@ -9,7 +9,7 @@ import type { RoomId } from './room-plan';
 export type FloorLook = 'stone' | 'oak' | 'slate' | 'pool' | 'pane';
 
 /** What a block is made of. A hidden block isn't drawn, and only keeps the visitor out. One that glows is a light in a ceiling, and a neon one is a line of dim blue light. */
-export type BlockLook = FloorLook | 'glow' | 'neon' | 'soil' | 'plaster' | 'green' | 'skirting' | 'trim' | 'timber' | 'dark' | 'night' | 'wine' | 'petrol' | 'terracotta' | 'velvet' | 'steel' | 'glass' | 'hidden';
+export type BlockLook = FloorLook | 'glow' | 'neon' | 'soil' | 'plaster' | 'green' | 'skirting' | 'trim' | 'timber' | 'dark' | 'night' | 'wine' | 'petrol' | 'terracotta' | 'ochre' | 'velvet' | 'steel' | 'glass' | 'hidden';
 
 /**
  * A box that the building is made of, such as a length of wall. With a frame,

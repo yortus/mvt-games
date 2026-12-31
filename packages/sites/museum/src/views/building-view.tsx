@@ -43,6 +43,7 @@ export function BuildingView({ isAnyRoomShown }: BuildingViewBindings): Containe
         wine: new Material3D({ baseColor: 0x6a3441, roughness: 0.95, vertexColors }),
         petrol: new Material3D({ baseColor: 0x2c5560, roughness: 0.95, vertexColors }),
         terracotta: new Material3D({ baseColor: 0xa8624a, roughness: 0.95, vertexColors }),
+        ochre: new Material3D({ baseColor: 0xb98a3c, roughness: 0.95, vertexColors }),
         velvet: new Material3D({ baseColor: 0x8c2233, roughness: 1, vertexColors }),
         slate: new Material3D({ baseColor: 0x3a3b42, roughness: 0.55, vertexColors }),
         pool: new Material3D({ baseColor: 0x101118, roughness: 0.3, alpha: 0.6, alphaMode: 'blend' }),

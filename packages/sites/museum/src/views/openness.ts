@@ -38,16 +38,23 @@ export function measureOpenness(
         const gapUp = Math.max(0, box.minY - y, y - box.maxY);
         return gapAlong ** 2 + gapAcross ** 2 + gapUp ** 2 < REACH ** 2;
     });
-    NEAREST.fill(REACH);
-    for (const box of inFront) lookForBox(box, x, y, z);
-    let open = 0;
-    let total = 0;
+    // Nor is there any point in looking behind the surface, which is about half of the directions
+    let count = 0;
     for (let i = 0; i < DIRECTION_COUNT; i++) {
         // Light that arrives square on counts for more than light that grazes the surface
         const weight = DIRECTIONS[i][0] * normalX + DIRECTIONS[i][1] * normalY + DIRECTIONS[i][2] * normalZ;
         if (weight <= 0.05) continue;
-        open += (NEAREST[i] / REACH) * weight;
-        total += weight;
+        LOOKED[count] = i;
+        WEIGHTS[count] = weight;
+        NEAREST[count] = REACH;
+        count++;
+    }
+    for (const box of inFront) lookForBox(box, x, y, z, count);
+    let open = 0;
+    let total = 0;
+    for (let i = 0; i < count; i++) {
+        open += (NEAREST[i] / REACH) * WEIGHTS[i];
+        total += WEIGHTS[i];
     }
     return open / total;
 }
@@ -106,22 +113,25 @@ const DIRECTIONS: readonly (readonly [number, number, number])[] = Array.from({ 
     const turn = 0.5 + i * Math.PI * (3 - Math.sqrt(5));
     return [Math.cos(turn) * radius, y, Math.sin(turn) * radius];
 });
-/** How far it is to the nearest box in each direction from the point that's being measured. */
+/** The directions to look in from the point that's being measured, by their places in `DIRECTIONS`, and how much each counts. */
+const LOOKED = new Uint8Array(DIRECTION_COUNT);
+const WEIGHTS = new Float64Array(DIRECTION_COUNT);
+/** How far it is to the nearest box in each of those directions. */
 const NEAREST = new Float64Array(DIRECTION_COUNT);
 
 /**
- * Looks for a box from a point in every direction, and shortens the distances
+ * Looks for a box from a point in the first `count` directions of `LOOKED`, and shortens the distances
  * in `NEAREST` where it finds it. It's `measureToBox` for many directions at
  * once: what depends only on the box and the point is worked out once, which
  * matters with millions of lines to try as the museum opens.
  */
-function lookForBox({ x: boxX, z: boxZ, cos, sin, halfLength, halfWidth, minY, maxY }: Box, x: number, y: number, z: number): void {
+function lookForBox({ x: boxX, z: boxZ, cos, sin, halfLength, halfWidth, minY, maxY }: Box, x: number, y: number, z: number, count: number): void {
     const dx = x - boxX;
     const dz = z - boxZ;
     const along = dx * cos + dz * sin;
     const across = dz * cos - dx * sin;
-    for (let i = 0; i < DIRECTION_COUNT; i++) {
-        const direction = DIRECTIONS[i];
+    for (let i = 0; i < count; i++) {
+        const direction = DIRECTIONS[LOOKED[i]];
         // How far along the line it goes into the box and comes out of it, one pair of sides at a time
         const byLength = 1 / (direction[0] * cos + direction[2] * sin);
         const toMiddle = -along * byLength;

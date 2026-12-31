@@ -3,7 +3,7 @@ import { createWalkerModel, type Stand, type Strafing, type Walking } from '@mvt
 import type { Visit, VisitorPlace } from '../artworks';
 import {
     ARTWORK_BUDGET_MS, EYE_HEIGHT, type FloorLook, FLOORS, type FloorSpot, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, LAST_TICKET, OBSTACLES, PENDULUM_ROW_SPOT, REACH, ROOM_PLANS, type RoomId, SPRINT_SPEED, SPRINTING_STRIDE, START, STEP_MS,
-    STEP_OVER_HEIGHT, TWO_SHADOWS_SPOT, VISITOR_RADIUS, WALK_SPEED, WALKING_STRIDE, WALKING_SURFACES,
+    STEP_OVER_HEIGHT, TWO_SHADOWS_SPOT, VISITOR_RADIUS, WALK_SPEED, WALKING_STRIDE, WALKING_SURFACES, WAVE_MACHINE_SPOT,
 } from '../data';
 import { findArtworkLookedAt } from './find-artwork-looked-at';
 import { findDaylight } from './find-daylight';
@@ -12,6 +12,7 @@ import { findRoom } from './find-room';
 import { findSurfaceHeight } from './find-surface-height';
 import { createPendulumRowModel, type PendulumRowModel } from './pendulum-row-model';
 import { createTurntableModel, type TurntableModel } from './turntable-model';
+import { createWaveMachineModel, type WaveMachineModel } from './wave-machine-model';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -87,6 +88,10 @@ export interface MuseumModel extends Visit {
     readonly pendulumRow: PendulumRowModel;
     /** Whether the visitor can start the pendulums again: as they walk, if they're close and in front of them. */
     readonly isPendulumRowInReach: boolean;
+    /** The row of rods on the way to the Machines gallery. */
+    readonly waveMachine: WaveMachineModel;
+    /** Whether the visitor can tip the rods: as they walk, if they're close and in front of them. */
+    readonly isWaveMachineInReach: boolean;
     walking: Walking;
     /** Stepping sideways, without turning. */
     strafing: Strafing;
@@ -157,6 +162,7 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
     const running = HUNG_ARTWORKS.map(() => false);
     const turntable = createTurntableModel();
     const pendulumRow = createPendulumRowModel();
+    const waveMachine = createWaveMachineModel();
     const gaze = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };
 
     const model: MuseumModel = {
@@ -241,6 +247,10 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
         get isPendulumRowInReach() {
             return isSpotInReach(PENDULUM_ROW_SPOT);
         },
+        waveMachine,
+        get isWaveMachineInReach() {
+            return isSpotInReach(WAVE_MACHINE_SPOT);
+        },
         get walking() {
             return visitor.walking;
         },
@@ -309,6 +319,7 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
             chooseRunningArtworks();
             turntable.update(deltaMs);
             pendulumRow.update(deltaMs);
+            waveMachine.update(deltaMs);
         },
     };
     model.update(0);

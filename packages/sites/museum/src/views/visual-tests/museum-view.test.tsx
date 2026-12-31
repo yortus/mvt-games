@@ -40,10 +40,10 @@ it('frees every resource that its 3D views made when it is destroyed', async () 
 
 it('destroys the view of an artwork that the visitor has left behind, and shows the one that takes its place', async () => {
     const { index } = findArtwork('snowflake');
-    const sessions = await startArtworks(createMuseumModel());
-    const [first, second] = [sessions[index], (await startArtworks(createMuseumModel()))[index]];
-    let session: ArtworkSession | undefined = first;
     const model = createMuseumModel({ start: GALLERIES[0].arrival });
+    const sessions = await startArtworks(model);
+    const [first, second] = [await startArtwork(index, model), await startArtwork(index, model)];
+    let session: ArtworkSession | undefined = first;
     const view = createView(model, (each) => (each === index ? session : sessions[each]));
     refreshView(view);
     expect(first.view.parent).not.toBeNull();
@@ -78,12 +78,14 @@ function createView(model: MuseumModel, sessionAt: (index: number) => ArtworkSes
     });
 }
 
-/** Starts every artwork. */
-function startArtworks(model: MuseumModel): Promise<ArtworkSession[]> {
-    return Promise.all(HUNG_ARTWORKS.map(async ({ artwork }, index) => {
-        const random = createRandom({ seed: index + 1 });
-        return (await artwork.load())({ random, visit: model, shareModel: ({ create }) => create({ random }), playSound: () => {} });
-    }));
+/** Starts every artwork in a room that the visitor can see, as the page does. Starting them all would take many times as long. */
+function startArtworks(model: MuseumModel): Promise<(ArtworkSession | undefined)[]> {
+    return Promise.all(HUNG_ARTWORKS.map(({ room }, index) => (model.isAnyRoomVisible([room]) ? startArtwork(index, model) : undefined)));
+}
+
+async function startArtwork(index: number, model: MuseumModel): Promise<ArtworkSession> {
+    const random = createRandom({ seed: index + 1 });
+    return (await HUNG_ARTWORKS[index].artwork.load())({ random, visit: model, shareModel: ({ create }) => create({ random }), playSound: () => {} });
 }
 
 function arriveAt(name: string): VisitorPlace {

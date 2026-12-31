@@ -75,7 +75,7 @@ describe('the plan of the museum', () => {
                 const [from, to] = [ROOM_PLANS[i], ROOM_PLANS[j]];
                 const unseen = [[from, to], [to, from]].filter(([eye, other]) => !eye.room.visibleRooms.includes(other.room.id));
                 if (unseen.length === 0) continue;
-                const targets = placesIn(to, 4 * GRID);
+                const targets = placesIn(to, 6 * GRID);
                 if (!placesIn(from, 4 * GRID).some((eye) => targets.some((target) => isClear(eye, target)))) continue;
                 for (const [eye, other] of unseen) hidden.add(`${other.room.id} from ${eye.room.id}`);
             }

@@ -10,10 +10,10 @@
 > to one, read its label, and change it with the controls beside it. The
 > museum opens with one gallery, then grows a gallery at a time.
 
-**Status:** all five stages are done, and it has grown since, to ten
-galleries: Chaos, Mathematics, Nature, Logic, the Night Room, Painting, Film,
-Illusions, Pixels and Sound. The Lower Hall has room for one more. It's called the Museum
-of Living Pictures. [What the spike found](#13-what-the-spike-found) is at the
+**Status:** all five stages are done, and it has grown since, to
+eleven galleries: Chaos, Mathematics, Nature, Logic, the Night Room, Painting,
+Film, Illusions, Pixels, Sound and Machines. The Lower Hall's wall is full now.
+It's called the Museum of Living Pictures. [What the spike found](#13-what-the-spike-found) is at the
 end, with what it changed.
 
 **Written:** 2026-12-28, on `vnext` at `22b9355f`, from the code of the
@@ -971,8 +971,7 @@ while, so the next visitor finds it as it should be.
 
 The eighth gallery is about seeing itself: nine pictures that the eye gets
 wrong. It's on a new lower floor. The stairs down to it start in the entrance
-hall, and a sign over the way to the atrium points to them. It was called
-Seeing at first, which said too little about what's in it.
+hall. It was called Seeing at first, which said too little about what's in it.
 
 - **Walking is part of three works.** The cat turns into tiles as you walk up
   to it. The eye looks round from one place on the floor, and the triangle
@@ -1169,3 +1168,40 @@ sounds, and you hear each one as it's drawn.
   and the tenth reached up into the map's label, where the two flickered through
   each other. A long list of buttons is now in two columns. We measured the other
   88 works with a label, and each has at least half a metre to spare.
+
+### What the Machines gallery found
+
+The eleventh gallery is off the Lower Hall, to the south west. The room has the
+shape of a gear, and a picture hangs in each gap between the teeth. The sixth
+gap is the doorway.
+
+- **Five machines hang in it, and you work each one by hand**: a clock that
+  stops while you hold its pendulum, a cam whose edge you pull into a new shape,
+  a lock cut open with four keys to try, balls that fall through pins into a
+  bell curve, and legs that walk as you turn a crank.
+- **Each machine is worked out, not acted.** The clock's hand moves only as a
+  tooth gets past the anchor. The bird's wings follow the rod, and the rod follows
+  whatever edge you've made. The key lifts the pins, and the barrel turns only
+  when all five joins are level with its edge.
+- **A bell curve from real bounces took some tuning.** The balls spread too far
+  at first, and with more rubbing they all fell into one bin. The curve behind the
+  bins is drawn from how far the balls spread when we measured them, for 4, 8 and
+  12 rows of pins.
+- **The legs use Theo Jansen's own measurements.** You can make one rod longer or
+  shorter, and the machine starts to limp.
+- **A wave machine stands in a niche in the corridor**: 61 brass rods on a steel
+  wire. You can tip any of them, and it's the rod you touched that moves. The
+  wave comes back upside down from the end that's clamped, and the right way up
+  from the end that's free. Nothing in the model says so. It works out only how
+  the wire turns each rod, and a test checks both ends.
+- **The new sounds were far too quiet.** Measured in use, they were at
+  -36 to -48 LUFS. They're now at about -30, over a song at -28.
+- **The tests of the whole museum were starting all 94 works.** Each took up to
+  28 seconds, and one ran out of time. Now they start only the works in the rooms
+  that the visitor can see, as the page does, and the images are the same.
+- **It runs as smoothly as the others.** Every place we measured runs at 60
+  frames a second on the same laptop.
+- **Each gallery makes the museum a little slower to open.** This one added
+  about a quarter of a second. Half of the work on the soft shade in the
+  corners was wasted, on directions that don't count, so leaving those out won
+  it back.

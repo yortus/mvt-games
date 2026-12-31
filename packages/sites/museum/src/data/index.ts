@@ -21,6 +21,7 @@ export {
 export { GLASS_FLOOR, GLASS_HOLE_HALF_WIDTH } from './glass-floor-plan';
 export { GROWN_PYRAMID_SPOT, HINGED_SQUARE_SPOT, KNIGHTS_TOUR_SPOT } from './logic-corridor-plan';
 export { STAIR_HOLE } from './lower-stairs-plan';
+export { ROD_GAP, WAVE_MACHINE_SPOT, WAVE_MACHINE_STAND_HEIGHT } from './machines-corridor-plan';
 export { MOBIUS_BAND_SPOT, STRAIGHT_RODS_SPOT, TWISTING_SURFACE_SPOT } from './mathematics-corridor-plan';
 export { BREATHING_SPHERE_SPOT } from './mathematics-gallery-plan';
 export { SEED_HEAD_SPOT, SHELL_SPOT } from './nature-corridor-plan';

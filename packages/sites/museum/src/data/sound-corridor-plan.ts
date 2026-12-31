@@ -65,7 +65,7 @@ const passage = createPassage({
 });
 
 export const SOUND_CORRIDOR_PLAN: RoomPlan = {
-    room: { id: 'sound-corridor', visibleRooms: ['sound-corridor', 'sound-gallery', 'lower-hall', 'pixels-corridor'] },
+    room: { id: 'sound-corridor', visibleRooms: ['sound-corridor', 'sound-gallery', 'lower-hall', 'pixels-corridor', 'machines-corridor'] },
     blocks: [...passage.blocks, ...createNiche()],
     walkingSurfaces: passage.walkingSurfaces,
     doorways: [],

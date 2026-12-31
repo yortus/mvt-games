@@ -69,8 +69,8 @@ function GalleryView({ gallery, place, onPressed }: GalleryViewBindings): Contai
     const floor = new Graphics();
     for (const shape of place.shapes) floor.poly([...shape]).fill(colour).stroke({ width: SEAM_WIDTH, color: colour, join: 'round' });
     const label = new Text({ text: name, x: place.nameX, y: place.nameY, anchor: 0.5, resolution: 2, style: { fontFamily: TEXT_FONT, fontSize: NAME_SIZE, fontWeight: '600', fill: 0xffffff } });
-    // A long name is made to fit the widest part of its gallery
-    label.scale = Math.min(1, (place.area.width - 8) / label.width);
+    // A long name is made to fit inside its gallery
+    label.scale = Math.min(1, (place.widthAtName - 8) / label.width);
     const view = new Container({ children: [floor, label] });
     view.cursor = 'pointer';
     listenToPointer({ target: view, onPressed });

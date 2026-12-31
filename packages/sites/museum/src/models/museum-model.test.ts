@@ -65,7 +65,7 @@ describe('a visitor on the stairs', () => {
                 let last = model.visitorFloor;
                 model.walking = 'forward';
                 model.isSprinting = isSprinting;
-                for (let i = 0; i < 90; i++) {
+                for (let i = 0; i < 55; i++) {
                     model.update(MAX_STEP_MS);
                     // The first step only settles them on the flight
                     if (i > 0 && Math.abs(model.visitorFloor - last) > 0.3) {

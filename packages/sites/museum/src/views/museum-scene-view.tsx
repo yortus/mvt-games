@@ -20,6 +20,7 @@ import { SculpturesView } from './sculptures-view';
 import { SignsView } from './signs-view';
 import { TwoShadowsView } from './two-shadows-view';
 import { ViewpointsView } from './viewpoints-view';
+import { WaveMachineView } from './wave-machine-view';
 
 // ---------------------------------------------------------------------------
 // Bindings
@@ -103,6 +104,14 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
                 isShown={() => isAnyRoomShown(SOUND_CORRIDOR)}
                 onPressed={model.pendulumRow.startAgain}
             />
+            <WaveMachineView
+                angles={model.waveMachine.angles}
+                isUsable={() => model.isWaveMachineInReach}
+                isShown={() => isAnyRoomShown(MACHINES_CORRIDOR)}
+                onRodHeld={model.waveMachine.hold}
+                onTipped={model.waveMachine.tipBy}
+                onLetGo={model.waveMachine.letGo}
+            />
             <SculptureLabelsView isAnyRoomShown={isAnyRoomShown} />
             {HUNG_ARTWORKS.map((hung, index) => {
                 const rooms = [hung.room];
@@ -146,6 +155,7 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
 const NIGHT_ROOM: readonly RoomId[] = ['night-room'];
 const ILLUSIONS_CORRIDOR: readonly RoomId[] = ['illusions-corridor'];
 const SOUND_CORRIDOR: readonly RoomId[] = ['sound-corridor'];
+const MACHINES_CORRIDOR: readonly RoomId[] = ['machines-corridor'];
 const ORIGIN = { x: 0, y: 0, z: 0 };
 /** The sun is high in the north, a little to the east, so it shines through the tall window and down the stairs. */
 const SUN = { x: 9, y: 24, z: -21 };

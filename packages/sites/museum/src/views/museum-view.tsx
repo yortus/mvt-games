@@ -215,7 +215,7 @@ export function MuseumView({ model, sessionAt, music, sfx, controls, gamepads, o
         model.turnBy(radians);
     }
 
-    /** What the visitor hasn't done yet: how to use the controls of the artwork they look at, how to turn the block or start the pendulums that they're close to, how to walk, and how to look round. */
+    /** What the visitor hasn't done yet: how to use the controls of the artwork they look at, how to use the block, the pendulums or the rods that they're close to, how to walk, and how to look round. */
     function hint(): string {
         if (model.mode !== 'walking') return '';
         if (model.artworkInReach !== undefined && !hasUsedControls) {
@@ -233,6 +233,10 @@ export function MuseumView({ model, sessionAt, music, sfx, controls, gamepads, o
         if (model.isPendulumRowInReach && !model.pendulumRow.hasBeenStartedAgain) {
             if (isHandheld) return START_AGAIN_HELP.touch;
             return mouseCapture.isCaptured ? START_AGAIN_HELP.hand : START_AGAIN_HELP.mouse;
+        }
+        if (model.isWaveMachineInReach && !model.waveMachine.hasBeenTipped) {
+            if (isHandheld) return TIP_HELP.touch;
+            return mouseCapture.isCaptured ? TIP_HELP.hand : TIP_HELP.mouse;
         }
         const hasWalked = model.hasVisitorWalked;
         if (isHandheld) return hasWalked ? '' : TOUCH_HELP;
@@ -289,6 +293,11 @@ const START_AGAIN_HELP = {
     mouse: 'Click the pendulums to start them again',
     hand: 'Hold Space to start the pendulums again',
     touch: 'Tap the pendulums to start them again',
+};
+const TIP_HELP = {
+    mouse: 'Drag a rod up or down',
+    hand: 'Hold Space to tip a rod',
+    touch: 'Drag a rod up or down',
 };
 const TOUCH_HELP = 'Walk with the pad and drag to look around';
 const LOOK_HELP = 'Click to look around with the mouse';

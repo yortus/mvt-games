@@ -144,8 +144,9 @@ out.
    check both the lights and the lines of sight.
 3. Give it a doorway in the plan of the room before it. For most galleries
    that's the atrium. On the lower floor, it's the Lower Hall, whose round
-   wall has room for one more, to the south west. If a doorway is easy to
-   miss, add a sign that points to it, in the plan's `directions`.
+   wall is now full, so the next gallery there would lead off a corridor. If a
+   doorway is easy to miss, add a sign that points to it, in the plan's
+   `directions`.
 4. List it in [galleries.ts](./src/data/galleries.ts), so both maps show it.
 5. Choose its song, and its corridor's, in
    [room-songs.ts](./src/sounds/room-songs.ts).
@@ -168,6 +169,9 @@ is a straight one with a radius.
   for a wall text.
 - An oval is four arcs, as [sound-gallery-plan.ts](./src/data/sound-gallery-plan.ts)
   shows, and an oval dome can go over it.
+- A wall can go in and out, as the gear's teeth do in
+  [machines-gallery-plan.ts](./src/data/machines-gallery-plan.ts). It plans one
+  gap between two teeth, and turns that round the middle of the room six times.
 - `createSteppedRoom` builds a room from a drawing of it in squares, as the
   Pixels gallery is, with a ceiling that can go up in steps too.
 
@@ -289,7 +293,7 @@ stand and read it.
 
 Move the sculpture only while `isShown` returns true. Give it a visual test in a small
 scene of its own (`createSculptureScene`), since a test of the whole museum
-takes about 20 seconds.
+takes much longer.
 
 ### Let the visitor turn it
 
@@ -299,6 +303,11 @@ it has turned is state in the model, since the visitor changes it. The rabbit
 and the duck work this way: see
 [turntable-model.ts](./src/models/turntable-model.ts) and
 [two-shadows-view.tsx](./src/views/two-shadows-view.tsx).
+
+The rods of the wave machine tip up and down instead.
+[listen-to-tipping.ts](./src/views/listen-to-tipping.ts) works out which rod
+was pressed, and which end of it, so the visitor moves the one that they
+touched.
 
 ### Cast a real shadow
 

@@ -46,6 +46,8 @@ export interface MapGallery {
     /** The middle of its name. */
     readonly nameX: number;
     readonly nameY: number;
+    /** How wide the gallery is where its name is. */
+    readonly widthAtName: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -108,7 +110,8 @@ export const MAP_FLOORS: readonly MapFloor[] = ([0, 1, 2] as const).map((index) 
 export const MAP_GALLERIES: readonly MapGallery[] = GALLERIES.map(({ floor: height, surfaces, nameSpot }) => {
     const floor = findMapFloor(height);
     const shapes = surfaces.map((surface) => createShape(surface, floor));
-    return { floor, shapes, area: measureShapes(shapes), nameX: toMapX(nameSpot.x, floor), nameY: toMapY(nameSpot.z, floor) };
+    const nameY = toMapY(nameSpot.z, floor);
+    return { floor, shapes, area: measureShapes(shapes), nameX: toMapX(nameSpot.x, floor), nameY, widthAtName: measureWidthAt(shapes, nameY) };
 });
 
 // ---------------------------------------------------------------------------
@@ -146,4 +149,18 @@ function measureShapes(shapes: readonly MapShape[]): MapRect {
     const x = Math.min(...xs);
     const y = Math.min(...ys);
     return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}
+
+/** Returns how far it is from the leftmost edge to the rightmost one, of all the shapes that reach across `y`. */
+function measureWidthAt(shapes: readonly MapShape[], y: number): number {
+    const xs = shapes.flatMap((shape) => {
+        const crossings: number[] = [];
+        for (let i = 0; i < shape.length; i += 2) {
+            const [fromX, fromY] = [shape[i], shape[i + 1]];
+            const [toX, toY] = [shape[(i + 2) % shape.length], shape[(i + 3) % shape.length]];
+            if ((fromY > y) !== (toY > y)) crossings.push(fromX + ((toX - fromX) * (y - fromY)) / (toY - fromY));
+        }
+        return crossings;
+    });
+    return Math.max(...xs) - Math.min(...xs);
 }

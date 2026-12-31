@@ -107,7 +107,7 @@ export const ATRIUM_PLAN: RoomPlan = {
     plants: PLANTS,
     artworks: [],
     // Beside the top of the stairs, which are under the west flight, where a visitor could walk past them
-    directions: [{ text: 'Pixels, Illusions and Sound, downstairs \u2192', size: 0.16, x: -ATRIUM_RADIUS, y: 1.9, z: -3.9, facing: EAST }],
+    directions: [{ text: 'Pixels, Illusions, Sound and Machines, downstairs \u2192', size: 0.16, x: -ATRIUM_RADIUS, y: 1.9, z: -3.9, facing: EAST }],
     ribs: createRoofRibs(),
     sculptureLabels: [{
         title: 'Suspended Spheres',
