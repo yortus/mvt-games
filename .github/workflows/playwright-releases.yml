@@ -2,18 +2,18 @@ name: Playwright releases
 
 # This workflow watches for new versions of Playwright, for v-snap.
 #
-# A new version of Playwright, even a patch release, can bring a new build of
-# Chromium, which can draw some images differently. So v-snap supports one
-# exact version at a time, and follows each new one with a release of its own
-# (Playwright Versions, in packages/libraries/v-snap/docs/getting-started.md).
+# v-snap accepts a range of Playwright versions, and chooses the browser that
+# it draws with itself (The Project's Browser, in
+# packages/libraries/v-snap/CONTRIBUTING.md). So a new Playwright shouldn't
+# change any image. But it could stop working with one of the older browsers
+# that v-snap supports, and it may bring a newer browser to add.
 #
 # Weekly, and on demand, the workflow compares Playwright's latest version
-# with the one v-snap supports. When a newer version is out, and no
-# open issue says so yet, it opens one, with the steps to follow. Then it
-# tries the new version: it installs it, rewrites v-snap's environment
-# fingerprint and calibration images, runs the site's visual tests against
-# their references, and comments on the issue with what changed. The changed
-# images are uploaded for the reviewer. Nothing is committed.
+# with the one that this repository installs. When a newer version is out, and
+# no open issue says so yet, it opens one. Then it tries the new version: it
+# installs it, runs v-snap's own tests, which draw with every browser that
+# v-snap supports, and the site's visual tests, and comments on the issue with
+# the results. Nothing is committed.
 #
 # A run by hand tries the new version again, even if the issue was already
 # open.
@@ -43,13 +43,13 @@ jobs:
                   node-version-file: .node-version
                   cache: npm
 
-            - name: Compare Playwright's latest version with v-snap's
+            - name: Compare Playwright's latest version with this repository's
               id: versions
               run: |
-                  supported=$(node -p "require('./packages/libraries/v-snap/package.json').peerDependencies.playwright")
+                  supported=$(node -p "require('./packages/libraries/v-snap/package.json').devDependencies.playwright")
                   latest=$(npm view playwright version)
                   newest=$(printf '%s\n%s\n' "$supported" "$latest" | sort -V | tail -n 1)
-                  echo "v-snap supports Playwright $supported. The latest is $latest."
+                  echo "This repository installs Playwright $supported. The latest is $latest."
                   {
                       echo "supported=$supported"
                       echo "latest=$latest"
@@ -71,18 +71,16 @@ jobs:
                       exit 0
                   fi
                   cat > issue.md <<EOF
-                  Playwright $LATEST is out. v-snap supports only Playwright $SUPPORTED, because a new version of Playwright can bring a new build of Chromium, which can draw some images differently. So v-snap needs a release that supports $LATEST.
+                  Playwright $LATEST is out. This repository installs $SUPPORTED.
 
-                  This workflow tries the new version, and comments here with what changed.
+                  v-snap chooses its own browser, so the new version shouldn't change any image. This workflow tries it, and comments here with the results.
 
-                  To move v-snap to Playwright $LATEST:
+                  To move this repository to Playwright $LATEST:
 
-                  1. Set \`playwright\` to exactly \`$LATEST\` in the root \`package.json\`'s \`devDependencies\`, in \`packages/libraries/v-snap/package.json\`'s \`peerDependencies\` and \`devDependencies\`, and in \`packages/sites/docs/package.json\`. Then run \`npm install\`.
-                  2. Run \`npx playwright install chromium-headless-shell\`, then \`npm run test:visual:environment -w v-snap\`. It rewrites \`packages/libraries/v-snap/visual-environment.json\` and the calibration images. Look at each changed image.
-                  3. Run \`npm test\` and \`npm run test:vsnap\`. If a site's or v-snap's reference image changed, look at it, and update it with \`-u\`.
-                  4. Update the Playwright version in v-snap's README badge and Requirements table, and in Getting Started.
-                  5. Add a changeset for \`v-snap\` (minor), and push. The visual tests run on Windows, macOS and Linux whenever Playwright's version changes, which checks that the three systems still draw alike.
-                  6. Release.
+                  1. Set \`playwright\` to exactly \`$LATEST\` in the \`devDependencies\` of the root \`package.json\`, \`packages/libraries/v-snap/package.json\` and \`packages/sites/docs/package.json\`. Then run \`npm install\`.
+                  2. Run \`npm test\` and \`npm run test:vsnap\`. No reference image should change.
+
+                  If it brings a newer browser that v-snap should support, follow Adding a Browser, in \`packages/libraries/v-snap/CONTRIBUTING.md\`.
                   EOF
                   url=$(gh issue create --title "$title" --body-file issue.md)
                   echo "Opened $url."
@@ -104,25 +102,24 @@ jobs:
                           fs.writeFileSync(file, JSON.stringify(pkg, undefined, 4) + '\n');
                       };
                       set('package.json', ['devDependencies']);
-                      set('packages/libraries/v-snap/package.json', ['peerDependencies', 'devDependencies']);
+                      set('packages/libraries/v-snap/package.json', ['devDependencies']);
                       set('packages/sites/docs/package.json', ['devDependencies']);
                   " "$LATEST"
                   npm install
                   npm ls playwright
-                  npx playwright install chromium-headless-shell
 
-            - name: Rewrite v-snap's environment
-              id: environment
+            - name: Run v-snap's own tests
+              id: vsnap
               if: steps.install.outcome == 'success'
               continue-on-error: true
               run: |
                   set -o pipefail
-                  npm run test:visual:environment -w v-snap 2>&1 | tee environment.log
+                  npm run test:vsnap 2>&1 | tee vsnap.log
 
             # Compare mode, as in CI: no reference is written.
             - name: Run the site's visual tests
               id: site
-              if: steps.environment.outcome == 'success'
+              if: steps.install.outcome == 'success'
               continue-on-error: true
               run: |
                   set -o pipefail
@@ -134,48 +131,34 @@ jobs:
                   NUMBER: ${{ steps.issue.outputs.number }}
                   LATEST: ${{ steps.versions.outputs.latest }}
                   INSTALL: ${{ steps.install.outcome }}
-                  ENVIRONMENT: ${{ steps.environment.outcome }}
+                  VSNAP: ${{ steps.vsnap.outcome }}
                   SITE: ${{ steps.site.outcome }}
                   RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
               run: |
                   strip() { sed 's/\x1b\[[0-9;]*m//g'; }
-                  list() { if [ -n "$1" ]; then echo "$1" | sed 's/^/- `/; s/$/`/'; else echo "None."; fi; }
                   {
                       echo "Tried Playwright $LATEST in [this run]($RUN)."
                       echo
                       if [ "$INSTALL" != success ]; then
                           echo "It couldn't be installed. The run's log says why."
-                      elif [ "$ENVIRONMENT" != success ]; then
-                          echo "Rewriting v-snap's environment failed. Its last lines:"
-                          echo; echo '```'; tail -n 30 environment.log | strip; echo '```'
                       else
-                          old=$(git show HEAD:packages/libraries/v-snap/visual-environment.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).browser")
-                          new=$(node -p "require('./packages/libraries/v-snap/visual-environment.json').browser")
-                          calibration=$(git status --porcelain -- packages/libraries/v-snap/src/browser/calibration-images | awk '{ print $2 }')
-                          own=$(git status --porcelain -- packages/libraries/v-snap/src/browser/visual-tests packages/libraries/v-snap/fixtures | awk '{ print $2 }')
-                          echo "**The browser:** \`$old\` before, \`$new\` now."
+                          browser=$(node -p "require('./node_modules/playwright-core/browsers.json').browsers.find((b) => b.name === 'chromium-headless-shell').browserVersion")
+                          known=$(node -p "require('./packages/libraries/v-snap/supported-browsers.json').some((b) => b.version === process.argv[1]) ? 'supports' : 'doesn\\'t support yet'" "$browser")
+                          echo "It comes with Chrome $browser, which v-snap $known."
                           echo
-                          echo "**The calibration images that changed:**"
-                          echo; list "$calibration"
+                          echo "**v-snap's own tests, in every browser that it supports:** $VSNAP"
+                          echo; echo '```'; grep -E "Test Files|Tests |FAIL" vsnap.log | strip; echo '```'
                           echo
-                          echo "**v-snap's own reference images that changed:**"
-                          echo; list "$own"
-                          echo
-                          echo "**The site's visual tests, against their references:**"
+                          echo "**The site's visual tests, against their references:** $SITE"
                           echo; echo '```'; grep -E "Test Files|Tests |Images" site.log | strip; echo '```'
-                          if [ "$SITE" != success ]; then echo; echo "Some of the site's images changed. Their actual and diff images are in the run's artifact."; fi
-                          if [ -z "$calibration$own" ] && [ "$SITE" = success ]; then echo; echo "No image changed, so moving to $LATEST should take only the version bumps."; fi
+                          if [ "$VSNAP" != success ] || [ "$SITE" != success ]; then echo; echo "The actual and diff images of any that changed are in the run's artifact."; fi
                       fi
                   } > comment.md
                   gh issue comment "$NUMBER" --body-file comment.md
 
             - uses: actions/upload-artifact@v4
-              if: always() && steps.environment.outcome != 'skipped'
+              if: failure() || steps.vsnap.outcome == 'failure' || steps.site.outcome == 'failure'
               with:
                   name: playwright-${{ steps.versions.outputs.latest }}-trial
-                  path: |
-                      packages/libraries/v-snap/visual-environment.json
-                      packages/libraries/v-snap/src/browser/calibration-images/
-                      packages/libraries/v-snap/src/browser/visual-tests/*.png
-                      .vitest/vsnap/
+                  path: .vitest/vsnap/
                   if-no-files-found: ignore

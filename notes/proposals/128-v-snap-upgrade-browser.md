@@ -12,9 +12,11 @@
 > is known to come from the browser. It updates the images that changed, and
 > shows them to you, before and after.
 
-**Status:** stage 1 of section 11 is done, and the rest isn't built yet. The
-main assumption, that one version of Playwright can drive another version's
-browser, held on Windows, Linux and macOS, on x64 and arm64 (section 2).
+**Status:** stages 1 and 2 of section 11 are done, and the rest isn't built
+yet. The main assumption, that one version of Playwright can drive another
+version's browser, held on Windows, Linux and macOS, on x64 and arm64
+(section 2). v-snap now draws with the browser that a project's
+`vsnap-browser.json` names, but the command that changes it is still to come.
 
 **Written:** 2026-12-31, against `vnext` at `fd97c90a` and v-snap 0.10.0.
 
@@ -164,6 +166,9 @@ the calibration images alike share one set of references.
   If the installed Playwright has the same browser, they share it. Otherwise,
   v-snap keeps its own in a separate folder. Playwright deletes a browser from
   its cache once the versions installed on the machine have stopped using it.
+  v-snap's folder is called `v-snap`, and it's inside Playwright's, which
+  Playwright's clean-up leaves alone. So a CI cache of Playwright's folder, and
+  `PLAYWRIGHT_BROWSERS_PATH`, cover both.
 - **It installs a browser with that browser's own Playwright,** by running
   `npx playwright-core@1.65.0 install chromium-headless-shell`, for example.
   Stage 1 did this on all five systems, and it took 3 to 20 s in CI. It also
@@ -364,19 +369,27 @@ Stop for review after each stage.
    CI, on macOS, Linux and arm64. Answer the first two open questions. If the
    trial fails on a system, stop, and look again at section 9.~~ Done on
    2026-12-31. It held on every system.
-2. **The project's browser.** Add `vsnap-browser.json`, the list of supported
+2. ~~**The project's browser.** Add `vsnap-browser.json`, the list of supported
    browsers, their downloads and calibration references, the record in each
    reference, and the wide range of Playwright versions. Support Chrome 158, and
    the newest one at the time. Test that a project without the file still draws
-   with Chrome 158.
+   with Chrome 158.~~ Done on 2026-12-31, with Chrome 158 and 161. The list is
+   `supported-browsers.json`, a data file, so that workflows can read it too.
+   The weekly `playwright-releases` workflow and CONTRIBUTING are already
+   updated.
 3. **The command.** Add `upgrade-browser`, with its report and sheet, and
    section 6's use of it. Test it on a small project with one image that the new
    browser changes, such as a straight-edged shape that crosses the canvas's
    edge. Test that a code change stops it at step 2, and that stopping early
    leaves the project unchanged. Add a calibration image for the same shape.
+   Name the command in the messages that stage 2 added: a failure in another
+   browser than the reference's, and the summary's line about a newer browser.
 4. **Docs and release.** Rewrite Getting Started's "Playwright Versions", and
-   CONTRIBUTING's "Upgrading Playwright". Change the browser cache's key in the
-   docs' CI example, and in this repo's workflows, from Playwright's version to
-   `vsnap-browser.json`. Update the `playwright-releases` workflow. Then release.
+   the README's lines about one exact version. Change the browser cache's key in
+   the docs' CI example, and in this repo's workflows, from Playwright's version
+   to `vsnap-browser.json`. This repo's key also needs v-snap's
+   `supported-browsers.json`, since v-snap's own tests draw with every browser.
+   Until then, CI downloads Chrome 161 on each run. Write the changeset, which
+   stages 2 and 3 left for this one. Then release.
 5. **Use it here.** Move this repo to the newest browser with the command, and
    note what was awkward. Then do the same for the standalone game.

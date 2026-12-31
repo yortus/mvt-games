@@ -3,8 +3,9 @@
  * summary. Each `vsnap` call has one, which reports on its own project only.
  * It says how many actual images were produced and how they compared. It
  * says how long the tests took, as the median and 95th percentile, and lists
- * the slowest. It names the `vsnap.config.ts` that the run used, or says
- * that there wasn't one, so that a file in the wrong folder is noticed. It also says how much space the
+ * the slowest. It names the browser that drew them, and the
+ * `vsnap.config.ts` that the run used, or says that there wasn't one, so that
+ * a file in the wrong folder is noticed. It also says how much space the
  * references take, and lists the largest. That way, a slow test or a big
  * reference is noticed when it is added. On GitHub, the summary also goes on
  * the job's summary page.
@@ -34,7 +35,9 @@ import type { VisualRunState } from './commands.ts';
 import { resolveReferencePath, type VisualLayout } from './layout.ts';
 import { createPaint, isColourOn, type Paint } from './paint.ts';
 import { shortenPath, toDisplayPath, toOutputBase } from './paths.ts';
+import { BROWSER_FILE_NAME, type ProjectBrowser } from './project-browser.ts';
 import { findOrphans, findReferences, findReferencesOfFiles, listTrackedFiles, removeReference, toFileKey } from './references.ts';
+import { NEWEST_BROWSER } from './supported-browsers.ts';
 import { describeProblems, forgetVsnapCalls, type VisualTestFiles } from './test-files.ts';
 
 // ---------------------------------------------------------------------------
@@ -45,6 +48,8 @@ import { describeProblems, forgetVsnapCalls, type VisualTestFiles } from './test
 export function createVisualReporter(options: {
     readonly layout: VisualLayout;
     readonly state: VisualRunState;
+    /** Returns the browser that the project draws with. */
+    readonly findBrowser: () => ProjectBrowser;
     /** The name of the project to report on. */
     readonly projectName: string;
     /** Every visual test file of that project, as absolute paths. */
@@ -89,7 +94,12 @@ export function createVisualReporter(options: {
             clearPassedOutputs(layout, testModules);
             failures.push(...(outcome?.failures ?? []));
             const seconds = (performance.now() - (started ?? performance.now())) / 1000;
-            const run = { projectName, testModules, outcome, seconds, layout, viewConfig: options.viewConfig };
+            const browser = options.findBrowser();
+            // A run that writes no references is in CI, which isn't the place to choose a newer browser.
+            const mayMentionNewer = outcome?.isComplete === true && !isRerun && vitest.config.snapshotOptions.updateSnapshot !== 'none';
+            const browserNotes = describeBrowserNews({ browser, layout, hasWrittenFile: state.hasWrittenBrowserFile, mayMentionNewer });
+            state.hasWrittenBrowserFile = false;
+            const run = { projectName, testModules, outcome, seconds, layout, browser, browserNotes, viewConfig: options.viewConfig };
             const stream = selectStream(vitest);
             // In a terminal, each row fits its width.
             const lines = describeRun({ ...run, paint: createPaint(isColourOn(stream)), columns: stream.isTTY ? stream.columns : undefined });
@@ -148,6 +158,9 @@ function describeRun(options: {
     /** How long the visual test files took, from the first one's start. */
     readonly seconds: number;
     readonly layout: VisualLayout;
+    readonly browser: ProjectBrowser;
+    /** Sentences about the browser, such as that a newer one is available. */
+    readonly browserNotes: readonly string[];
     /** The project's `vsnap.config.ts`, if it has one. */
     readonly viewConfig: string | undefined;
     readonly paint: Paint;
@@ -174,10 +187,12 @@ function describeRun(options: {
         rows.push(['References', `${count(outcome.references.length, 'file')}, ${formatKilobytes(bytes)}`]);
     }
     if (images.length > 0) rows.push(['Duration', options.seconds < 1 ? `${Math.round(options.seconds * 1000)} ms` : `${options.seconds.toFixed(1)} s`]);
+    rows.push(['Browser', `Chrome ${options.browser.browser.version}${paint.dim(describeBrowserSource(root, options.browser))}`]);
     rows.push(['Config', options.viewConfig === undefined ? paint.dim('no vsnap.config.ts, so the defaults are used') : toRootPath(root, options.viewConfig)]);
     const width = Math.max(...rows.map(([label]) => label.length));
     lines.push('', ...rows.map(([label, value]) => ` ${paint.dim(label.padStart(width))}  ${value}`));
-    if (notes.length > 0) lines.push('', ...notes.map((note) => ` ${paint.dim(note)}`));
+    const allNotes = [...notes, ...options.browserNotes];
+    if (allNotes.length > 0) lines.push('', ...allNotes.map((note) => ` ${paint.dim(note)}`));
     const added = images.filter((p) => p.meta.outcome === 'added');
     if (added.length > 0) {
         lines.push(...describeSection(paint, {
@@ -198,8 +213,8 @@ function describeRun(options: {
         }));
     }
     if (images.some((p) => p.meta.outcome === 'within-tolerance')) {
-        const why = 'Each is a small change, or its reference was drawn with the other shader compiler, which rounds some drawing differently. '
-            + "Vitest's -u rewrites a reference that this machine's shader compiler drew, and keeps one from the other.";
+        const why = 'Each is a small change, or its reference was drawn by another browser or shader compiler, which rounds some drawing differently. '
+            + "Vitest's -u rewrites a reference that this machine's shader compiler drew, and keeps one from another.";
         lines.push('', ` ${paint.dim(`Images within tolerance matched their references closely, but not exactly. ${why}`)}`);
     }
     // The downsampled references come last, after the slowest tests and the
@@ -227,6 +242,32 @@ function describeRun(options: {
     }
     return [...lines, ...downsampled];
 }
+
+/** Returns how the project's browser was chosen, to follow its name in the summary. */
+function describeBrowserSource(root: string, chosen: ProjectBrowser): string {
+    switch (chosen.source) {
+        case 'default': return `, since there is no ${BROWSER_FILE_NAME}`;
+        case 'override': return ', from VSNAP_BROWSER';
+        default: return existsSync(chosen.file) ? `, from ${toRootPath(root, chosen.file)}` : ', the newest that v-snap can use';
+    }
+}
+
+/** Returns sentences for the summary about the project's browser: that the run wrote its file, or that a newer one is available. */
+function describeBrowserNews(options: { readonly browser: ProjectBrowser; readonly layout: VisualLayout; readonly hasWrittenFile: boolean; readonly mayMentionNewer: boolean }): string[] {
+    const { browser: { browser, source, file }, layout } = options;
+    if (options.hasWrittenFile) return [`Wrote ${toRootPath(layout.root, file)}, which names the browser that drew the new references. Commit it with them.`];
+    if (!options.mayMentionNewer || source === 'override' || browser === NEWEST_BROWSER) return [];
+    // A monorepo's run can have many visual projects, and one line is enough.
+    if (WARNED.has(NEWER_BROWSER_KEY)) return [];
+    WARNED.add(NEWER_BROWSER_KEY);
+    return [`v-snap can also draw with a newer browser, Chrome ${NEWEST_BROWSER.version}. It may draw some images differently, so move to it in a commit of its own.`];
+}
+
+/** What marks that this process has mentioned the newer browser. */
+const NEWER_BROWSER_KEY = 'newer-browser';
+
+/** What this process has said once, kept on the process, beside config.ts's own warnings. */
+const WARNED: Set<string> = ((globalThis as { vsnapWarned?: Set<string> }).vsnapWarned ??= new Set());
 
 /** Returns the run's actual images, each with its test's file and name, since two files' tests can share a name. */
 function listImages(layout: VisualLayout, testModules: readonly TestModule[]): RunImage[] {
@@ -452,7 +493,7 @@ function runChecks(options: {
     const { layout, state, vitest } = options;
     // Unused references go as new ones arrive: outside CI, and with -u.
     const update = vitest.config.snapshotOptions.updateSnapshot;
-    const isWriting = update === 'all' || update === 'new' || process.env.VSNAP_MODE === 'environment';
+    const isWriting = update === 'all' || update === 'new';
     // A rerun in watch mode follows each save, so a test commented out for a
     // moment would lose its reference. It deletes only when told to update.
     const mayDelete = !options.isRerun || update === 'all';

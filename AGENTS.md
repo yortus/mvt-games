@@ -211,7 +211,7 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 | `npm run test:visual:update` | Also write changed actual images as reference images, and delete orphaned references; look at each before committing. `npx vitest run <test file> -u` for one file |
 | `npm run test:vsnap`   | All of v-snap's own tests, unit and visual, from its own config |
 | `npm run test:audio90` | All of audio90's own tests, from its own config |
-| `npm run test:visual:environment -w v-snap` | Rewrite v-snap's environment fingerprint and calibration images, after a deliberate Playwright upgrade |
+| `npm run test:visual:calibration -w v-snap` | Rewrite v-snap's calibration images, after a change to the calibration set, or for a new browser that draws it differently |
 | `npm run build:packages` | Build the five libraries for publishing (tsdown, publint, attw), then check their published types. audio90's publint and attw run as it is packed, as v-snap's do |
 | `npm run check:*`      | A check of built output, such as `check:view-type-registration` ([packages/internal/checks/](packages/internal/checks/README.md)) |
 | `npx changeset` / `npm run release` | Record a change for the changelogs / version a release ([.changeset/](.changeset/README.md)) |

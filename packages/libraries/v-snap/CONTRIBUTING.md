@@ -33,6 +33,10 @@ projects of two `vsnapProjects()` calls:
   as when the page crashes. Each test makes a small project in `.vitest/`,
   with a git repository of its own, since a run deletes only the references
   that git tracks.
+- **`browsers`** runs `fixtures/browsers.test.ts`, which checks which
+  browser a project draws with. It also runs v-snap's own visual tests again
+  in each of the other browsers that v-snap supports. The first run on a
+  machine downloads those browsers.
 - **`visual`** runs v-snap's own visual tests, in the `visual-tests/`
   folders of `src/browser/` and `src/pixi/`, with the options that its
   `vsnap.config.ts` sets. It also runs the calibration set, which
@@ -46,14 +50,15 @@ These commands run in v-snap's folder:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs all of v-snap's tests: unit, the plugin's, the `draw` command's, the references', visual and the fixture's |
+| `npm test` | Runs all of v-snap's tests: unit, the plugin's, the `draw` command's, the references', the browsers', visual and the fixture's |
 | `npm run test:unit` | Runs the unit tests alone, in Node |
 | `npx vitest run -p plugin` | Runs the plugin's tests alone |
 | `npx vitest run -p draw` | Runs the `draw` command's tests alone |
 | `npx vitest run -p references` | Runs the tests of which references a run keeps, alone |
+| `npx vitest run -p browsers` | Runs the tests of which browser a project draws with, alone |
 | `npm run test:visual` | Runs the visual tests alone, the fixture's included |
 | `npm run test:visual:update` | Also writes changed actual images as reference images |
-| `npm run test:visual:environment` | Rewrites the environment's fingerprint and the calibration set's references, as [Upgrading Playwright](#upgrading-playwright) describes |
+| `npm run test:visual:calibration` | Rewrites the calibration set's references, as [Adding a Browser](#adding-a-browser) describes |
 | `npm run build` | Builds the package into `lib/`, as [Building and Publishing](#building-and-publishing) describes |
 | `npm run bench` | Runs the speed benchmark, which [The Speed Benchmark](#the-speed-benchmark) describes |
 
@@ -88,8 +93,9 @@ used.
 | `src/shared/` | Helpers that the test page and the support for Pixi and three.js share, such as the size budget |
 | `src/node/` | The side that runs in Node. `v-snap/vitest` exports `vsnap()` and `vsnapProjects()` from here, which make the plugin, the project and the reporter. It also holds the layout, the browser commands, the PNG files, the comparison, the reporter, and the step that installs the browser. `cli.ts` is the `v-snap` command, and `draw-file.ts` is what its `draw` does |
 | `src/browser/visual-tests/` | v-snap's own visual tests, and their references |
-| `src/browser/calibration-images/` | The calibration set's references |
-| `scripts/` | The maintainers' scripts. They rewrite the environment, and put the published `package.json` in place while npm packs the package |
+| `src/browser/calibration-images/` | The calibration set's references, in a folder for each set of browsers that draw them alike |
+| `supported-browsers.json` | The browsers that v-snap can draw with |
+| `scripts/` | The maintainers' scripts. They rewrite the calibration set's references, and put the published `package.json` in place while npm packs the package |
 | `fixtures/` | The projects that the tests run on, described above, and the fonts of v-snap's own visual tests |
 | `bench/` | The speed benchmark |
 | `docs/` | The guides that the README links to, and the logo |
@@ -131,59 +137,70 @@ The images come out the same on every machine only if every machine runs
 the same browser, set up the same way. v-snap checks that before any test
 runs, in `src/browser/calibration.ts`. It checks two things:
 
-- **`visual-environment.json`** is the environment's fingerprint. It names
-  the browser's build, the WebGL renderer, the locale, the time zone and
-  the screen's scale. Every machine's must match it.
+- **The browser's facts** are its build, its WebGL renderer, the locale, the
+  time zone and the screen's scale. The build must be the one that v-snap
+  chose for the project, and the rest are the same for every project
+  (`src/node/commands.ts`).
 - **The calibration set** is a set of small images. Each one exercises one
   way that drawing can differ between machines: shapes, images, text
   and WebGL shading and textures. Their references are in
-  `src/browser/calibration-images/`.
+  `src/browser/calibration-images/`, in the folder that the browser's entry
+  in `supported-browsers.json` names.
 
 If anything differs beyond the tolerance, the run stops with one error
 that says what differs. That is clearer than every test failing for a
-reason that nobody can see. When the browser's build differs, the error
-also names the Playwright version that v-snap supports, and the one that
-the run uses (`src/node/playwright-advice.ts`).
+reason that nobody can see. It also names
+the browser that v-snap chose, and the Playwright that started it.
 
 Chromium's switches fix most of what differs between machines, and
 `src/node/config.ts` lists them.
 
-### Upgrading Playwright
+### The Project's Browser
 
-A new version of Playwright can bring a new build of Chromium, which can
-draw differently. Even a patch release can: 1.65.1 moved from Chrome 158 to
-159, and v-snap 0.8.1, which allowed any patch release of 1.65, stopped
-working in new projects. So v-snap names one exact version, never a range,
-and a unit test checks that it does. The repository's `playwright-releases` workflow
-(`.github/workflows/playwright-releases.yml`) checks for one weekly. When
-one is out, the workflow opens an issue with these steps. Then it tries
-the new version, and comments on the issue with what changed: the new
-browser build, the calibration images and references that changed, and
-how the Arcade's visual tests fared. Its run keeps the changed images for
-review.
+A new build of Chromium can draw differently, and even a patch release of
+Playwright can bring one: 1.65.1 moved from Chrome 158 to 159. But the build
+alone decides the images, whichever version of Playwright starts it. So v-snap
+accepts a range of Playwright versions, and chooses the browser itself.
 
-To upgrade:
+- **`src/node/project-browser.ts`** decides which browser a project draws with.
+  The project names it in its `vsnap-browser.json`. A project that has
+  references but no file uses Chrome 158, which v-snap drew with before the
+  file existed. A new project gets the newest browser, and the run that writes
+  its first reference writes the file.
+- **`src/node/browser-store.ts`** finds the browser on the machine, or installs
+  it. If the project's Playwright comes with that browser, v-snap uses
+  Playwright's copy. Otherwise, it keeps its own, in a `v-snap` folder inside
+  the folder where Playwright keeps its browsers. It installs that one with the
+  Playwright version that comes with it, through `npx`.
+- **Each reference records the browser that drew it,** in a text chunk of its
+  PNG file. If a test fails, and another browser drew its reference, the
+  message names both.
 
-1. Change the `playwright` version in v-snap's `package.json`, in both
-   `peerDependencies` and `devDependencies`, in the repository root's
-   `devDependencies`, and in `packages/sites/docs/package.json`. Name the
-   exact version in each, so that the repository keeps one copy. Then run
-   `npm install` at the root.
-2. Run `npm run test:visual:environment`. It reruns v-snap's own visual
-   tests in an environment mode, which writes the new fingerprint and the
-   calibration set's references instead of checking them.
-3. Look at every changed calibration image before committing it. A change
-   there means that the new browser draws differently. The projects that
-   use v-snap will then need to update their references too.
-4. Run the Arcade's visual tests from the root, with
-   `npm run test:visual`, and look at any image that changed.
-5. Change the Playwright version that the docs name: the README's badge
-   and Requirements table, and Getting Started's requirements and
-   Playwright Versions.
-6. Add a changeset that gives `v-snap` a minor version.
-7. Let the visual tests' CI workflow run on Linux, Windows and macOS. A
-   change of Playwright's version makes it run on all three, and their
+To run the visual tests in another browser, set `VSNAP_BROWSER` to its version,
+such as `VSNAP_BROWSER=161.0.8219.4`. It's for v-snap's own tests and scripts.
+Projects name their browser in the file.
+
+### Adding a Browser
+
+1. Add the browser to the end of `supported-browsers.json`, with the version of
+   Playwright that comes with it. Playwright's `browsers.json`, in
+   `playwright-core`, gives the browser's version and revision. For
+   `calibration`, start with the folder that the browser before it uses.
+2. Run `npx vitest run -p browsers`, which draws the calibration set and v-snap's
+   own visual tests in the new browser.
+3. If the calibration images differ, give the browser a `calibration` folder of
+   its own, named for it, such as `chrome-161`. Then run
+   `npm run test:visual:calibration`, which writes the images, and look at each
+   one.
+4. Run `npm test`, and add a changeset that gives `v-snap` a minor version.
+5. Let the visual tests' CI workflow run on Linux, Windows and macOS, whose
    images must match.
+
+The Playwright version in `devDependencies` is only the one that this
+repository installs. The repository's `playwright-releases` workflow
+(`.github/workflows/playwright-releases.yml`) looks for a newer one weekly. When
+one is out, it opens an issue, runs v-snap's tests and the Arcade's visual
+tests with it, and comments with the results.
 
 ### The Test Fonts
 

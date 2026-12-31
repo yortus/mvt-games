@@ -8,14 +8,7 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 /** This package's own folder. */
 export const PACKAGE_DIR = resolve(import.meta.dirname, '..', '..');
 
-/**
- * The browser's facts, which every machine's must match. The calibration
- * images check the same environment, so both belong to the harness, not to
- * the code it tests.
- */
-export const ENVIRONMENT_FILE = join(PACKAGE_DIR, 'visual-environment.json');
-
-/** The folder that holds the calibration set's reference images. */
+/** The folder that holds the calibration set's reference images, in a folder for each set of browsers that draw them alike. */
 export const CALIBRATION_DIR = join(PACKAGE_DIR, 'src', 'browser', 'calibration-images');
 
 // ---------------------------------------------------------------------------

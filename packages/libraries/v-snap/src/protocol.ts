@@ -15,10 +15,10 @@
  * - `compare` checks them against their references.
  * - `update` also writes each actual image that changed or is new as its
  *   reference.
- * - `environment` also rewrites the environment's fingerprint (the browser's
- *   facts in `visual-environment.json`) and the calibration set's references.
+ * - `calibration` checks them, and rewrites the calibration set's
+ *   references for the run's browser.
  */
-export type VisualMode = 'compare' | 'new' | 'update' | 'environment';
+export type VisualMode = 'compare' | 'new' | 'update' | 'calibration';
 
 /** A family of font files that a project registers, as Node has checked it and the page loads it. */
 export interface ProvidedFontFamily {
@@ -63,6 +63,8 @@ export interface VisualVerdict {
     readonly excused?: number;
     /** The shader compilers that drew the reference and the actual image, as people write their names, when they differ. */
     readonly shaderCompilers?: { readonly reference: string; readonly image: string };
+    /** The versions of Chrome that drew the reference and the actual image, for an image that failed, when they differ. */
+    readonly browsers?: { readonly reference: string; readonly image: string };
     /** The smallest rectangle holding every pixel that differs (by more than the tolerance, for an image that differs). */
     readonly changedRect?: VisualRect;
     /** The reference's size, when it differs. */
@@ -186,8 +188,8 @@ export interface VisualEnvironment {
 export interface VisualEnvironmentCheck {
     /** Each fact that differs from the reference environment's. */
     readonly problems: readonly string[];
-    /** What to do about a browser that differs: which Playwright v-snap supports, and which one the run uses. */
-    readonly advice?: string;
+    /** What the run draws with, for an error's message: the browser that v-snap chose, and the Playwright that drives it. */
+    readonly drawsWith: string;
 }
 
 /** What Node tells the page once for each test file, and for the calibration set. */
@@ -262,9 +264,8 @@ export interface VisualCommands {
      */
     judgeVisualMismatch: (image: VisualImagePayload) => Promise<VisualVerdict>;
     /**
-     * Checks the browser's facts against the reference environment's. In
-     * `environment` mode, it writes them as the reference environment's
-     * instead. Returns what differed, and what to do about it.
+     * Checks the browser's facts against the reference environment's. Returns
+     * what differed.
      */
     checkVisualEnvironment: (environment: VisualEnvironment) => Promise<VisualEnvironmentCheck>;
     /** Records that the calibration set matched, with the names of its images. Any page that opens later then skips the set. */

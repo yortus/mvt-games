@@ -16,9 +16,9 @@
  *
  * The run's mode follows Vitest's rule for snapshots: `new` by default,
  * which writes the reference of a new image, `compare` in CI, which writes
- * none, and `update` with `-u`, which rewrites each changed one. This package's own maintainers set
- * `VSNAP_MODE=environment` to rewrite the environment's fingerprint and the
- * calibration set (`npm run test:visual:environment -w v-snap`).
+ * none, and `update` with `-u`, which rewrites each changed one. This
+ * package's own maintainers set `VSNAP_MODE=calibration` to rewrite the
+ * calibration set (`npm run test:visual:calibration -w v-snap`).
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -26,11 +26,13 @@ import { basename, dirname, join } from 'node:path';
 import type { BrowserCommand, BrowserCommandContext } from 'vitest/node';
 import type { VisualEnvironment, VisualEnvironmentCheck, VisualImageId, VisualImagePayload, VisualMode, VisualScope, VisualSession, VisualVerdict } from '../protocol.ts';
 import { compareImages } from './compare.ts';
-import { CALIBRATION_DIR, ENVIRONMENT_FILE, findCheckCacheFile, toDisplayPath, toOutputBase } from './paths.ts';
+import { CALIBRATION_DIR, findCheckCacheFile, toDisplayPath, toOutputBase } from './paths.ts';
 import { matchReferenceName, type ReferencePattern, resolveReferencePath, resolveReferencePattern, type VisualLayout } from './layout.ts';
-import { decodePng, encodePng, hashImage, isLfsPointer, type RgbaImage, readPngHash, readPngShaderCompiler } from './png.ts';
-import { advisePlaywright, findPlaywright } from './playwright-advice.ts';
+import { decodePng, type DrawnBy, encodePng, hashImage, isLfsPointer, type RgbaImage, readPngBrowser, readPngHash, readPngShaderCompiler } from './png.ts';
+import { findPlaywright } from './find-playwright.ts';
+import { type ProjectBrowser, writeBrowserFile } from './project-browser.ts';
 import { checkReferences } from './references.ts';
+import { DEFAULT_BROWSER_VERSION } from './supported-browsers.ts';
 import { DEFAULT_SHADER_COMPILER, findShaderCompiler, toShaderCompilerName } from '../shared/index.ts';
 
 // ---------------------------------------------------------------------------
@@ -50,6 +52,8 @@ export interface VisualRunState {
     readonly calibrationReferences: Set<string>;
     /** The shader compiler that this machine's SwiftShader uses, which the environment check records before any image is judged. */
     shaderCompiler: string | undefined;
+    /** Whether the run wrote the project's `vsnap-browser.json`, with its first reference. */
+    hasWrittenBrowserFile: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -58,12 +62,17 @@ export interface VisualRunState {
 
 /** Creates a run's state, which a config's commands and reporter share. */
 export function createRunState(): VisualRunState {
-    return { isCalibrated: false, calibrationReferences: new Set(), shaderCompiler: undefined };
+    return { isCalibrated: false, calibrationReferences: new Set(), shaderCompiler: undefined, hasWrittenBrowserFile: false };
 }
 
 /** Creates the browser commands for a project with this layout. */
-export function createVisualCommands(options: { readonly layout: VisualLayout; readonly state: VisualRunState }) {
-    const { layout, state } = options;
+export function createVisualCommands(options: {
+    readonly layout: VisualLayout;
+    readonly state: VisualRunState;
+    /** Returns the browser that the project draws with. */
+    readonly findBrowser: () => ProjectBrowser;
+}) {
+    const { layout, state, findBrowser } = options;
 
     const openVisualSession: BrowserCommand<[VisualScope]> = (ctx, scope): VisualSession => {
         const pattern = resolvePattern(ctx, scope);
@@ -93,49 +102,57 @@ export function createVisualCommands(options: { readonly layout: VisualLayout; r
 
     const recordVisualCalibration: BrowserCommand<[readonly string[]]> = (_ctx, names) => {
         state.isCalibrated = true;
-        for (const name of names) state.calibrationReferences.add(join(CALIBRATION_DIR, `${name}.png`));
+        for (const name of names) state.calibrationReferences.add(join(findCalibrationDir(), `${name}.png`));
     };
 
     const judgeVisualMismatch: BrowserCommand<[VisualImagePayload]> = (ctx, payload): VisualVerdict => {
         const pixels = new Uint8Array(Buffer.from(payload.pixels, 'base64'));
         const actual = { width: payload.width, height: payload.height, pixels };
-        return judge({ file: resolveFile(ctx, payload), id: payload, actual, mode: findMode(ctx), shaderCompiler: findRunShaderCompiler(state), testFile: ctx.testPath });
+        const chosen = findBrowser();
+        const drawnBy = { shaderCompiler: findRunShaderCompiler(state), browser: chosen.browser.version };
+        const verdict = judge({ file: resolveFile(ctx, payload), id: payload, actual, mode: findMode(ctx), drawnBy, testFile: ctx.testPath });
+        // A project's first reference settles which browser it draws with.
+        if (chosen.source === 'newest' && payload.isCalibration !== true && verdict.outcome === 'added' && !existsSync(chosen.file)) {
+            writeBrowserFile(chosen);
+            state.hasWrittenBrowserFile = true;
+        }
+        return verdict;
     };
+
+    /** Returns the folder of the calibration references that the project's browser must match. */
+    function findCalibrationDir(): string {
+        return join(CALIBRATION_DIR, findBrowser().browser.calibration);
+    }
 
     /** Returns the folder and file-name pattern of the references in scope. */
     function resolvePattern(ctx: BrowserCommandContext, scope: VisualScope): ReferencePattern {
-        if (scope.isCalibration === true) return { dir: CALIBRATION_DIR, prefix: '', suffix: '.png' };
+        if (scope.isCalibration === true) return { dir: findCalibrationDir(), prefix: '', suffix: '.png' };
         return resolveReferencePattern(layout, findTestPath(ctx));
     }
 
     /** Returns the path of an image's reference. */
     function resolveFile(ctx: BrowserCommandContext, id: VisualImageId): string {
-        if (id.isCalibration === true) return join(CALIBRATION_DIR, `${id.name}.png`);
+        if (id.isCalibration === true) return join(findCalibrationDir(), `${id.name}.png`);
         return resolveReferencePath(layout, findTestPath(ctx), id.name);
     }
 
     const checkVisualEnvironment: BrowserCommand<[VisualEnvironment]> = (_ctx, environment): VisualEnvironmentCheck => {
         state.shaderCompiler = findShaderCompiler(environment.webglRenderer);
-        const facts: EnvironmentFile = {
+        const facts: EnvironmentFacts = {
             browser: environment.browser,
             webgl: environment.webglRenderer.includes('SwiftShader') ? 'SwiftShader' : environment.webglRenderer,
             locale: environment.locale,
             timeZone: environment.timeZone,
             devicePixelRatio: environment.devicePixelRatio,
         };
-        if (process.env.VSNAP_MODE === 'environment') {
-            writeFileSync(ENVIRONMENT_FILE, JSON.stringify(facts, undefined, 4) + '\n');
-            return { problems: [] };
-        }
-        if (!existsSync(ENVIRONMENT_FILE)) return { problems: [`v-snap's ${toDisplayPath(ENVIRONMENT_FILE)} is missing, so v-snap's package is incomplete. Install it again`] };
-        const expected = JSON.parse(readFileSync(ENVIRONMENT_FILE, 'utf8')) as EnvironmentFile;
+        const { version } = findBrowser().browser;
+        const expected: EnvironmentFacts = { browser: `HeadlessChrome/${version}`, ...PAGE_FACTS };
         const problems: string[] = [];
-        for (const key of Object.keys(expected) as (keyof EnvironmentFile)[]) {
+        for (const key of Object.keys(expected) as (keyof EnvironmentFacts)[]) {
             if (expected[key] !== facts[key]) problems.push(`${key} is ${JSON.stringify(facts[key])}, but the reference environment's is ${JSON.stringify(expected[key])}`);
         }
-        // The browser comes from the Playwright that the project installs
-        const advice = expected.browser === facts.browser ? undefined : advisePlaywright(findPlaywright());
-        return { problems, advice };
+        const playwright = findPlaywright();
+        return { problems, drawsWith: `v-snap chose Chrome ${version}, and started it with Playwright ${playwright.version} from ${toDisplayPath(playwright.dir)}.` };
     };
 
     return { openVisualSession, judgeVisualMismatch, checkVisualEnvironment, recordVisualCalibration, abortVisualRun };
@@ -147,16 +164,11 @@ export function createVisualCommands(options: { readonly layout: VisualLayout; r
 
 /** Returns the run's mode, from Vitest's update flag and the environment variable. */
 function findMode(ctx: { readonly project: { readonly vitest: { readonly config: { readonly snapshotOptions: { readonly updateSnapshot: string } } } } }): VisualMode {
-    if (process.env.VSNAP_MODE === 'environment') return 'environment';
+    if (process.env.VSNAP_MODE === 'calibration') return 'calibration';
     // Reference images follow Vitest's rule for snapshots. A new one is
     // written by default, but not in CI, and -u rewrites every changed one.
     const update = ctx.project.vitest.config.snapshotOptions.updateSnapshot;
     return update === 'all' ? 'update' : update === 'new' ? 'new' : 'compare';
-}
-
-/** Returns whether a mode rewrites references that changed. */
-function isRewriting(mode: VisualMode): boolean {
-    return mode === 'update' || mode === 'environment';
 }
 
 const abortVisualRun: BrowserCommand<[string]> = (ctx, message) => {
@@ -166,13 +178,17 @@ const abortVisualRun: BrowserCommand<[string]> = (ctx, message) => {
     void ctx.project.vitest.cancelCurrentRun('test-failure');
 };
 
-interface EnvironmentFile {
+/** The facts about the browser and its page that the run checks. */
+interface EnvironmentFacts {
     readonly browser: string;
     readonly webgl: string;
     readonly locale: string;
     readonly timeZone: string;
     readonly devicePixelRatio: number;
 }
+
+/** What every page must report, whichever browser draws it. The browser's switches and context set these (see config.ts). */
+const PAGE_FACTS = { webgl: 'SwiftShader', locale: 'en-US', timeZone: 'UTC', devicePixelRatio: 1 } as const;
 
 /** Returns the shader compiler that the environment check found. */
 function findRunShaderCompiler(state: VisualRunState): string {
@@ -200,6 +216,10 @@ function findTestPath(ctx: BrowserCommandContext): string {
  * forth between machines. Each reference records the shader compiler that
  * drew it, and one that doesn't counts as Subzero's.
  *
+ * Each reference also records its browser, which only explains a failure. An
+ * image that is identical in another browser keeps its file, and so the
+ * record of the old one.
+ *
  * A reference whose name differs from the test's image name only in case,
  * after a test was renamed so, is renamed by `-u`, and fails the test
  * otherwise. macOS and Windows would find it under either name, but Linux
@@ -210,13 +230,15 @@ function judge(options: {
     readonly id: VisualImageId;
     readonly actual: RgbaImage;
     readonly mode: VisualMode;
-    readonly shaderCompiler: string;
+    /** What drew the actual image. */
+    readonly drawnBy: DrawnBy;
     readonly testFile?: string;
 }): VisualVerdict {
-    const { file, id, actual, mode, shaderCompiler } = options;
+    const { file, id, actual, mode, drawnBy } = options;
+    const { shaderCompiler } = drawnBy;
     const referenceFile = toDisplayPath(file);
     const testFile = options.testFile === undefined ? undefined : toDisplayPath(options.testFile);
-    const isUpdate = isRewriting(mode);
+    const isUpdate = mode === 'update';
     const twin = id.isCalibration !== true ? findCaseTwin(file) : undefined;
     if (twin !== undefined) {
         if (!isUpdate) return { outcome: 'case', referenceFile, caseFile: toDisplayPath(twin), testFile };
@@ -226,7 +248,7 @@ function judge(options: {
     const same = twin === undefined ? 'same' : 'updated';
     const hash = hashImage(actual);
     const exists = existsSync(file);
-    const isWritable = id.isCalibration === true ? mode === 'environment' : isUpdate || (mode === 'new' && !exists);
+    const isWritable = id.isCalibration === true ? mode === 'calibration' : isUpdate || (mode === 'new' && !exists);
     // The hash is trusted only if the reference's pixels match it. The
     // check is cached by the file's size and time.
     const problem = exists && id.isCalibration !== true ? checkReferences([file], findCheckCacheFile()).get(file) : undefined;
@@ -244,7 +266,7 @@ function judge(options: {
     // does `-u`. In CI, the test fails, so that the fix is committed.
     if (comparison?.changed === 0) {
         if (problem !== undefined && !isWritable && mode !== 'new') return { outcome: 'unsound', problem, referenceFile, testFile };
-        if (isWritable || problem !== undefined) writeFileSync(file, encodePng(actual, { shaderCompiler }));
+        if (isWritable || problem !== undefined) writeFileSync(file, encodePng(actual, { drawnBy }));
         return { outcome: problem === undefined ? same : 'updated', referenceFile };
     }
     if (comparison?.isClose === true && !(isWritable && !isAcrossShaderCompilers)) {
@@ -252,7 +274,7 @@ function judge(options: {
     }
     if (isWritable) {
         mkdirSync(dirname(file), { recursive: true });
-        writeFileSync(file, encodePng(actual, { shaderCompiler }));
+        writeFileSync(file, encodePng(actual, { drawnBy }));
         return { outcome: exists ? 'updated' : 'added', referenceFile };
     }
 
@@ -263,8 +285,10 @@ function judge(options: {
     const actualImage = { name: 'actual', path: `${outBase}.actual.png`, width: actual.width, height: actual.height } as const;
     if (expected === undefined) return { outcome: 'new', referenceFile, actualFile, testFile, images: [actualImage] };
     const referenceImage = { name: 'reference', path: file, width: expected.width, height: expected.height } as const;
+    const referenceBrowser = readPngBrowser(file) ?? DEFAULT_BROWSER_VERSION;
+    const browsers = id.isCalibration !== true && referenceBrowser !== drawnBy.browser ? { reference: referenceBrowser, image: drawnBy.browser } : undefined;
     if (comparison === undefined) {
-        return { outcome: 'size', referenceSize: `${expected.width}x${expected.height}`, referenceFile, actualFile, testFile, images: [referenceImage, actualImage] };
+        return { outcome: 'size', browsers, referenceSize: `${expected.width}x${expected.height}`, referenceFile, actualFile, testFile, images: [referenceImage, actualImage] };
     }
     writeFileSync(`${outBase}.diff.png`, encodePng(comparison.diff));
     const diffImage = { name: 'diff', path: `${outBase}.diff.png`, width: actual.width, height: actual.height } as const;
@@ -275,6 +299,7 @@ function judge(options: {
         maxDelta: comparison.maxDelta,
         excused: isAcrossShaderCompilers ? comparison.excused : undefined,
         shaderCompilers: isAcrossShaderCompilers ? { reference: toShaderCompilerName(referenceShaderCompiler), image: toShaderCompilerName(shaderCompiler) } : undefined,
+        browsers,
         changedRect: comparison.changedRect,
         referenceFile,
         actualFile,

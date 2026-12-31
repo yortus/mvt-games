@@ -14,9 +14,8 @@ import { isAllOne } from '../shared';
  * of small images. Each one exercises one way that an image can differ
  * between machines. If anything differs beyond the tolerance, the run stops
  * with one error that says what differs. That is clearer than failing every
- * test for one reason that nobody can see. In `environment` mode, it writes
- * the facts and the calibration set's references instead. It runs once per
- * run.
+ * test for one reason that nobody can see. In `calibration` mode, it writes
+ * the calibration set's references instead. It runs once per run.
  */
 export async function checkCalibration(): Promise<void> {
     const session = await openSession({ isCalibration: true });
@@ -43,10 +42,8 @@ export async function checkCalibration(): Promise<void> {
         }
     }
     if (problems.length > 0) {
-        const advice = environment.advice
-            ?? 'v-snap draws with the browser of one Playwright version, so check that the project installs the Playwright version that v-snap\'s package.json names, and only one copy of it.';
         const message = `This machine is not the visual tests' reference environment. These checks failed: ${problems.join('; ')}. `
-            + `No test's actual image was compared. ${advice}`;
+            + `No test's actual image was compared. ${environment.drawsWith} That should draw the same on every machine, so please report this at ${ISSUES_URL}, with the images.`;
         await visualCommands.abortVisualRun(message);
         throw new Error(message);
     }
@@ -56,6 +53,9 @@ export async function checkCalibration(): Promise<void> {
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
+
+/** Where to report a problem with v-snap. */
+const ISSUES_URL = 'https://github.com/yortus/mvt-games/issues';
 
 /** Draws a calibration image, and judges it against its expected hash. Only an image whose hash differs goes to Node. */
 async function judgeCalibration(name: string, draw: CanvasCalibration, expectedHash: string | undefined): Promise<VisualVerdict> {

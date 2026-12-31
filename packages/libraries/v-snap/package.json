@@ -34,7 +34,7 @@
         "lib",
         "src/browser/calibration-images/**",
         "src/browser/fonts/LICENSE-*",
-        "visual-environment.json"
+        "supported-browsers.json"
     ],
     "engines": {
         "node": ">=22.17"
@@ -47,7 +47,7 @@
         "test:unit": "vitest run -p unit",
         "test:visual": "vitest run -p \"visual*\"",
         "test:visual:update": "vitest run -p \"visual*\" -u",
-        "test:visual:environment": "node scripts/environment.ts",
+        "test:visual:calibration": "node scripts/rewrite-calibration.ts",
         "bench": "node bench/run.ts"
     },
     "dependencies": {
@@ -58,7 +58,7 @@
     "peerDependencies": {
         "@vitest/browser-playwright": "^5.0.3",
         "pixi.js": "^8.23.0",
-        "playwright": "1.65.0",
+        "playwright": ">=1.65.0 <2",
         "three": ">=0.160.0 <1",
         "vitest": "^5.0.3"
     },
