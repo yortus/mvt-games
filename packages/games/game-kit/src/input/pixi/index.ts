@@ -9,6 +9,7 @@ export { ArcadeControlsInputView, type ArcadeControlsInputViewBindings } from '.
 export { DragInputView, type DragInputViewBindings } from './drag-input-view';
 export { type DragZoomOptions, listenToDragZoom } from './listen-to-drag-zoom';
 export { listenToPointer, type PointerOptions } from './listen-to-pointer';
+export { listenToPointerLoss, type PointerLossOptions } from './listen-to-pointer-loss';
 export { listenToPress, type Press, type PressOptions } from './listen-to-press';
 export { type SwipeDirection, SwipeInputView, type SwipeInputViewBindings } from './swipe-input-view';
 export { type DpadKind, TouchInputView, type TouchInputViewBindings } from './touch-input-view';

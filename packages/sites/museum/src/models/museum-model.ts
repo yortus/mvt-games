@@ -3,13 +3,14 @@ import { createWalkerModel, type Stand, type Strafing, type Walking } from '@mvt
 import type { Visit, VisitorPlace } from '../artworks';
 import {
     ARTWORK_BUDGET_MS, EYE_HEIGHT, type FloorLook, FLOORS, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, LAST_TICKET, OBSTACLES, REACH, ROOM_PLANS, type RoomId, SPRINT_SPEED, SPRINTING_STRIDE, START, STEP_MS,
-    STEP_OVER_HEIGHT, VISITOR_RADIUS, WALK_SPEED, WALKING_STRIDE, WALKING_SURFACES,
+    STEP_OVER_HEIGHT, TWO_SHADOWS_SPOT, VISITOR_RADIUS, WALK_SPEED, WALKING_STRIDE, WALKING_SURFACES,
 } from '../data';
 import { findArtworkLookedAt } from './find-artwork-looked-at';
 import { findDaylight } from './find-daylight';
 import { findFloorLook } from './find-floor-look';
 import { findRoom } from './find-room';
 import { findSurfaceHeight } from './find-surface-height';
+import { createTurntableModel, type TurntableModel } from './turntable-model';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -71,6 +72,10 @@ export interface MuseumModel extends Visit {
     readonly lean: number;
     /** Whether the artwork at `index` in the museum's list runs, rather than standing still. */
     readonly isRunning: (index: number) => boolean;
+    /** The turntable that the block with two shadows is on. */
+    readonly turntable: TurntableModel;
+    /** Whether the visitor can turn the turntable by hand: as they walk, if it's close and in front of them. */
+    readonly isTurntableInReach: boolean;
     walking: Walking;
     /** Stepping sideways, without turning. */
     strafing: Strafing;
@@ -138,6 +143,7 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
     let stepMs = 0;
     /** Whether each artwork runs, by its index. */
     const running = HUNG_ARTWORKS.map(() => false);
+    const turntable = createTurntableModel();
     const gaze = { x: 0, y: 0, z: 0, heading: 0, pitch: 0 };
 
     const model: MuseumModel = {
@@ -213,6 +219,13 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
             const hung = HUNG_ARTWORKS[index];
             return mode === 'walking' ? isClose(hung) : mode === 'viewing' && artworkInView === hung;
         },
+        turntable,
+        get isTurntableInReach() {
+            const { x, z, floor } = TWO_SHADOWS_SPOT;
+            const dx = x - visitor.x;
+            const dz = z - visitor.z;
+            return mode === 'walking' && visitorFloor === floor && Math.hypot(dx, dz) <= REACH && isAhead(dx, dz);
+        },
         get walking() {
             return visitor.walking;
         },
@@ -278,6 +291,7 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
             // The visitor may have turned since the last tick, even with no time passing
             artworkInReach = mode === 'walking' ? findArtworkInReach() : undefined;
             chooseRunningArtworks();
+            turntable.update(deltaMs);
         },
     };
     model.update(0);

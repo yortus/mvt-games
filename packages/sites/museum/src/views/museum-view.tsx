@@ -206,7 +206,7 @@ export function MuseumView({ model, sessionAt, music, sfx, controls, gamepads, o
         model.turnBy(radians);
     }
 
-    /** What the visitor hasn't done yet: how to use the controls of the artwork they look at, how to walk, and how to look round. */
+    /** What the visitor hasn't done yet: how to use the controls of the artwork they look at, how to turn the block that they're close to, how to walk, and how to look round. */
     function hint(): string {
         if (model.mode !== 'walking') return '';
         if (model.artworkInReach !== undefined && !hasUsedControls) {
@@ -216,6 +216,10 @@ export function MuseumView({ model, sessionAt, music, sfx, controls, gamepads, o
             const help = hasColumn ? beside : PRESS_HELP;
             if (isHandheld) return help.touch;
             return mouseCapture.isCaptured ? help.hand : help.mouse;
+        }
+        if (model.isTurntableInReach && !model.turntable.hasBeenTurned) {
+            if (isHandheld) return TURN_HELP.touch;
+            return mouseCapture.isCaptured ? TURN_HELP.hand : TURN_HELP.mouse;
         }
         const hasWalked = model.hasVisitorWalked;
         if (isHandheld) return hasWalked ? '' : TOUCH_HELP;
@@ -262,6 +266,11 @@ const PRESS_HELP = {
     mouse: 'Click to use',
     hand: 'Hold Space to use',
     touch: 'Tap to use',
+};
+const TURN_HELP = {
+    mouse: 'Drag the block to turn it',
+    hand: 'Hold Space to turn the block',
+    touch: 'Drag the block to turn it',
 };
 const TOUCH_HELP = 'Walk with the pad and drag to look around';
 const LOOK_HELP = 'Click to look around with the mouse';

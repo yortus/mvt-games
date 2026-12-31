@@ -995,9 +995,9 @@ hall, and a sign over the way to the atrium points to them.
 - **Hidden faces show.** At first the beams overlapped, and a thin line showed
   along the edge of each hidden face. Now the beams only touch, and the faces
   that touch are left out.
-- **The block's shadows are painted.** The museum's lamps don't cast shadows,
-  so each shadow is a picture on its wall, made from the same outline as the
-  block.
+- **The block's shadows were painted at first.** Each was a picture on its
+  wall, made from the same outline as the block. They're real ones now, as
+  the end of this section says.
 - **The sun shone underground.** The sun lights whatever is outside the part of
   the world that its shadow covers, and the lower floor was outside it. The
   shadow now reaches down that far. Its detail is spread a little thinner, so
@@ -1108,3 +1108,19 @@ A first visit found four things to change:
 - **Georgia looked like a web page.** The signs and titles are now in
   Marcellus, which is drawn after carved Roman letters, and the text is in
   Hanken Grotesk. Both are free to use under the Open Font License.
+
+A second visit asked for two more:
+
+- **The museum's name is in capitals**, on the wall behind the desk and at the
+  top of the menu. The browser's tab and the link preview keep small letters.
+- **The rabbit and the duck are real shadows now.** The painted ones weren't
+  convincing. A spotlight on the wall across the hall shines on the block,
+  which is on a turntable, so one shadow changes from a rabbit to a duck and
+  back. The visitor can turn it by hand, with the mouse, Space or a finger.
+  Left alone, it turns slowly, and lingers at each animal.
+- **The hall's east wall is green.** The other lamps light a white wall so
+  well that a shadow on it is faint.
+- **A second light with a shadow can spoil the sun's.** PixiJS 3D makes its
+  shadow maps again when it needs one more, and the sun's was drawn only once,
+  while every room was there. So the new lamp is on for those first frames
+  too. It makes no difference to the frame time that we could measure.

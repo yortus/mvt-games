@@ -25,7 +25,7 @@ export function SignsView({ isAnyRoomShown }: SignsViewBindings): Container3D {
         <group>
             {MUSEUM_NAME_LINES.map((line, index) => (
                 <LettersView
-                    text={line}
+                    text={line.toUpperCase()}
                     size={NAME_SIZE}
                     x={NAME_SIGN.x}
                     y={NAME_SIGN.y - index * NAME_SIZE * 1.25}

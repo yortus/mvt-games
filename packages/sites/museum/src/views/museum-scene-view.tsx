@@ -6,7 +6,7 @@ import { setUpdate } from '@mvtjs/pixi-3d';
 import { WalkerCameraView } from '@mvtjs/site-kit/showcase';
 import type { PlayRect } from '@mvtjs/game-kit/entry-types';
 import type { ArtworkSession } from '../artworks';
-import { EYE_HEIGHT, FIELD_OF_VIEW, HUNG_ARTWORKS, NIGHT_SKY, ROOM_PLANS, type RoomId } from '../data';
+import { EYE_HEIGHT, FIELD_OF_VIEW, HUNG_ARTWORKS, NIGHT_SKY, ROOM_PLANS, type RoomId, TWO_SHADOWS_LAMP_ROOMS } from '../data';
 import type { MuseumModel } from '../models';
 import { ArtworkView } from './artwork-view';
 import { BuildingView } from './building-view';
@@ -17,6 +17,7 @@ import { PlantsView } from './plants-view';
 import { SculptureLabelsView } from './sculpture-labels-view';
 import { SculpturesView } from './sculptures-view';
 import { SignsView } from './signs-view';
+import { TwoShadowsView } from './two-shadows-view';
 import { ViewpointsView } from './viewpoints-view';
 
 // ---------------------------------------------------------------------------
@@ -86,6 +87,15 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
             <ViewpointsView isAnyRoomShown={isAnyRoomShown} />
             <PlantsView isAnyRoomShown={isAnyRoomShown} />
             <SculpturesView isAnyRoomShown={isAnyRoomShown} />
+            <TwoShadowsView
+                turn={() => model.turntable.turn}
+                isUsable={() => model.isTurntableInReach}
+                isShown={() => isAnyRoomShown(SEEING_CORRIDOR)}
+                // PixiJS 3D draws the sun's shadow afresh when the first other light with one comes on, with only what's shown then to cast it. So this one is on from the start, for as long as every room is there
+                isLit={() => framesSeen < FRAMES_TO_CAST_SHADOW || TWO_SHADOWS_LAMP_ROOMS.includes(model.room)}
+                onHeldChanged={(isHeld) => { model.turntable.isHeld = isHeld; }}
+                onTurned={model.turntable.turnBy}
+            />
             <SculptureLabelsView isAnyRoomShown={isAnyRoomShown} />
             {HUNG_ARTWORKS.map((hung, index) => {
                 const rooms = [hung.room];
@@ -127,6 +137,7 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
 // ---------------------------------------------------------------------------
 
 const NIGHT_ROOM: readonly RoomId[] = ['night-room'];
+const SEEING_CORRIDOR: readonly RoomId[] = ['seeing-corridor'];
 const ORIGIN = { x: 0, y: 0, z: 0 };
 /** The sun is high in the north, a little to the east, so it shines through the tall window and down the stairs. */
 const SUN = { x: 9, y: 24, z: -21 };

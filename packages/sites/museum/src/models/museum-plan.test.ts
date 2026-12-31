@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-    BLOCKS, type Box, CURVED_CEILINGS, type CurvedCeiling, DOORWAYS, EYE_HEIGHT, findReadingPlace, FLOORS, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, isInBox, isOver, listBoxes, MAX_LIGHTS, measureToBox, OBSTACLES, PICTURE_STANDOFF, ROOM_PLANS, type RoomPlan, START, STEP_OVER_HEIGHT,
+    BLOCKS, type Box, CURVED_CEILINGS, type CurvedCeiling, DOORWAYS, EYE_HEIGHT, findReadingPlace, FLOORS, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, isInBox, isOver, listBoxes, MAX_LIGHTS, measureToBox, OBSTACLES, PICTURE_STANDOFF, ROOM_PLANS, type RoomPlan, START, STEP_OVER_HEIGHT, TWO_SHADOWS_LAMP_ROOMS,
     VISITOR_RADIUS, WALKING_SURFACES,
 } from '../data';
 import { findArtworkLookedAt } from './find-artwork-looked-at';
@@ -88,7 +88,7 @@ describe('the plan of the museum', () => {
             const plans = ROOM_PLANS.filter((plan) => room.visibleRooms.includes(plan.room.id));
             const lightCount = plans.reduce((sum, { room: { id }, lamps, artworks }) => (
                 sum + lamps.length + (room.farRooms?.includes(id) ? 0 : artworks.filter((spot) => spot.hasLight !== false).length)
-            ), LIGHTS_OUTSIDE);
+            ), LIGHTS_OUTSIDE + (TWO_SHADOWS_LAMP_ROOMS.includes(room.id) ? 1 : 0));
             expect(lightCount).toBeLessThanOrEqual(MAX_LIGHTS);
         }
     });

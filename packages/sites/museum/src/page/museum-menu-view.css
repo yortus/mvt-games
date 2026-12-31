@@ -66,7 +66,9 @@
 
 .museum-menu h1 {
     margin: 0;
-    font: 400 26px/1.2 Marcellus, Georgia, serif;
+    font: 400 24px/1.2 Marcellus, Georgia, serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .museum-menu p {

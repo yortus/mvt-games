@@ -20,7 +20,6 @@ import { createSeedHeadGeometry } from './seed-head-geometry';
 import { createShellGeometry } from './shell-geometry';
 import { createSpongeGeometry } from './sponge-geometry';
 import { createStraightRodsGeometry } from './straight-rods-geometry';
-import { TwoShadowsView } from './two-shadows-view';
 import { UNDO_ACES_BIT } from './undo-aces-bit';
 import { createWireframeHead } from './wireframe-head-geometry';
 
@@ -40,8 +39,9 @@ export interface SculpturesViewBindings {
 /**
  * The sculptures, in the atrium, along the corridors and in some of the
  * galleries. Most turn slowly, and eight change shape, which is presentation
- * state. Three on the way to Seeing stand still, since each has to be seen
- * from the right side.
+ * state. Two on the way to Seeing stand still, since each has to be seen
+ * from the right side. The block with two shadows isn't here, since the
+ * visitor can turn it (`TwoShadowsView`).
  */
 export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Container3D {
     const bottle = createKleinBottleGeometry();
@@ -101,7 +101,6 @@ export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Cont
             <SculptureView geometry={head.lines} material={phosphor} spot={WIREFRAME_HEAD_SPOT} turn={turnHead} isShown={isFilmShown} />
             <SculptureView geometry={head.surface} material={blackGlass} spot={WIREFRAME_HEAD_SPOT} turn={turnHead} isShown={isFilmShown} />
             <ImpossibleTriangleView isShown={isSeeingShown} />
-            <TwoShadowsView isShown={isSeeingShown} />
             {/* At the end of the colonnade, where it looks as large as any other */}
             <mesh
                 geometry={rods}

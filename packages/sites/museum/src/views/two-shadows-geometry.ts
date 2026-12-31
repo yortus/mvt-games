@@ -1,19 +1,15 @@
 import type { Geometry3D } from '@pixi/3d';
-import { BufferImageSource, Texture } from 'pixi.js';
 import { createMeshParts, type MeshColour } from './mesh-parts';
 
 // ---------------------------------------------------------------------------
 // Interface
 // ---------------------------------------------------------------------------
 
-/** The two animals whose shadows the block casts. */
-export type ShadowAnimal = 'rabbit' | 'duck';
-
 /** How wide and how tall the block is, in metres. */
 export const TWO_SHADOWS_SIZE = 0.84;
 
 // ---------------------------------------------------------------------------
-// Factories
+// Factory
 // ---------------------------------------------------------------------------
 
 /**
@@ -41,46 +37,17 @@ export function createTwoShadowsGeometry(): Geometry3D {
     return parts.createGeometry();
 }
 
-/** Creates one animal's shadow, black and see-through, with soft edges. It's 1 by 1, with a clear border of `SHADOW_BORDER` round the animal. */
-export function createShadowTexture(animal: ShadowAnimal): Texture {
-    const cells = new Uint8Array(SHADOW_PIXELS * SHADOW_PIXELS * 4);
-    const looks = 5;
-    for (let row = 0; row < SHADOW_PIXELS; row++) {
-        for (let column = 0; column < SHADOW_PIXELS; column++) {
-            // The share of the places close by that are in the shadow
-            let hits = 0;
-            for (let i = 0; i < looks * looks; i++) {
-                const x = findShare(column + ((i % looks) / (looks - 1) - 0.5) * SOFTNESS);
-                const y = 1 - findShare(row + (Math.floor(i / looks) / (looks - 1) - 0.5) * SOFTNESS);
-                if (y >= 0 && isInside(animal, x - 0.5, y)) hits++;
-            }
-            cells[(row * SHADOW_PIXELS + column) * 4 + 3] = Math.round((hits / (looks * looks)) * SHADOW_STRENGTH * 255);
-        }
-    }
-    return new Texture({
-        source: new BufferImageSource({ resource: cells, width: SHADOW_PIXELS, height: SHADOW_PIXELS, format: 'rgba8unorm', alphaMode: 'premultiplied-alpha', scaleMode: 'linear' }),
-    });
-}
-
-/** How much of a shadow's picture is a clear border, on each side. */
-export const SHADOW_BORDER = 0.08;
-
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
 
-const LAYER_COUNT = 56;
+/** Each layer is a centimetre thick. */
+const LAYER_COUNT = 84;
+/** The two animals whose shadows the block casts. */
+type ShadowAnimal = 'rabbit' | 'duck';
+
 /** How finely a layer's outline is measured. */
 const COLUMN_COUNT = 160;
-const SHADOW_PIXELS = 128;
-/** How far a shadow's edge fades over, in its pixels, and how dark it is. */
-const SOFTNESS = 3.5;
-const SHADOW_STRENGTH = 0.5;
-
-/** Turns a pixel of a shadow's picture into a share of the way across the animal. */
-function findShare(pixel: number): number {
-    return ((pixel + 0.5) / SHADOW_PIXELS - SHADOW_BORDER) / (1 - 2 * SHADOW_BORDER);
-}
 
 /** Lists the parts of an animal at a height from 0 to 1, each from one edge to the other, with 0 in the middle. */
 function listSpans(animal: ShadowAnimal, height: number): (readonly [number, number])[] {

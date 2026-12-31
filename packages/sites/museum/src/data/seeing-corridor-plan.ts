@@ -4,7 +4,7 @@ import { COLONNADE_BLOCKS, COLONNADE_LAMPS, COLONNADE_OPENING, COLONNADE_SURFACE
 import { EAST, LOWER_FLOOR, SOUTH, WALL_THICKNESS, WEST } from './constants';
 import { createDoorway, createDoorwayBlocks, createDoorwayOpening, type Doorway } from './doorway';
 import { ENTRANCE_SOUTH_Z, SEEING_DOORWAY } from './entrance-plan';
-import { createFloor, createPlantBlock, createPlinth } from './furniture';
+import { createFloor, createPlantBlock, createPlinth, createRoundStand } from './furniture';
 import { SEEING_PASSAGE_END } from './lower-hall-plan';
 import type { FloorSpot, RoomId, RoomPlan, WalkingSurface } from './room-plan';
 import { placeLabel } from './sculpture-label';
@@ -49,10 +49,19 @@ export const IMPOSSIBLE_TRIANGLE_SPOT: FloorSpot = { x: 9.15, z: 6.3, floor: LOW
 export const IMPOSSIBLE_TRIANGLE_VIEWPOINT: VisitorPlace = {
     x: 8.3, z: 10.9, floor: LOWER_FLOOR, heading: Math.atan2(IMPOSSIBLE_TRIANGLE_SPOT.z - 10.9, IMPOSSIBLE_TRIANGLE_SPOT.x - 8.3),
 };
-/** The block with two shadows, in the corner beside the stairs, with a wall on two sides of it. */
+/** The block with two shadows, on a round stand in the corner beside the stairs. */
 export const TWO_SHADOWS_SPOT: FloorSpot = { x: 9.15, z: 14.35, floor: LOWER_FLOOR };
-/** The walls that its shadows fall on, by the coordinate that each wall's face is at. */
-export const TWO_SHADOWS_WALLS = { eastX: EAST_X, southZ: STAIRS_NORTH_Z } as const;
+export const TWO_SHADOWS_STAND_HEIGHT = 0.9;
+export const TWO_SHADOWS_STAND_RADIUS = 0.48;
+/**
+ * The lamp that casts its shadow. It's on the wall across from it, out of
+ * everyone's way, and a little to one side, so that the shadow falls beside
+ * the block for someone who reads the label. It's hardly higher than the
+ * block, or the shadow would be stretched.
+ */
+export const TWO_SHADOWS_LAMP = { x: WEST_X + 0.27, y: LOWER_FLOOR + 1.95, z: 14.95, wallX: WEST_X } as const;
+/** The rooms that the lamp is lit for. Others can see the stairs down to the hall, but not the corner that the block is in. */
+export const TWO_SHADOWS_LAMP_ROOMS: readonly RoomId[] = ['seeing-corridor', 'seeing-gallery', 'lower-hall'];
 
 /** The gallery's own doorway, on the left. */
 export const SEEING_GALLERY_DOORWAY: Doorway = createDoorway({
@@ -81,7 +90,8 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
         ...createCeiling({ rooms: ROOMS, x: [WEST_X, EAST_X], z: [HALL_NORTH_Z, STAIRS_NORTH_Z], ceiling: HALL_CEILING }),
         ...createDoorwayBlocks({ ...SEEING_DOORWAY, rooms: ROOMS, x: WEST_X, facing: EAST }),
         ...createDoorwayBlocks(SEEING_GALLERY_DOORWAY),
-        ...[IMPOSSIBLE_TRIANGLE_SPOT, TWO_SHADOWS_SPOT].map((spot) => createPlinth(ROOMS, spot)),
+        createPlinth(ROOMS, IMPOSSIBLE_TRIANGLE_SPOT),
+        createRoundStand(ROOMS, TWO_SHADOWS_SPOT, TWO_SHADOWS_STAND_RADIUS, TWO_SHADOWS_STAND_HEIGHT),
         ...COLONNADE_BLOCKS,
         ...PLANTS.map((spot) => createPlantBlock(ROOMS, spot)),
     ],
@@ -97,7 +107,7 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
     doorways: [SEEING_GALLERY_DOORWAY],
     lamps: [
         { x: 8.2, y: 2.2, z: 16.8, intensity: 9, range: 9 },
-        { x: 7.6, y: LOWER_FLOOR + 2.6, z: 13.2, intensity: 5, range: 6 },
+        { x: 7.6, y: LOWER_FLOOR + 2.6, z: 13.2, intensity: 3.5, range: 6 },
         { x: 8, y: LOWER_FLOOR + 2.7, z: 8.2, intensity: 6, range: 7 },
         ...COLONNADE_LAMPS,
     ],
@@ -128,8 +138,8 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
         ...placeLabel({ beside: IMPOSSIBLE_TRIANGLE_SPOT, facing: SOUTH, aside: -0.85 }),
     }, {
         title: 'Rabbit and Duck',
-        text: 'One block casts two shadows. It was built up in thin layers, each as wide as a rabbit is at that height and as deep as a duck. The pairing comes from a drawing in a German humorous magazine of 1892 that can be seen as either animal. The psychologist Joseph Jastrow made it famous a few years later.',
-        ...placeLabel({ beside: TWO_SHADOWS_SPOT, facing: (-3 * Math.PI) / 4 }),
+        text: 'Turn the block by hand, and its shadow changes from a rabbit to a duck. The block was built up in thin layers, each as wide as a rabbit is at that height and as deep as a duck. The pairing comes from a drawing in a German magazine of 1892 that can be seen as either animal. The psychologist Joseph Jastrow later made it famous.',
+        ...placeLabel({ beside: TWO_SHADOWS_SPOT, facing: (-3 * Math.PI) / 4, reach: TWO_SHADOWS_STAND_RADIUS }),
     }],
 };
 
@@ -201,10 +211,12 @@ function createWalls(): Block[] {
             rooms: ['seeing-corridor', 'seeing-gallery'], axis: 'z', along: [HALL_NORTH_Z - WALL_THICKNESS, southEnd], lowSide: WEST_X - WALL_THICKNESS, y: [LOWER_FLOOR, 0],
             openings: [createDoorwayOpening(SEEING_GALLERY_DOORWAY)], skirtings: [{ side: 'high', floor: LOWER_FLOOR, along: hallSkirting }],
         }),
+        // Painted green in the hall, since a shadow is hard to see on a white wall that other lamps light too
         ...createWall({
-            rooms: ROOMS, axis: 'z', along: [HALL_NORTH_Z - WALL_THICKNESS, southEnd], lowSide: EAST_X, y: [LOWER_FLOOR, 0], openings: [COLONNADE_OPENING],
-            skirtings: [{ side: 'low', floor: LOWER_FLOOR, along: hallSkirting }],
+            rooms: ROOMS, axis: 'z', along: [HALL_NORTH_Z - WALL_THICKNESS, STAIRS_NORTH_Z], lowSide: EAST_X, y: [LOWER_FLOOR, 0], openings: [COLONNADE_OPENING],
+            skirtings: [{ side: 'low', floor: LOWER_FLOOR, along: hallSkirting }], look: 'green',
         }),
+        ...createWall({ rooms: ROOMS, axis: 'z', along: [STAIRS_NORTH_Z, southEnd], lowSide: EAST_X, y: [LOWER_FLOOR, 0] }),
         ...createWall({
             rooms: ROOMS, axis: 'x', along: across, lowSide: HALL_NORTH_Z - WALL_THICKNESS, y: [LOWER_FLOOR, HALL_CEILING + CEILING_THICKNESS],
             openings: [{ along: SEEING_PASSAGE_END.x, y: [LOWER_FLOOR - 0.3, LOWER_FLOOR + 2.7] }], skirtings: [{ side: 'high', floor: LOWER_FLOOR }],

@@ -272,6 +272,30 @@ Move the sculpture only while `isShown` returns true. Give it a visual test in a
 scene of its own (`createSculptureScene`), since a test of the whole museum
 takes about 20 seconds.
 
+### Let the visitor turn it
+
+[listen-to-turning.ts](./src/views/listen-to-turning.ts) turns something in
+the 3D scene by hand, with the mouse, the visitor's hand or a finger. How far
+it has turned is state in the model, since the visitor changes it. The rabbit
+and the duck work this way: see
+[turntable-model.ts](./src/models/turntable-model.ts) and
+[two-shadows-view.tsx](./src/views/two-shadows-view.tsx).
+
+### Cast a real shadow
+
+Only spotlights and the sun can cast shadows, and `castShadow` turns them on.
+The museum has one such lamp. If you add another:
+
+- Light it from the first frame until the sun's shadow is drawn, as the scene
+  does for this one. Each new shadow makes PixiJS 3D draw them all again. The
+  sun's needs every room to be there, and later most are hidden.
+- Light it only for the rooms that can see its shadow, and count it in the
+  test that counts the lights.
+- Keep it more than a metre from what casts the shadow. Whatever is closer
+  than that is left out.
+- Shine it on a painted wall. A shadow on a white wall is faint, because the
+  room's other lamps light it too.
+
 ## Avoid a pause
 
 The browser compiles a shader the first time something draws with it, and
