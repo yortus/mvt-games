@@ -222,6 +222,17 @@ export function listTrackedFiles(dir: string): Set<string> | undefined {
 }
 
 /**
+ * Returns the files of a git repository that differ from its last commit, as
+ * file keys: those changed, staged, new or deleted. Files that git ignores
+ * aren't among them. It throws if git can't say.
+ */
+export function listUncommittedFiles(repository: string): Set<string> {
+    const listed = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all', '--no-renames'], { cwd: repository, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
+    // Each entry is two letters and a space, then the path from the repository's top.
+    return new Set(listed.split('\0').filter((entry) => entry !== '').map((entry) => toFileKey(resolve(repository, entry.slice(3)))));
+}
+
+/**
  * Returns a path in a form that can be compared. The path is resolved. On
  * Windows and macOS, where paths ignore case, it is also lower-cased. On
  * Windows, Vitest writes paths as `V:/...` and Node writes them as `v:\...`.

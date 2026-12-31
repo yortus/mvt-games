@@ -113,7 +113,7 @@ export function createVisualCommands(options: {
         const verdict = judge({ file: resolveFile(ctx, payload), id: payload, actual, mode: findMode(ctx), drawnBy, testFile: ctx.testPath });
         // A project's first reference settles which browser it draws with.
         if (chosen.source === 'newest' && payload.isCalibration !== true && verdict.outcome === 'added' && !existsSync(chosen.file)) {
-            writeBrowserFile(chosen);
+            writeBrowserFile(chosen.file, chosen.browser);
             state.hasWrittenBrowserFile = true;
         }
         return verdict;

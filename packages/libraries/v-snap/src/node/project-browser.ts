@@ -68,21 +68,12 @@ export function findProjectBrowser(options: {
     return { browser: requireSupported(DEFAULT_BROWSER_VERSION, 'drew the reference images'), source: 'default', file: newFile };
 }
 
-/** Writes the project's `vsnap-browser.json`, which names its browser. */
-export function writeBrowserFile(chosen: ProjectBrowser): void {
-    writeFileSync(chosen.file, formatBrowserFile(chosen.browser.version));
-}
-
-// ---------------------------------------------------------------------------
-// Internals
-// ---------------------------------------------------------------------------
-
 /**
  * Returns the path of the nearest `vsnap-browser.json`, from a folder
  * upwards, so that the packages of a monorepo can share one. The search
  * stops at the top of the git repository.
  */
-function findBrowserFile(root: string): string | undefined {
+export function findBrowserFile(root: string): string | undefined {
     for (let dir = resolve(root); ; dir = dirname(dir)) {
         const file = join(dir, BROWSER_FILE_NAME);
         if (existsSync(file)) return file;
@@ -90,6 +81,15 @@ function findBrowserFile(root: string): string | undefined {
         if (existsSync(join(dir, '.git')) || dirname(dir) === dir) return undefined;
     }
 }
+
+/** Writes a `vsnap-browser.json`, which names a project's browser. */
+export function writeBrowserFile(file: string, browser: SupportedBrowser): void {
+    writeFileSync(file, formatBrowserFile(browser.version));
+}
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
 
 /** Returns the version that a `vsnap-browser.json` names. */
 function readBrowserFile(file: string): string {

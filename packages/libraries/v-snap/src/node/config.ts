@@ -27,7 +27,7 @@ import type { BrowserConfigOptions, Reporter } from 'vitest/node';
 import { findExecutable, installBrowser } from './browser-store.ts';
 import { createRunState, createVisualCommands } from './commands.ts';
 import { type FontFamilies, resolveFonts, type ResolvedFonts } from './fonts.ts';
-import { recordInDrawMode } from './draw-mode.ts';
+import { recordInCommandMode, type ResolvedCall } from './command-mode.ts';
 import { createInstallPlugin } from './install-browser.ts';
 import { createLayout, type VisualLayout } from './layout.ts';
 import { toDisplayPath } from './paths.ts';
@@ -136,7 +136,7 @@ export const DEFAULT_NAME = 'visual';
  */
 export function vsnapProjects(options: VsnapOptions = {}): TestProjectInlineConfiguration[] {
     // The draw command adds a project of its own, for the file that it draws.
-    if (recordInDrawMode({ options, isPlugin: false })) return [];
+    if (recordInCommandMode({ options, isPlugin: false })) return [];
     return createVsnapProjects(options).projects;
 }
 
@@ -183,13 +183,27 @@ export function createVsnapProjects(options: VsnapOptions): { projects: TestProj
 }
 
 /**
+ * Returns the project that draws a `vsnap` call's images in a chosen browser,
+ * for the `upgrade-browser` command. It's the project that runs the call's
+ * tests, but for its browser, its commands and its name.
+ */
+export function createUpgradeProject(options: {
+    readonly call: ResolvedCall;
+    /** The test files to run, as absolute paths. */
+    readonly files: readonly string[];
+    readonly findBrowser: () => ProjectBrowser;
+    readonly commands: NonNullable<BrowserConfigOptions['commands']>;
+}): TestProjectInlineConfiguration {
+    const { call } = options;
+    return createCommandProject({ ...options, suffix: 'upgrade', maxPixels: call.maxPixels ?? DEFAULT_MAX_PIXELS, beside: undefined });
+}
+
+/**
  * Returns the project that draws one file for the `draw` command, with the
- * settings of the `vsnap` call that covers the file. It has a name of its
- * own, and so a cache of bundled libraries of its own, so that drawing
- * doesn't disturb the cache of the visual tests.
+ * settings of the `vsnap` call that covers the file.
  */
 export function createDrawProject(options: {
-    readonly call: VsnapOptions & { readonly root: string };
+    readonly call: ResolvedCall;
     /** The file to draw, as an absolute path. */
     readonly file: string;
     readonly maxPixels: number;
@@ -198,9 +212,44 @@ export function createDrawProject(options: {
     readonly commands: NonNullable<BrowserConfigOptions['commands']>;
 }): TestProjectInlineConfiguration {
     const { call, file } = options;
-    const { root } = call;
     const layout = createLayout(call);
-    const source = { name: `${call.name ?? DEFAULT_NAME}-draw`, root, extraSources: dirname(file) };
+    return createCommandProject({
+        call,
+        suffix: 'draw',
+        files: [file],
+        extraSources: dirname(file),
+        maxPixels: options.maxPixels,
+        beside: options.beside ?? '',
+        commands: options.commands,
+        // The browser that the project's tests use, so that a drawing looks like its reference.
+        findBrowser: createBrowserFinder(layout, findVisualTestFiles(layout).files.map((path) => resolve(call.root, path))),
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+/**
+ * Creates a project for one of v-snap's commands, with the settings of a
+ * `vsnap` call. It has a name of its own, and so a cache of bundled
+ * libraries of its own, so that the command doesn't disturb the cache of the
+ * visual tests.
+ */
+function createCommandProject(options: {
+    readonly call: ResolvedCall;
+    /** What the project's name ends with, after the call's name. */
+    readonly suffix: string;
+    readonly files: readonly string[];
+    readonly extraSources?: string;
+    readonly maxPixels: number;
+    readonly beside: string | undefined;
+    readonly commands: NonNullable<BrowserConfigOptions['commands']>;
+    readonly findBrowser: () => ProjectBrowser;
+}): TestProjectInlineConfiguration {
+    const { call } = options;
+    const { root } = call;
+    const source = { name: `${call.name ?? DEFAULT_NAME}-${options.suffix}`, root, extraSources: options.extraSources };
     const viewConfig = findViewConfig(root, call.vsnapConfig);
     if (viewConfig !== undefined) checkViewConfig(viewConfig);
     const rebundle = mustRebundle(source);
@@ -209,22 +258,17 @@ export function createDrawProject(options: {
         rebundle,
         root,
         name: source.name,
-        files: [relative(root, file).replaceAll('\\', '/')],
+        files: options.files.map((file) => relative(root, file).replaceAll('\\', '/')),
         commands: options.commands,
-        // The browser that the project's tests use, so that a drawing looks like its reference.
-        findBrowser: createBrowserFinder(layout, findVisualTestFiles(layout).files.map((path) => resolve(root, path))),
+        findBrowser: options.findBrowser,
         viewConfig,
         plugin: { name: 'v-snap' },
         maxPixels: options.maxPixels,
-        beside: options.beside ?? '',
+        beside: options.beside,
         viteConfig: call.viteConfig,
         fonts: resolveFonts(root, call.fonts),
     });
 }
-
-// ---------------------------------------------------------------------------
-// Internals
-// ---------------------------------------------------------------------------
 
 /** Creates the Vitest project that the visual tests run in. */
 function createVisualProject(options: {

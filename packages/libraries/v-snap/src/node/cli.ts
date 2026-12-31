@@ -1,21 +1,25 @@
 #!/usr/bin/env node
 /**
  * The `v-snap` command. `v-snap draw <file>` draws the views of a visual test
- * file, and prints where the images are.
+ * file, and prints where the images are. `v-snap upgrade-browser` moves a
+ * project's visual tests to a newer browser, and prints what that changed.
  */
 
 import { parseArgs } from 'node:util';
 import { describeDrawing, hasFailed } from './describe-drawing.ts';
+import { describeUpgrade, needsFixes } from './describe-upgrade.ts';
 import { drawFile, type DrawOptions, REFERENCE_SET } from './draw-file.ts';
+import { toAbsolutePath } from './open-vitest.ts';
 import { LAST_SET } from './picture-folder.ts';
 import type { CropRect } from './sheets.ts';
+import { upgradeBrowser } from './upgrade-browser.ts';
 
 const USAGE = `Usage: v-snap draw <file> [options]
+       v-snap upgrade-browser [options]
 
-Draws every view that a visual test file poses, without testing it, and saves
-the pictures in .vsnap/ in the project's root.
+v-snap draw draws every view that a visual test file poses, without testing it,
+and saves the pictures in .vsnap/ in the project's root.
 
-Options:
   -t, --testNamePattern <name>   Draw only the pictures whose names match
   --crop <x,y,width,height>      Show only this part of each picture on the sheet
   --zoom <n>                     Enlarge the pictures on the sheet n times
@@ -25,17 +29,35 @@ Options:
                                  tests' reference images; or a name used with --keep
   --keep <name>                  Keep the pictures, for a later --beside <name>
   --config <path>                Use this Vitest config, not the nearest that covers the file
-  -h, --help                     Print this message`;
+
+v-snap upgrade-browser moves the visual tests in this folder to the newest
+browser that v-snap can draw with. First it checks that every image matches its
+reference in the current browser, so any change comes from the new browser, and
+not from your code. Then it updates the references that the new browser changes,
+and vsnap-browser.json. If a test fails because its reference came from another
+browser, such as after a merge, it updates that reference.
+
+  --config <path>                Use this Vitest config, not the nearest with visual tests
+
+With -h or --help, v-snap prints this message.`;
 
 try {
-    const options = readArguments(process.argv.slice(2));
-    if (options === undefined) {
+    const request = readArguments(process.argv.slice(2));
+    if (request === undefined) {
         console.log(USAGE);
     }
-    else {
-        const drawing = await drawFile(options);
+    else if (request.command === 'draw') {
+        const drawing = await drawFile(request.options);
         console.log(describeDrawing(drawing));
         if (hasFailed(drawing)) process.exitCode = 1;
+    }
+    else {
+        // The upgrade changes the folder that the process runs in.
+        const folder = toAbsolutePath('.');
+        const upgrade = await upgradeBrowser({ folder, config: request.config, onStep: (text) => console.error(text) });
+        console.log(`\n${describeUpgrade(upgrade, folder)}`);
+        // Vitest sets the exit code if a test fails, which the command may have put right.
+        process.exitCode = needsFixes(upgrade) ? 1 : 0;
     }
 }
 catch (error) {
@@ -47,8 +69,13 @@ catch (error) {
 // Internals
 // ---------------------------------------------------------------------------
 
+/** What the arguments ask for. */
+type Request =
+    | { readonly command: 'draw'; readonly options: DrawOptions }
+    | { readonly command: 'upgrade-browser'; readonly config: string | undefined };
+
 /** Returns what the arguments ask for, or undefined if they ask for help. It throws if they are wrong. */
-function readArguments(args: readonly string[]): DrawOptions | undefined {
+function readArguments(args: readonly string[]): Request | undefined {
     const { values, positionals } = parseArgs({
         args: [...args],
         allowPositionals: true,
@@ -64,16 +91,24 @@ function readArguments(args: readonly string[]): DrawOptions | undefined {
     });
     if (values.help === true || positionals.length === 0) return undefined;
     const [command, file, ...rest] = positionals;
+    if (command === 'upgrade-browser') {
+        const { config, ...others } = values;
+        if (file !== undefined || Object.keys(others).length > 0) throw new Error(`v-snap upgrade-browser takes only the --config option.\n\n${USAGE}`);
+        return { command, config };
+    }
     if (command !== 'draw') throw new Error(`v-snap doesn't have a command named '${command}'.\n\n${USAGE}`);
     if (file === undefined || rest.length > 0) throw new Error(`v-snap draw takes one file.\n\n${USAGE}`);
     return {
-        file,
-        testNamePattern: values.testNamePattern,
-        crop: readCrop(values.crop),
-        zoom: readZoom(values.zoom),
-        beside: values.beside,
-        keep: readKeep(values.keep),
-        config: values.config,
+        command,
+        options: {
+            file,
+            testNamePattern: values.testNamePattern,
+            crop: readCrop(values.crop),
+            zoom: readZoom(values.zoom),
+            beside: values.beside,
+            keep: readKeep(values.keep),
+            config: values.config,
+        },
     };
 }
 

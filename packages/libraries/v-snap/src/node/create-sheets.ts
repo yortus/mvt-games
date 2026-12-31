@@ -97,7 +97,7 @@ export function createSheets(pictures: readonly LabelledPicture[], options: { re
 function findChange(beside: BesidePicture, now: RgbaImage): PictureChange {
     const before = beside.picture;
     if (before.width !== now.width || before.height !== now.height) return { outcome: 'size', width: before.width, height: before.height };
-    const { changed, exceeded, isClose, changedRect } = compareImages({ expected: before, actual: now, isAcrossShaderCompilers: beside.isAcrossShaderCompilers });
-    if (changedRect === undefined || (beside.isReference && isClose)) return { outcome: 'unchanged' };
-    return { outcome: 'pixels', count: beside.isReference ? exceeded : changed, rect: changedRect };
+    const { changed, exceeded, isClose, changedRect, wholeRect } = compareImages({ expected: before, actual: now, isAcrossShaderCompilers: beside.isAcrossShaderCompilers });
+    if (changedRect === undefined || wholeRect === undefined || (beside.isReference && isClose)) return { outcome: 'unchanged' };
+    return { outcome: 'pixels', ...(beside.isReference ? { count: exceeded, rect: changedRect } : { count: changed, rect: wholeRect }) };
 }

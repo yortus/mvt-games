@@ -260,7 +260,7 @@ function describeBrowserNews(options: { readonly browser: ProjectBrowser; readon
     // A monorepo's run can have many visual projects, and one line is enough.
     if (WARNED.has(NEWER_BROWSER_KEY)) return [];
     WARNED.add(NEWER_BROWSER_KEY);
-    return [`v-snap can also draw with a newer browser, Chrome ${NEWEST_BROWSER.version}. It may draw some images differently, so move to it in a commit of its own.`];
+    return [`v-snap can also draw with a newer browser, Chrome ${NEWEST_BROWSER.version}. To move to it, run npx v-snap upgrade-browser, in a commit of its own, since it may draw some images differently.`];
 }
 
 /** What marks that this process has mentioned the newer browser. */

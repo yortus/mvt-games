@@ -63,7 +63,7 @@ describe('findProjectBrowser', () => {
     });
 
     it('reads back the file that it writes', () => {
-        writeBrowserFile(find());
+        writeBrowserFile(find().file, find().browser);
         expect(find()).toMatchObject({ browser: NEWEST_BROWSER, source: 'file' });
     });
 

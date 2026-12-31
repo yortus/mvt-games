@@ -377,13 +377,26 @@ Stop for review after each stage.
    `supported-browsers.json`, a data file, so that workflows can read it too.
    The weekly `playwright-releases` workflow and CONTRIBUTING are already
    updated.
-3. **The command.** Add `upgrade-browser`, with its report and sheet, and
+3. ~~**The command.** Add `upgrade-browser`, with its report and sheet, and
    section 6's use of it. Test it on a small project with one image that the new
    browser changes, such as a straight-edged shape that crosses the canvas's
    edge. Test that a code change stops it at step 2, and that stopping early
    leaves the project unchanged. Add a calibration image for the same shape.
    Name the command in the messages that stage 2 added: a failure in another
-   browser than the reference's, and the summary's line about a newer browser.
+   browser than the reference's, and the summary's line about a newer browser.~~
+   Done on 2026-12-31. Tried on this repo, it drew all 389 images twice in 75 s,
+   and changed the 12 that stage 1 found. Every image then passed in Chrome 161.
+   Some details that the sections above don't settle:
+   - It works on the visual tests in the folder that it runs in, and on any
+     others that share their `vsnap-browser.json`. It leaves out projects in
+     other git repositories.
+   - A project without the file gets one in its root. If the command moves
+     several such projects, they share one in the folder that it ran in.
+   - Section 6's check can find failures of both kinds. The command updates the
+     references that the browser explains, lists the rest, and stops there,
+     even if a newer browser is available.
+   - The sheet shows the part of each image that changed, enlarged, since a whole
+     image with 5 changed pixels looks the same before and after.
 4. **Docs and release.** Rewrite Getting Started's "Playwright Versions", and
    the README's lines about one exact version. Change the browser cache's key in
    the docs' CI example, and in this repo's workflows, from Playwright's version

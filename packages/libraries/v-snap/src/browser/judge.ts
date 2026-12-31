@@ -109,7 +109,7 @@ export function describeFailure(name: string, verdict: VisualVerdict, testName?:
 function describeBrowsers(verdict: VisualVerdict): string {
     const browsers = verdict.browsers;
     if (browsers === undefined) return '';
-    return ` Chrome ${browsers.reference} drew the reference, and Chrome ${browsers.image} drew this image, so the browser may have changed it, and not your code.`;
+    return ` Chrome ${browsers.reference} drew the reference, and Chrome ${browsers.image} drew this image. If you didn't expect your code to change it, run npx v-snap upgrade-browser, which finds out whether the browser did, and updates the reference if so.`;
 }
 
 /**

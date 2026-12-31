@@ -37,6 +37,11 @@ projects of two `vsnapProjects()` calls:
   browser a project draws with. It also runs v-snap's own visual tests again
   in each of the other browsers that v-snap supports. The first run on a
   machine downloads those browsers.
+- **`upgrade`** runs `fixtures/upgrade-project.test.ts`, which runs the
+  `upgrade-browser` command on small projects in `.vitest/`, each with a git
+  repository of its own. One of their images is a shape that the newest browser
+  draws a little differently from the oldest. The calibration set has the same
+  shape, as `canvas-edges`.
 - **`visual`** runs v-snap's own visual tests, in the `visual-tests/`
   folders of `src/browser/` and `src/pixi/`, with the options that its
   `vsnap.config.ts` sets. It also runs the calibration set, which
@@ -50,12 +55,13 @@ These commands run in v-snap's folder:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs all of v-snap's tests: unit, the plugin's, the `draw` command's, the references', the browsers', visual and the fixture's |
+| `npm test` | Runs all of v-snap's tests: unit, the plugin's, the `draw` command's, the references', the browsers', the `upgrade-browser` command's, visual and the fixture's |
 | `npm run test:unit` | Runs the unit tests alone, in Node |
 | `npx vitest run -p plugin` | Runs the plugin's tests alone |
 | `npx vitest run -p draw` | Runs the `draw` command's tests alone |
 | `npx vitest run -p references` | Runs the tests of which references a run keeps, alone |
 | `npx vitest run -p browsers` | Runs the tests of which browser a project draws with, alone |
+| `npx vitest run -p upgrade` | Runs the `upgrade-browser` command's tests alone |
 | `npm run test:visual` | Runs the visual tests alone, the fixture's included |
 | `npm run test:visual:update` | Also writes changed actual images as reference images |
 | `npm run test:visual:calibration` | Rewrites the calibration set's references, as [Adding a Browser](#adding-a-browser) describes |
@@ -91,7 +97,7 @@ used.
 | `src/browser/` | The side that runs in the test page. `canvas-test.ts` creates every test function, from a definition of how to recognise and draw a view (`canvas-test-definition.ts`). `filmstrip.ts` creates every filmstrip function, from the same definitions. This side also loads the project's `vsnap.config.ts`, reads canvases, and sets the page up. The setup seeds random numbers, draws canvas text in the two test fonts or the project's own, and checks the calibration set |
 | `src/pixi/`, `src/three/` | The support for Pixi and three.js, which `v-snap/pixi` and `v-snap/three` export: `pixiTest`, `pixiFilmstrip`, `pixiViews`, `getPixiRenderer`, `threeTest`, `threeFilmstrip` and `threeViews`. Only these folders import the libraries |
 | `src/shared/` | Helpers that the test page and the support for Pixi and three.js share, such as the size budget |
-| `src/node/` | The side that runs in Node. `v-snap/vitest` exports `vsnap()` and `vsnapProjects()` from here, which make the plugin, the project and the reporter. It also holds the layout, the browser commands, the PNG files, the comparison, the reporter, and the step that installs the browser. `cli.ts` is the `v-snap` command, and `draw-file.ts` is what its `draw` does |
+| `src/node/` | The side that runs in Node. `v-snap/vitest` exports `vsnap()` and `vsnapProjects()` from here, which make the plugin, the project and the reporter. It also holds the layout, the browser commands, the PNG files, the comparison, the reporter, and the step that installs the browser. `cli.ts` is the `v-snap` command. `draw-file.ts` is what its `draw` does, and `upgrade-browser.ts` is what its `upgrade-browser` does |
 | `src/browser/visual-tests/` | v-snap's own visual tests, and their references |
 | `src/browser/calibration-images/` | The calibration set's references, in a folder for each set of browsers that draw them alike |
 | `supported-browsers.json` | The browsers that v-snap can draw with |
@@ -112,11 +118,11 @@ its index file.
 `v-snap draw` runs Vitest too, with a project that it makes for the one file
 that it draws.
 
-1. It puts the process in draw mode (`draw-mode.ts`). In that mode, each
+1. It puts the process in command mode (`command-mode.ts`). In that mode, each
    `vsnap()` or `vsnapProjects()` call in a config records its options, and
    doesn't add its project.
 2. It loads each config from the file upwards, until one has a call whose
-   root holds the file. It replaces that config's projects with its own,
+   root holds the file (`open-vitest.ts`). It replaces that config's projects with its own,
    which has the call's settings.
 3. Each test in the page draws its view as usual, then sends the image to
    Node, in place of comparing it. The page also draws the image's
@@ -130,6 +136,34 @@ that it draws.
 The project has a name of its own, such as `visual-draw`, so Vite keeps its
 bundled libraries apart from the visual tests'. A bundle made for the one
 would otherwise be used by the other.
+
+## How the Upgrade Command Works
+
+`v-snap upgrade-browser` moves a project to the newest browser in
+`supported-browsers.json`. It draws every image twice, so that it can tell a
+change that the browser made from one that the code made.
+
+1. It opens Vitest as `draw` does, and plans what to do (`plan-upgrade.ts`). It
+   works on the projects in the folder that it runs in, and on any others that
+   share their `vsnap-browser.json`. It stops if git couldn't bring back every
+   file that it might change.
+2. It draws every image in the project's current browser (`draw-images.ts`), and
+   compares each with its reference, as a run of the tests does. If any test
+   fails, it stops, and lists the failures.
+3. It draws them all again in the newest browser. This time, it compares each
+   image with the one from step 2. The two come from the same machine and the
+   same code, so only the browser can make them differ.
+4. It writes each image that changed, however little, as its reference. It also
+   writes `vsnap-browser.json`, and sheets of the changes
+   (`compare-changes.ts`). It doesn't write to the project before this step, so
+   stopping early leaves the project as it was.
+
+Step 2 can fail because another browser drew a reference, such as after a merge
+of a branch from before an upgrade. The command then draws that image in the
+browser that drew its reference. If it matches there, the browser caused the
+change, and the command updates the reference. If it doesn't, the code caused
+it, and the test still fails. Then the command stops, whichever browser the
+project uses.
 
 ## The Environment
 
@@ -174,7 +208,8 @@ accepts a range of Playwright versions, and chooses the browser itself.
   Playwright version that comes with it, through `npx`.
 - **Each reference records the browser that drew it,** in a text chunk of its
   PNG file. If a test fails, and another browser drew its reference, the
-  message names both.
+  message names both, and the `upgrade-browser` command, which can tell whether
+  the browser caused the failure.
 
 To run the visual tests in another browser, set `VSNAP_BROWSER` to its version,
 such as `VSNAP_BROWSER=161.0.8219.4`. It's for v-snap's own tests and scripts.

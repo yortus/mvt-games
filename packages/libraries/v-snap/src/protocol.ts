@@ -122,6 +122,8 @@ export interface VisualImagePayload extends VisualImageId {
     readonly height: number;
     readonly hash: string;
     readonly pixels: string;
+    /** The labels for the image on a sheet that shows it before and after a change, if the session asks for them. */
+    readonly labels?: { readonly before: VisualLabel; readonly after: VisualLabel };
 }
 
 /**
@@ -202,6 +204,8 @@ export interface VisualSession {
      * as it has when a run in watch mode opens a new page.
      */
     readonly isCalibrated: boolean;
+    /** Whether each image that is sent to Node needs labels for a sheet, as for the `upgrade-browser` command. */
+    readonly needsLabels?: boolean;
 }
 
 /** A visual test's timings and outcome. They are attached to each test for the run's summary. */
