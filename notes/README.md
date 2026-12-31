@@ -33,7 +33,7 @@ a progress log.
 **Numbering.** Proposals and tasks share one sequence, so a number identifies
 one document wherever it lives, and references such as "004 section 11" stay
 valid when it moves. Numbers are never reused. The next free number is
-**129**. 085 was set aside for a worktree and never used, 115 is taken
+**130**. 085 was set aside for a worktree and never used, 115 is taken
 by a proposal on the `timelines` branch, and 116 is left for a note
 written on another computer.
 
@@ -279,6 +279,7 @@ deleted.
 | 124 | [Would v-snap suit Pixi's own visual tests?](archive/124-v-snap-for-pixis-visual-tests.md) (decided: no, so don't propose it. Drawing in software with fixed fonts would give Pixi images that match across platforms, and a comparison that caught 18 of 20 planted bugs where Pixi's caught 11. But v-snap replaces the text that Pixi needs to test, and lacks WebGPU and HTMLText. Better to offer fixes to Pixi's harness (123's items 6 to 8), then a move to PixiJS 3D's) | 2026-12-23 |
 | 121 | [Proposal: v-snap for canvas views only](archive/121-v-snap-canvas-only.md) (released in v-snap 0.9.0, a breaking change. HTML support is removed, and each renderer has a test function of its own: `pixiTest`, `threeTest`, and `canvasTest` for a canvas that the pose drew. So a project's config is optional, and TypeScript no longer has to learn the kinds of view from it. Every Pixi and three.js reference image is unchanged, and CI passed on Windows, Linux and macOS. v-snap also needs one exact version of Playwright now, since a patch release can bring a new Chromium. Moving the standalone games is in 119) | 2026-12-30 |
 | 127 | [v-snap: A Test File That Never Starts Loses Its References](archive/127-v-snap-failed-start-deletes-references.md) (a run now keeps the references of every file that didn't finish, and deletes nothing if it had unhandled errors) | 2026-12-31 |
+| 129 | [A preview page for views, with knobs to tune them](archive/129-view-preview-and-live-tuning.md) (abandoned after a spike, and never merged. A page showed each visual test's view by itself, played on from its pose, and gave each value in the pose and in the game's tuning objects a control. It worked, but it wasn't used: `v-snap draw` (122) is better for looking at views, and editors built for one job are better for tuning. It showed too many knobs, and most of the later work went on choosing between them. Whoever made a change already knows the few values worth tuning. A smaller idea is worth a try when a playtest needs it: a dev-only panel in the running game, with sliders for the constants that its address names, and a Save button) | 2026-12-31 |
 
 ## Elsewhere
 
