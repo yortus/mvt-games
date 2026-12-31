@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-12-23 |
-| Updated  | 2026-12-30 |
+| Updated  | 2026-12-31 |
 
 ## Description
 
@@ -12,8 +12,8 @@ Over time, this repo has found a few bugs in Pixi (`pixi.js`) and worked
 around each one in its own code. Two more are in PixiJS 3D, and are listed
 after Pixi's. Three are in the code that runs Pixi's own visual tests, so
 they never affect this repo. Each item keeps the number it was added with,
-so item 9 comes after item 3, with the rest of Pixi's. The workarounds were meant to be
-temporary, but we haven't reported any of the bugs yet. This task puts
+so item 9 comes after item 3, with the rest of Pixi's. The workarounds were
+meant to be temporary, but we hadn't reported any of the bugs. This task puts
 them in one place, so you can work through them one at a time. For each,
 confirm it against the latest Pixi and report it with a small repro. Where
 the fix is small, offer it as a pull request too. Once a fixed Pixi is
@@ -36,8 +36,9 @@ come from the fork, `yortus/pixijs`, and go to `dev`.
 v-snap (042, "Consistency within a run", item 2). **Status:** confirmed in
 8.24.0, and reported on 2026-12-30 as
 [#12651](https://github.com/pixijs/pixijs/issues/12651), with the fix
-offered in [#12652](https://github.com/pixijs/pixijs/pull/12652). Both are
-open.
+offered in [#12652](https://github.com/pixijs/pixijs/pull/12652). A Pixi
+member has approved the pull request, and its CI passes, but it isn't merged
+yet (2026-12-31).
 
 **What goes wrong.** `reset()` in
 `scene/graphics/shared/AbstractBatchableGraphics.mjs` clears
@@ -174,9 +175,10 @@ source's default alone, and the three places above are right as they are.
 **Confidence:** a bug, confirmed with a repro in Pixi 8.23.0 and 8.24.0.
 **Found:** 2026-12-25, in 8.23.0, with a filter over a whole scene that
 had 3D in it. The code is the same on Pixi's `dev` branch at `faa85b9db`
-(2026-12-18). **Status:** the fix, the issue and the pull request are
-drafted, and wait for review (2026-12-30). We searched Pixi's issues, and
-didn't find it.
+(2026-12-18). **Status:** reported on 2026-12-31 as
+[#12666](https://github.com/pixijs/pixijs/issues/12666), with the fix
+offered in [#12667](https://github.com/pixijs/pixijs/pull/12667). Both are
+open.
 
 **What goes wrong.** WebGL refuses to draw while a texture that's being drawn
 to is also bound for a shader to read. So `startRenderPass`, in
@@ -194,7 +196,7 @@ shader that reads it, as fog does. The texture stays bound after the shader
 reads it. The next frame draws the scene into the same target, and WebGL
 drops those draws until another texture takes that slot. In a simple scene,
 that's everything, on every frame after the first. We found this on
-2026-12-30, and the drafts lead with it.
+2026-12-30, and the report leads with it.
 
 **The case we met first** drops draws for one frame, and needs all of these
 at once:
@@ -214,7 +216,7 @@ first frame, and again each time the canvas changes size, because the filter
 then uses a new texture. So the 2D flickers as you drag the window's edge.
 
 **Repro of the case we met first.** Plain Pixi, without PixiJS 3D. (The common
-case's repro is with the drafts.) The render container stands in for
+case's repro is linked from the issue.) The render container stands in for
 what a `View3D` does. `makeTexture` returns a new 8 by 8 texture each time.
 
 ```ts
@@ -247,14 +249,12 @@ renderer.render(stage);
 The first render logs the error, and the second doesn't. With eight sprites
 after the render container instead of one, neither does.
 
-**The fix to offer.** One line, at the end of `_attachDepthStencilTexture`:
+**The fix we offered.** One line, at the end of `_attachDepthStencilTexture`:
 `renderer.texture.unbind(source);`. That method runs on every pass, so the
-line fixes both cases, and there is a unit test for each. They are
-uncommitted edits on the branch `fix/depth-texture-feedback-loop`, in the
-local clone of Pixi's repo. The drafts, the repro page and its pictures are
-beside that clone, in `pixijs-drafts/depth-texture-feedback-loop/`. Adding
-the depth texture to the colour textures that `startRenderPass` unbinds at
-its start isn't enough, because the texture may not have been made by then.
+line fixes both cases, and there is a unit test for each. The branch is
+`fix/depth-texture-feedback-loop`, in `yortus/pixijs`. Adding the depth
+texture to the colour textures that `startRenderPass` unbinds at its start
+isn't enough, because the texture may not have been made by then.
 
 **How this repo works round it.** It doesn't need to yet, since nothing here
 puts a filter over a `View3D`. If something does, add a `RenderContainer`
@@ -453,8 +453,8 @@ context on purpose needed a renderer of their own too.
       reported it (#9538) and offered a fix (#12210)
 - [ ] Item 3 confirmed against 8.20 and the latest Pixi, and reported; the
       issue's link recorded here
-- [ ] Item 9 reported with its repro, and offered as a pull request; the
-      issue's link recorded here
+- [x] Item 9 reported with its repro (#12666), and offered as a pull request
+      (#12667)
 - [ ] Item 4 confirmed on PixiJS 3D 0.2.1 with its repro, and reported,
       asking for a near-plane option; the issue's link recorded here
 - [ ] Item 5 tried on 0.1.0 and 0.2.1 with its repro, and reported if it
@@ -498,3 +498,5 @@ context on purpose needed a renderer of their own too.
   Found that the bug is more common than we thought: it drops draws on every
   frame once a shader has read the depth texture. We plan to submit it after
   #12652 gets a first response, or in mid-January if it hasn't by then.
+- 2026-12-31: #12652 was approved by a Pixi member, with its CI passing.
+  Reported item 9 as #12666, and offered its fix, with two tests, as #12667.
