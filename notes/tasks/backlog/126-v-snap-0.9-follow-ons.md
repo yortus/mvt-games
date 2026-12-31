@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-12-30 |
-| Updated  | 2026-12-30 |
+| Updated  | 2026-12-31 |
 
 ## Description
 
@@ -35,6 +35,41 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
   checked whether those 7 were HTML tests. So run the sites' tests again
   before looking into them. If canvas images still differ, look at each one
   before updating its reference.
+
+- **Accept every version of Playwright that draws the same images.** Today,
+  each new version means a v-snap release that drops the one before. Instead,
+  v-snap would list the versions that it has tested, such as
+  `1.65.1 || 1.65.2 || 1.66.0 || 1.66.1`. In an npm trial, a project could
+  then install any version on the list, and npm still refused the others.
+  An open range would let in untested browsers, as 0.8.1 did.
+
+  A trial on 2026-12-31 compared 510 images (the sites', v-snap's own and a
+  standalone game's) on Windows, against references that match 1.65.0:
+
+  | Playwright | Chrome | Calibration images | All images |
+  | --- | --- | --- | --- |
+  | 1.62.1, 1.63.0, 1.64.1, 1.65.0 | 151 to 158 | identical | identical |
+  | 1.65.2, 1.66.0, 1.66.1 | 159 to 161 | identical | 9 differ |
+
+  The 9 are all of the Penrose tiling, by 1 to 5 pixels each, and the three
+  newer versions draw them alike. So the calibration images can't decide this
+  alone. Some straight-edged shapes that cross the edge of a 2D canvas
+  changed. The rule would be:
+
+  - Add a version to the list, in a patch release, only if every calibration,
+    v-snap and site image is identical on Windows, macOS and Linux. An image
+    within the tolerance isn't enough, since small changes could add up.
+  - Otherwise, start a new list in a minor release, and add a calibration
+    image for what changed. By this rule, moving to 1.66.1 drops 1.65.0.
+
+  It also needs a list of browsers in the environment's fingerprint, a test
+  of the oldest and newest versions on the list before each release, the
+  Chrome build recorded in each reference, and changes to the
+  `playwright-releases` workflow and the docs. The docs should ask for a
+  committed lockfile, so that a team shares one version. Don't start this
+  until [128](../../proposals/128-v-snap-upgrade-browser.md) is decided. It
+  lets a project choose its browser separately from Playwright, and would
+  replace this list.
 
 - **v-snap can't load a variable font in WOFF2.** Registering one with
   `vsnap({ fonts })` fails inside fontkit, with `Cannot read properties of
@@ -76,3 +111,6 @@ doing it.
 
 - 2026-12-30: Created after the release of 0.9.0. Took in the variable WOFF2
   font item from 017.
+- 2026-12-31: Added the list of accepted Playwright versions, with the trial
+  behind it. The trial also settles the question about the 7 failed images: 6
+  of them still fail as canvas tests, and 3 more do.
