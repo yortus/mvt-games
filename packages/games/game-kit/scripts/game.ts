@@ -270,13 +270,15 @@ function toRepoPath(path: string): string {
 /**
  * Runs Vitest from this repo's root, on `files` unless the command names
  * test files of its own. You name a file as a path from the game's folder.
- * Vitest matches a path from the root, so that's what it's passed.
+ * Vitest matches a path from the root, so that's what it's passed. The files
+ * go before the flags, since `-u` reads what follows it as its value, and a
+ * path lost that way would run, and update, every test in this repo.
  */
 function runVitest(flags: string[], files: string[]): number {
     const isFile = (arg: string): boolean => !arg.startsWith('-') && existsSync(resolve(gameDir, arg));
     const own = args.filter(isFile).map((arg) => toRepoPath(resolve(gameDir, arg)));
     const rest = args.filter((arg) => !isFile(arg));
-    return runTool(VITEST, 'run', ...flags, ...rest, ...(own.length > 0 ? own : files));
+    return runTool(VITEST, 'run', ...(own.length > 0 ? own : files), ...flags, ...rest);
 }
 
 /** Every folder called `visual-tests` in `dir`, at any depth. */

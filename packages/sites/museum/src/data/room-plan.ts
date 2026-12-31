@@ -1,11 +1,22 @@
 import type { VisitorPlace } from '../artworks';
 import type { Block } from './block';
+import type { CurvedCeiling, Rib } from './curved-ceiling';
 import type { Doorway } from './doorway';
+import type { FloorPoint, FramedArea } from './frame';
 import type { ArtworkSpot } from './hung-artwork';
+import type { SculptureLabel } from './sculpture-label';
 
 // ---------------------------------------------------------------------------
 // Interface
 // ---------------------------------------------------------------------------
+
+/** A room that artworks hang in, which the map takes the visitor to. */
+export interface GalleryPlan extends RoomPlan {
+    /** Where the map takes the visitor: just inside, facing what they should see first. */
+    readonly arrival: VisitorPlace;
+    /** The middle of it, where the map writes its name. */
+    readonly middle: FloorPoint;
+}
 
 /** A part of the building that is shown or hidden as one. */
 export type RoomId =
@@ -31,23 +42,31 @@ export interface RoomPlan {
     readonly artworks: readonly ArtworkSpot[];
     /** Words on the walls, such as what a gallery is about. */
     readonly wallTexts?: readonly WallText[];
+    /** The sculptures' labels, each on a stand of its own. */
+    readonly sculptureLabels?: readonly SculptureLabel[];
     /** Letters on the walls that point the way. */
     readonly directions?: readonly Direction[];
     /** Places to stand to see something that looks right only from there. Each has footprints on the floor, which point the way to look. */
     readonly viewpoints?: readonly VisitorPlace[];
+    /** Its curved ceilings, such as domes. */
+    readonly curvedCeilings?: readonly CurvedCeiling[];
+    /** The bars that hold up a glass roof. */
+    readonly ribs?: readonly Rib[];
+    /** The rooms whose windows look out on it. It shows from them too, as part of the view. */
+    readonly outsideSeenFrom?: readonly RoomId[];
 }
 
-/** The space that a room takes up, for telling which one the visitor is in. */
+/** A room, as the model reads it. The visitor is in the room whose floor they stand on. */
 export interface Room {
     readonly id: RoomId;
-    readonly minX: number;
-    readonly maxX: number;
-    readonly minY: number;
-    readonly maxY: number;
-    readonly minZ: number;
-    readonly maxZ: number;
     /** The rooms that can be seen from this one, itself included. */
     readonly visibleRooms: readonly RoomId[];
+    /**
+     * The ones that are only glimpsed from this room, from far away. The
+     * lights over their artworks are off, since only so many can shine at
+     * once.
+     */
+    readonly farRooms?: readonly RoomId[];
     /** How the daylight fades in it, on the way to a dark gallery. All of it reaches a room without one. */
     readonly fade?: DaylightFade;
     /** Whether daylight never reaches it. Defaults to false. */
@@ -66,17 +85,16 @@ export interface DaylightFade {
 }
 
 /**
- * A surface that the visitor walks on. It's a rectangle, seen from above. A
- * floor is level. A flight of stairs climbs along z, so its north edge and
- * its south edge are at different heights.
+ * A surface that the visitor walks on. It's a rectangle on its frame, so it
+ * can be turned, or bent round a circle. A floor is level. A flight of stairs
+ * climbs along one of its axes.
  */
-export interface WalkingSurface {
-    readonly minX: number;
-    readonly maxX: number;
-    readonly minZ: number;
-    readonly maxZ: number;
-    readonly northHeight: number;
-    readonly southHeight: number;
+export interface WalkingSurface extends FramedArea {
+    /** How high it is, at the low end of both its axes. */
+    readonly height: number;
+    /** How much higher it is at the far end of x, and at the far end of z. 0 when they're absent. */
+    readonly eastRise?: number;
+    readonly southRise?: number;
 }
 
 /** Something that stands on a floor, by the middle of its foot. */

@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { GameModel } from '../../models';
 import { createCameraViewModel } from '../camera-view-model';
 import { PuzzleView } from '../puzzle-view';
@@ -7,14 +7,14 @@ import { openToday, type Play, playSome, poseGame, solve } from './archipelago-p
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
-canvasTest('an easy sea, at the start', SIZE, () => pose((model) => openToday(model, 'easy')));
-canvasTest('an expert sea, at the start', SIZE, () => pose((model) => openToday(model, 'expert')));
+pixiTest('an easy sea, at the start', SIZE, () => pose((model) => openToday(model, 'easy')));
+pixiTest('an expert sea, at the start', SIZE, () => pose((model) => openToday(model, 'expert')));
 // The showcase builds the bridges out from the first island, over most of the sea
-canvasTest('part bridged', SIZE, () => pose(playSome));
-canvasTest('bridges that break the rules: an island with too many, bridges that cross, and a group cut off', SIZE, () => pose(breakRules));
+pixiTest('part bridged', SIZE, () => pose(playSome));
+pixiTest('bridges that break the rules: an island with too many, bridges that cross, and a group cut off', SIZE, () => pose(breakRules));
 
 // The cars appear over 1400 ms, from the moment the last bridge is built, so by 2000 they are all driving about
-canvasTest('finished, the cars driving about', SIZE, () => pose((model) => openToday(model, 'easy'), solve, 2000));
+pixiTest('finished, the cars driving about', SIZE, () => pose((model) => openToday(model, 'easy'), solve, 2000));
 
 /**
  * Opens today's hard sea, and breaks each rule once, where its islands

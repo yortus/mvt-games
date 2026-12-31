@@ -1,9 +1,10 @@
 /**
  * The reporter that prints the visual tests' summary, after Vitest's own
- * summary. Each `vsnap` call has one, which reports on its own projects
- * only. It says how many actual images were produced and how they compared.
- * It says how long the tests took, as the median and 95th percentile for
- * each kind of test, and lists the slowest. It also says how much space the
+ * summary. Each `vsnap` call has one, which reports on its own project only.
+ * It says how many actual images were produced and how they compared. It
+ * says how long the tests took, as the median and 95th percentile, and lists
+ * the slowest. It names the `vsnap.config.ts` that the run used, or says
+ * that there wasn't one, so that a file in the wrong folder is noticed. It also says how much space the
  * references take, and lists the largest. That way, a slow test or a big
  * reference is noticed when it is added. On GitHub, the summary also goes on
  * the job's summary page.
@@ -40,24 +41,26 @@ import { describeProblems, forgetVsnapCalls, type VisualTestFiles } from './test
 // Factory
 // ---------------------------------------------------------------------------
 
-/** Creates the reporter for one `vsnap` call's projects. */
+/** Creates the reporter for one `vsnap` call's project. */
 export function createVisualReporter(options: {
     readonly layout: VisualLayout;
     readonly state: VisualRunState;
-    /** The names of the projects to report on. */
-    readonly projectNames: readonly string[];
-    /** Every visual test file of those projects, as absolute paths. */
+    /** The name of the project to report on. */
+    readonly projectName: string;
+    /** Every visual test file of that project, as absolute paths. */
     readonly testFiles: readonly string[];
-    /** The files that match the globs but can't run, which fail every run of the projects. */
+    /** The files that match the globs but can't run, which fail every run of the project. */
     readonly problems: VisualTestFiles['problems'];
+    /** The project's `vsnap.config.ts`, as an absolute path, if it has one. */
+    readonly viewConfig: string | undefined;
 }): Reporter {
-    const { layout, state, projectNames } = options;
+    const { layout, state, projectName } = options;
     /** The files whose reference images are this reporter's: its test files, and those that can't run yet, as absolute paths. */
     const ownFiles = [...options.testFiles, ...options.problems.map((p) => resolve(layout.root, p.file))];
     let vitest: Vitest | undefined;
     /** When the run's first visual test file started, for the summary's time. */
     let started: number | undefined;
-    /** Whether a run of the projects has ended, so that the next run in watch mode is a rerun. */
+    /** Whether a run of the project has ended, so that the next run in watch mode is a rerun. */
     let hasRun = false;
     return {
         onInit(v: Vitest) {
@@ -65,7 +68,6 @@ export function createVisualReporter(options: {
         },
         onTestRunStart() {
             started = undefined;
-            state.cdpSessions.clear();
         },
         onServerRestart() {
             // Vitest loads the config again, whose vsnap calls may have new
@@ -73,10 +75,10 @@ export function createVisualReporter(options: {
             forgetVsnapCalls();
         },
         onTestModuleStart(module: TestModule) {
-            if (projectNames.includes(module.project.name)) started ??= performance.now();
+            if (module.project.name === projectName) started ??= performance.now();
         },
         onTestRunEnd(allModules: readonly TestModule[], _errors: readonly unknown[], reason: TestRunEndReason) {
-            const testModules = allModules.filter((m) => projectNames.includes(m.project.name));
+            const testModules = allModules.filter((m) => m.project.name === projectName);
             if (testModules.length === 0 || vitest === undefined) return;
             // The checks run once the run's files have ended. They fail the run
             // through its exit code, which Vitest leaves as they set it.
@@ -87,7 +89,7 @@ export function createVisualReporter(options: {
             clearPassedOutputs(layout, testModules);
             failures.push(...(outcome?.failures ?? []));
             const seconds = (performance.now() - (started ?? performance.now())) / 1000;
-            const run = { projectNames, testModules, outcome, seconds, layout };
+            const run = { projectName, testModules, outcome, seconds, layout, viewConfig: options.viewConfig };
             const stream = selectStream(vitest);
             // In a terminal, each row fits its width.
             const lines = describeRun({ ...run, paint: createPaint(isColourOn(stream)), columns: stream.isTTY ? stream.columns : undefined });
@@ -140,12 +142,14 @@ interface RunImage {
  * the largest references.
  */
 function describeRun(options: {
-    readonly projectNames: readonly string[];
+    readonly projectName: string;
     readonly testModules: readonly TestModule[];
     readonly outcome: CheckOutcome | undefined;
     /** How long the visual test files took, from the first one's start. */
     readonly seconds: number;
     readonly layout: VisualLayout;
+    /** The project's `vsnap.config.ts`, if it has one. */
+    readonly viewConfig: string | undefined;
     readonly paint: Paint;
     /** The terminal's width, which each row fits, or undefined for rows of any length. */
     readonly columns: number | undefined;
@@ -157,26 +161,20 @@ function describeRun(options: {
     const images = listImages(options.layout, options.testModules);
     const unjudged = countUnjudged(options.testModules);
     if (images.length === 0 && unjudged === 0 && notes.length === 0 && deleted.length === 0 && outcome?.unused === undefined) return [];
-    const lines = [` ${paint.badge(' v-snap ')} ${paint.dim(options.projectNames.join(', '))}`];
+    const lines = [` ${paint.badge(' v-snap ')} ${paint.dim(options.projectName)}`];
     const rows: (readonly [string, string])[] = [];
     if (images.length > 0 || unjudged > 0) rows.push(['Images', describeOutcomes(images, unjudged, paint)]);
     if (images.length > 0) {
-        const times: string[][] = [];
-        for (const pageKind of ['canvas', 'html'] as const) {
-            const sorted = images.filter((p) => p.meta.pageKind === pageKind).map((p) => p.total).sort((a, b) => a - b);
-            if (sorted.length === 0) continue;
-            const high = sorted.length === 1 ? ['', ''] : ['95th percentile', `${formatPercentile(sorted, 0.95)} ms`];
-            times.push([pageKind === 'canvas' ? 'Canvas tests' : 'HTML tests', String(sorted.length), 'median', `${formatPercentile(sorted, 0.5)} ms`, ...high]);
-        }
-        for (const [label, n, ...cells] of alignColumns(times, ['start', 'end', 'start', 'end', 'start', 'end'])) {
-            rows.push([label.trim(), `${n}   ${paint.dim(cells[0])} ${cells[1]}   ${paint.dim(cells[2])} ${cells[3]}`.trimEnd()]);
-        }
+        const sorted = images.map((p) => p.total).sort((a, b) => a - b);
+        const high = sorted.length === 1 ? '' : `   ${paint.dim('95th percentile')} ${formatPercentile(sorted, 0.95)} ms`;
+        rows.push(['Each test', `${paint.dim('median')} ${formatPercentile(sorted, 0.5)} ms${high}`]);
     }
     if (outcome?.isComplete === true && outcome.references.length > 0) {
         const bytes = outcome.references.reduce((sum, r) => sum + r.bytes, 0);
         rows.push(['References', `${count(outcome.references.length, 'file')}, ${formatKilobytes(bytes)}`]);
     }
     if (images.length > 0) rows.push(['Duration', options.seconds < 1 ? `${Math.round(options.seconds * 1000)} ms` : `${options.seconds.toFixed(1)} s`]);
+    rows.push(['Config', options.viewConfig === undefined ? paint.dim('no vsnap.config.ts, so the defaults are used') : toRootPath(root, options.viewConfig)]);
     const width = Math.max(...rows.map(([label]) => label.length));
     lines.push('', ...rows.map(([label, value]) => ` ${paint.dim(label.padStart(width))}  ${value}`));
     if (notes.length > 0) lines.push('', ...notes.map((note) => ` ${paint.dim(note)}`));
@@ -435,11 +433,11 @@ function runChecks(options: {
     readonly layout: VisualLayout;
     readonly state: VisualRunState;
     readonly vitest: Vitest;
-    /** Every visual test file of the projects, as absolute paths. */
+    /** Every visual test file of the project, as absolute paths. */
     readonly testFiles: readonly string[];
-    /** The files whose reference images are the projects', as absolute paths. */
+    /** The files whose reference images are the project's, as absolute paths. */
     readonly ownFiles: readonly string[];
-    /** The test modules of the projects that ran. */
+    /** The test modules of the project that ran. */
     readonly testModules: readonly TestModule[];
     /** Whether the run is a rerun in watch mode. */
     readonly isRerun: boolean;

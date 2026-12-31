@@ -9,7 +9,7 @@ import { FAR_PIANO, STRINGS } from './instruments';
 export const PAINTING_SONG = createAudio90Song({
     bpm: 30,
     rowsPerBeat: 2,
-    volume: 1.98,
+    volume: 2.08,
     instruments: { S: STRINGS, p: FAR_PIANO },
     reverb: { size: 0.8, decayMs: 3400, damping: 0.5, level: 0.5 },
     chorus: { depth: 0.4, rateHz: 0.3, level: 0.4 },

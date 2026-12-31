@@ -3,9 +3,8 @@ import { type Block, createBlock, type Extent } from './block';
 import { EAST, FIRST_FLOOR, NORTH, SOUTH, WALL_THICKNESS, WEST } from './constants';
 import { createDoorwayBlocks, createDoorwayOpening } from './doorway';
 import { createBench, createFloor, createPlantBlock } from './furniture';
-import type { GalleryRoomPlan } from './gallery-room-plan';
 import { LOGIC_GALLERY_DOORWAY } from './logic-corridor-plan';
-import type { FloorSpot, RoomId } from './room-plan';
+import type { FloorSpot, GalleryPlan, RoomId } from './room-plan';
 import { CEILING_THICKNESS, createCeiling, type Skylight } from './skylight';
 import { createWall } from './wall';
 import { hangOnWall } from './wall-spot';
@@ -34,12 +33,8 @@ const SKYLIGHTS: readonly Skylight[] = [-7.2, -3.5, 0.2, 3.9].flatMap((x) => (
 ));
 const PLANTS: readonly FloorSpot[] = [NORTH_Z + 0.4, SOUTH_Z - 0.4].map((z) => ({ x: EAST_X - 0.4, z, floor: FLOOR }));
 
-export const LOGIC_GALLERY_PLAN: GalleryRoomPlan = {
-    room: {
-        id: 'logic-gallery', minX: WEST_X - WALL_THICKNESS, maxX: EAST_X + 0.15, minY: FLOOR - 1, maxY: FLOOR + 4,
-        minZ: NORTH_Z - 0.15, maxZ: SOUTH_Z + WALL_THICKNESS,
-        visibleRooms: ['logic-gallery', 'logic-corridor'],
-    },
+export const LOGIC_GALLERY_PLAN: GalleryPlan = {
+    room: { id: 'logic-gallery', visibleRooms: ['logic-gallery', 'logic-corridor'] },
     blocks: [
         ...createWalls(),
         createSlab([WEST_X, EAST_X], [NORTH_Z, SOUTH_Z]),
@@ -50,7 +45,7 @@ export const LOGIC_GALLERY_PLAN: GalleryRoomPlan = {
         ...[-4.6, 1.4].flatMap((x) => createBench(ROOMS, { x, z: DOORWAY.z, floor: FLOOR }, 'x')),
         ...PLANTS.map((spot) => createPlantBlock(ROOMS, spot)),
     ],
-    walkingSurfaces: [createFloor([WEST_X, EAST_X], [NORTH_Z, SOUTH_Z], FLOOR)],
+    walkingSurfaces: [createFloor([WEST_X, EAST_X + 0.05], [NORTH_Z, SOUTH_Z], FLOOR)],
     doorways: [],
     // They have no panels to go with, so they're low, where they don't light a spot on the ceiling
     lamps: [-7.5, -1.65, 4.2].map((x) => ({ x, y: FLOOR + 1.9, z: DOORWAY.z, intensity: 7, range: 9 })),
@@ -72,6 +67,7 @@ export const LOGIC_GALLERY_PLAN: GalleryRoomPlan = {
         }),
     ],
     arrival: { x: EAST_X - 1.2, z: DOORWAY.z, floor: FLOOR, heading: WEST },
+    middle: { x: (WEST_X + EAST_X) / 2, z: (NORTH_Z + SOUTH_Z) / 2 },
 };
 
 // ---------------------------------------------------------------------------

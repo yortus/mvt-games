@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { PuzzleLevel } from '../../../../shared';
 import { PuzzleView } from '../puzzle-view';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../view-constants';
@@ -6,12 +6,12 @@ import { type Play, playSome, poseGame, solve, TODAY } from './minotaur-poses.te
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
-canvasTest('an easy maze, at the start', SIZE, () => pose('easy', () => undefined));
-canvasTest('an expert maze, at the start', SIZE, () => pose('expert', () => undefined));
+pixiTest('an easy maze, at the start', SIZE, () => pose('easy', () => undefined));
+pixiTest('an expert maze, at the start', SIZE, () => pose('expert', () => undefined));
 // The showcase draws the path most of the way, and marks walls down the last line
-canvasTest('part built, with walls marked', SIZE, () => pose('medium', playSome));
+pixiTest('part built, with walls marked', SIZE, () => pose('medium', playSome));
 
-canvasTest('marks that break the rules: a cell with three passages, and a loop', SIZE, () => pose('easy', (model) => {
+pixiTest('marks that break the rules: a cell with three passages, and a loop', SIZE, () => pose('easy', (model) => {
     const puzzle = model.puzzle!;
     const { grid } = puzzle.maze;
     const middle = 2 * grid.cols + 2;
@@ -20,7 +20,7 @@ canvasTest('marks that break the rules: a cell with three passages, and a loop',
     for (let i = 0; i < 4; i++) puzzle.mark(grid.edgeBetween(ring[i], ring[(i + 1) % 4]), 'passage');
 }));
 
-canvasTest('solved, every wall shown, the light partway along the gold thread', SIZE, () => pose('easy', solve, 700));
+pixiTest('solved, every wall shown, the light partway along the gold thread', SIZE, () => pose('easy', solve, 700));
 
 /** The puzzle's screen, on today's puzzle at `level`, after `play`. */
 function pose(level: PuzzleLevel, play: Play | readonly Play[], ms?: number) {

@@ -1,5 +1,5 @@
 export type {
-    Artwork, ArtworkButton, ArtworkChoice, ArtworkControl, ArtworkGlow, ArtworkOptions, ArtworkSession, ArtworkSlider, SharedModel, SharedModelSource, ShareModel, StartArtwork,
+    Artwork, ArtworkButton, ArtworkChoice, ArtworkControl, ArtworkGlow, ArtworkOptions, ArtworkSession, ArtworkSlider, LoanDetails, SharedModel, SharedModelSource, ShareModel, StartArtwork,
 } from './artwork';
 export { type ArtworkLoader, type ArtworkLoaderOptions, createArtworkLoader } from './artwork-loader';
 export { ANT } from './ant';
@@ -32,6 +32,7 @@ export { LANDSCAPE } from './landscape';
 export { LEAF } from './leaf';
 export { LIFE } from './life';
 export { LIGHTNING } from './lightning';
+export { BINAKOL, HOLD_ON_TIGHT, HYPNOTIC_VIBES, MAYA_TEMPLES, OPTICAL_MOTION, SECOND_DAY, VIAGEM_AO_INFINITO, WHEELS } from './loans';
 export { MANDELBROT } from './mandelbrot';
 export { MARBLES } from './marbles';
 export { MARBLING } from './marbling';

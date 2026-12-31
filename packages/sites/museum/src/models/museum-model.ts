@@ -2,12 +2,13 @@ import { createRandom, type Random } from '@mvtjs/game-kit/random';
 import { createWalkerModel, type Stand, type Strafing, type Walking } from '@mvtjs/site-kit/showcase';
 import type { Visit, VisitorPlace } from '../artworks';
 import {
-    ARTWORK_BUDGET_MS, BLOCKS, EYE_HEIGHT, type FloorLook, FLOORS, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, LAST_TICKET, REACH, type Room, type RoomId, ROOMS, SPRINT_SPEED, SPRINTING_STRIDE, START, STEP_MS,
+    ARTWORK_BUDGET_MS, EYE_HEIGHT, type FloorLook, FLOORS, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, LAST_TICKET, OBSTACLES, REACH, ROOM_PLANS, type RoomId, SPRINT_SPEED, SPRINTING_STRIDE, START, STEP_MS,
     STEP_OVER_HEIGHT, VISITOR_RADIUS, WALK_SPEED, WALKING_STRIDE, WALKING_SURFACES,
 } from '../data';
 import { findArtworkLookedAt } from './find-artwork-looked-at';
 import { findDaylight } from './find-daylight';
 import { findFloorLook } from './find-floor-look';
+import { findRoom } from './find-room';
 import { findSurfaceHeight } from './find-surface-height';
 
 // ---------------------------------------------------------------------------
@@ -54,6 +55,8 @@ export interface MuseumModel extends Visit {
     readonly daylight: number;
     /** Whether any of `rooms` can be seen from the room the visitor is in. */
     readonly isAnyRoomVisible: (rooms: readonly RoomId[]) => boolean;
+    /** Whether a room is only glimpsed from the visitor's own, from far away. */
+    readonly isFarRoom: (id: RoomId) => boolean;
     /**
      * Whether the visitor can use the artwork at `index` in the museum's
      * list, and its controls. They can as they walk, if it's close and they're
@@ -127,7 +130,7 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
     let stride = STANDING_STRIDE;
     let ticket = startTicket ?? pickTicket(0);
     let hasTicket = startTicket !== undefined;
-    let room = findRoom(visitor.x, visitorFloor, visitor.z, ROOMS[0]);
+    let { room } = findRoom(ROOM_PLANS, visitor.x, visitor.z, visitorFloor) ?? ROOM_PLANS[0];
     let mode: VisitorMode = 'walking';
     let artworkInReach: HungArtwork | undefined;
     let artworkInView: HungArtwork | undefined;
@@ -186,6 +189,7 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
             }
             return false;
         },
+        isFarRoom: (id) => room.farRooms?.includes(id) === true,
         get artworkInReach() {
             return artworkInReach;
         },
@@ -245,7 +249,7 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
         goTo(place) {
             visitor.placeAt(place.x, place.z, place.heading);
             visitorFloor = place.floor;
-            room = findRoom(place.x, place.floor, place.z, room);
+            room = findRoom(ROOM_PLANS, place.x, place.z, place.floor)?.room ?? room;
             mode = 'walking';
             artworkInView = undefined;
             stride = STANDING_STRIDE;
@@ -306,15 +310,35 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
         const fromX = visitor.x;
         const fromZ = visitor.z;
         visitor.update(deltaMs);
-        for (let i = 0; i < OBSTACLES.length; i++) {
-            const { stand, length, width, bottom, top } = OBSTACLES[i];
-            // Only what is between the visitor's shins and the top of their head is in their way
-            if (top <= visitorFloor + STEP_OVER_HEIGHT || bottom >= visitorFloor + HEAD_HEIGHT) continue;
-            visitor.pushOutOf(stand, length, width);
+        // What pushes them out of one obstacle can push them into another, so each is tried again until they're clear of them all
+        let tries = 0;
+        while (pushOutOfObstacles()) {
+            tries++;
+            if (tries < MAX_TRIES) continue;
+            // They're wedged between two, such as a plant and a wall. They stay where they were, or one could push them through the other
+            const { pitch } = visitor;
+            visitor.placeAt(fromX, fromZ, visitor.heading);
+            visitor.tiltBy(pitch - visitor.pitch);
+            break;
         }
         visitorFloor = findSurfaceHeight(WALKING_SURFACES, visitor.x, visitor.z, visitorFloor);
-        room = findRoom(visitor.x, visitorFloor, visitor.z, room);
+        room = findRoom(ROOM_PLANS, visitor.x, visitor.z, visitorFloor)?.room ?? room;
         takeFootsteps(Math.hypot(visitor.x - fromX, visitor.z - fromZ));
+    }
+
+    /** Pushes the visitor out of everything they've walked into, and returns whether that moved them. */
+    function pushOutOfObstacles(): boolean {
+        const fromX = visitor.x;
+        const fromZ = visitor.z;
+        // Only what is between their shins and the top of their head is in their way
+        const shins = visitorFloor + STEP_OVER_HEIGHT;
+        const head = visitorFloor + HEAD_HEIGHT;
+        for (let i = 0; i < STANDS.length; i++) {
+            const stand = STANDS[i];
+            if (Math.abs(stand.x - visitor.x) > stand.reach || Math.abs(stand.z - visitor.z) > stand.reach || stand.maxY <= shins || stand.minY >= head) continue;
+            visitor.pushOutOf(stand, stand.length, stand.width);
+        }
+        return Math.abs(visitor.x - fromX) + Math.abs(visitor.z - fromZ) > SMALLEST_PUSH;
     }
 
     /** Adds `distance` to the visitor's stride, and counts a footstep as they finish one. */
@@ -397,34 +421,25 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
 
 /** How far the visitor can look up or down, in radians. */
 const MAX_PITCH = 1.3;
+/** How many times the visitor is pushed out of what they've walked into, before they count as wedged. */
+const MAX_TRIES = 6;
+/** The smallest push that counts, in metres. */
+const SMALLEST_PUSH = 0.0005;
 /** How much of a stride a visitor who stands still has behind them, so their first footstep comes soon after they set off. */
 const STANDING_STRIDE = 0.6;
 /** The cosine of the angle from the middle of the view to its side, in a very wide window. */
 const VIEW_COSINE = Math.cos((65 * Math.PI) / 180);
 
-/** A block that keeps the visitor out, as the walker's `pushOutOf` reads it, and how high it reaches. */
-interface Obstacle {
-    readonly stand: Stand;
+/** An obstacle as the walker's `pushOutOf` reads it, facing along its own length. */
+interface ObstacleStand extends Stand {
     readonly length: number;
     readonly width: number;
-    readonly bottom: number;
-    readonly top: number;
+    readonly minY: number;
+    readonly maxY: number;
+    /** How close a visitor can be to its middle before they might touch it. */
+    readonly reach: number;
 }
 
-const OBSTACLES: readonly Obstacle[] = BLOCKS.filter((block) => block.isPassable !== true).map((block) => ({
-    // Facing east, so its length runs along x
-    stand: { x: (block.minX + block.maxX) / 2, z: (block.minZ + block.maxZ) / 2, facing: 0 },
-    length: block.maxX - block.minX,
-    width: block.maxZ - block.minZ,
-    bottom: block.minY,
-    top: block.maxY,
+const STANDS: readonly ObstacleStand[] = OBSTACLES.map(({ x, z, turn, halfLength, halfWidth, minY, maxY, reach }) => ({
+    x, z, facing: turn, length: 2 * halfLength, width: 2 * halfWidth, minY, maxY, reach: reach + VISITOR_RADIUS,
 }));
-
-/** Returns the room that holds (`x`, `y`, `z`), or `current` outside them all. */
-function findRoom(x: number, y: number, z: number, current: Room): Room {
-    for (let i = 0; i < ROOMS.length; i++) {
-        const each = ROOMS[i];
-        if (x >= each.minX && x <= each.maxX && y >= each.minY && y <= each.maxY && z >= each.minZ && z <= each.maxZ) return each;
-    }
-    return current;
-}

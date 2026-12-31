@@ -1,15 +1,15 @@
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { createGameModel } from '../../models';
 import { GameView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../game-view';
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
-canvasTest('at the mouth of the cave', SIZE, () => GameView({ model: createGameModel(), controls: createArcadeControls() }));
+pixiTest('at the mouth of the cave', SIZE, () => GameView({ model: createGameModel(), controls: createArcadeControls() }));
 
 // Rising, with a trail of bubbles behind
-canvasTest('rising', SIZE, async () => {
+pixiTest('rising', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     model.isBlowingTanks = true;
@@ -18,7 +18,7 @@ canvasTest('rising', SIZE, async () => {
 });
 
 // One rise, then a long sink into the floor
-canvasTest('crashed', SIZE, async () => {
+pixiTest('crashed', SIZE, async () => {
     const model = createGameModel();
     const view = GameView({ model, controls: createArcadeControls() });
     model.isBlowingTanks = true;

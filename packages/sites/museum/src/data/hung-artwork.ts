@@ -28,6 +28,8 @@ export interface ArtworkSpot {
     readonly isReflected?: boolean;
     /** Whether it's in a wide gilt frame, as a painting is, rather than a white mount and a dark frame. */
     readonly isGilt?: boolean;
+    /** Whether it has a light of its own over it. It has, unless this is false, as for a picture in a corridor, which the lamps there light. */
+    readonly hasLight?: boolean;
 }
 
 /** An artwork on a wall, with its label and its controls in a column to the right of its frame. */
@@ -43,6 +45,7 @@ export interface HungArtwork extends ArtworkSpot {
     readonly isInTheDark: boolean;
     readonly isReflected: boolean;
     readonly isGilt: boolean;
+    readonly hasLight: boolean;
     /** Everything that belongs to it, from the left of its frame to the right of its label. */
     readonly area: ScreenPlacement;
 }
@@ -57,6 +60,7 @@ const PICTURE_HEIGHT = 1.2;
 /** The white mount round a picture, and the frame round that. */
 export const MOUNT_WIDTH = 0.05;
 export const FRAME_WIDTH = 0.035;
+const BORDER = MOUNT_WIDTH + FRAME_WIDTH;
 /** How far a picture stands out from its wall. */
 export const PICTURE_STANDOFF = 0.05;
 /** The column beside the frame: its width, and the gap before it. */
@@ -67,16 +71,20 @@ export const COLUMN_GAP = 0.12;
 // Factory
 // ---------------------------------------------------------------------------
 
+/** Returns how much of a wall an artwork takes up, from the left of its frame to the right of its label. */
+export function measureHungWidth(artwork: Artwork, pictureHeight = PICTURE_HEIGHT, hasColumn = true): number {
+    return (pictureHeight * artwork.width) / artwork.height + 2 * BORDER + (hasColumn ? COLUMN_GAP + COLUMN_WIDTH : 0);
+}
+
 /** Hangs an artwork at its spot. */
 export function createHungArtwork(spot: ArtworkSpot, room: RoomId, index: number): HungArtwork {
     const {
-        artwork, x, z, floor, facing, pictureHeight = PICTURE_HEIGHT, middleHeight = PICTURE_MIDDLE_HEIGHT, hasColumn = true, isInTheDark = false, isReflected = false, isGilt = false,
+        artwork, x, z, floor, facing, pictureHeight = PICTURE_HEIGHT, middleHeight = PICTURE_MIDDLE_HEIGHT, hasColumn = true, isInTheDark = false, isReflected = false, isGilt = false, hasLight = true,
     } = spot;
     const pictureWidth = (pictureHeight * artwork.width) / artwork.height;
     const column = hasColumn ? COLUMN_GAP + COLUMN_WIDTH : 0;
-    const border = MOUNT_WIDTH + FRAME_WIDTH;
-    const width = pictureWidth + 2 * border + column;
-    const height = pictureHeight + 2 * border;
+    const width = measureHungWidth(artwork, pictureHeight, hasColumn);
+    const height = pictureHeight + 2 * BORDER;
     // The column is on the right of someone looking at the picture, so that's where the middle of the whole moves to
     const right = column / 2;
     return {
@@ -90,6 +98,7 @@ export function createHungArtwork(spot: ArtworkSpot, room: RoomId, index: number
         isInTheDark,
         isReflected,
         isGilt,
+        hasLight,
         area: placeScreen({
             x: x + Math.cos(facing) * PICTURE_STANDOFF + Math.sin(facing) * right,
             y: floor + middleHeight,

@@ -1,5 +1,5 @@
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { CellEvent, CellKind, DigMark, ShuffleKind } from '@mvtjs/puzzles/sudoku-generator';
 import { GridView, type GridViewBindings } from '../grid-view';
 import { GRID_SIZE } from '../view-constants';
@@ -7,7 +7,7 @@ import { GRID_SIZE } from '../view-constants';
 const SIZE = { width: GRID_SIZE, height: GRID_SIZE, pixelArt: false };
 
 // The top two rows dug and kept, the cell at row 3, column 5 being tested, and the search's digits below it
-canvasTest('digging, with the cell being tested outlined', SIZE, () => GridView(createBindings({
+pixiTest('digging, with the cell being tested outlined', SIZE, () => GridView(createBindings({
     digitAt: (cell) => (cell < 18 && cell % 3 === 0 ? 0 : digitOf(cell)),
     cellKindAt: (cell) => (cell === 22 ? 'test' : cell > 22 && cell % 2 === 0 ? 'search' : 'given'),
     digMarkAt: (cell) => (cell >= 18 ? 'none' : MARKS[cell % 3]),
@@ -15,7 +15,7 @@ canvasTest('digging, with the cell being tested outlined', SIZE, () => GridView(
 })));
 
 // A box's pencil marks, the 4s rubbed out of the row beside the lit cells
-canvasTest('grading, with pencil marks rubbed out', SIZE, () => GridView(createBindings({
+pixiTest('grading, with pencil marks rubbed out', SIZE, () => GridView(createBindings({
     digitAt: (cell) => (isInTopRows(cell) ? 0 : digitOf(cell)),
     cellKindAt: (cell) => (cell % 4 === 0 ? 'logic' : 'given'),
     candidatesAt: (cell) => (isInTopRows(cell) ? 0b0110110100 : 0),
@@ -23,23 +23,23 @@ canvasTest('grading, with pencil marks rubbed out', SIZE, () => GridView(createB
     isHighlightedAt: (cell) => cell === 9 || cell === 10,
 })));
 
-canvasTest('two columns half way through swapping', SIZE, () => GridView(createBindings({
+pixiTest('two columns half way through swapping', SIZE, () => GridView(createBindings({
     shuffle: shuffled('columns', 3, 5),
     shuffleProgress: () => 0.5,
 })));
 
-canvasTest('two digits half way through swapping', SIZE, () => GridView(createBindings({
+pixiTest('two digits half way through swapping', SIZE, () => GridView(createBindings({
     shuffle: shuffled('digits', 2, 7),
     shuffleProgress: () => 0.5,
 })));
 
-canvasTest('a third of the way through a turn', SIZE, () => GridView(createBindings({
+pixiTest('a third of the way through a turn', SIZE, () => GridView(createBindings({
     shuffle: shuffled('turn', 0, 0),
     shuffleProgress: () => 0.33,
 })));
 
 // A second solution, swapping the 1s and 2s of four cells in the top two rows, the cell being dug kept and pulsing
-canvasTest('a second solution, its differences marked', SIZE, async () => {
+pixiTest('a second solution, its differences marked', SIZE, async () => {
     const needed = { count: 0, cell: 0, digit: digitOf(0) };
     const isSwapped = (cell: number) => cell === 0 || cell === 1 || cell === 9 + 6 || cell === 9 + 7;
     const view = GridView(createBindings({
@@ -59,7 +59,7 @@ canvasTest('a second solution, its differences marked', SIZE, async () => {
 
 // A dead end at the top left, its cross fading and the grid shaking, a cell dug out beside it, and a seed popping in,
 // a moment after each
-canvasTest('a dead end, a dug cell and a seed, flashing', SIZE, async () => {
+pixiTest('a dead end, a dug cell and a seed, flashing', SIZE, async () => {
     const deadEnds = { count: 0, cell: 0, digit: 0 };
     const dug = { count: 0, cell: 1, digit: digitOf(1) };
     const seeds = { count: 0, cell: 2, digit: digitOf(2) };

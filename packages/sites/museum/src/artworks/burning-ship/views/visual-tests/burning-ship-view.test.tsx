@@ -1,10 +1,10 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { type BurningShipModel, createBurningShipModel } from '../../models';
 import { BurningShipView } from '../burning-ship-view';
 
-canvasTest('the flagship', () => createBurningShip(() => {}));
-canvasTest('sailing by moonlight', () => createBurningShip((model) => {
+pixiTest('the flagship', () => createBurningShip(() => {}));
+pixiTest('sailing by moonlight', () => createBurningShip((model) => {
     model.sky = 'moon';
     model.sailOn();
     model.update(6000);

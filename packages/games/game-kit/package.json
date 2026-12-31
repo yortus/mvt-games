@@ -28,9 +28,9 @@
         "#pixel-glyphs": "./src/pixel-glyphs/index.ts"
     },
     "dependencies": {
-        "@mvtjs/html": "^0.10.1",
-        "@mvtjs/pixi": "^0.10.1",
-        "@mvtjs/utils": "^0.10.1",
+        "@mvtjs/html": "^0.10.2",
+        "@mvtjs/pixi": "^0.10.2",
+        "@mvtjs/utils": "^0.10.2",
         "audio90": "^0.8.1",
         "pixi.js": "^8.23.0"
     },

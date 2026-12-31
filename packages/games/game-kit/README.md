@@ -69,9 +69,8 @@ export default defineGameConfig({ id: 'my-game', root: import.meta.dirname });
 ```ts
 // vsnap.config.ts. The first line is for a game that draws in 3D
 import '@mvtjs/pixi-3d';
-import config from '@mvtjs/game-kit/vsnap';
 
-export default config;
+export { default } from '@mvtjs/game-kit/vsnap';
 ```
 
 The game is served at `/my-game/`, and built into its own `dist/`. A deploy

@@ -8,7 +8,7 @@ import type { Plugin } from 'vitepress';
  * Makes the dev server build the search index when the search box first
  * opens, instead of as the server starts.
  *
- * VitePress's local search renders every page of the book to build its
+ * VitePress's local search renders every page of the docs to build its
  * index. That takes a few seconds, and in development VitePress does it as
  * its server starts. The rendering holds up Node's whole event loop, so `npm
  * run dev` couldn't serve any site until it finished. The search box loads

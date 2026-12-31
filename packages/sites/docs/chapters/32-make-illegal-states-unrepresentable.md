@@ -127,7 +127,7 @@ function tileColour(kind: TileKind): number {
 }
 ```
 
-This book writes these as string-literal unions rather than `enum`s, a
+These docs write these as string-literal unions rather than `enum`s, a
 convention of [Code Style](../working-in-this-repo/code-style.md); the
 principle holds either way.
 

@@ -1,7 +1,7 @@
 # Conclusion
 
 > The browser gives a game everything it needs except a structure, and
-> this book has offered one: models that decide, views that show, a ticker
+> these docs have offered one: models that decide, views that show, a ticker
 > that keeps time, and eight principles behind the rules that keep them
 > apart. This chapter looks back at what that structure gives you, is
 > honest about what it doesn't, and suggests where to go from here.
@@ -27,7 +27,7 @@ ran into something else:
 
 Each request was hard because one function did three jobs. With the jobs
 apart, each one became a change to one part. That's the whole of MVT, and
-the rest of the book applied it to everything a game does.
+the rest of the docs applied it to everything a game does.
 
 ## What the Three Parts Give You
 
@@ -72,12 +72,12 @@ helps to know them before you start a project:
   add one thing: a second view, a pause, or a test. Each one shows a part
   of MVT doing its job.
 - **Read a real game.** The website's games, demos and puzzles are all
-  built with MVT, in the same repo as this book. In the arcade,
+  built with MVT, in the same repo as these docs. In the arcade,
   [Burrow Bust](https://github.com/yortus/mvt-games/tree/main/packages/sites/arcade/src/entries/burrow-bust)
   is a good first read. Among the demos, the
   [fruit machine](https://github.com/yortus/mvt-games/blob/main/packages/sites/demos/src/entries/fruit-machine/README.md)
   shows one model with four views.
-- **Experiment.** Every experiment in this book opens in the playground,
+- **Experiment.** Every experiment in these docs opens in the playground,
   where you can change it, break it and fix it.
 - **Keep the reference pages near.** [Appendix A](../appendices/a-mvt-on-one-page.md)
   lists every rule, [Appendix F](../appendices/f-troubleshooting.md) the

@@ -252,7 +252,7 @@ changes.
 
 ## Writing a Model as a Factory
 
-This book writes each model as a factory function: a function named
+These docs write each model as a factory function: a function named
 `createXxxModel` that takes one options object and returns a plain object
 that matches an interface. This is a style, not something MVT requires.
 
@@ -479,7 +479,7 @@ for its whole life. When an item is removed, its slot can stay readable
 for a short delay, so a view can show it leaving, and then the slot is
 freed for a new item.
 
-::: info In this book
+::: info In these docs
 `createSlotList`, from `@mvtjs/utils`, makes a slot list. Here is a
 model's list of bullets, with a limit of three on screen at once:
 
@@ -568,7 +568,7 @@ wait to be freed and its `update` has never been called.
 A model owns the domain state and the rules that change it, and moves
 forward only when `update(deltaMs)` is called. It never reads the clock,
 never refers to a view, doesn't keep any state at the top of its file,
-and measures the world in its own units. In this book a model is a
+and measures the world in its own units. In these docs a model is a
 factory function that returns an object matching an
 interface, though a class would do as well. Input arrives as state or
 actions named for what the player means. A model exposes what happened

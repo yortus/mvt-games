@@ -810,10 +810,11 @@ If the dev server is running (`npm run dev`), the script uses it. Otherwise
 it starts one of its own, for the site.
 
 The entry also gets a visual test of its whole screen, at the same moment,
-without any new code. `visual-tests/canvas-entries.test.tsx` makes one for every
-Pixi entry in the catalogue, and `visual-tests/html-entries.test.tsx` makes one
-for every element entry. Record the test's reference image, look at it, and
-commit it:
+without any new code, if it's a Pixi entry.
+`visual-tests/canvas-entries.test.tsx` makes one for every Pixi entry in the
+catalogue. An entry that sets up its own renderers doesn't get one, so its
+views' own tests matter more. Record the test's reference image, look at
+it, and commit it:
 
 ```bash
 npx vitest run packages/sites/arcade/src/entries/visual-tests/canvas-entries.test.tsx -u
@@ -830,21 +831,25 @@ game's models up to its moment, and a model that does a lot of work in
 each update can take seconds to get there. See
 [Visual Tests](../../../docs/chapters/17-visual-tests.md#testing-a-whole-game-s-screen).
 
-The Arcade's `vsnap.config.ts` registers its three kinds of view, Pixi,
-three.js and HTML. It refreshes each posed view before its image is
-taken, and destroys it afterwards the MVT way, so a pose does neither. A
-few of its settings change what a test's options need to say:
+Each site's `vsnap.config.ts` sets the options for its views. It refreshes
+each posed view before its image is taken, and destroys it afterwards the
+MVT way, so a pose does neither. The test function depends on what draws
+the view:
 
-- **Pixi is the default kind,** so a Pixi view's test gives no `kind`.
-- **Pixi views are drawn as pixel art,** since most of the games are.
-  Pass `{ pixelArt: false }` for a view that its game draws with
-  antialiasing, such as the fruit machine's.
-- **A three.js view's test gives `kind: 'three'`,** the image's `width`
-  and `height`, and a `camera`. If the game lights the view with an
-  environment map, pass the game's own scene setup function as `scene`,
-  as the fruit machine's three.js tests do.
-- **A test file declares one kind only:** `canvasTest` for Pixi and
-  three.js views, or `htmlTest` for HTML views.
+- **`pixiTest`,** from `v-snap/pixi`, tests a Pixi view. The sites draw
+  Pixi views as pixel art, since most of the games are. Pass
+  `{ pixelArt: false }` for a view that its game draws with antialiasing,
+  such as the fruit machine's.
+- **`threeTest`,** from `v-snap/three`, tests a three.js view. Its options
+  always include the image's `width` and `height`, and a `camera`. If the
+  game lights the view with an environment map, pass the game's own scene
+  setup function as `scene`, as the fruit machine's three.js tests do.
+- **`canvasTest`,** from `v-snap`, tests a canvas that the pose drew
+  itself, so the pose refreshes the view and destroys it. Penrose Tiling's
+  canvas is tested this way.
+
+v-snap doesn't test HTML views, so check those with
+[ordinary tests](../../../docs/chapters/16-testing-views.md).
 
 ## Keeping Highscores
 

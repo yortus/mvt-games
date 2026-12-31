@@ -36,7 +36,7 @@ export const NATURE_SONG = createAudio90Song({
             |        |      | A-5 v3   |          |
             |        |      |          |          | t v7
             |        |      | E-5 v5   |          |
-            |        |      |          | D-7 w vB |
+            |        |      |          | G-6 w vB |
             |        |      |          |          |
             |        |      |          |          |
             |        |      | C-5 v5   |          | c v8

@@ -3,7 +3,7 @@ import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
 import type { Visit } from '../../../artworks';
 import { GALLERIES, type Gallery } from '../../../data';
-import { findMapFloor, GALLERY_RECTS, MAP_FLOORS, MAP_HEIGHT, MAP_WIDTH, type MapRect, toMapX, toMapY } from '../../../map';
+import { findMapFloor, MAP_FLOORS, MAP_GALLERIES, MAP_HEIGHT, MAP_WIDTH, type MapGallery, toMapX, toMapY } from '../../../map';
 
 // ---------------------------------------------------------------------------
 // Bindings
@@ -22,18 +22,15 @@ export interface MapViewBindings {
 /** Draws every floor, with each gallery in its own colour, and an arrow where the visitor is. */
 export function MapView({ visit, onGalleryPressed }: MapViewBindings): Container {
     const plan = new Graphics().rect(0, 0, MAP_WIDTH, MAP_HEIGHT).fill(PAPER);
-    for (const { floors, stairs } of MAP_FLOORS) {
+    for (const { shapes, steps } of MAP_FLOORS) {
         // The floor's outline is every part of it, drawn a little larger, underneath
-        for (const rect of floors) addRect(plan, rect, OUTLINE_WIDTH).fill(INK);
-        for (const rect of floors) addRect(plan, rect, 0).fill(FLOOR);
-        for (const rect of stairs) {
-            addRect(plan, rect, 0).fill(FLOOR);
-            for (let y = rect.y + 2; y < rect.y + rect.height; y += 5) plan.rect(rect.x, y, rect.width, 1.5).fill(STAIR);
-        }
+        for (const shape of shapes) plan.poly([...shape]).stroke({ width: 2 * OUTLINE_WIDTH + SEAM_WIDTH, color: INK, join: 'round' });
+        for (const shape of shapes) plan.poly([...shape]).fill(FLOOR).stroke({ width: SEAM_WIDTH, color: FLOOR, join: 'round' });
+        for (const [fromX, fromY, toX, toY] of steps) plan.moveTo(fromX, fromY).lineTo(toX, toY).stroke({ width: 1.3, color: STAIR });
     }
     const view: Container = new Container({ children: [plan] });
     for (const { name, nameX, nameY } of MAP_FLOORS) view.addChild(createText(name, nameX, nameY, 26, INK));
-    GALLERIES.forEach((gallery, index) => view.addChild(GalleryView({ gallery, rect: GALLERY_RECTS[index], onPressed: () => onGalleryPressed(gallery) })));
+    GALLERIES.forEach((gallery, index) => view.addChild(GalleryView({ gallery, place: MAP_GALLERIES[index], onPressed: () => onGalleryPressed(gallery) })));
 
     const arrow = new Graphics().circle(0, 0, 13).fill(INK).poly([9, 0, -6, 6.5, -3, 0, -6, -6.5]).fill(0xffffff);
     view.addChild(arrow);
@@ -53,29 +50,30 @@ const PAPER = 0xf4efe3;
 const FLOOR = 0xffffff;
 const INK = 0x2b2c30;
 const STAIR = 0xa9a294;
-const OUTLINE_WIDTH = 2.5;
+const OUTLINE_WIDTH = 2;
+/** A thin edge in a shape's own colour, so that no seam shows where two of them meet. */
+const SEAM_WIDTH = 1;
+
+const NAME_SIZE = 18;
 
 interface GalleryViewBindings {
     readonly gallery: Gallery;
-    readonly rect: MapRect;
+    readonly place: MapGallery;
     readonly onPressed: () => void;
 }
 
 /** A gallery on the map, in its own colour. */
-function GalleryView({ gallery, rect, onPressed }: GalleryViewBindings): Container {
+function GalleryView({ gallery, place, onPressed }: GalleryViewBindings): Container {
     const { name, colour } = gallery;
-    const { x, y, width, height } = rect;
-    const box = new Graphics().rect(x, y, width, height).fill(colour);
-    const view = new Container({
-        children: [box, createText(name, x + width / 2, y + height / 2, name.length > 10 ? 16 : width < 90 ? 17 : 20, 0xffffff)],
-    });
+    const floor = new Graphics();
+    for (const shape of place.shapes) floor.poly([...shape]).fill(colour).stroke({ width: SEAM_WIDTH, color: colour, join: 'round' });
+    const label = createText(name, place.nameX, place.nameY, NAME_SIZE, 0xffffff);
+    // A long name is made to fit the widest part of its gallery
+    label.scale = Math.min(1, (place.area.width - 8) / label.width);
+    const view = new Container({ children: [floor, label] });
     view.cursor = 'pointer';
     listenToPointer({ target: view, onPressed });
     return view;
-}
-
-function addRect(graphics: Graphics, { x, y, width, height }: MapRect, margin: number): Graphics {
-    return graphics.rect(x - margin, y - margin, width + 2 * margin, height + 2 * margin);
 }
 
 function createText(text: string, x: number, y: number, fontSize: number, fill: number): Text {

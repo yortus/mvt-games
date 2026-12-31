@@ -2,11 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { FIRST_FLOOR, GALLERIES, HUNG_ARTWORKS, START } from '../data';
 import { createMuseumModel } from './museum-model';
 
+/** Round the middle of the bend on the way to the Night Room, a tenth of the way at a time. */
+const ROUND_THE_BEND = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((step) => {
+    const angle = (step / 10) * (Math.PI / 2);
+    return [5 - 5 * Math.cos(angle), -15.9 - 5 * Math.sin(angle)] as const;
+});
+
 describe('the daylight', () => {
     // Along each corridor, and up to its gallery's doorway
     it.each<[string, number, (readonly [x: number, z: number])[]]>([
-        ['the Night Room', 0, [[-7, -10.5], [-7, -12], [-7, -14], [-7, -16], [-5.5, -18]]],
-        ['Film', FIRST_FLOOR, [[6.5, -10.5], [6.5, -11.8], [9, -11.8], [12, -11.8], [15, -11.8], [15, -13]]],
+        ['the Night Room', 0, [[0, -13], [0, -14.5], [0, -15.9], ...ROUND_THE_BEND, [5.1, -20.9]]],
+        ['Film', FIRST_FLOOR, [[7, -4.9], [8.5, -4.9], [10, -4.9], [12, -4.9], [15, -4.9], [15, -6]]],
     ])('fades on the way to %s, a little with every step, and is gone by the doorway', (_gallery, floor, way) => {
         const lights = way.map(([x, z]) => createMuseumModel({ start: { x, z, floor, heading: 0 } }).daylight);
         expect(lights).toEqual([...lights].sort((a, b) => b - a));

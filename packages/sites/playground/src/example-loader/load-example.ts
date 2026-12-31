@@ -4,7 +4,7 @@ import type { ProjectFile } from '../runtime';
 // Interface
 // ---------------------------------------------------------------------------
 
-/** An example, loaded on its own: one of the playground's, or one of the book's. */
+/** An example, loaded on its own: one of the playground's, or one of the docs'. */
 export interface LoadedExample {
     /** The name of its folder, in `examples/` or `book/`. */
     readonly id: string;
@@ -19,7 +19,7 @@ export interface LoadedExample {
 
 /**
  * Loads one example's files, and only its: the playground's examples, in
- * `examples/`, and the book's, in `book/`, are each fetched as asked for. So
+ * `examples/`, and the docs', in `book/`, are each fetched as asked for. So
  * a page that runs one example loads no other's text. Returns undefined if
  * neither folder has it.
  */

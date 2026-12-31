@@ -117,7 +117,7 @@ once, does it the same way everywhere. Each helper here is presentation
 state: you advance it in the view's `update`, and read its value in
 `refresh`.
 
-::: info In this book
+::: info In these docs
 `createBooleanTween`, `createEdgeTween` and `createMetronome` come from
 `@mvtjs/utils`. Each returns a plain object with an `update(deltaMs)`
 method.
@@ -307,9 +307,9 @@ on. While it runs, `isActive` is `true` and `progress` goes from 0 to 1.
 Each step has an `isActive` and a `progress` of its own. A step's progress
 is 0 before it starts, rises to 1 while it runs, and stays at 1 after.
 
-::: info In this book
+::: info In these docs
 `createSequence` and `createSequenceTracker`, which comes next, are from
-`@mvtjs/utils`. They break the convention this book teaches, of one
+`@mvtjs/utils`. They break the convention these docs teach, of one
 options object for a factory: both take positional arguments. A sequence
 takes its steps, and a tracker takes a sequence and an object of functions
 for each step. With `as const`, a sequence's type includes each step's

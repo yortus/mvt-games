@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { TUNES } from '#tunes';
 import { textures } from '../../data';
 import { createPixelFont } from '../pixel-font';
@@ -14,6 +14,6 @@ async function poseList(tuneIndex: number, isPlaying: boolean): Promise<ReturnTy
     return TuneListView({ font, width: TUNES_WIDTH, height: PANELS_HEIGHT, names, tuneIndex: () => tuneIndex, isPlaying: () => isPlaying, onTuneChosen: () => {} });
 }
 
-canvasTest('with the first tune chosen', SIZE, () => poseList(0, false));
+pixiTest('with the first tune chosen', SIZE, () => poseList(0, false));
 // The tune playing is marked, as well as on the bar
-canvasTest('with a tune playing', SIZE, () => poseList(3, true));
+pixiTest('with a tune playing', SIZE, () => poseList(3, true));

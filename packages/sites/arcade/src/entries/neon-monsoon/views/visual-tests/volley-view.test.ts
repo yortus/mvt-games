@@ -1,15 +1,15 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { VolleyView } from '../volley-view';
 
 const SIZE = { width: 160, height: 200 };
 
-canvasTest('spiralling out from the ring', SIZE, () => poseFlight(0.15));
-canvasTest('hanging in a circle', SIZE, () => poseFlight(0.4));
-canvasTest('speeding in on the target', SIZE, () => poseFlight(0.75));
+pixiTest('spiralling out from the ring', SIZE, () => poseFlight(0.15));
+pixiTest('hanging in a circle', SIZE, () => poseFlight(0.4));
+pixiTest('speeding in on the target', SIZE, () => poseFlight(0.75));
 // Shots the ring lost to bullets do not fly
-canvasTest('with shots lost', SIZE, () => poseFlight(0.4, 5));
+pixiTest('with shots lost', SIZE, () => poseFlight(0.4, 5));
 
-canvasTest('bursting', SIZE, () => VolleyView({
+pixiTest('bursting', SIZE, () => VolleyView({
     isFlying: () => false,
     progress: () => 0,
     launchX: () => 80,

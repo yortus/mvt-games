@@ -1,20 +1,32 @@
-export { KLEIN_BOTTLE_SPOT } from './atrium-plan';
+export { ATRIUM_RADIUS, BALCONY_WIDTH, END_LENGTH, NORTH_END, SOUTH_END } from './atrium-frames';
+export { findAtriumRoof, KLEIN_BOTTLE_SPOT, MELTING_SHAPE_SPOT, RISING_SPHERES_SPOT } from './atrium-plan';
 export type { Block, BlockLook, Extent, FloorLook } from './block';
-export { BLOCKS, DOORWAYS, type Floor, FLOORS, HUNG_ARTWORKS, ROOM_PLANS, ROOMS, WALKING_SURFACES } from './building';
+export { type Box, isInBox, listBoxes, measureToBox } from './box';
+export {
+    BLOCKS, CURVED_CEILINGS, DOORWAYS, type Floor, FLOORS, HUNG_ARTWORKS, OBSTACLES, RIBS, ROOM_PLANS, ROOMS, WALKING_SURFACES,
+} from './building';
 export { ATTRACTOR_SPOT, SPONGE_SPOT } from './chaos-corridor-plan';
+export { DOUBLE_PENDULUM_SPOT, PENDULUM_STAND_HEIGHT } from './chaos-gallery-plan';
+export { COLONNADE_SCULPTURE_SCALE, COLONNADE_SCULPTURE_SPOT } from './colonnade-plan';
 export * from './constants';
+export type { CurvedCeiling, Dome, Rib, Vault } from './curved-ceiling';
 export { NAME_SIGN, START } from './entrance-plan';
 export { WIREFRAME_HEAD_SPOT } from './film-corridor-plan';
+export { type FloorPoint, type Frame, isOver, listOutline, toFrame, toMuseum } from './frame';
 export { PLINTH_HEIGHT } from './furniture';
 export { GALLERIES, type Gallery } from './galleries';
 export {
     type ArtworkSpot, COLUMN_GAP, COLUMN_WIDTH, FRAME_WIDTH, type HungArtwork, MOUNT_WIDTH, PICTURE_STANDOFF,
 } from './hung-artwork';
-export { GROWN_PYRAMID_SPOT, KNIGHTS_TOUR_SPOT } from './logic-corridor-plan';
-export { MOBIUS_BAND_SPOT, STRAIGHT_RODS_SPOT } from './mathematics-corridor-plan';
+export { GROWN_PYRAMID_SPOT, HINGED_SQUARE_SPOT, KNIGHTS_TOUR_SPOT } from './logic-corridor-plan';
+export { MOBIUS_BAND_SPOT, STRAIGHT_RODS_SPOT, TWISTING_SURFACE_SPOT } from './mathematics-corridor-plan';
+export { BREATHING_SPHERE_SPOT } from './mathematics-gallery-plan';
 export { SEED_HEAD_SPOT, SHELL_SPOT } from './nature-corridor-plan';
+export { FLOWER_BED_HEIGHT, FLOWER_SPOT } from './nature-gallery-plan';
 export { MUSEUM_NAME, MUSEUM_NAME_LINES } from './museum-name';
-export { BRUSH_STROKE_SPOT, PAINTED_KNOT_SPOT } from './painting-corridor-plan';
+export { NIGHT_PIT_RADIUS, NIGHT_ROOM_MIDDLE, NIGHT_SKY, type NightSky } from './night-room-plan';
+export { PAINTED_KNOT_SPOT } from './painting-corridor-plan';
+export { BRUSH_STROKE_SPOT } from './painting-gallery-plan';
 export type { CeilingPanel, DaylightFade, Direction, FloorSpot, Lamp, Room, RoomId, RoomPlan, WalkingSurface, WallText } from './room-plan';
-export { IMPOSSIBLE_TRIANGLE_SPOT, IMPOSSIBLE_TRIANGLE_VIEWPOINT, TWO_SHADOWS_SPOT, TWO_SHADOWS_WALLS } from './seeing-corridor-plan';
-export { LANDING } from './staircase-plan';
+export { CARD_HEIGHT, CARD_LEAN, findReadingPlace, type SculptureLabel } from './sculpture-label';
+export { IMPOSSIBLE_TRIANGLE_SPOT, IMPOSSIBLE_TRIANGLE_VIEWPOINT, STAIRWELL, TWO_SHADOWS_SPOT, TWO_SHADOWS_WALLS } from './seeing-corridor-plan';

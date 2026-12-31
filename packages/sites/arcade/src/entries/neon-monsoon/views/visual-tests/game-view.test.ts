@@ -1,6 +1,6 @@
 import { createHeadlessAudio90 } from 'audio90/headless';
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { BOSS_ATTACKS, type StageEvent, textures } from '../../data';
 import { createGameModel, type GameModel } from '../../models';
@@ -9,9 +9,9 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../view-constants';
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT };
 
-canvasTest('locking onto a gunship', SIZE, () => poseVolley(600));
-canvasTest('locked onto a gunship', SIZE, () => poseVolley(1200));
-canvasTest('the volley speeding in', SIZE, () => poseVolley(1200, 500));
+pixiTest('locking onto a gunship', SIZE, () => poseVolley(600));
+pixiTest('locked onto a gunship', SIZE, () => poseVolley(1200));
+pixiTest('the volley speeding in', SIZE, () => poseVolley(1200, 500));
 
 /** A gunship hanging still, up and to the left, firing nothing: something tough to lock onto. */
 const GUNSHIP_AHEAD: readonly StageEvent[] = [

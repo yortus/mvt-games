@@ -7,6 +7,9 @@ import { CanvasSource, Texture } from 'pixi.js';
 export interface LabelTextureOptions {
     readonly title: string;
     readonly description: string;
+    /** Lines in small letters under the title, such as who made a work, and at the foot of the label, such as whose photo it is. */
+    readonly underTitle?: readonly string[];
+    readonly atFoot?: string;
     /** How wide the label is, in metres. */
     readonly width: number;
     /** Whether the label is a dark card with pale letters, for a dark room. */
@@ -25,7 +28,7 @@ export interface LabelTexture {
 // ---------------------------------------------------------------------------
 
 /** Creates a label: its title in bold, and its description under it, wrapped to fit. */
-export function createLabelTexture({ title, description, width, isDark }: LabelTextureOptions): LabelTexture {
+export function createLabelTexture({ title, description, underTitle = [], atFoot, width, isDark }: LabelTextureOptions): LabelTexture {
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (context === null) throw new Error('museum: a label needs a 2D canvas');
@@ -35,28 +38,38 @@ export function createLabelTexture({ title, description, width, isDark }: LabelT
     const titleLines = wrapLines(context, title, lineWidth);
     context.font = textFont();
     const lines = wrapLines(context, description, lineWidth);
-    const height = 2 * MARGIN + titleLines.length * TITLE_LINE + TITLE_GAP + lines.length * TEXT_LINE;
+    context.font = smallFont();
+    const smallLines = underTitle.flatMap((line) => wrapLines(context, line, lineWidth));
+    const footLines = atFoot === undefined ? [] : wrapLines(context, atFoot, lineWidth);
+    const smallGaps = (smallLines.length > 0 ? TITLE_GAP : 0) + (footLines.length > 0 ? TITLE_GAP : 0);
+    const height = 2 * MARGIN + titleLines.length * TITLE_LINE + TITLE_GAP + lines.length * TEXT_LINE + (smallLines.length + footLines.length) * SMALL_LINE + smallGaps;
     canvas.width = Math.round(width * PIXELS_PER_METRE);
     canvas.height = Math.round(height * PIXELS_PER_METRE);
     context.fillStyle = isDark ? '#1b1a22' : '#fbfaf6';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.textBaseline = 'top';
     let y = MARGIN;
-    context.fillStyle = isDark ? '#f1ece0' : '#1d1d1f';
     context.font = titleFont();
-    for (const line of titleLines) {
-        context.fillText(line, MARGIN * PIXELS_PER_METRE, y * PIXELS_PER_METRE);
-        y += TITLE_LINE;
-    }
-    y += TITLE_GAP;
-    context.fillStyle = isDark ? '#c4bfb4' : '#36363b';
+    writeLines(titleLines, isDark ? '#f1ece0' : '#1d1d1f', TITLE_LINE);
+    context.font = smallFont();
+    writeLines(smallLines, isDark ? '#c4bfb4' : '#36363b', SMALL_LINE);
     context.font = textFont();
-    for (const line of lines) {
-        context.fillText(line, MARGIN * PIXELS_PER_METRE, y * PIXELS_PER_METRE);
-        y += TEXT_LINE;
-    }
+    writeLines(lines, isDark ? '#c4bfb4' : '#36363b', TEXT_LINE);
+    context.font = smallFont();
+    writeLines(footLines, isDark ? '#a09b91' : '#66666c', SMALL_LINE);
     const texture = new Texture({ source: new CanvasSource({ resource: canvas, autoGenerateMipmaps: true, maxAnisotropy: 8 }) });
     return { texture, width, height };
+
+    /** Writes some lines, and leaves a gap after them. */
+    function writeLines(some: readonly string[], colour: string, lineHeight: number): void {
+        if (context === null || some.length === 0) return;
+        context.fillStyle = colour;
+        for (const line of some) {
+            context.fillText(line, MARGIN * PIXELS_PER_METRE, y * PIXELS_PER_METRE);
+            y += lineHeight;
+        }
+        y += TITLE_GAP;
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -71,9 +84,15 @@ const TITLE_LINE = 0.052;
 const TITLE_GAP = 0.016;
 const TEXT_SIZE = 0.03;
 const TEXT_LINE = 0.042;
+const SMALL_SIZE = 0.023;
+const SMALL_LINE = 0.031;
 
 function titleFont(): string {
     return `700 ${TITLE_SIZE * PIXELS_PER_METRE}px Georgia, 'Times New Roman', serif`;
+}
+
+function smallFont(): string {
+    return `${SMALL_SIZE * PIXELS_PER_METRE}px system-ui, sans-serif`;
 }
 
 function textFont(): string {

@@ -4,16 +4,16 @@ layout: doc
 
 # Building Web Games with MVT
 
-> This book teaches MVT (Model-View-Ticker), a way to structure games that
+> These docs teach MVT (Model-View-Ticker), a way to structure games that
 > run in a web browser. It splits a game into models that decide what
 > happens, views that show it, and a ticker that keeps time. The result is
 > a game you can test without a screen, pause and replay, and draw any way
-> you like. The book starts with a ball bouncing on a canvas, and adds one
+> you like. The docs start with a ball bouncing on a canvas, and add one
 > idea at a time until you have everything a full arcade game needs.
 
-## Who This Book Is For
+## Who These Docs Are For
 
-This book is for programmers who want to build games that run in a web
+These docs are for programmers who want to build games that run in a web
 browser, and want those games to stay easy to change as they grow.
 
 You might be a web developer who knows React or Vue, and wants to make a
@@ -30,7 +30,7 @@ a game engine or a renderer. The examples draw with Pixi, a popular 2D
 renderer, and use only a small part of it.
 
 If you build for another platform, or write programs that animate but
-aren't games, most of the book still applies.
+aren't games, most of what you'll read still applies.
 [Appendix H](appendices/h-mvt-beyond-the-web.md) says what carries over.
 
 ## What You'll Learn
@@ -49,7 +49,7 @@ aren't games, most of the book still applies.
 - **Decide new cases.** When you meet a situation that no rule covers, the
   eight principles behind the rules show what to do.
 
-## How the Book Is Organised
+## How the Docs Are Organised
 
 | Part | Contents |
 | --- | --- |
@@ -65,16 +65,6 @@ aren't games, most of the book still applies.
 
 Each chapter builds only on the chapters before it. When one has to
 mention something that comes later, it says so, and doesn't depend on it.
-
-<div class="online-only">
-
-You can also [read the book as a PDF](./building-web-games-with-mvt.pdf),
-typeset for print or for reading offline. It's printed each time the site
-is published, so it always matches these pages. In place of each
-experiment that runs here, it shows the experiment's picture and the
-address of its page.
-
-</div>
 
 ## If You're in a Hurry
 
@@ -96,35 +86,35 @@ factory functions that take one options object, `undefined` rather than
 `null`, and string-literal unions rather than enums. That style is a
 choice, not part of MVT, and each chapter says which is which.
 
-**"In this book" asides** show how the `@mvtjs` libraries do something,
-or which of the book's own conventions an example follows. MVT requires
+**"In these docs" asides** show how the `@mvtjs` libraries do something,
+or which of the docs' own conventions an example follows. MVT requires
 an order of calls and a few rules, not any particular library. The
 `@mvtjs` libraries include a small library for each renderer that the
-book uses (`@mvtjs/pixi`, `@mvtjs/three` and `@mvtjs/html`), and one for
+docs use (`@mvtjs/pixi`, `@mvtjs/three` and `@mvtjs/html`), and one for
 what they share (`@mvtjs/utils`). Where an example uses one, an aside
 says so:
 
-::: info In this book
+::: info In these docs
 `setRefresh`, from `@mvtjs/pixi`, sets a Pixi container's refresh step:
 the step that reads the state and shows it, every frame.
 :::
 
-**Experiments** appear throughout the online book. Each is a small
-example that runs in the page, written for the passage it sits beside, and
+**Experiments** appear throughout the docs. Each is a small example
+that runs in the page, written for the passage it sits beside, and
 numbered by its chapter, such as Experiment 4A. It shows a picture until
 you press Run it here. Then it runs, and View code opens its code below
 it, so you can change the code and watch it run again. The link below
 each experiment, Open it in the playground, opens it in the playground, a
 small editor in your browser for whole projects. The text never depends on an
-experiment, and a printed copy shows each one's picture and the address
-of its page online instead.
+experiment, and a page that you print shows each one's picture and
+its address online instead.
 
 **The website's games, demos and puzzles** supply the bigger examples.
-This book is part of the
+These docs are part of the
 [MVT Games website](https://yortus.com/mvt-games/), which also has
 an arcade of original games, a collection of demos and a collection of
 puzzles. They're all built with MVT, in the
-[same repo](https://github.com/yortus/mvt-games) as this book. When a
+[same repo](https://github.com/yortus/mvt-games) as these docs. When a
 chapter needs more than a sketch, it points to one of them, such as
 Burrow Bust, a digging game in the arcade, and links to its code.
 

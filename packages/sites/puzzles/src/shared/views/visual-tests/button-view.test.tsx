@@ -1,15 +1,15 @@
 import { Container, Graphics } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { ButtonView, type ButtonViewBindings } from '../button-view';
 import { PAPER_COLOR } from '../view-constants';
 
 const SIZE = { width: 180, height: 60, pixelArt: false };
 
-canvasTest('unlit', SIZE, () => pose({}));
-canvasTest('lit', SIZE, () => pose({ isLit: () => true }));
-canvasTest('disabled', SIZE, () => pose({ isEnabled: () => false }));
-canvasTest('lit and disabled', SIZE, () => pose({ isLit: () => true, isEnabled: () => false }));
-canvasTest('with a large label', SIZE, () => pose({ label: '7', labelSize: 28 }));
+pixiTest('unlit', SIZE, () => pose({}));
+pixiTest('lit', SIZE, () => pose({ isLit: () => true }));
+pixiTest('disabled', SIZE, () => pose({ isEnabled: () => false }));
+pixiTest('lit and disabled', SIZE, () => pose({ isLit: () => true, isEnabled: () => false }));
+pixiTest('with a large label', SIZE, () => pose({ label: '7', labelSize: 28 }));
 
 /** A button on paper, with `overrides` for its bindings. */
 function pose(overrides: Partial<ButtonViewBindings>): Container {

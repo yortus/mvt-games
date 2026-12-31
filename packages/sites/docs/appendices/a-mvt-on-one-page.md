@@ -5,7 +5,7 @@
 > happens, views that show it, and a ticker that keeps time. Each tick
 > moves the models on, then the views, then draws. The rules hold in any
 > language and with any renderer, and each one names the principles it
-> serves and the chapter that teaches it. The book also teaches practices
+> serves and the chapter that teaches it. The docs also teach practices
 > that aren't rules, and the last section lists them.
 
 **Related:** [Why MVT](../chapters/02-why-mvt.md) ·
@@ -14,7 +14,7 @@
 [Glossary](b-glossary.md) ·
 [MVT Beyond the Web](h-mvt-beyond-the-web.md)
 
-This page summarises the book. It doesn't teach anything that the
+This page summarises the docs. It doesn't teach anything that the
 chapters don't, and each rule links to the chapter where you'll find it
 explained, with examples. When a rule doesn't cover a case, the principle
 pages in the **Serves** column explain the reasoning, so that you can
@@ -136,9 +136,9 @@ everything they call.
 | **H-cost** | Keep the work done each tick small. Prefer a lookup that takes the same time however big the collection to a search through it, and don't work out an unchanged value again. | [Chapter 24](../chapters/24-hot-paths.md) |
 | **H-change** | When slow work depends on a value that changes rarely, check the value every tick, and do the work only when it changes. | [Chapter 24](../chapters/24-hot-paths.md), [Chapter 9](../chapters/09-noticing-changes.md) |
 
-## Practices the Book Teaches
+## Practices the Docs Teach
 
-The rules above are MVT's core. The book also teaches practices that
+The rules above are MVT's core. The docs also teach practices that
 follow from them. They don't have names of their own, and each is taught
 where its link leads.
 

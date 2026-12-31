@@ -1,7 +1,7 @@
 # Writing Guide
 
-> How to write for *Building Web Games with MVT*, this repo's book, and for
-> everything else in the repo that people read. The book teaches each idea
+> How to write for *Building Web Games with MVT*, this repo's docs, and for
+> everything else in the repo that people read. The docs teach each idea
 > once, in the order a reader needs it, in one voice. This guide says what
 > that voice sounds like, where each idea lives, and how a chapter is
 > shaped, so that a page you add reads like the pages around it.
@@ -14,7 +14,7 @@
 
 ## Who You're Writing For
 
-These rules cover all prose in the repo: the book, READMEs, JSDoc, code
+These rules cover all prose in the repo: the docs, READMEs, JSDoc, code
 comments, test names and error messages. Write for a reader who knows
 TypeScript, but not this repo or the problem's domain.
 
@@ -22,19 +22,19 @@ Three kinds of writing have three kinds of reader:
 
 | Writing | Reader | Contents |
 | --- | --- | --- |
-| **The book** (`chapters/`, `appendices/`) | Anyone building web games with MVT, using this repo's libraries for the examples | MVT itself, and how the `@mvtjs` libraries do it |
+| **The docs** (`chapters/`, `appendices/`) | Anyone building web games with MVT, using this repo's libraries for the examples | MVT itself, and how the `@mvtjs` libraries do it |
 | **Working in This Repo** (`working-in-this-repo/`) | People changing this repo | Its code conventions, its layout, this guide, and links to the READMEs for adding an entry or running the benchmarks |
-| **Package docs** (each package's README and `docs/`) | People installing that package from npm | That package alone. They never mention the Arcade, the monorepo or the book's in-house names, so a package can move to a repo of its own |
+| **Package docs** (each package's README and `docs/`) | People installing that package from npm | That package alone. They never mention the Arcade, the monorepo or the docs' in-house names, so a package can move to a repo of its own |
 
 The agent files (`AGENTS.md`, and the skills in
 `packages/sites/docs/ai-agents/`) are a fourth kind. They are short
-checklists for AI agents, and they link into the book rather than copy
-it. They are not published on the site.
+checklists for AI agents, and they link into the docs rather than copy
+them. They are not published on the site.
 
 ## The Voice
 
 Write like a friendly, experienced colleague showing someone around. The
-book's principle chapters, such as
+docs' principle chapters, such as
 [Single Source of Truth](../chapters/27-single-source-of-truth.md), are
 the model to follow. Read one before you write.
 
@@ -149,7 +149,7 @@ on its own.
   standard term, but it doesn't "take the keys", and a model is notified
   of a change, not told of it.
 - **Say "guarantees" or "requires", not "promises".** Design by Contract's
-  words are exact, and a "promise" in a TypeScript book reads as a
+  words are exact, and a "promise" in TypeScript docs reads as a
   `Promise`.
 - **Qualify words with a second meaning.** "Cost", "pay", "spend" and
   "cheap" read as money. Say what is spent: the performance cost, the
@@ -200,7 +200,7 @@ on its own.
 
 - **Explain each unfamiliar term where it first appears.** Use a few words,
   or one short sentence. Don't save the explanations for a glossary. In
-  the book, also link the term to the
+  the docs, also link the term to the
   [glossary](../appendices/b-glossary.md) the first time a page uses it.
 - **Don't assume the reader knows the domain.** A reader may not know what
   a note-off, a mix bus or LUFS is. Write "the call that stops a note
@@ -214,7 +214,7 @@ on its own.
 - **Don't use synonyms for different things,** or different words for the
   same thing. Readers take "newest" and "latest" to mean the same, and
   "baseline" and "reference image" to mean different things. Pick one
-  word, and keep to it. The book uses these:
+  word, and keep to it. The docs use these:
 
   | Say | Meaning | Not |
   | --- | --- | --- |
@@ -259,18 +259,18 @@ list with one case per item is easier to follow than one long paragraph.
   with an options object, `undefined` rather than `null`, string-literal
   unions, 4-space indentation. A made-up sample can leave out what doesn't
   matter to its point, but it shouldn't break a convention.
-- **Don't show what the book warns against,** unless the sample is there to
+- **Don't show what the docs warn against,** unless the sample is there to
   show the mistake, and says so. A `refresh()` that builds a template
   string or calls `array.map()` every frame teaches the habit that the
   [Hot Paths](../chapters/24-hot-paths.md) chapter asks you to avoid. If a
   sample needs text that changes, update it only when its value changes.
-- **Say which parts are MVT and which are the book's own choices.** MVT
+- **Say which parts are MVT and which are the docs' own choices.** MVT
   requires `update(deltaMs)` and a view that doesn't hold domain state.
   Factory functions, GSAP timelines and the `@mvtjs` libraries are the
-  book's way of meeting those requirements. When a sample shows one of
+  docs' way of meeting those requirements. When a sample shows one of
   them, say so, briefly.
 
-## The Book's Shape
+## The Docs' Shape
 
 *Building Web Games with MVT* has a preface, seven parts of numbered chapters,
 a conclusion, and appendices.
@@ -314,7 +314,7 @@ a section is added before it, and so does every link into the page.
 To insert a chapter, rename the files after it and update `book.ts`. The
 redirect map in the same file keeps old addresses working.
 
-### Citing other parts of the book
+### Citing other parts of the docs
 
 - **Chapters** by number and name: "Chapter 8, Bindings", or just "Chapter
   8" once the name is clear.
@@ -403,7 +403,7 @@ version:
 
 ## Writing a View's Bindings
 
-::: info In this book
+::: info In these docs
 How the `@mvtjs` libraries do it, where they come in.
 :::
 
@@ -439,20 +439,20 @@ mistakes people make, then a summary.
 - **Further Reading** names real sources, with their authors and years.
   Leave the section out when a chapter doesn't draw on any.
 
-### "In this book" asides
+### "In these docs" asides
 
-The book teaches MVT, and uses the `@mvtjs` libraries for its examples.
-Mark what is specific to the libraries, or to the book's own conventions,
+The docs teach MVT, and use the `@mvtjs` libraries for its examples.
+Mark what is specific to the libraries, or to the docs' own conventions,
 with one kind of aside:
 
 ```markdown
-::: info In this book
+::: info In these docs
 `setUpdate` and `setRefresh`, from `@mvtjs/pixi`, set a view's two steps
 on its container.
 :::
 ```
 
-Keep the Arcade itself out of the book: how its page runs a game, its
+Keep the Arcade itself out of the docs: how its page runs a game, its
 sessions and its entry host, lint rule names, `npm run` commands. That
 belongs in Working in This Repo, or in a README. An Arcade game makes a
 good example, though. Burrow Bust and the fruit machine teach well, and a
@@ -486,7 +486,7 @@ as well without it running:
   Don't write "below", "here" or "the next example": a printed page may
   place the experiment elsewhere, where it fits.
 
-The book's examples are in the playground's `book/` folder, one folder
+The docs' examples are in the playground's `book/` folder, one folder
 each, laid out as the playground's own examples in `examples/` are. Either
 kind can run in a chapter:
 
@@ -501,13 +501,13 @@ controls, 420 if you leave it out. The editor opens below the run, and
 adds its own height. Until the reader presses Run it here, it shows the
 example's still: the reference image of its visual test, in
 `packages/sites/playground/src/examples/visual-tests/`, which every
-example gets. A book example sets the moment of its still with `stillMs`,
+example gets. An example in `book/` sets the moment of its still with `stillMs`,
 in its `example.ts`.
 
 ## Diagrams
 
 Use Mermaid for diagrams, and draw one only when it shows something that
-prose can't, such as an order of calls or a tree. Search the book for a
+prose can't, such as an order of calls or a tree. Search the docs for a
 diagram of the same thing before you draw a new one.
 
 ## VitePress
@@ -517,21 +517,21 @@ diagram of the same thing before you draw a new one.
   asides.
 - **Check that Mermaid diagrams render** in the docs build
   (`npm run build -w @mvtjs/docs`), which also fails on a broken link.
-- **Check the printed book** when you change how pages look:
-  `npm run print -w @mvtjs/docs` typesets the built site as a book, in
+- **The docs can also be printed as a book,** though the site's deploy
+  doesn't print them at the moment, and the site doesn't link to a PDF.
+  `npm run print -w @mvtjs/docs` typesets the built site, in
   `dist/docs/building-web-games-with-mvt.pdf`. Its styles are its own, in
   `packages/sites/docs/scripts/print-book.css`, not the site's: each part
   and chapter starts on a right-hand page, a link to another chapter shows
-  its page number, a link out of the book becomes a footnote, and each
+  its page number, a link to another site becomes a footnote, and each
   running example shows its still. `scripts/print-book-breaks.js` decides
   where a page may break: a heading keeps two lines of its section, a
   paragraph never leaves or carries one line alone, a table breaks only
   between rows, and a chapter's last page is never nearly empty. The
-  print fails if any text would be lost off a page. Each deploy of the
-  site prints the book too, and publishes the PDF beside the docs, so a
-  book that no longer prints stops the deploy. Text that is only about
-  the site, such as the Preface's link to the PDF, goes in a
-  `<div class="online-only">`, which the print leaves out.
+  print fails if any text would be lost off a page. Text that is only
+  about the site goes in a `<div class="online-only">`, which the print
+  leaves out. The top of `scripts/print-book.ts` says how to publish the
+  PDF again.
 
 ## Before You Finish a Page
 
@@ -544,7 +544,7 @@ diagram of the same thing before you draw a new one.
 - Does it teach anything that has a home elsewhere? Link to the home
   instead.
 - Is every new term explained where it first appears, and in the glossary?
-- Do the samples follow the conventions, and avoid what the book warns
+- Do the samples follow the conventions, and avoid what the docs warn
   against?
 - Are any figures quoted from Appendix C?
 - Does the docs build pass?

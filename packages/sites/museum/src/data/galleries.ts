@@ -1,12 +1,13 @@
 import type { Artwork, VisitorPlace } from '../artworks';
 import { CHAOS_GALLERY_PLAN } from './chaos-gallery-plan';
 import { FILM_GALLERY_PLAN } from './film-gallery-plan';
-import type { GalleryRoomPlan } from './gallery-room-plan';
+import type { FloorPoint } from './frame';
 import { LOGIC_GALLERY_PLAN } from './logic-gallery-plan';
 import { MATHEMATICS_GALLERY_PLAN } from './mathematics-gallery-plan';
 import { NATURE_GALLERY_PLAN } from './nature-gallery-plan';
 import { NIGHT_ROOM_PLAN } from './night-room-plan';
 import { PAINTING_GALLERY_PLAN } from './painting-gallery-plan';
+import type { GalleryPlan, WalkingSurface } from './room-plan';
 import { SEEING_GALLERY_PLAN } from './seeing-gallery-plan';
 
 // ---------------------------------------------------------------------------
@@ -19,10 +20,10 @@ export interface Gallery {
     /** Its colour on the map. */
     readonly colour: number;
     readonly floor: number;
-    readonly minX: number;
-    readonly maxX: number;
-    readonly minZ: number;
-    readonly maxZ: number;
+    /** Everywhere that a visitor can walk in it. Together they make its shape. */
+    readonly surfaces: readonly WalkingSurface[];
+    /** Where the map writes its name: the middle of its largest part. */
+    readonly nameSpot: FloorPoint;
     /** Where the map takes the visitor: just inside. */
     readonly arrival: VisitorPlace;
     readonly artworks: readonly Artwork[];
@@ -48,7 +49,6 @@ export const GALLERIES: readonly Gallery[] = [
 // Internals
 // ---------------------------------------------------------------------------
 
-function createGallery(name: string, colour: number, { room, artworks, arrival }: GalleryRoomPlan): Gallery {
-    const { minX, maxX, minZ, maxZ } = room;
-    return { name, colour, floor: arrival.floor, minX, maxX, minZ, maxZ, arrival, artworks: artworks.map((spot) => spot.artwork) };
+function createGallery(name: string, colour: number, { walkingSurfaces, artworks, arrival, middle }: GalleryPlan): Gallery {
+    return { name, colour, floor: arrival.floor, surfaces: walkingSurfaces, nameSpot: middle, arrival, artworks: artworks.map((spot) => spot.artwork) };
 }

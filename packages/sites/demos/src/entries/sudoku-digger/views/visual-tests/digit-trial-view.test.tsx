@@ -1,6 +1,6 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { DigitTrialView, type DigitTrialViewBindings } from '../digit-trial-view';
 import { CELL_COLOR, CELL_SIZE } from '../view-constants';
 
@@ -11,13 +11,13 @@ const ZOOM = 2;
 const SIZE = { width: CELL_SIZE * ZOOM, height: CELL_SIZE * ZOOM, pixelArt: false };
 const RIVALS = toSet(2, 7, 9);
 
-canvasTest('with no other digit that fits', SIZE, () => pose({ rivalDigits: () => 0 }));
-canvasTest('trying the first rival', SIZE, () => pose({ testDigit: () => 2 }));
-canvasTest('two rivals ruled out, trying the last', SIZE, () => pose({ ruledOutDigits: () => toSet(2, 7), testDigit: () => 9 }));
-canvasTest('every rival ruled out', SIZE, () => pose({ ruledOutDigits: () => RIVALS, testDigit: () => 9 }));
+pixiTest('with no other digit that fits', SIZE, () => pose({ rivalDigits: () => 0 }));
+pixiTest('trying the first rival', SIZE, () => pose({ testDigit: () => 2 }));
+pixiTest('two rivals ruled out, trying the last', SIZE, () => pose({ ruledOutDigits: () => toSet(2, 7), testDigit: () => 9 }));
+pixiTest('every rival ruled out', SIZE, () => pose({ ruledOutDigits: () => RIVALS, testDigit: () => 9 }));
 
 // The first rival ruled out a moment ago, its stroke still being drawn
-canvasTest('a stroke being drawn', SIZE, async () => {
+pixiTest('a stroke being drawn', SIZE, async () => {
     let ruledOut = 0;
     const view = pose({ ruledOutDigits: () => ruledOut, testDigit: () => 7 });
     await advanceTime(16, view);

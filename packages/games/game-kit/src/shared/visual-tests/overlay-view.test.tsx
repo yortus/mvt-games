@@ -1,5 +1,5 @@
 import { Container, Graphics } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { OverlayView, type OverlayViewBindings } from '../overlay-view';
 
 const SIZE = { width: 480, height: 336 };
@@ -13,6 +13,6 @@ function poseOverlay(font: OverlayViewBindings['font']): Container {
     return view;
 }
 
-canvasTest('in the system font', SIZE, () => poseOverlay('system'));
+pixiTest('in the system font', SIZE, () => poseOverlay('system'));
 // For an entry whose own text is in the pixel glyphs: in capitals, at a scale that follows the width
-canvasTest('in the pixel glyphs', SIZE, () => poseOverlay('pixel'));
+pixiTest('in the pixel glyphs', SIZE, () => poseOverlay('pixel'));

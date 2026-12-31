@@ -39,7 +39,7 @@ their random source, which randomise and mutate need).
 | How it uses `audio90` | By its npm name, as any app does: the package's first user outside the Arcade's games | 3 |
 | Order | A sound designer first, then an engine editor, a tracker, and sharing | 4 |
 | Saved work | Kept in the browser, and exported as code, as song text, or as WAV | 4.4 |
-| MVT | A document model with an undo history, a selection, and the chip's playback; HTML JSX panels, Pixi for grids and scopes; tests on headless chips and v-snap | 5 |
+| MVT | A document model with an undo history, a selection, and the chip's playback; HTML JSX panels, Pixi for grids and scopes; tests on headless chips, and v-snap for the Pixi views | 5 |
 
 ---
 
@@ -185,7 +185,10 @@ fixes that, and stage 4 needs it.
   the Studio pauses them as a game does. What the chips report, such as the
   row heard, is what the cursor follows.
 - **Tests.** Models in Node, audio views on headless chips with spies, and
-  the panels and the grid as v-snap visual tests.
+  the Pixi grids and scopes as v-snap visual tests. v-snap 0.9 no longer
+  tests HTML ([121](../archive/121-v-snap-canvas-only.md)), so the panels
+  get unit tests of their DOM. If a panel's look is worth a test, Vitest's
+  `toMatchScreenshot` can do it, in a project of its own.
 
 ## 6. Open Questions
 

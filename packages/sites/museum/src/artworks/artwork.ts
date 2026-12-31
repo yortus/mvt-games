@@ -22,13 +22,35 @@ export interface Artwork {
     /**
      * Roughly how much of the CPU's time it takes to run, in milliseconds a
      * frame, on a laptop. The museum adds these up to choose how many
-     * artworks run at once.
+     * artworks run at once. It's 0 for a picture that never moves, which is
+     * drawn only once.
      */
     readonly costMs: number;
     /** Whether the visitor can use the picture itself, such as by dragging across it, as well as the controls beside it. */
     readonly hasUsablePicture: boolean;
+    /** Who made it, for a real work that someone else made. The museum's own artworks leave this out. */
+    readonly loan?: LoanDetails;
     /** Imports the artwork's code, and returns how to start it. */
     readonly load: () => Promise<StartArtwork>;
+}
+
+/**
+ * Where a real work comes from, and the terms on which its photo can be
+ * shown. Its label shows them, and the page's list of artworks links to them.
+ */
+export interface LoanDetails {
+    readonly maker: string;
+    /** When it was made and of what, how large it is, and where it's kept, as far as those are known. */
+    readonly made: string;
+    /** Who took the photo, or released it, by the name to credit. */
+    readonly photo: string;
+    readonly licence: string;
+    readonly licenceUrl: string;
+    /** Where the photo came from, and its own page there. */
+    readonly source: string;
+    readonly sourceUrl: string;
+    /** What was done to the photo before it was hung here. */
+    readonly change: string;
 }
 
 export type StartArtwork = (options: ArtworkOptions) => ArtworkSession;

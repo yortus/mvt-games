@@ -3,8 +3,9 @@
 import { type BaseMaterial3D, type Container3D, FlatMaterial, type Geometry3D, Material3D } from '@pixi/3d';
 import { setUpdate } from '@mvtjs/pixi-3d';
 import {
-    ATTRACTOR_SPOT, BRUSH_STROKE_SPOT, type FloorSpot, GROWN_PYRAMID_SPOT, KLEIN_BOTTLE_SPOT, KNIGHTS_TOUR_SPOT, MOBIUS_BAND_SPOT, PAINTED_KNOT_SPOT, PLINTH_HEIGHT, type RoomId, SEED_HEAD_SPOT, SHELL_SPOT, SPONGE_SPOT,
-    START, STRAIGHT_RODS_SPOT, WIREFRAME_HEAD_SPOT,
+    ATTRACTOR_SPOT, BREATHING_SPHERE_SPOT, BRUSH_STROKE_SPOT, COLONNADE_SCULPTURE_SCALE, COLONNADE_SCULPTURE_SPOT, DOUBLE_PENDULUM_SPOT, findAtriumRoof, type FloorSpot, FLOWER_BED_HEIGHT, FLOWER_SPOT,
+    GROWN_PYRAMID_SPOT, HINGED_SQUARE_SPOT, KLEIN_BOTTLE_SPOT, KNIGHTS_TOUR_SPOT, MELTING_SHAPE_SPOT, MOBIUS_BAND_SPOT, PAINTED_KNOT_SPOT, PENDULUM_STAND_HEIGHT, PLINTH_HEIGHT,
+    RISING_SPHERES_SPOT, type RoomId, SEED_HEAD_SPOT, SHELL_SPOT, SPONGE_SPOT, START, STRAIGHT_RODS_SPOT, TWISTING_SURFACE_SPOT, WIREFRAME_HEAD_SPOT,
 } from '../data';
 import { createAttractorGeometry } from './attractor-geometry';
 import { createBrushStrokeGeometry } from './brush-stroke-geometry';
@@ -13,6 +14,7 @@ import { ImpossibleTriangleView } from './impossible-triangle-view';
 import { createKleinBottleGeometry } from './klein-bottle-geometry';
 import { createKnightsTourGeometry } from './knights-tour-geometry';
 import { createMobiusBandGeometry } from './mobius-band-geometry';
+import { BreathingSphereView, DoublePendulumView, FlowerView, HingedSquareView, MeltingShapeView, RisingSpheresView, TwistingSurfaceView } from './moving-sculptures';
 import { createPaintedKnotGeometry } from './painted-knot-geometry';
 import { createSeedHeadGeometry } from './seed-head-geometry';
 import { createShellGeometry } from './shell-geometry';
@@ -36,10 +38,10 @@ export interface SculpturesViewBindings {
 // ---------------------------------------------------------------------------
 
 /**
- * The sculptures: a glass Klein bottle on the landing, two on the way to most
- * of the galleries, and one on the way to Film. They turn slowly, which is
- * presentation state. The two on the way to Seeing stand still, since each
- * has to be seen from the right side.
+ * The sculptures, in the atrium, along the corridors and in some of the
+ * galleries. Most turn slowly, and seven change shape, which is presentation
+ * state. Three on the way to Seeing stand still, since each has to be seen
+ * from the right side.
  */
 export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Container3D {
     const bottle = createKleinBottleGeometry();
@@ -77,6 +79,7 @@ export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Cont
     const isNatureShown = (): boolean => isAnyRoomShown(NATURE_CORRIDOR);
     const isLogicShown = (): boolean => isAnyRoomShown(LOGIC_CORRIDOR);
     const isPaintingShown = (): boolean => isAnyRoomShown(PAINTING_CORRIDOR);
+    const isPaintingGalleryShown = (): boolean => isAnyRoomShown(PAINTING_GALLERY);
     const isSeeingShown = (): boolean => isAnyRoomShown(SEEING_CORRIDOR);
     const isFilmShown = (): boolean => isAnyRoomShown(FILM_CORRIDOR);
     const view = (
@@ -91,12 +94,30 @@ export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Cont
             <SculptureView geometry={pyramid} material={lacquer} spot={GROWN_PYRAMID_SPOT} turn={turnLeft} isShown={isLogicShown} />
             <SculptureView geometry={tour} material={lacquer} spot={KNIGHTS_TOUR_SPOT} turn={turnRight} isShown={isLogicShown} />
             <SculptureView geometry={knot} material={enamel} spot={PAINTED_KNOT_SPOT} turn={turnRight} isShown={isPaintingShown} />
-            <SculptureView geometry={stroke} material={enamel} spot={BRUSH_STROKE_SPOT} turn={turnLeft} isShown={isPaintingShown} />
+            <SculptureView geometry={stroke} material={enamel} spot={BRUSH_STROKE_SPOT} turn={turnLeft} isShown={isPaintingGalleryShown} />
             {/* Lines that shine, on a head as dark as a screen that's switched off */}
             <SculptureView geometry={head.lines} material={phosphor} spot={WIREFRAME_HEAD_SPOT} turn={turnHead} isShown={isFilmShown} />
             <SculptureView geometry={head.surface} material={blackGlass} spot={WIREFRAME_HEAD_SPOT} turn={turnHead} isShown={isFilmShown} />
             <ImpossibleTriangleView isShown={isSeeingShown} />
             <TwoShadowsView isShown={isSeeingShown} />
+            {/* At the end of the colonnade, where it looks as large as any other */}
+            <mesh
+                geometry={rods}
+                material={metal}
+                castShadow={false}
+                x={COLONNADE_SCULPTURE_SPOT.x}
+                y={COLONNADE_SCULPTURE_SPOT.floor + PLINTH_HEIGHT * COLONNADE_SCULPTURE_SCALE}
+                z={COLONNADE_SCULPTURE_SPOT.z}
+                scale={COLONNADE_SCULPTURE_SCALE}
+                visible={isSeeingShown}
+            />
+            <RisingSpheresView x={RISING_SPHERES_SPOT.x} z={RISING_SPHERES_SPOT.z} middleY={5.3} findRoof={findAtriumRoof} isShown={isAtriumShown} />
+            <MeltingShapeView x={MELTING_SHAPE_SPOT.x} y={MELTING_SHAPE_SPOT.floor + PLINTH_HEIGHT} z={MELTING_SHAPE_SPOT.z} isShown={isAtriumShown} />
+            <DoublePendulumView x={DOUBLE_PENDULUM_SPOT.x} y={DOUBLE_PENDULUM_SPOT.floor + PENDULUM_STAND_HEIGHT} z={DOUBLE_PENDULUM_SPOT.z} isShown={() => isAnyRoomShown(CHAOS_GALLERY)} />
+            <TwistingSurfaceView x={TWISTING_SURFACE_SPOT.x} y={TWISTING_SURFACE_SPOT.floor + PLINTH_HEIGHT} z={TWISTING_SURFACE_SPOT.z} isShown={isMathematicsShown} />
+            <BreathingSphereView x={BREATHING_SPHERE_SPOT.x} y={BREATHING_SPHERE_SPOT.floor + 3.4} z={BREATHING_SPHERE_SPOT.z} cableTop={5.6} isShown={() => isAnyRoomShown(MATHEMATICS_GALLERY)} />
+            <HingedSquareView x={HINGED_SQUARE_SPOT.x} y={HINGED_SQUARE_SPOT.floor + PLINTH_HEIGHT} z={HINGED_SQUARE_SPOT.z} facing={1.15 * Math.PI} isShown={isLogicShown} />
+            <FlowerView x={FLOWER_SPOT.x} y={FLOWER_SPOT.floor + FLOWER_BED_HEIGHT} z={FLOWER_SPOT.z} isShown={() => isAnyRoomShown(NATURE_GALLERY)} />
             {/* The shell and the brush stroke need a shader for colours on both sides, which takes a third of a second to compile. A speck in front of the visitor has it compiled in the first frame, while the page still says that the museum is opening. */}
             <mesh geometry={shell} material={pearl} castShadow={false} x={START.x} y={START.floor + 1} z={START.z - 2} scale={0.001} visible={() => frameCount < 2} />
         </group>
@@ -118,6 +139,10 @@ const MATHEMATICS_CORRIDOR: readonly RoomId[] = ['mathematics-corridor'];
 const NATURE_CORRIDOR: readonly RoomId[] = ['nature-corridor'];
 const LOGIC_CORRIDOR: readonly RoomId[] = ['logic-corridor'];
 const PAINTING_CORRIDOR: readonly RoomId[] = ['painting-corridor'];
+const CHAOS_GALLERY: readonly RoomId[] = ['chaos-gallery'];
+const MATHEMATICS_GALLERY: readonly RoomId[] = ['mathematics-gallery'];
+const NATURE_GALLERY: readonly RoomId[] = ['nature-gallery'];
+const PAINTING_GALLERY: readonly RoomId[] = ['painting-gallery'];
 const FILM_CORRIDOR: readonly RoomId[] = ['film-corridor'];
 const SEEING_CORRIDOR: readonly RoomId[] = ['seeing-corridor'];
 const TURN_MS = 45_000;

@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { PuzzleLevel } from '../../../../shared';
 import { playShowcase } from '../../models';
 import { PuzzleView } from '../puzzle-view';
@@ -7,15 +7,15 @@ import { type Play, poseGame, solve, TODAY } from './stars-poses.test-support';
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
-canvasTest('an easy puzzle, at the start', SIZE, () => pose('easy', () => undefined));
-canvasTest('an expert puzzle, at the start', SIZE, () => pose('expert', () => undefined));
+pixiTest('an easy puzzle, at the start', SIZE, () => pose('easy', () => undefined));
+pixiTest('an expert puzzle, at the start', SIZE, () => pose('expert', () => undefined));
 // The showcase opens a hard puzzle, places the stars of its top rows, crosses out the cells round them, and rings a group
-canvasTest('part solved, with crosses round the stars and a group ringed', SIZE, () => poseGame((model) => {
+pixiTest('part solved, with crosses round the stars and a group ringed', SIZE, () => poseGame((model) => {
     playShowcase(model);
     return PuzzleView({ model });
 }, () => undefined));
 
-canvasTest('rings: an L of three cells, one met by a star, one broken by crosses, and two side by side', SIZE, () => pose('hard', (model) => {
+pixiTest('rings: an L of three cells, one met by a star, one broken by crosses, and two side by side', SIZE, () => pose('hard', (model) => {
     const puzzle = model.puzzle!;
     const { size } = puzzle.puzzle.grid;
     // An L, top left
@@ -33,7 +33,7 @@ canvasTest('rings: an L of three cells, one met by a star, one broken by crosses
     puzzle.noteGroup([corner + size * 2 - 1, corner + size * 2, corner + size * 2 + 1]);
 }));
 
-canvasTest('stars that break the rules: two touching, and a row of three', SIZE, () => pose('hard', (model) => {
+pixiTest('stars that break the rules: two touching, and a row of three', SIZE, () => pose('hard', (model) => {
     const puzzle = model.puzzle!;
     const { size } = puzzle.puzzle.grid;
     // Two stars that touch diagonally, in the middle
@@ -44,7 +44,7 @@ canvasTest('stars that break the rules: two touching, and a row of three', SIZE,
     for (let col = 0; col < 6; col += 2) puzzle.mark((size - 1) * size + col, 'star');
 }));
 
-canvasTest('solved, glowing', SIZE, () => pose('easy', solve, 700));
+pixiTest('solved, glowing', SIZE, () => pose('easy', solve, 700));
 
 /** The puzzle's screen, on today's puzzle at `level`, after `play`. */
 function pose(level: PuzzleLevel, play: Play, ms?: number) {

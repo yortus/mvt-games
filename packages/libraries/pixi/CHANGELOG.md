@@ -1,5 +1,11 @@
 # @mvtjs/pixi
 
+## 0.10.2
+
+### Patch Changes
+
+- be0f6dc: `keepReleasedTextTextures` releases the text textures it kept when the renderer's GPU context is restored, so texts draw again as they should, rather than as blanks or other texts' letters, after a phone takes the context from a page left in the background.
+
 ## 0.10.1
 
 No changes in this release.

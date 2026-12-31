@@ -5,8 +5,7 @@ import { type Block, createBlock, type Extent } from './block';
 import { EAST, LOWER_FLOOR, NORTH, SOUTH, WALL_THICKNESS, WEST } from './constants';
 import { createDoorwayBlocks, createDoorwayOpening } from './doorway';
 import { createBench, createFloor, createPlantBlock } from './furniture';
-import type { GalleryRoomPlan } from './gallery-room-plan';
-import type { FloorSpot, RoomId } from './room-plan';
+import type { FloorSpot, GalleryPlan, RoomId } from './room-plan';
 import { SEEING_GALLERY_DOORWAY } from './seeing-corridor-plan';
 import { CEILING_THICKNESS, createCeiling } from './skylight';
 import { createWall } from './wall';
@@ -36,12 +35,8 @@ const EYE_HEIGHT = 1.2;
 const LAMP_XS = [-7, -2, 3];
 const PLANTS: readonly FloorSpot[] = [NORTH_Z + 0.4, SOUTH_Z - 0.4].map((z) => ({ x: WEST_X + 0.4, z, floor: FLOOR }));
 
-export const SEEING_GALLERY_PLAN: GalleryRoomPlan = {
-    room: {
-        id: 'seeing-gallery', minX: WEST_X - WALL_THICKNESS, maxX: EAST_X + 0.15, minY: FLOOR - 1, maxY: FLOOR + 3.9,
-        minZ: NORTH_Z - WALL_THICKNESS, maxZ: SOUTH_Z + WALL_THICKNESS,
-        visibleRooms: ['seeing-gallery', 'seeing-corridor'],
-    },
+export const SEEING_GALLERY_PLAN: GalleryPlan = {
+    room: { id: 'seeing-gallery', visibleRooms: ['seeing-gallery', 'seeing-corridor'] },
     blocks: [
         ...createWalls(),
         createSlab([WEST_X, EAST_X], [NORTH_Z, SOUTH_Z]),
@@ -76,6 +71,7 @@ export const SEEING_GALLERY_PLAN: GalleryRoomPlan = {
         heading: Math.atan2(STRETCHED_EYE_VIEWPOINT.out, -STRETCHED_EYE_VIEWPOINT.left),
     }],
     arrival: { x: EAST_X - 1.2, z: DOORWAY.z, floor: FLOOR, heading: WEST },
+    middle: { x: (WEST_X + EAST_X) / 2, z: (NORTH_Z + SOUTH_Z) / 2 },
 };
 
 // ---------------------------------------------------------------------------

@@ -1,8 +1,10 @@
 import { createAudio90Sound } from 'audio90';
 
 // What the rooms' songs play. Each one is soft, and slow to start and to
-// stop, so a visitor hears a room rather than a tune. All were made for this
-// museum.
+// stop, so a visitor hears a room rather than a tune. The ear is sharpest
+// between about 2000 and 6000 Hz, where even a quiet note can sound harsh. So
+// the birds and the crickets are lower than real ones, and filters take the
+// edge off the rest. All were made for this museum.
 
 // ---------------------------------------------------------------------------
 // Air
@@ -25,7 +27,7 @@ export const BREEZE = createAudio90Sound({
     filter: { mode: 'lowpass12', cutoffHz: 420 },
     lfo: { rateHz: 0.083, cutoff: 0.8, volume: 0.45, isRetriggered: false },
     envelope: { attackMs: 2500, decayMs: 0, sustain: 1, releaseMs: 1500 },
-    volume: 0.95,
+    volume: 1.3,
 });
 
 // ---------------------------------------------------------------------------
@@ -51,14 +53,15 @@ export const STRINGS = createAudio90Sound({
     reverb: 0.5,
 });
 
-/** A glass struck softly, that rings for a few seconds. Its modulator is a whole number of times the note, so it rings in tune. */
+/** A glass struck with a soft mallet, that rings for a few seconds. Its modulator is a whole number of times the note, so it rings in tune. */
 export const GLASS = createAudio90Sound({
     engine: 'fm',
     algorithm: '2>1',
     operators: [
-        { envelope: { attackMs: 4, decayMs: 2600, sustain: 0, releaseMs: 1200 } },
-        { ratio: 4, level: 0.35, velocity: 0.8, envelope: { attackMs: 0, decayMs: 500, sustain: 0, releaseMs: 300 } },
+        { envelope: { attackMs: 14, decayMs: 2600, sustain: 0, releaseMs: 1200 } },
+        { ratio: 4, level: 0.2, velocity: 0.8, envelope: { attackMs: 8, decayMs: 500, sustain: 0, releaseMs: 300 } },
     ],
+    filter: { mode: 'lowpass12', cutoffHz: 1300 },
     volume: 0.55,
     reverb: 0.6,
     echo: 0.15,
@@ -69,11 +72,11 @@ export const FAR_PIANO = createAudio90Sound({
     engine: 'fm',
     algorithm: '2>1',
     operators: [
-        { envelope: { attackMs: 3, decayMs: 2800, sustain: 0, releaseMs: 700 } },
-        { level: 0.5, velocity: 0.8, envelope: { attackMs: 0, decayMs: 700, sustain: 0.05, releaseMs: 300 } },
+        { envelope: { attackMs: 8, decayMs: 2800, sustain: 0, releaseMs: 700 } },
+        { level: 0.36, velocity: 0.8, envelope: { attackMs: 0, decayMs: 700, sustain: 0.05, releaseMs: 300 } },
     ],
     rateScaling: 0.4,
-    volume: 0.8,
+    volume: 0.62,
     reverb: 0.5,
 });
 
@@ -84,34 +87,48 @@ export const FAR_PIANO = createAudio90Sound({
 /** What the birds share: a pure whistle, off among the trees. */
 const BIRD = {
     oscillator: { wave: 'sine' },
-    envelope: { attackMs: 6, decayMs: 0, sustain: 1, releaseMs: 60 },
-    volume: 0.3,
-    reverb: 0.3,
+    envelope: { attackMs: 12, decayMs: 0, sustain: 1, releaseMs: 90 },
+    volume: 0.13,
+    reverb: 0.5,
 } as const;
 
 /** A small bird: four quick chirps, each one falling. */
 export const CHIRPING_BIRD = createAudio90Sound({
     ...BIRD,
-    note: 'C-7',
-    stepMs: 26,
+    note: 'F-6',
+    stepMs: 14,
     steps: `
         # pitch  vol
-          +7     vA
-          +4     vF
-          +1     v6
-          +0     v0
-          +7     vA
-          +4     vF
-          +1     v6
-          +0     v0
-          +8     v9
-          +5     vD
-          +1     v5
-          +0     v0
-          +7     v6
+          +6     v3
+          +5     v7
           +4     v9
+          +3     v7
+          +2     v4
+          +1     v2
+          +0     v0
+          +0     v0
+          +6     v4
+          +5     vA
+          +4     vC
+          +3     vA
+          +2     v6
+          +1     v2
+          +0     v0
+          +0     v0
+          +6     v5
+          +5     vB
+          +4     vE
+          +3     vB
+          +2     v7
           +1     v3
           +0     v0
+          +0     v0
+          +6     v3
+          +5     v6
+          +4     v8
+          +3     v6
+          +2     v4
+          +1     v2
     `,
     lengthMs: 420,
 });
@@ -119,47 +136,56 @@ export const CHIRPING_BIRD = createAudio90Sound({
 /** A bird with a slower song: a high note, and a lower one held after it. */
 export const WHISTLING_BIRD = createAudio90Sound({
     ...BIRD,
-    note: 'A-6',
-    stepMs: 60,
+    note: 'D-6',
+    stepMs: 36,
     steps: `
         # pitch  vol
+          +5     v3
           +5     v7
-          +5     vD
+          +5     vA
+          +5     vB
           +5     v9
-          +5     v0
-          +1     v8
+          +5     v6
+          +4     v3
+          +2     v4
+          +1     v7
+          +0     vA
           +0     vC
           +0     vD
-          +0     v9
-          +0     v4
+          +0     vC
+          +0     vA
+          +0     v7
+          +0     v5
+          +0     v3
+          +0     v1
           +0     v0
     `,
-    lengthMs: 600,
+    lengthMs: 684,
 });
 
 /** A bird that trills between two notes, louder and then softer. */
 export const TRILLING_BIRD = createAudio90Sound({
     ...BIRD,
-    note: 'E-7',
-    stepMs: 34,
+    note: 'A-6',
+    stepMs: 42,
     steps: `
         # pitch  vol
-          +0     v3
-          +3     v5
-          +0     v6
-          +3     v8
-          +0     vA
-          +3     vC
-          +0     vC
-          +3     vC
-          +0     vA
-          +3     v8
-          +0     v6
-          +3     v4
           +0     v2
+          +2     v4
+          +0     v6
+          +2     v8
+          +0     vA
+          +2     vC
+          +0     vC
+          +2     vB
+          +0     v9
+          +2     v7
+          +0     v5
+          +2     v3
+          +0     v1
           +0     v0
     `,
-    lengthMs: 476,
+    lengthMs: 588,
 });
 
 // ---------------------------------------------------------------------------
@@ -170,17 +196,17 @@ export const TRILLING_BIRD = createAudio90Sound({
 export const STREAM = createAudio90Sound({
     oscillator: { unison: 0 },
     noise: 1,
-    filter: { mode: 'bandpass', cutoffHz: 850, resonance: 0.45 },
-    lfo: { shape: 'random', rateHz: 11, cutoff: 0.35, volume: 0.3, isRetriggered: false },
+    filter: { mode: 'bandpass', cutoffHz: 620, resonance: 0.25 },
+    lfo: { shape: 'random', rateHz: 9, cutoff: 0.3, volume: 0.2, isRetriggered: false },
     envelope: { attackMs: 2500, decayMs: 0, sustain: 1, releaseMs: 1500 },
-    volume: 0.55,
+    volume: 0.95,
 });
 
 /** A drop falling into still water: a short note that jumps up as it ends. */
 export const DROP = createAudio90Sound({
     oscillator: { wave: 'sine' },
     modEnvelope: { to: 'pitch', amount: -9, envelope: { attackMs: 0, decayMs: 70, sustain: 0, releaseMs: 0 } },
-    envelope: { attackMs: 2, decayMs: 130, sustain: 0, releaseMs: 60 },
+    envelope: { attackMs: 5, decayMs: 130, sustain: 0, releaseMs: 60 },
     volume: 1.9,
     reverb: 0.55,
     echo: 0.25,
@@ -219,8 +245,8 @@ export const LAMP_TONE = createAudio90Sound({
 export const SWITCH_CLICK = createAudio90Sound({
     oscillator: { unison: 0 },
     noise: 1,
-    filter: { mode: 'bandpass', cutoffHz: 1900, resonance: 0.3 },
-    envelope: { attackMs: 0, decayMs: 14, sustain: 0, releaseMs: 10 },
+    filter: { mode: 'bandpass', cutoffHz: 1100, resonance: 0.2 },
+    envelope: { attackMs: 2, decayMs: 16, sustain: 0, releaseMs: 10 },
     volume: 0.6,
     reverb: 0.35,
 });
@@ -229,8 +255,8 @@ export const SWITCH_CLICK = createAudio90Sound({
 export const PROJECTOR = createAudio90Sound({
     oscillator: { unison: 0 },
     noise: 1,
-    filter: { mode: 'bandpass', cutoffHz: 1100, resonance: 0.35 },
-    lfo: { shape: 'saw', rateHz: 24, volume: 0.6, isRetriggered: false },
+    filter: { mode: 'bandpass', cutoffHz: 700, resonance: 0.2 },
+    lfo: { shape: 'triangle', rateHz: 24, volume: 0.4, isRetriggered: false },
     envelope: { attackMs: 2000, decayMs: 0, sustain: 1, releaseMs: 1000 },
     volume: 0.45,
 });
@@ -248,12 +274,12 @@ export const MOTOR = createAudio90Sound({
 // Night
 // ---------------------------------------------------------------------------
 
-/** A cricket: three quick, high chirps. */
+/** A cricket, some way off: three quick, soft chirps. */
 export const CRICKET = createAudio90Sound({
     oscillator: { wave: 'sine' },
-    note: 'C-8',
-    envelope: { attackMs: 3, decayMs: 0, sustain: 1, releaseMs: 20 },
-    stepMs: 20,
+    note: 'F#7',
+    envelope: { attackMs: 8, decayMs: 0, sustain: 1, releaseMs: 40 },
+    stepMs: 22,
     steps: `
         # vol
           v9
@@ -264,9 +290,9 @@ export const CRICKET = createAudio90Sound({
           v5
           v0
     `,
-    lengthMs: 140,
-    volume: 0.2,
-    reverb: 0.25,
+    lengthMs: 154,
+    volume: 0.07,
+    reverb: 0.5,
 });
 
 /** An owl, a long way off: one hoot, then a longer one that wavers. */

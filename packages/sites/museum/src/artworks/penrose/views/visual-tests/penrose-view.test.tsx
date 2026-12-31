@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { advanceTime } from '@mvtjs/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { createPenroseModel } from '../../models';
@@ -8,9 +8,9 @@ const WIDTH = 320;
 const HEIGHT = 240;
 const createModel = () => createPenroseModel({ random: createRandom({ seed: 1 }), radius: computeFloorRadius(WIDTH, HEIGHT) });
 
-canvasTest("Penrose's own tiles", () => PenroseView({ model: createModel(), width: WIDTH, height: HEIGHT }));
+pixiTest("Penrose's own tiles", () => PenroseView({ model: createModel(), width: WIDTH, height: HEIGHT }));
 
-canvasTest('changing to another tiling, from where it was touched', async () => {
+pixiTest('changing to another tiling, from where it was touched', async () => {
     const model = createModel();
     const view = PenroseView({ model, width: WIDTH, height: HEIGHT });
     model.touch(-3, 1);

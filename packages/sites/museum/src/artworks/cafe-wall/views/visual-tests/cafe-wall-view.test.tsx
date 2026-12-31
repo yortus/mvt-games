@@ -1,10 +1,10 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { type CafeWallModel, createCafeWallModel } from '../../models';
 import { CafeWallView } from '../cafe-wall-view';
 
-canvasTest('grey mortar, with a ruler', () => createWall((model) => model.layRuler(4)));
-canvasTest('pale mortar', () => createWall((model) => {
+pixiTest('grey mortar, with a ruler', () => createWall((model) => model.layRuler(4)));
+pixiTest('pale mortar', () => createWall((model) => {
     model.mortar = 1;
 }));
 

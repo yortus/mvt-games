@@ -1,4 +1,4 @@
-import type { WalkingSurface } from '../data';
+import { type FloorPoint, toFrame, type WalkingSurface } from '../data';
 
 // ---------------------------------------------------------------------------
 // Function
@@ -16,10 +16,10 @@ export function findSurfaceHeight(surfaces: readonly WalkingSurface[], x: number
     let closest = height;
     let smallestGap = Infinity;
     for (let i = 0; i < surfaces.length; i++) {
-        const surface = surfaces[i];
-        if (x < surface.minX || x > surface.maxX || z < surface.minZ || z > surface.maxZ) continue;
-        const along = (z - surface.minZ) / (surface.maxZ - surface.minZ);
-        const here = surface.northHeight + (surface.southHeight - surface.northHeight) * along;
+        const { frame, minX, maxX, minZ, maxZ, height: low, eastRise = 0, southRise = 0 } = surfaces[i];
+        const at = toFrame(frame, x, z, scratch);
+        if (at.x < minX || at.x > maxX || at.z < minZ || at.z > maxZ) continue;
+        const here = low + (eastRise * (at.x - minX)) / (maxX - minX) + (southRise * (at.z - minZ)) / (maxZ - minZ);
         const gap = Math.abs(here - height);
         if (gap < smallestGap) {
             smallestGap = gap;
@@ -28,3 +28,9 @@ export function findSurfaceHeight(surfaces: readonly WalkingSurface[], x: number
     }
     return closest;
 }
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+const scratch: FloorPoint = { x: 0, z: 0 };

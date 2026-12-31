@@ -1,6 +1,5 @@
 import { existsSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
-import type { PageKind } from '../protocol.ts';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -16,22 +15,36 @@ export const PACKAGE_DIR = resolve(import.meta.dirname, '..', '..');
  */
 export const ENVIRONMENT_FILE = join(PACKAGE_DIR, 'visual-environment.json');
 
-/** The root of the repository that the tests run in. */
-export const REPO_ROOT = findRepoRoot(process.cwd());
-
-/** Where a failing actual image and its diff are written, mirroring the repository. */
-export const OUT_DIR = join(REPO_ROOT, '.vitest', 'vsnap');
-
-/** The cache of the references that passed their checks, with each one's size and time, so that a reference isn't decoded again until it changes. */
-export const CHECK_CACHE_FILE = join(OUT_DIR, 'reference-checks.json');
+/** The folder that holds the calibration set's reference images. */
+export const CALIBRATION_DIR = join(PACKAGE_DIR, 'src', 'browser', 'calibration-images');
 
 // ---------------------------------------------------------------------------
 // Functions
 // ---------------------------------------------------------------------------
 
-/** Returns the folder that holds the reference images of one kind of page's calibration set. */
-export function findCalibrationDir(pageKind: PageKind): string {
-    return join(PACKAGE_DIR, 'src', 'browser', 'calibration-images', pageKind);
+/**
+ * Returns the root of the repository that holds the folder that Vitest runs
+ * in. It's a function, not a constant, because the `draw` command changes
+ * that folder to the one that holds the config it uses.
+ */
+export function findRepoRoot(): string {
+    const start = process.cwd();
+    let root = REPO_ROOTS.get(start);
+    if (root === undefined) {
+        root = searchRepoRoot(start);
+        REPO_ROOTS.set(start, root);
+    }
+    return root;
+}
+
+/** Returns the folder where a failing actual image and its diff are written, mirroring the repository. */
+export function findOutDir(): string {
+    return join(findRepoRoot(), '.vitest', 'vsnap');
+}
+
+/** Returns the cache of the references that passed their checks, with each one's size and time, so that a reference isn't decoded again until it changes. */
+export function findCheckCacheFile(): string {
+    return join(findOutDir(), 'reference-checks.json');
 }
 
 /**
@@ -40,7 +53,7 @@ export function findCalibrationDir(pageKind: PageKind): string {
  * repository. A reference outside the repository, or on another drive,
  * goes under `outside/`, by its absolute path without the drive's colon.
  */
-export function toOutputBase(file: string, folders: { readonly repo: string; readonly out: string } = { repo: REPO_ROOT, out: OUT_DIR }): string {
+export function toOutputBase(file: string, folders: { readonly repo: string; readonly out: string } = { repo: findRepoRoot(), out: findOutDir() }): string {
     const inRepo = relative(folders.repo, file);
     const isOutside = isAbsolute(inRepo) || /^\.\.([\\/]|$)/.test(inRepo);
     const path = isOutside ? join('outside', resolve(file).replace(/^([A-Za-z]):/, '$1')) : inRepo;
@@ -61,12 +74,15 @@ export function toDisplayPath(file: string): string {
 // Internals
 // ---------------------------------------------------------------------------
 
+/** The repository's root for each folder that Vitest has run in. */
+const REPO_ROOTS = new Map<string, string>();
+
 /**
  * Returns the nearest folder, from `start` upwards, that holds `.git`. In a
  * worktree, `.git` is a file rather than a folder, which works the same. If
  * there is none, it returns `start`.
  */
-function findRepoRoot(start: string): string {
+function searchRepoRoot(start: string): string {
     for (let dir = resolve(start); ; dir = dirname(dir)) {
         if (existsSync(join(dir, '.git'))) return dir;
         if (dirname(dir) === dir) return resolve(start);

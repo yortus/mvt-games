@@ -1,7 +1,6 @@
-import { type Dirent, globSync, readFileSync } from 'node:fs';
+import { type Dirent, globSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import picomatch from 'picomatch';
-import type { PageKind } from '../protocol.ts';
 import { toFileStem, type VisualLayout } from './layout.ts';
 import { toDisplayPath } from './paths.ts';
 
@@ -9,17 +8,13 @@ import { toDisplayPath } from './paths.ts';
 // Interface
 // ---------------------------------------------------------------------------
 
-/**
- * A project's visual test files, by kind, as paths relative to its root,
- * with forward slashes, as Vitest's `include` takes them.
- */
+/** A project's visual test files, as paths relative to its root, with forward slashes, as Vitest's `include` takes them. */
 export interface VisualTestFiles {
-    readonly canvas: readonly string[];
-    readonly html: readonly string[];
+    readonly files: readonly string[];
     /**
      * The files that match the globs but can't run, each with what is wrong
-     * with it. v-snap leaves them out of its projects, and reports them, so
-     * that one half-written file stops no other test.
+     * with it. v-snap leaves them out of its project, and reports them, so
+     * that the other tests still run.
      */
     readonly problems: readonly { readonly file: string; readonly problem: string }[];
 }
@@ -30,48 +25,19 @@ export interface VisualTestFiles {
 
 /**
  * Finds a project's visual test files, which are the files that match its
- * `include` globs, and sorts them by the kind of test that they declare.
- * Canvas tests and HTML tests run in different kinds of page, so each file
- * goes to the Vitest project for its kind. Vitest gives each project its
- * files before any test code runs, so the declarations are read from each
- * file's text. A file that declares both kinds, or neither, or is outside
- * the project's root, is a problem, not a test file.
+ * `include` globs. A file that is outside the project's root, or that would
+ * share its reference images with another, is a problem, not a test file.
  */
 export function findVisualTestFiles(layout: VisualLayout): VisualTestFiles {
-    const files: Record<PageKind, string[]> = { canvas: [], html: [] };
+    const files: string[] = [];
     const problems: { file: string; problem: string }[] = [];
     for (const file of listTestFiles(layout)) {
-        if (file.startsWith('../')) {
-            problems.push({ file, problem: "matches the visual test files' globs (include), but it is outside the project's root" });
-            continue;
-        }
-        let text: string;
-        try {
-            text = readFileSync(join(layout.root, file), 'utf8');
-        }
-        catch {
-            // Deleted since the glob found it.
-            continue;
-        }
-        const isCanvas = CANVAS_DECLARATION.test(text);
-        const isHtml = HTML_DECLARATION.test(text);
-        if (isCanvas && isHtml) {
-            problems.push({ file, problem: 'declares both canvas and HTML visual tests. The two kinds run in different pages, so split them into two files' });
-        }
-        else if (!isCanvas && !isHtml) {
-            problems.push({
-                file,
-                problem: "matches the visual test files' globs (include), but it declares no canvasTest or htmlTest. "
-                    + 'v-snap looks for those names in the text, so it misses a test declared under another name, such as an alias, or in a helper',
-            });
-        }
-        else {
-            const twin = findStemTwin(layout, file, [...files.canvas, ...files.html]);
-            if (twin === undefined) files[isHtml ? 'html' : 'canvas'].push(file);
-            else problems.push({ file, problem: `has the same stem as ${twin}, so the two would share their reference images. Rename one` });
-        }
+        const twin = findStemTwin(layout, file, files);
+        if (file.startsWith('../')) problems.push({ file, problem: "matches the visual test files' globs (include), but it is outside the project's root" });
+        else if (twin !== undefined) problems.push({ file, problem: `has the same stem as ${twin}, so the two would share their reference images. Rename one` });
+        else files.push(file);
     }
-    return { ...files, problems };
+    return { files, problems };
 }
 
 /** Returns a message that lists the visual test files that can't run, and why. */
@@ -92,7 +58,7 @@ export function escapeGlob(path: string): string {
 /**
  * Records a `vsnap` call's test files, by their file keys, and throws if
  * another call, with another name, already has one of them. Each would run
- * the file in its own projects, and the two would write the same reference
+ * the file in its own project, and the two would write the same reference
  * images. Vitest loads its config several times in a run, each time with a
  * fresh copy of this module, so the records are kept on the process.
  */
@@ -129,12 +95,6 @@ export function isSkippedFolder(name: string): boolean {
 function listOwners(): Map<string, string> {
     return ((globalThis as { vsnapTestFiles?: Map<string, string> }).vsnapTestFiles ??= new Map());
 }
-
-// A test is declared by a call, such as `canvasTest(` or
-// `canvasTest.skip.each(`, or by `.skipIf(x)(` and `.runIf(x)(`, whose
-// condition comes first.
-const CANVAS_DECLARATION = /\bcanvasTest(\.(skip|only|todo|each|for))*\s*\(|\bcanvasTest\.(skipIf|runIf)\s*\(/;
-const HTML_DECLARATION = /\bhtmlTest(\.(skip|only|todo|each|for))*\s*\(|\bhtmlTest\.(skipIf|runIf)\s*\(/;
 
 /**
  * Returns a test file that has the same folder and stem as a file, such as

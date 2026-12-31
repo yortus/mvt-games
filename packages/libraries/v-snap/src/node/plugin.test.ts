@@ -57,7 +57,7 @@ describe('vsnap', () => {
     it('leaves them out of each project listed inline, but not out of a project in a file of its own, or one of its own projects', () => {
         const node = { test: { name: 'node', exclude: ['legacy/**'] } };
         const unnamed = { extends: false };
-        const visual = { test: { name: 'visual-canvas', provide: { vsnapPageKind: 'canvas' } } };
+        const visual = { test: { name: 'visual', provide: { vsnapMaxPixels: 500_000 } } };
         const test: TestBlock = { projects: ['packages/*', node, unnamed, visual] };
         callConfigResolved(vsnap(), { root, test });
         expect(node.test.exclude).toEqual(['legacy/**', ...DEFAULT_INCLUDE]);
@@ -73,13 +73,13 @@ describe('vsnap', () => {
     });
 
     it("leaves v-snap's own projects as they are, which load the config again since they inherit it", () => {
-        const test: TestBlock = { provide: { vsnapPageKind: 'html' } };
+        const test: TestBlock = { provide: { vsnapMaxPixels: 500_000 } };
         callConfig(vsnap(), { test } as ViteUserConfig);
         callConfigResolved(vsnap(), { root, test });
-        expect(test).toEqual({ provide: { vsnapPageKind: 'html' } });
+        expect(test).toEqual({ provide: { vsnapMaxPixels: 500_000 } });
     });
 
-    it("adds v-snap's projects and its reporter once for each Vitest instance, from Vitest's root", async () => {
+    it("adds v-snap's project and its reporter once for each Vitest instance, from Vitest's root", async () => {
         const plugin = vsnap({ name: 'once' });
         const injectTestProjects = vi.fn(async (_projects: unknown) => []);
         const vitest = { config: { root, reporters: [] as unknown[], watch: false }, vite: {} };
@@ -88,7 +88,7 @@ describe('vsnap', () => {
         await hook({ vitest, injectTestProjects });
         expect(injectTestProjects).toHaveBeenCalledOnce();
         const projects = injectTestProjects.mock.calls[0][0] as { root?: string; test?: { name?: string } }[];
-        expect(projects.map((p) => p.test?.name)).toEqual(['once-canvas']);
+        expect(projects.map((p) => p.test?.name)).toEqual(['once']);
         expect(projects[0].root).toBe(root);
         expect(vitest.config.reporters).toHaveLength(1);
     });
@@ -99,25 +99,25 @@ describe('warnOfProjectFilter', () => {
     afterEach(() => warn.mockClear());
     afterAll(() => warn.mockRestore());
 
-    it('warns when a --project filter picks the visual projects but leaves out the project that adds them', () => {
-        warnOfProjectFilter({ config: { test: {} }, options: { name: 'warns' }, argv: ['vitest', 'run', '-p', 'warns-*'] });
+    it('warns when a --project filter picks the visual project but leaves out the one that adds it', () => {
+        warnOfProjectFilter({ config: { test: {} }, options: { name: 'warns' }, argv: ['vitest', 'run', '-p', 'warns'] });
         expect(warn).toHaveBeenCalledOnce();
-        expect(warn.mock.calls[0][0]).toContain('v-snap: --project warns-* leaves out the visual tests.');
+        expect(warn.mock.calls[0][0]).toContain('v-snap: --project warns leaves out the visual tests.');
         expect(warn.mock.calls[0][0]).toContain('through the unit project, and this filter leaves it out.');
         expect(warn.mock.calls[0][0]).toContain(`v-snap finds visual test files with ${DEFAULT_INCLUDE.join(', ')}.`);
     });
 
-    it('stays quiet without a filter, with one that keeps a project that adds them, or with one that picks none of them', () => {
+    it('stays quiet without a filter, with one that keeps a project that adds it, or with one that leaves it out', () => {
         const config = { test: {} };
         warnOfProjectFilter({ config, options: { name: 'quiet' }, argv: ['vitest', 'run'] });
-        warnOfProjectFilter({ config, options: { name: 'quiet' }, argv: ['vitest', 'run', '-p', 'unit', '-p', 'quiet-*'] });
+        warnOfProjectFilter({ config, options: { name: 'quiet' }, argv: ['vitest', 'run', '-p', 'unit', '-p', 'quiet'] });
         warnOfProjectFilter({ config, options: { name: 'quiet' }, argv: ['vitest', 'run', '--project=unit'] });
         expect(warn).not.toHaveBeenCalled();
     });
 
     it("names the project's own globs for the visual test files, when it has them", () => {
         const include = ['src/**/*.visual.ts', 'docs/**/*.visual.ts'];
-        warnOfProjectFilter({ config: { test: {} }, options: { name: 'globs', include }, argv: ['vitest', '-p', 'globs-html'] });
+        warnOfProjectFilter({ config: { test: {} }, options: { name: 'globs', include }, argv: ['vitest', '-p', 'globs'] });
         expect(warn.mock.calls[0][0]).toContain(`v-snap finds visual test files with ${include.join(', ')}.`);
     });
 });

@@ -1,10 +1,10 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { createBlockPortraitModel } from '../../models';
 import { BlockPortraitView } from '../block-portrait-view';
 
-canvasTest('from close by', () => createPortrait(0));
-canvasTest('from far away', () => createPortrait(1));
+pixiTest('from close by', () => createPortrait(0));
+pixiTest('from far away', () => createPortrait(1));
 
 /** Draws it half its size on the wall, since the test's renderer works out every pixel on the CPU. */
 function createPortrait(distance: number): ReturnType<typeof BlockPortraitView> {

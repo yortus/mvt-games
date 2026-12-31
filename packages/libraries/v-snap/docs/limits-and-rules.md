@@ -6,24 +6,15 @@ your tests should follow, so that their images don't change from one run
 to the next. [How It Works](how-it-works.md) explains why each limit is
 there.
 
+v-snap only tests views that are drawn on a canvas.
+[Views Made of HTML](renderers.md#views-made-of-html) says why, and what to
+use for the others.
+
 - [What the Images Leave Out](#what-the-images-leave-out)
 - [Rules for Tests](#rules-for-tests)
 
 ## What the Images Leave Out
 
-- **Images of HTML views have no text.** You see the layout and styling,
-  but not the words. For a game's menus and panels, that's usually what
-  matters, and it means a change of wording doesn't fail a test. If some
-  words do matter, check them with an assertion.
-- **HTML text is laid out as if every character were 0.625 em wide.**
-  That's the width of each character in v-snap's blank font. So text may
-  wrap, or be cut off with an ellipsis, at a different point than in your
-  real font. Boxes that size themselves to fit their text may come out a
-  different size too. A layout that looks right in the image can still
-  overflow in the real page, and the other way round.
-- **HTML views are captured at rest.** v-snap jumps each animation to its
-  end, or removes it if it repeats forever. So an image shows where an
-  animation ends, not a moment in the middle of it.
 - **Canvas text is drawn in v-snap's own fonts,** one sans-serif and one
   monospace, unless you
   [register your own](configuration.md#your-own-fonts). If a character
@@ -42,9 +33,6 @@ there.
   own fonts. One example is Pixi's `HTMLText`, which draws HTML through an
   SVG image. Its images can differ between machines, so leave it out of
   visual tests.
-- **Rotated `<img>` elements look a little jagged.** v-snap draws them
-  without smoothing, because arm64 processors round smoothed, rotated
-  images differently from other processors.
 - **Small differences pass.** A pixel passes if each of its colour
   channels differs by at most 2, on a scale of 0 to 255. A real change is
   almost never that small.
@@ -63,16 +51,15 @@ there.
 
 ## Rules for Tests
 
-- **Don't leave global state changed, or depend on real time.** Either
-  can make images change from one run to the next. Every canvas test file
-  runs in one shared page, and the tests of an HTML test file share their
-  page too. So a change that one test leaves behind affects the tests
-  after it. That includes a `vi.mock` or a `vi.stubGlobal` that you don't
-  undo. v-snap resets the state that it knows the libraries keep for
+- **Don't leave global state changed, or depend on real time.** Either can
+  make images change from one run to the next. Every visual test file runs
+  in one shared page. So a change that one test leaves behind affects the
+  tests after it. That includes a `vi.mock` or a `vi.stubGlobal` that you
+  don't undo. v-snap resets the state that it knows the libraries keep for
   themselves. Before each Pixi test, it destroys the bitmap fonts that Pixi
-  made for `BitmapText`, so each test's text is drawn from a font that
-  holds only its own characters. A font that you install with
-  `BitmapFont.install` is yours, so v-snap leaves it alone.
+  made for `BitmapText`, so each test's text is drawn from a font that holds
+  only its own characters. A font that you install with `BitmapFont.install`
+  is yours, so v-snap leaves it alone.
 - **If pixel-art and smooth tests share a Pixi texture, make it in the
   pose.** Pixi fixes a texture's sampling, sharp or smoothed, when it
   makes the texture. v-snap sets the default sampling from the test's
@@ -84,12 +71,12 @@ there.
 
   A unit test in a visual test file isn't a pose, so v-snap doesn't set
   the default for it. A texture that it makes is made with the sampling
-  of the last canvas test that ran, which may be in another file. That
+  of the last Pixi test that ran, which may be in another file. That
   matters most for a picture that you load with Pixi's `Assets.load`,
   because Pixi caches it for as long as the page lives. If a unit test
-  loads the picture first, every canvas test after it draws the picture
-  with that sampling. So when a unit test and a canvas test share a
-  texture, set its sampling yourself as you load it, such as with
+  loads the picture first, every Pixi test after it draws the picture
+  with that sampling. So when a unit test and a Pixi test share a texture,
+  set its sampling yourself as you load it, such as with
   `texture.source.scaleMode = 'linear'`.
 - **Keep the faces of a 3D scene further apart than the depth buffer can
   resolve.** The depth buffer stores how far away each surface is, to a
@@ -104,7 +91,7 @@ there.
   Two faces in the same plane are at exactly the same depth, such as the
   sides of two boxes of the same width. The order that they're drawn in
   then decides which one shows. A renderer can sort what it draws by ids
-  that it counts up for as long as the page lives, and canvas tests share
+  that it counts up for as long as the page lives, and visual tests share
   one page. So the image can depend on how many objects the earlier
   tests made. It then passes in one order of the tests, and fails in
   another.

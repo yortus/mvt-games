@@ -1,5 +1,5 @@
 import { createHeadlessAudio90 } from 'audio90/headless';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { GameModel } from '../../models';
 import { GameView } from '../game-view';
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../view-constants';
@@ -10,21 +10,21 @@ import { type Play, playSome, poseGame, TODAY } from './sudoku-poses.test-suppor
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
-canvasTest('the calendar', SIZE, () => pose(() => undefined));
-canvasTest('a puzzle', SIZE, () => pose(playSome));
+pixiTest('the calendar', SIZE, () => pose(() => undefined));
+pixiTest('a puzzle', SIZE, () => pose(playSome));
 // The puzzle's screen is kept, hidden, while the calendar shows, and its update steps must not read the puzzle that closed
-canvasTest('back on the calendar from a puzzle', SIZE, () => pose([playSome, (model) => model.closePuzzle()]));
+pixiTest('back on the calendar from a puzzle', SIZE, () => pose([playSome, (model) => model.closePuzzle()]));
 
 // The way in: the card, as the game first opens, then the walkthrough from it. The arrow's show starts as each demo
 // does: it comes in for 600 ms, then each tap's touch lasts 150 ms and its lift 300, a hold stays down 1,100 ms more,
 // and moving from a cell to a key takes 760
-canvasTest('how to play, on its card over the calendar', SIZE, () => pose((model) => model.intro.showCard()));
-canvasTest('the walkthrough, from the calendar, at its first step, its arrow tapping a cell', SIZE, () => pose(startWalkthroughAt('select'), 680));
-canvasTest('the walkthrough, its arrow tapping a second digit on the keypad', SIZE, () => pose(startWalkthroughAt('mark'), 1490));
-canvasTest('the walkthrough, its arrow partway through linking two cells', SIZE, () => pose(startWalkthroughAt('link'), 1300));
-canvasTest('the walkthrough, its arrow holding a digit to fill the cell selected, its ring half full', SIZE, () => pose(startWalkthroughAt('fill'), 2500));
-canvasTest('the walkthrough, at its last step', SIZE, () => pose(startWalkthroughAt('done')));
-canvasTest('the walkthrough, from a puzzle', SIZE, () => pose([
+pixiTest('how to play, on its card over the calendar', SIZE, () => pose((model) => model.intro.showCard()));
+pixiTest('the walkthrough, from the calendar, at its first step, its arrow tapping a cell', SIZE, () => pose(startWalkthroughAt('select'), 680));
+pixiTest('the walkthrough, its arrow tapping a second digit on the keypad', SIZE, () => pose(startWalkthroughAt('mark'), 1490));
+pixiTest('the walkthrough, its arrow partway through linking two cells', SIZE, () => pose(startWalkthroughAt('link'), 1300));
+pixiTest('the walkthrough, its arrow holding a digit to fill the cell selected, its ring half full', SIZE, () => pose(startWalkthroughAt('fill'), 2500));
+pixiTest('the walkthrough, at its last step', SIZE, () => pose(startWalkthroughAt('done')));
+pixiTest('the walkthrough, from a puzzle', SIZE, () => pose([
     (model) => model.openPuzzle(TODAY),
     startWalkthroughAt('select'),
 ], 680));

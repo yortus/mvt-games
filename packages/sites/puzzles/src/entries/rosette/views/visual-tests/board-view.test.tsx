@@ -1,5 +1,5 @@
 import type { Container } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { PAPER_COLOR } from '../../../../shared';
 import type { GameModel } from '../../models';
 import { BoardView } from '../board-view';
@@ -16,30 +16,30 @@ const CELEBRATED_MS = 5000;
 // The easiest and hardest levels, freshly jumbled and then whole, to see how their pieces and colours look at their
 // biggest and smallest
 for (const level of ['easy', 'expert'] as const) {
-    canvasTest(`${withArticle(level)} window, jumbled`, SIZE, () => pose((model) => {
+    pixiTest(`${withArticle(level)} window, jumbled`, SIZE, () => pose((model) => {
         model.calendar.chooseLevel(level);
         model.openPuzzle(TODAY);
     }));
-    canvasTest(`${withArticle(level)} window, whole`, SIZE, () => pose((model) => {
+    pixiTest(`${withArticle(level)} window, whole`, SIZE, () => pose((model) => {
         model.calendar.chooseLevel(level);
         model.openPuzzle(TODAY - 1);
     }, solve, CELEBRATED_MS));
 }
 // Two pieces swapping, partway across, each turning to fit the other's tile. A flight takes 420 ms
-canvasTest('two pieces swapping, partway across', SIZE, () => pose(openToday, swapOneHome, 180));
+pixiTest('two pieces swapping, partway across', SIZE, () => pose(openToday, swapOneHome, 180));
 // A piece put in its place next to a lock, lifting and shaking as the frame grows round it, once the 420 ms flight has landed
-canvasTest('a piece joining the locked pieces, lifting as the frame grows round it', SIZE, () => pose(openToday, lockOneMore, 560));
+pixiTest('a piece joining the locked pieces, lifting as the frame grows round it', SIZE, () => pose(openToday, lockOneMore, 560));
 // As a window is mended: its ripple partway out from the piece swapped last, once the last two pieces have landed (a
 // flight takes 420 ms), then the sun coming up behind it, as it steps back, its light starting to fall on the floor
-canvasTest('a window just mended, its ripple spreading', SIZE, () => pose(playSome, solve, 750));
-canvasTest('a window mended, the sun coming up behind it', SIZE, () => pose(playSome, solve, 2900));
+pixiTest('a window just mended, its ripple spreading', SIZE, () => pose(playSome, solve, 750));
+pixiTest('a window mended, the sun coming up behind it', SIZE, () => pose(playSome, solve, 2900));
 // A piece the frame trims, picked up and dragged in, showing whole, once it has grown (in 120 ms)
-canvasTest('a piece trimmed by the frame, lifted out whole', SIZE, () => pose(openToday, dragTrimmedPiece, 200));
+pixiTest('a piece trimmed by the frame, lifted out whole', SIZE, () => pose(openToday, dragTrimmedPiece, 200));
 // A piece flying out of a tile the frame trims, sliding out from behind the frame, partway through its 420 ms flight
-canvasTest('a piece flying out from behind the frame', SIZE, () => pose(openToday, swapTrimmedHome, 120));
+pixiTest('a piece flying out from behind the frame', SIZE, () => pose(openToday, swapTrimmedHome, 120));
 // A window mended before, opened again: shown whole, with no celebration and no sun behind it. A board is made afresh
 // each time a window opens, so this one is made once the window is open again.
-canvasTest('a window mended before, opened again', SIZE, () => pose((model) => {
+pixiTest('a window mended before, opened again', SIZE, () => pose((model) => {
     model.openPuzzle(TODAY - 1);
     solve(model);
     model.closePuzzle();

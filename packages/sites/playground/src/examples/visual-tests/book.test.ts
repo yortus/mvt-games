@@ -1,12 +1,12 @@
 import { Container } from 'pixi.js';
 import { refreshView, updateView } from '@mvtjs/pixi';
 import { createHeadlessAudio80 } from 'audio90/headless';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { it } from 'vitest';
 import type { Project } from '../../project-api';
 
-// A still of each of the book's examples, in book/, as examples.test.ts
-// takes one of each of the playground's. The book shows it in place of the
+// A still of each of the docs' examples, in book/, as examples.test.ts
+// takes one of each of the playground's. The docs show it in place of the
 // running example until the reader presses Run, and in print. An example
 // says when its still is taken, in its example.ts, as `stillMs`: the moment
 // that best shows what its page is about. The example runs as the
@@ -50,7 +50,7 @@ for (const [infoPath, info] of Object.entries(INFOS)) {
         background: project.background,
         pixelArt: project.pixelArt ?? false,
     } as const;
-    canvasTest(id, options, async () => {
+    pixiTest(id, options, async () => {
         const stage = new Container();
         const ticked = await project.start({ stage, sound: createHeadlessAudio80(), width: project.width, height: project.height });
         for (let remaining = stillMs; remaining > 0; remaining -= FRAME_MS) {

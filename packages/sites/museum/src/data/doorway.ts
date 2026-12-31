@@ -1,4 +1,6 @@
 import { type Block, type BlockLook, createBlock, type Extent } from './block';
+import { WALL_THICKNESS } from './constants';
+import { findFacing, type FloorPoint, type Frame, toMuseum } from './frame';
 import type { FloorSpot, RoomId } from './room-plan';
 import type { WallOpening } from './wall';
 
@@ -18,6 +20,8 @@ export interface Doorway extends FloorSpot {
     readonly height: number;
     /** Whether its name is over it. */
     readonly hasNameOver: boolean;
+    /** The wall that it's in, for one at an angle or a curved one, and how far along it the middle of the doorway is. It's on the wall's high side, unless `isOnLowSide` is true. */
+    readonly wall?: { readonly frame: Frame; readonly along: number; readonly isOnLowSide: boolean };
 }
 
 // ---------------------------------------------------------------------------
@@ -25,6 +29,12 @@ export interface Doorway extends FloorSpot {
 // ---------------------------------------------------------------------------
 
 export type DoorwayOptions = Pick<Doorway, 'gallery' | 'rooms' | 'x' | 'z' | 'facing'> & Partial<Doorway>;
+
+export interface DoorwayInWallOptions extends Omit<DoorwayOptions, 'x' | 'z' | 'facing' | 'wall'> {
+    readonly frame: Frame;
+    readonly along: number;
+    readonly isOnLowSide?: boolean;
+}
 
 /** Where a layer of paint goes: along the wall, up it, and across it, from its face out to the side that shows. */
 export interface PaintOptions {
@@ -44,14 +54,20 @@ export function createDoorway(options: DoorwayOptions): Doorway {
     return { floor: 0, width: 2.2, height: 2.6, hasNameOver: true, ...options };
 }
 
+/** Creates a doorway in a wall that has a frame, whose high side is at 0 on the frame's z axis. The doorway is on that side, or on the other one. */
+export function createDoorwayInWall({ frame, along, isOnLowSide = false, ...rest }: DoorwayInWallOptions): Doorway {
+    const { x, z } = toMuseum(frame, along, isOnLowSide ? -WALL_THICKNESS : 0, { x: 0, z: 0 } satisfies FloorPoint);
+    return createDoorway({ ...rest, x, z, facing: findFacing(frame, along) + (isOnLowSide ? Math.PI : 0), wall: { frame, along, isOnLowSide } });
+}
+
 /** Returns the hole that a doorway needs in its wall. It reaches down past the floor, to leave room for the floor that runs through it. */
-export function createDoorwayOpening({ x, z, floor, facing, width, height }: Doorway): WallOpening {
-    const middle = isWallAlongX(facing) ? x : z;
+export function createDoorwayOpening({ x, z, floor, facing, width, height, wall }: Doorway): WallOpening {
+    const middle = wall !== undefined ? wall.along : isWallAlongX(facing) ? x : z;
     return { along: [middle - width / 2, middle + width / 2], y: [floor - 0.3, floor + height] };
 }
 
 /** Creates a doorway's surround. */
-export function createDoorwayBlocks({ x, z, floor, rooms, facing, width, height }: Doorway): Block[] {
+export function createDoorwayBlocks({ x, z, floor, rooms, facing, width, height, wall }: Doorway): Block[] {
     const half = width / 2;
     const top = floor + height;
     const isAlongX = isWallAlongX(facing);
@@ -64,6 +80,10 @@ export function createDoorwayBlocks({ x, z, floor, rooms, facing, width, height 
 
     /** Creates a block from how far it reaches across the doorway, and up it. It stands out from the wall's face. */
     function createPart(across: Extent, y: Extent): Block {
+        if (wall !== undefined) {
+            const z: Extent = wall.isOnLowSide ? [-WALL_THICKNESS - TRIM_DEPTH, -WALL_THICKNESS] : [0, TRIM_DEPTH];
+            return createBlock({ look: 'trim', rooms, frame: wall.frame, x: [wall.along + across[0], wall.along + across[1]], y, z, isPassable: true });
+        }
         const out: Extent = isTowardHigh ? [0, TRIM_DEPTH] : [-TRIM_DEPTH, 0];
         return createBlock({
             look: 'trim',

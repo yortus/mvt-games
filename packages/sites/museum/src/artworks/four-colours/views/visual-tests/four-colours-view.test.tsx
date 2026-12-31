@@ -1,15 +1,15 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { advanceTime } from '@mvtjs/pixi';
 import { createFourColoursModel } from '../../models';
 import { FourColoursView } from '../four-colours-view';
 
-canvasTest('part way through', () => {
+pixiTest('part way through', () => {
     const model = createFourColoursModel({ random: createRandom({ seed: 1 }) });
     return FourColoursView({ model, width: 290, height: 280 });
 });
 
-canvasTest('done, but with only three colours', async () => {
+pixiTest('done, but with only three colours', async () => {
     const model = createFourColoursModel({ random: createRandom({ seed: 1 }) });
     const view = FourColoursView({ model, width: 290, height: 280 });
     model.colourCount = 3;

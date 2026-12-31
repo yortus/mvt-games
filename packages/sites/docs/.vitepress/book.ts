@@ -1,5 +1,5 @@
-// The book's shape: its parts, chapters and appendices in reading order, the
-// numbers its pages and headings carry, and where its old addresses now go.
+// The docs' shape: their parts, chapters and appendices in reading order, the
+// numbers their pages and headings carry, and where their old addresses now go.
 // The config builds the sidebar, the titles and the redirects from this file.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
@@ -15,7 +15,7 @@ interface SidebarGroup {
     readonly text: string;
     readonly pages: readonly string[];
     readonly collapsed?: boolean;
-    /** Whether the group is about this repo rather than part of the book, so printing leaves it out. */
+    /** Whether the group is about this repo, rather than building games with MVT, so printing leaves it out. */
     readonly isOutsideBook?: boolean;
 }
 
@@ -109,7 +109,7 @@ const BOOK: readonly SidebarGroup[] = [
     },
 ];
 
-/** The printed book's file name, in the docs' root. The print script writes it, and the site links to it. */
+/** The printed book's file name, in the docs' root. The print script writes it. The site doesn't link to it, as the deploy doesn't print it. */
 export const PRINTED_BOOK_FILE = 'building-web-games-with-mvt.pdf';
 
 // ---------------------------------------------------------------------------
@@ -119,7 +119,7 @@ export const PRINTED_BOOK_FILE = 'building-web-games-with-mvt.pdf';
 /**
  * Returns what a page's numbers start with, from its file name: `8` for
  * `chapters/08-bindings.md`, and `A` for `appendices/a-mvt-on-one-page.md`.
- * Returns undefined for a page outside the numbered book, such as the
+ * Returns undefined for a page that isn't numbered, such as the
  * preface.
  */
 export function toPagePrefix(relativePath: string): string | undefined {
@@ -129,7 +129,7 @@ export function toPagePrefix(relativePath: string): string | undefined {
     return appendix === null ? undefined : appendix[1].toUpperCase();
 }
 
-/** Returns a page's title as the book shows it: `8. Bindings` for a chapter, and `A. MVT on One Page` for an appendix. */
+/** Returns a page's title as the docs show it: `8. Bindings` for a chapter, and `A. MVT on One Page` for an appendix. */
 export function toBookTitle(relativePath: string, title: string): string {
     const prefix = toPagePrefix(relativePath);
     return prefix === undefined ? title : `${prefix}. ${title}`;
@@ -371,13 +371,13 @@ function readTitle(page: string): string {
     return heading ? heading[1].trim() : page;
 }
 
-/** Returns a page's text in the sidebar: its book title, such as "8. Bindings". */
+/** Returns a page's text in the sidebar: its numbered title, such as "8. Bindings". */
 function toSidebarText(page: string): string {
     return page === 'index' ? 'Preface' : toBookTitle(`${page}.md`, readTitle(page));
 }
 
 /**
- * Returns the book's parts and appendices, each with its pages, in reading
+ * Returns the docs' parts and appendices, each with its pages, in reading
  * order, as a printed copy has them: without the pages for working in this
  * repo. Each page's text is as the sidebar shows it, such as "8. Bindings".
  */
@@ -389,22 +389,17 @@ export function listPrintedBook(): { readonly text: string; readonly pages: read
 }
 
 /**
- * Returns the sidebar: the book's parts, its appendices, then the pages for
- * working in this repo. The first group, after the Preface, links to the
- * printed book at `printedBookHref`. VitePress adds its base only to links to
- * pages, so the address must include it.
+ * Returns the sidebar: the docs' parts, their appendices, then the pages for
+ * working in this repo.
  */
-export function createSidebar(printedBookHref: string): DefaultTheme.SidebarItem[] {
-    return BOOK.map((group, index) => ({
+export function createSidebar(): DefaultTheme.SidebarItem[] {
+    return BOOK.map((group) => ({
         text: group.text,
         collapsed: group.collapsed,
-        items: [
-            ...group.pages.map((page) => ({
-                text: toSidebarText(page),
-                link: page === 'index' ? '/' : `/${page}`,
-            })),
-            ...(index === 0 ? [{ text: 'The Book as a PDF', link: printedBookHref }] : []),
-        ],
+        items: group.pages.map((page) => ({
+            text: toSidebarText(page),
+            link: page === 'index' ? '/' : `/${page}`,
+        })),
     }));
 }
 

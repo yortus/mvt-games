@@ -1,6 +1,6 @@
 import { Assets, type Texture } from 'pixi.js';
 import { expect, it } from 'vitest';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { advanceTime } from '@mvtjs/pixi';
 import { destroyAndFindLeaks } from '@mvtjs/pixi-3d';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
@@ -13,14 +13,14 @@ import { MEADOW_CHUNK_SIZE } from '../meadow-chunk-geometry';
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
 // Standing at the entrance, looking down the aisle between the two rows of cabinets
-canvasTest('at the entrance', SIZE, async () => {
+pixiTest('at the entrance', SIZE, async () => {
     const { model, view } = await createHall();
     await advanceTime(0, model, view);
     return view;
 });
 
 // Turned to face the first cabinet on the left, close enough to play it, with the hint showing
-canvasTest('in reach of a cabinet', SIZE, async () => {
+pixiTest('in reach of a cabinet', SIZE, async () => {
     const { model, view } = await createHall();
     model.walking = 'forward';
     await advanceTime(700, model, view);
@@ -32,7 +32,7 @@ canvasTest('in reach of a cabinet', SIZE, async () => {
 });
 
 // Leant in to that cabinet, with its screen in the middle of the view, showing its picture, as it would just before its game plays over it
-canvasTest('stepped up to a cabinet', SIZE, async () => {
+pixiTest('stepped up to a cabinet', SIZE, async () => {
     const { model, view } = await createHall();
     model.walking = 'forward';
     await advanceTime(700, model, view);
@@ -46,7 +46,7 @@ canvasTest('stepped up to a cabinet', SIZE, async () => {
 });
 
 // The last hall, empty but for the button box, seen as the visitor walks up to it
-canvasTest('in the last hall, at the button', SIZE, async () => {
+pixiTest('in the last hall, at the button', SIZE, async () => {
     const { model, view } = await createHall();
     goToTheLastHall(model);
     model.walking = 'forward';
@@ -56,7 +56,7 @@ canvasTest('in the last hall, at the button', SIZE, async () => {
 });
 
 // Just arrived outside, in the clearing, looking down the valley
-canvasTest('in the meadow', SIZE, async () => {
+pixiTest('in the meadow', SIZE, async () => {
     const { model, view } = await createHall();
     goOutside(model);
     await advanceTime(500, model, view);

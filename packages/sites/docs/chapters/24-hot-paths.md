@@ -181,7 +181,7 @@ number that rises whenever any of them changes. Then checking that one
 number, and keeping the sum until it rises, is many times faster than
 adding them all up again, as the table below shows.
 
-::: info In this book
+::: info In these docs
 `createReaction` and `createComputed` come from `@mvtjs/utils`. A Pixi
 `Text` also skips the work when it receives the same string again, but
 checking for a change first is faster still, and it saves building the

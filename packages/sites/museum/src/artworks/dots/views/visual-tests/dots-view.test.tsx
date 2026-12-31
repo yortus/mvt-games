@@ -1,11 +1,11 @@
 import type { Container } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { advanceTime } from '@mvtjs/pixi';
 import { createDotsModel } from '../../models';
 import { DotsView } from '../dots-view';
 
-canvasTest('all nine colours, just after a touch', async (): Promise<Container> => {
+pixiTest('all nine colours, just after a touch', async (): Promise<Container> => {
     const model = createDotsModel({ random: createRandom({ seed: 1 }) });
     await advanceTime(30_000, model);
     model.scatter(0.35, 0.3);

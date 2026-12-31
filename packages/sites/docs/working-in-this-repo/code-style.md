@@ -538,7 +538,7 @@ because classes are what most languages and courses teach first. Its
 methods also exist once, on the class's prototype, and every instance
 shares them. Those are real advantages. This repo still writes factories,
 for two reasons: one class makes several separate decisions at once, and
-the easiest way to write a class leads to habits that this book warns
+the easiest way to write a class leads to habits that the docs warn
 against.
 
 A class declaration decides all of these at once:

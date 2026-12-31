@@ -4,7 +4,7 @@
     flex-wrap: wrap;
     justify-content: center;
     /* Small enough that all three floors fit in a window that isn't tall, but wide enough for two side by side */
-    max-width: max(640px, (100dvh - 130px) * 900 / 760);
+    max-width: max(640px, (100dvh - 130px) * 900 / 640);
     margin-inline: auto;
 }
 
@@ -19,18 +19,6 @@
     box-sizing: border-box;
 }
 
-.museum-map-outline {
-    outline: 2px solid #2b2c30;
-}
-
-.museum-map-surface {
-    background: #fff;
-}
-
-.museum-map-stairs {
-    background: repeating-linear-gradient(#a9a294 0 1px, #fff 1px 5px);
-}
-
 .museum-map .museum-map-floor-name {
     inset-inline: 0;
     margin: 0;
@@ -40,19 +28,33 @@
 }
 
 .museum-page .museum-map-gallery {
-    display: grid;
-    place-items: center;
     padding: 0;
-    border: 2px solid var(--colour);
+    border: 0;
     border-radius: 0;
     background: var(--colour);
     color: #fff;
-    font-size: 3.7cqw;
+    font-size: 3.2cqw;
     line-height: 1.3;
 }
 
-.museum-page .museum-map-gallery:hover {
-    border-color: #2b2c30;
+.museum-page .museum-map-gallery:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--colour), #000 35%);
+}
+
+.museum-map-gallery strong {
+    position: absolute;
+    translate: -50% -50%;
+}
+
+/* The name of a long, narrow gallery runs down it */
+.museum-map-gallery.is-tall strong {
+    writing-mode: vertical-rl;
+}
+
+/* The button is cut to its gallery's shape, which would cut off an outline round it */
+.museum-map-gallery:focus-visible strong {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
 }
 
 /* A dark disc, with a white arrow that points the way the visitor faces: east, before it's turned */
@@ -76,6 +78,15 @@
 .museum-map-artworks h2 {
     margin: 12px 0 8px;
     font: 600 20px/1.2 Georgia, 'Times New Roman', serif;
+}
+
+.museum-map-artworks .loan-credit {
+    margin: 4px 0 0;
+    font-size: 0.88em;
+}
+
+.museum-map-artworks .loan-credit a {
+    color: inherit;
 }
 
 .museum-menu .museum-map-artworks dl {

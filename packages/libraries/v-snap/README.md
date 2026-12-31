@@ -6,12 +6,12 @@
 
 <p align="center">
   <strong>Visual tests as fast and as dependable as unit tests.</strong><br>
-  For views drawn with Pixi, three.js, any canvas, or HTML.
+  For views drawn on a canvas, with Pixi, three.js or any other renderer.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white" alt="Vitest 5">
-  <img src="https://img.shields.io/badge/Playwright-1.65-2EAD33" alt="Playwright 1.65">
+  <img src="https://img.shields.io/badge/Playwright-1.65.0-2EAD33" alt="Playwright 1.65.0">
   <img src="https://img.shields.io/badge/Node-22.17%2B-5FA04E?logo=nodedotjs&logoColor=white" alt="Node 22.17 or later">
   <img src="https://img.shields.io/badge/types-TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript types">
   <img src="https://img.shields.io/badge/licence-MIT-e8456b" alt="MIT licence">
@@ -45,9 +45,8 @@ And it fits the way you already test.
   config, and `vitest` runs them with your unit tests. Watch mode, the
   Vitest UI and the VS Code extension all work.
 - **One line declares one image.** You don't need to build a test page.
-- **It draws Pixi and three.js views itself,** and any canvas that your
-  test draws. It tests HTML views too, and you can add support for other
-  renderers.
+- **It draws Pixi and three.js views itself,** and tests any canvas that
+  your test draws. You can also add a test function for another renderer.
 
 ## Adding Visual Tests
 
@@ -58,12 +57,16 @@ in the state that the test describes, and returns it.
 
 ```tsx
 // src/hud/visual-tests/hud-view.test.tsx
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { HudView } from '../hud-view';
 
-canvasTest('at the start', () => HudView({ score: () => 0 }));
-canvasTest('a high score', () => HudView({ score: () => 98_765 }));
+pixiTest('at the start', () => HudView({ score: () => 0 }));
+pixiTest('a high score', () => HudView({ score: () => 98_765 }));
 ```
+
+Here, `HudView` returns a Pixi container, so its tests use `pixiTest`. Use
+`threeTest` for a three.js object, and `canvasTest` for a canvas that your
+pose drew itself.
 
 The first run writes each test's image as its reference image, beside the
 test file. Here, they're `hud-view.at-the-start.png` and
@@ -93,6 +96,21 @@ with a command that makes this one image the new reference. The Vitest UI
 shows the same three images, with a slider that lets you compare the
 reference and the actual image.
 
+## Looking at a View Without a Test
+
+While you work on a view, you can see what it draws without testing it:
+
+```sh
+npx v-snap draw src/hud/visual-tests/hud-view.test.tsx
+```
+
+The command draws every view in the file, and puts the pictures side by side
+on one labelled image, called a sheet. It prints the sheet's path for you, or
+your AI agent, to open. The file can also be a throwaway one, which you don't
+commit. After a change, `--beside last` shows each picture that changed next
+to its old one. The command can also draw an animation, as a filmstrip of
+still frames. [Looking at Views](docs/looking-at-views.md) covers all of this.
+
 ## How Much Faster is v-snap?
 
 Here are the times for the same 1000 images of Pixi views, checked with
@@ -119,15 +137,16 @@ lists them in full.
   Code Pro, unless you register your own font files. Text that a view
   measures is measured in the same fonts. A character that none of them
   have, such as an emoji, is drawn as a box.
-- **HTML text is drawn blank.** Every letter is an empty space 0.625 em
-  wide. So an HTML image shows layout and styling, but not words. Text
-  wraps where it would if every letter were that wide.
+- **It doesn't test HTML views.** Each system draws HTML text in its own
+  way, so an HTML image can't be the same on every machine.
+  [Views Made of HTML](docs/renderers.md#views-made-of-html) says what to
+  use instead.
 - **Drawing is done in software.** WebGL runs on the processor, not on the
   graphics card. So the tests can't catch something that only a graphics
   card draws differently.
-- **Each release of v-snap supports one minor version of Playwright.**
-  Every machine must draw with the same build of Chromium, and Playwright
-  moves to a new build in each minor version. So you upgrade Playwright
+- **Each release of v-snap supports one exact version of Playwright.**
+  Every machine must draw with the same build of Chromium, and any new
+  version of Playwright can bring a new build. So you upgrade Playwright
   when v-snap does.
   [Playwright Versions](docs/getting-started.md#playwright-versions)
   explains why.
@@ -142,8 +161,8 @@ lists them in full.
    ```
 
 2. Add the `vsnap()` plugin to `vitest.config.ts`. When Vitest starts, the
-   plugin adds v-snap's projects, which run the visual tests. It also
-   leaves the visual tests out of your unit tests, which keep their
+   plugin adds a Vitest project for the visual tests, named `visual`. It
+   also leaves the visual tests out of your unit tests, which keep their
    settings.
 
    ```ts
@@ -158,37 +177,15 @@ lists them in full.
    });
    ```
 
-3. Create `vsnap.config.ts` beside it, and add the file to
-   `tsconfig.json`'s `include`. It lists the kinds of view that your tests
-   pose. A kind of view tells v-snap how to recognise a view, such as a
-   Pixi container, and how to draw it.
-
-   ```ts
-   import { defineVsnapConfig } from 'v-snap';
-   import { pixiViews } from 'v-snap/pixi';
-
-   const config = defineVsnapConfig({
-       views: [pixiViews()],
-       defaultKind: 'pixi',
-   });
-
-   // Tells TypeScript about the kinds of view above, so that canvasTest
-   // accepts tests of those kinds and checks their options. It also lets a
-   // test leave out its kind, to use the default kind.
-   declare module 'v-snap' {
-       interface Register {
-           config: typeof config;
-       }
-   }
-
-   export default config;
-   ```
-
-4. Add `.vitest/` to `.gitignore`. That's where v-snap writes a failed
+3. Add `.vitest/` to `.gitignore`. That's where v-snap writes a failed
    test's images, for you to look at, and they don't belong in the
    repository.
 
-5. Write a test, as above, and run `npx vitest`.
+4. Write a test, as above, and run `npx vitest`.
+
+That's all you need. To set options for every test, such as `pixelArt` for
+a game that's drawn in pixel art, add a
+[`vsnap.config.ts`](docs/renderers.md#options-for-every-test).
 
 [Getting Started](docs/getting-started.md) says what you need, and how to
 add v-snap to a config that already has settings or projects.
@@ -198,15 +195,16 @@ add v-snap to a config that already has settings or projects.
 - **[Getting Started](docs/getting-started.md)** covers the requirements,
   Playwright versions, adding v-snap to a project, and your first test.
 - **[Writing Tests](docs/writing-tests.md)** covers declaring tests, views
-  that change over time, shared setup, options, how HTML views are
-  captured, and image names.
-- **[Kinds of View](docs/kinds-of-view.md)** covers Pixi, three.js,
-  canvases and HTML, the options of each, preparing and disposing of
-  views, configs in a monorepo, and support for another renderer.
+  that change over time, shared setup, options, and image names.
+- **[Renderers](docs/renderers.md)** covers the test functions for Pixi,
+  three.js and canvases, their options, options for every test, preparing
+  and disposing of views, and a test function for another renderer.
 - **[Configuration](docs/configuration.md)** covers adding v-snap's
-  projects, their options, and where test files and references go.
+  project, its options, and where test files and references go.
 - **[Running the Tests](docs/running-tests.md)** covers the commands, the
   checks of the references, reviewing a failed image, CI and watch mode.
+- **[Looking at Views](docs/looking-at-views.md)** covers the `v-snap draw`
+  command, which draws views for you to look at, without testing them.
 - **[How It Works](docs/how-it-works.md)** explains what makes v-snap
   fast, how the benchmark works, and how every machine draws the same
   images.
@@ -223,25 +221,32 @@ in code it's `vsnap`, as in `vsnap()`, `defineVsnapConfig` and
 
 | Import | Export | What it does |
 | --- | --- | --- |
-| `v-snap` | `canvasTest(name, options?, pose)` | Declares a test of a view drawn on a canvas. It has Vitest's modifiers, such as `.skip`, `.only` and `.each` |
-| | `htmlTest(name, options?, pose)` | Declares a test of an HTML view, with the same modifiers |
-| | `defineVsnapConfig(config)` | Returns the config unchanged, with each kind's name kept in its type, so that the `Register` declaration can pass it to `canvasTest`'s types |
-| | `bindCanvasTest(config)` | Returns a `canvasTest` tied to one config's kinds of view, for when each package of a monorepo has its own config |
-| | `htmlViews(options?)` | Returns the kind of view for HTML, with optional steps to prepare and dispose of each view, and a background for every test |
+| `v-snap` | `canvasTest(name, options?, pose)` | Declares a test of a canvas that its pose drew. It has Vitest's modifiers, such as `.skip`, `.only` and `.each` |
+| | `createCanvasTest(definition)` | Returns a test function for another renderer's views, with the same modifiers |
+| | `canvasFilmstrip(name, options?, pose)` | Declares a filmstrip of a canvas, for `v-snap draw` |
+| | `defineVsnapConfig(config)` | Returns a `vsnap.config.ts` config unchanged, so that TypeScript checks it as you write it |
 | | `shaderCompiler` | The shader compiler that SwiftShader uses on this machine, `subzero` or `llvm`, for skipping a test on one as a last resort |
-| | `fitImage`, `readCanvas` | Help you support another renderer. `fitImage` returns how an image fits the size budget, which is the most pixels an image may have. `readCanvas` returns a canvas's pixels |
-| `v-snap/vitest` | `vsnap(options?)` | Returns a Vitest plugin. When Vitest starts, it adds v-snap's projects, which run the visual tests, and leaves the visual test files out of your other tests |
-| | `vsnapProjects(options?)` | Returns v-snap's Vitest projects, for a config that lists its projects itself |
-| `v-snap/pixi` | `pixiViews(options?)` | Returns the kind of view for Pixi |
+| | `fitImage`, `readCanvas` | Help you write a test function for another renderer. `fitImage` returns how an image fits the size budget, which is the most pixels an image may have. `readCanvas` returns a canvas's pixels |
+| `v-snap/pixi` | `pixiTest(name, options?, pose)` | Declares a test of a Pixi container, with the same modifiers |
+| | `pixiFilmstrip(name, options, pose)` | Declares a filmstrip of a Pixi container, for `v-snap draw` |
+| | `pixiViews(options)` | Sets options for every `pixiTest` and `pixiFilmstrip`, in `vsnap.config.ts` |
 | | `getPixiRenderer()` | Returns a promise of the Pixi renderer that draws the images, for a view that needs one to build itself |
-| `v-snap/three` | `threeViews(options?)` | Returns the kind of view for three.js |
+| `v-snap/three` | `threeTest(name, options, pose)` | Declares a test of a three.js object, with the same modifiers |
+| | `threeFilmstrip(name, options, pose)` | Declares a filmstrip of a three.js object, for `v-snap draw` |
+| | `threeViews(options)` | Sets options for every `threeTest` and `threeFilmstrip`, in `vsnap.config.ts` |
+| `v-snap/vitest` | `vsnap(options?)` | Returns a Vitest plugin. When Vitest starts, it adds v-snap's project, which runs the visual tests, and leaves the visual test files out of your other tests |
+| | `vsnapProjects(options?)` | Returns v-snap's Vitest project, in an array, for a config that lists its projects itself |
+
+The package also has a command, `v-snap draw <file>`, which draws a visual
+test file's views without testing them. [Looking at
+Views](docs/looking-at-views.md) lists its options.
 
 ## Requirements
 
 | Needs | Version |
 | --- | --- |
 | Vitest, with `@vitest/browser-playwright` | 5 |
-| Playwright, installed with v-snap | 1.65, any patch release |
+| Playwright, installed with v-snap | 1.65.0 exactly |
 | Node | 22.17 or later |
 | Pixi, for Pixi views | 8.23 or later |
 | three.js, for three.js views | 0.160 or later |

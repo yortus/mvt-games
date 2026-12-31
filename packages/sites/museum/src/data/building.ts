@@ -1,7 +1,9 @@
 import { ATRIUM_PLAN } from './atrium-plan';
 import type { Block, BlockLook, FloorLook } from './block';
+import { type Box, listBoxes } from './box';
 import { CHAOS_CORRIDOR_PLAN } from './chaos-corridor-plan';
 import { CHAOS_GALLERY_PLAN } from './chaos-gallery-plan';
+import type { CurvedCeiling, Rib } from './curved-ceiling';
 import type { Doorway } from './doorway';
 import { ENTRANCE_PLAN } from './entrance-plan';
 import { FILM_CORRIDOR_PLAN } from './film-corridor-plan';
@@ -17,35 +19,33 @@ import { NIGHT_CORRIDOR_PLAN } from './night-corridor-plan';
 import { NIGHT_ROOM_PLAN } from './night-room-plan';
 import { PAINTING_CORRIDOR_PLAN } from './painting-corridor-plan';
 import { PAINTING_GALLERY_PLAN } from './painting-gallery-plan';
-import type { Room, RoomPlan, WalkingSurface } from './room-plan';
+import type { Room, RoomId, RoomPlan, WalkingSurface } from './room-plan';
+import { createLabelStand } from './sculpture-label';
 import { SEEING_CORRIDOR_PLAN } from './seeing-corridor-plan';
 import { SEEING_GALLERY_PLAN } from './seeing-gallery-plan';
 
 // The whole museum. North is -z, and the visitor comes in from the south.
 //
-//                +---+-----------------+
-//                |   +   Night Room    |
-//                |   +-----------------+
-//                |   |
-//                ++ ++-----------------+
-//                |      staircase      |
-//    +-----------+                     +-----------+
-//    | corridor                           corridor |
-//    |   +-------+       atrium        +-------+   |
-//    |   |       +-----+         +-----+       |   |
-//    |   |             | entrance|             |   |
-//  +-+   +-+           +---------+           +-+   +-+
-//  | Chaos |               path              | Maths |
-//  +-------+                                 +-------+
+//                          _______
+//                  .------( Night )
+//                 /        (_____)        The atrium is an oval, with a flight
+//              .-' '-.                    of stairs curving up each side of its
+//             / stairs \                   north end. An S-shaped corridor goes
+//     .------|         |---------.        to Chaos, and one that bends right
+//   _/       | atrium  |          \       goes to Mathematics.
+//  (  )      |         |         _|_
+//  (Chaos)    \       /        ( Maths )
+//   (__)       '-| |-'          (___)
+//             | entrance |
+//              '--------'
 //
-// Upstairs, a balcony runs round three sides of the atrium, with four more
-// doorways. The Nature gallery and its corridor are right above Chaos, and
-// the Painting gallery and its corridor are right above Mathematics. The
-// Logic gallery is over the entrance, and stands out over the path. The Film
-// gallery stands on pillars in the garden, to the north east.
+// Upstairs, a balcony runs round the atrium, with four more doorways. Nature
+// is a round room, to the north west. Film widens like a fan toward its
+// screen, to the north east, and Painting is a long gallery to the south of
+// it. All three stand on pillars. Logic is over the entrance.
 //
 // Downstairs, the Seeing gallery is under the entrance and the south end of
-// the atrium. The stairs down to it are between the entrance and Mathematics.
+// the atrium. The stairs down to it are to the east of the entrance.
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -56,14 +56,14 @@ export interface Floor extends Block {
     readonly look: FloorLook;
 }
 
+/** A straight part of a block that keeps the visitor out. */
+export type Obstacle = Box;
+
 // ---------------------------------------------------------------------------
 // Data
 // ---------------------------------------------------------------------------
 
-/**
- * Every room's plan. The first room that holds a place is the one that it's in. The corridor to the Logic gallery bends round it, so the gallery comes
- * first.
- */
+/** Every room's plan. Where the floors of two rooms overlap, as they do in a doorway, a place is in the first of them. */
 export const ROOM_PLANS: readonly RoomPlan[] = [
     ENTRANCE_PLAN, ATRIUM_PLAN, CHAOS_CORRIDOR_PLAN, CHAOS_GALLERY_PLAN, MATHEMATICS_CORRIDOR_PLAN, MATHEMATICS_GALLERY_PLAN,
     NATURE_CORRIDOR_PLAN, NATURE_GALLERY_PLAN, LOGIC_GALLERY_PLAN, LOGIC_CORRIDOR_PLAN,
@@ -72,8 +72,16 @@ export const ROOM_PLANS: readonly RoomPlan[] = [
 ];
 
 export const ROOMS: readonly Room[] = ROOM_PLANS.map((plan) => plan.room);
-/** Everything that the building is made of. */
-export const BLOCKS: readonly Block[] = ROOM_PLANS.flatMap((plan) => plan.blocks);
+/** Everything that the building is made of, and the stands that hold the sculptures' labels. */
+export const BLOCKS: readonly Block[] = ROOM_PLANS.flatMap(({ room, blocks, sculptureLabels = [], outsideSeenFrom }) => [
+    ...blocks.map((block) => showFrom(block, outsideSeenFrom)),
+    ...sculptureLabels.flatMap((label) => createLabelStand([room.id], label)),
+]);
+/** Its curved ceilings, and the bars under its glass roof. */
+export const CURVED_CEILINGS: readonly CurvedCeiling[] = ROOM_PLANS.flatMap(({ curvedCeilings = [], outsideSeenFrom }) => curvedCeilings.map((each) => showFrom(each, outsideSeenFrom)));
+export const RIBS: readonly Rib[] = ROOM_PLANS.flatMap(({ ribs = [], outsideSeenFrom }) => ribs.map((each) => showFrom(each, outsideSeenFrom)));
+/** What the visitor can't walk through, in straight parts. */
+export const OBSTACLES: readonly Obstacle[] = BLOCKS.filter((block) => block.isPassable !== true).flatMap(listBoxes);
 /** The parts of the building that a visitor's feet touch. */
 export const FLOORS: readonly Floor[] = BLOCKS.filter(isFloor);
 export const WALKING_SURFACES: readonly WalkingSurface[] = ROOM_PLANS.flatMap((plan) => plan.walkingSurfaces);
@@ -86,6 +94,11 @@ export const HUNG_ARTWORKS: readonly HungArtwork[] = ROOM_PLANS
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
+
+/** Returns something of a room's that also shows from the rooms whose windows look out on it. */
+function showFrom<T extends { readonly rooms: readonly RoomId[] }>(part: T, others: readonly RoomId[] = []): T {
+    return others.length === 0 ? part : { ...part, rooms: [...new Set([...part.rooms, ...others])] };
+}
 
 /** A floor is passable, since a block that isn't would keep the visitor's circle out of it. That leaves out a stone column. */
 function isFloor(block: Block): block is Floor {

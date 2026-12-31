@@ -7,7 +7,7 @@
 > Engines bring a structure of their own, renderers don't bring one, and
 > UI frameworks bring one designed for pages that are mostly still. They
 > all leave one question open, how to keep the code that decides what
-> happens apart from the code that shows it, and this book answers it
+> happens apart from the code that shows it, and these docs answer it
 > with MVT.
 
 **Related:** [Why MVT](02-why-mvt.md) · [The Tick](05-the-tick.md) ·
@@ -86,7 +86,7 @@ way:
 | Unreal | `AActor::Tick(DeltaSeconds)` |
 
 That's the same shape as the `update(deltaMs)` function at the heart of
-MVT, the architecture this book teaches. If you've written a script for
+MVT, the architecture these docs teach. If you've written a script for
 one of these engines, you've already written half of MVT.
 
 An engine also decides how your code is arranged. A game is made of the
@@ -159,7 +159,7 @@ a position or a speed. Separate functions, called systems, process every
 object that has the pieces they need. An ECS stores and processes many
 objects quickly. It answers a different question from where a game's
 rules live and how they're shown, and it can work inside a model of the
-kind this book teaches. [Chapter 30](30-composite-reuse.md#common-misreadings)
+kind these docs teach. [Chapter 30](30-composite-reuse.md#common-misreadings)
 says how.
 
 ## The Question That Web Game Tools Leave Open
@@ -179,23 +179,23 @@ apart, and hard when they're tangled.
 
 ## MVT's Place Among These Tools
 
-MVT (Model-View-Ticker) is this book's answer to that question. It isn't
+MVT (Model-View-Ticker) is these docs' answer to that question. It isn't
 an engine or a library. It's a way to arrange your own code into three
 parts: models that decide what happens, views that show it, and a ticker
 that keeps time and calls the other two in a fixed order.
 [Chapter 2](02-why-mvt.md) introduces the three parts.
 
 Because MVT is only an arrangement of your code, it works with any of
-the tools above. This book uses it with renderers, mostly Pixi. Inside an
+the tools above. These docs use it with renderers, mostly Pixi. Inside an
 engine, one of your scripts can act as the ticker, and
 [Appendix H](../appendices/h-mvt-beyond-the-web.md) sketches how. MVT
 isn't tied to the web, either. The same three parts work in other
 languages, and in programs that aren't games, and Appendix H covers those
 too.
 
-## The Tools This Book Uses
+## The Tools These Docs Use
 
-| Job | In this book |
+| Job | In these docs |
 | --- | --- |
 | Language | TypeScript |
 | Drawing | Pixi for most examples, PixiJS 3D for 3D scenes that share a Pixi stage with 2D views, three.js for 3D scenes that it draws with its own renderer, and the DOM for views made of HTML |
@@ -204,7 +204,7 @@ too.
 | MVT's helpers | The `@mvtjs` libraries: one for each renderer, and `@mvtjs/utils` for what they share |
 
 MVT doesn't require any of them. The [Preface](../index.md#conventions)
-says how the book marks the places where an example depends on one.
+says how the docs mark the places where an example depends on one.
 
 ## Trade-offs of Working Without an Engine
 

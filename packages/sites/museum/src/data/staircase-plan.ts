@@ -1,127 +1,92 @@
+import { BALCONY_WIDTH, END_LENGTH, NORTH_END } from './atrium-frames';
 import { type Block, createBlock, type Extent } from './block';
 import { FIRST_FLOOR } from './constants';
 import { createFloor } from './furniture';
 import type { RoomId, WalkingSurface } from './room-plan';
 
-// The grand staircase. One wide flight climbs north to a landing under a tall
-// window, where it splits into two flights that climb back south to the
-// balcony.
+// The grand staircase. Two curved flights climb round the north end of the
+// atrium, one on each side, from the doorway in the middle of it up to the
+// ends of the balcony. Each is solid at its foot, and open underneath from
+// where a visitor can walk below it. Here, x runs along the wall, from the
+// top of the west flight to the top of the east one.
 
 // ---------------------------------------------------------------------------
 // Data
 // ---------------------------------------------------------------------------
 
-/** How high the landing is. It's half way between the floors. */
-export const LANDING = FIRST_FLOOR / 2;
-/** Where each flight starts and ends, along z. */
-export const STAIRS_NORTH_Z = -6.1;
-export const STAIRS_SOUTH_Z = -1;
-/** Half the first flight's width, and the sides of each of the two flights back. */
-export const FIRST_FLIGHT_HALF_WIDTH = 2;
-export const SIDE_FLIGHT_MIN_X = 2.4;
-export const SIDE_FLIGHT_MAX_X = 5;
-/** Where the platforms that the flights back arrive at end, along z, and the balcony's edge across the south end. */
-export const PLATFORM_SOUTH_Z = 2;
-export const BALCONY_SOUTH_EDGE_Z = 7;
-/** The atrium's north wall, which the landing meets. */
-export const LANDING_NORTH_Z = -10;
-
-/** The two flights back from the landing, by their sides along x. */
-const SIDE_FLIGHTS: readonly Extent[] = [[-SIDE_FLIGHT_MAX_X, -SIDE_FLIGHT_MIN_X], [SIDE_FLIGHT_MIN_X, SIDE_FLIGHT_MAX_X]];
-const POSTS: readonly Extent[] = [[-SIDE_FLIGHT_MIN_X, -FIRST_FLIGHT_HALF_WIDTH], [FIRST_FLIGHT_HALF_WIDTH, SIDE_FLIGHT_MIN_X]];
+/** Where the west flight has its foot, and the east one. The doorway is between them. */
+const WEST_FOOT = END_LENGTH / 2 - 2.51;
+const EAST_FOOT = END_LENGTH / 2 + 2.51;
+/** How high a flight is where it stops being solid. */
+const SOLID_HEIGHT = 2.35;
+/** How far along the wall that is from each end of the stairs. */
+const OPEN_LENGTH = WEST_FOOT * (1 - SOLID_HEIGHT / FIRST_FLOOR);
+/** How high a balustrade's glass is. */
+export const PANEL_HEIGHT = 1.02;
+/** What's lower than this keeps out a visitor who walks underneath. */
+const HEAD_ROOM = 1.8;
+const ROOMS: readonly RoomId[] = ['atrium'];
+const ACROSS: Extent = [0, BALCONY_WIDTH];
 
 export const STAIRCASE_BLOCKS: readonly Block[] = [...createSteps(), ...createBalustrades()];
 
 export const STAIRCASE_SURFACES: readonly WalkingSurface[] = [
-    createFlight([-FIRST_FLIGHT_HALF_WIDTH, FIRST_FLIGHT_HALF_WIDTH], LANDING, 0),
-    createFloor([-SIDE_FLIGHT_MAX_X, SIDE_FLIGHT_MAX_X], [LANDING_NORTH_Z, STAIRS_NORTH_Z], LANDING),
-    createFlight([-SIDE_FLIGHT_MAX_X, -SIDE_FLIGHT_MIN_X], LANDING, FIRST_FLOOR),
-    createFlight([SIDE_FLIGHT_MIN_X, SIDE_FLIGHT_MAX_X], LANDING, FIRST_FLOOR),
+    { ...createFloor([0, WEST_FOOT], ACROSS, FIRST_FLOOR, NORTH_END), eastRise: -FIRST_FLOOR },
+    { ...createFloor([EAST_FOOT, END_LENGTH], ACROSS, 0, NORTH_END), eastRise: FIRST_FLOOR },
 ];
+
+/** Where the ground floor carries on by the wall: under the open part of each flight, and between the two. */
+export const GROUND_BY_THE_STAIRS: readonly Extent[] = [[0, OPEN_LENGTH], [WEST_FOOT, EAST_FOOT], [END_LENGTH - OPEN_LENGTH, END_LENGTH]];
 
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
 
-function createFlight(x: Extent, northHeight: number, southHeight: number): WalkingSurface {
-    return { minX: x[0], maxX: x[1], minZ: STAIRS_NORTH_Z, maxZ: STAIRS_SOUTH_Z, northHeight, southHeight };
-}
-
 function createSteps(): Block[] {
-    const rooms: readonly RoomId[] = ['atrium'];
     const blocks: Block[] = [];
-    const stepsInFlight = 16;
-    const run = (STAIRS_SOUTH_Z - STAIRS_NORTH_Z) / stepsInFlight;
-    const rise = LANDING / stepsInFlight;
+    const stepsInFlight = 32;
+    const run = WEST_FOOT / stepsInFlight;
+    const rise = FIRST_FLOOR / stepsInFlight;
     for (let i = 0; i < stepsInFlight; i++) {
-        // The first flight climbs north, and is solid down to the floor
-        const south = STAIRS_SOUTH_Z - i * run;
-        blocks.push(createBlock({
-            look: 'stone', rooms, x: [-FIRST_FLIGHT_HALF_WIDTH, FIRST_FLIGHT_HALF_WIDTH], y: [0, (i + 1) * rise], z: [south - run, south], isPassable: true,
-        }));
-        // The two flights back climb south, and are open underneath
-        const north = STAIRS_NORTH_Z + i * run;
-        const top = LANDING + (i + 1) * rise;
-        for (const x of SIDE_FLIGHTS) blocks.push(createBlock({ look: 'stone', rooms, x, y: [top - 0.3, top], z: [north, north + run], isPassable: true }));
+        const top = (i + 1) * rise;
+        const bottom = top < SOLID_HEIGHT ? 0 : top - 0.32;
+        const west = WEST_FOOT - (i + 1) * run;
+        const east = EAST_FOOT + i * run;
+        for (const from of [west, east]) {
+            blocks.push(
+                createBlock({ look: 'stone', rooms: ROOMS, frame: NORTH_END, x: [from, from + run], y: [top - 0.05, top], z: ACROSS, isPassable: true }),
+                createBlock({ look: 'plaster', rooms: ROOMS, frame: NORTH_END, x: [from, from + run], y: [bottom, top - 0.05], z: ACROSS, isPassable: true }),
+            );
+        }
     }
-    // The first flight's back, beneath the landing, which keeps the visitor from walking into it from behind
-    blocks.push(createBlock({
-        look: 'hidden', rooms, x: [-FIRST_FLIGHT_HALF_WIDTH, FIRST_FLIGHT_HALF_WIDTH], y: [0, LANDING - 0.25], z: [STAIRS_NORTH_Z, STAIRS_NORTH_Z + 0.15],
-    }));
-    // A post on each side, where the flights meet the landing
-    for (const x of POSTS) blocks.push(createBlock({ look: 'plaster', rooms, x, y: [0, LANDING + 1.1], z: [STAIRS_NORTH_Z - 0.1, STAIRS_NORTH_Z + 0.1] }));
+    // The back of the solid part, which keeps the visitor from walking into it from under the open part
+    for (const x of [OPEN_LENGTH, END_LENGTH - OPEN_LENGTH - 0.2]) {
+        blocks.push(createBlock({ look: 'hidden', rooms: ROOMS, frame: NORTH_END, x: [x, x + 0.2], y: [0, SOLID_HEIGHT - 0.35], z: ACROSS }));
+    }
     return blocks;
 }
 
-/** Creates glass panels with a steel handrail, along the edge of every drop. */
+/** Creates curved glass panels with a steel handrail, along the open side of each flight. Hidden blocks keep the visitor back all the way along it. */
 function createBalustrades(): Block[] {
-    const rooms: readonly RoomId[] = ['atrium'];
     const blocks: Block[] = [];
-    const panelHeight = 1.02;
-    const railHeight = 0.05;
-    const flightZ: Extent = [STAIRS_NORTH_Z, STAIRS_SOUTH_Z];
-
-    for (const side of [-1, 1]) {
-        const inner = side * (SIDE_FLIGHT_MIN_X - 0.04);
-        const outer = side * (SIDE_FLIGHT_MAX_X + 0.04);
-        addClimbing(side * (FIRST_FLIGHT_HALF_WIDTH + 0.04), LANDING, 0, 0);
-        addClimbing(inner, LANDING, FIRST_FLOOR, LANDING);
-        addClimbing(outer, LANDING, FIRST_FLOOR, LANDING);
-        // The landing's ends, and the balcony's edge above them
-        addLevel(widen(outer), [LANDING_NORTH_Z, STAIRS_NORTH_Z], LANDING);
-        addLevel(widen(outer), [LANDING_NORTH_Z, STAIRS_NORTH_Z], FIRST_FLOOR);
-        // Round the platform where the flight arrives, and on along the balcony
-        addLevel(widen(inner), [STAIRS_SOUTH_Z, PLATFORM_SOUTH_Z + 0.05], FIRST_FLOOR);
-        addLevel([Math.min(inner, outer), Math.max(inner, outer)], [PLATFORM_SOUTH_Z + 0.02, PLATFORM_SOUTH_Z + 0.05], FIRST_FLOOR);
-        addLevel(widen(outer), [PLATFORM_SOUTH_Z + 0.05, BALCONY_SOUTH_EDGE_Z - 0.05], FIRST_FLOOR);
+    const edge: Extent = [BALCONY_WIDTH - 0.04, BALCONY_WIDTH - 0.01];
+    const railEdge: Extent = [BALCONY_WIDTH - 0.055, BALCONY_WIDTH + 0.005];
+    const pieces = 12;
+    const length = WEST_FOOT / pieces;
+    for (const [x, low, eastRise] of [[[0, WEST_FOOT], FIRST_FLOOR, -FIRST_FLOOR], [[EAST_FOOT, END_LENGTH], 0, FIRST_FLOOR]] as const) {
+        blocks.push(
+            createBlock({ look: 'glass', rooms: ROOMS, frame: NORTH_END, x, y: [low + 0.02, low + PANEL_HEIGHT], z: edge, eastRise, isPassable: true }),
+            createBlock({ look: 'steel', rooms: ROOMS, frame: NORTH_END, x, y: [low + PANEL_HEIGHT, low + PANEL_HEIGHT + 0.05], z: railEdge, eastRise, isPassable: true }),
+        );
     }
-    addLevel([-SIDE_FLIGHT_MAX_X - 0.04, SIDE_FLIGHT_MAX_X + 0.04], [BALCONY_SOUTH_EDGE_Z - 0.06, BALCONY_SOUTH_EDGE_Z - 0.03], FIRST_FLOOR);
+    for (let i = 0; i < pieces; i++) {
+        // From the foot of a flight to its top
+        const bottom = (i / pieces) * FIRST_FLOOR;
+        const top = ((i + 1) / pieces) * FIRST_FLOOR;
+        const y: Extent = [top < SOLID_HEIGHT ? 0 : Math.max(HEAD_ROOM, bottom - 0.32), top + PANEL_HEIGHT];
+        for (const from of [WEST_FOOT - (i + 1) * length, EAST_FOOT + i * length]) {
+            blocks.push(createBlock({ look: 'hidden', rooms: ROOMS, frame: NORTH_END, x: [from, from + length], y, z: edge }));
+        }
+    }
     return blocks;
-
-    /** Adds a level panel along an edge. It reaches down past the floor's edge, and keeps the visitor back from the drop. */
-    function addLevel(x: Extent, z: Extent, floor: number): void {
-        const top = floor + panelHeight;
-        blocks.push(
-            createBlock({ look: 'glass', rooms, x, y: [floor - 0.1, top], z }),
-            createBlock({
-                look: 'steel', rooms, x: [x[0] - 0.015, x[1] + 0.015], y: [top, top + railHeight], z: [z[0] - 0.015, z[1] + 0.015], isPassable: true,
-            }),
-        );
-    }
-
-    /** Adds a panel that climbs with a flight, `northHeight` high at the landing's end. A hidden block keeps the visitor back all the way along it. */
-    function addClimbing(x: number, northHeight: number, southHeight: number, bottom: number): void {
-        const southRise = southHeight - northHeight;
-        const top = northHeight + panelHeight;
-        blocks.push(
-            createBlock({ look: 'glass', rooms, x: widen(x), y: [northHeight, top], z: flightZ, southRise, isPassable: true }),
-            createBlock({ look: 'steel', rooms, x: [x - 0.03, x + 0.03], y: [top, top + railHeight], z: flightZ, southRise, isPassable: true }),
-            createBlock({ look: 'hidden', rooms, x: [x - 0.04, x + 0.04], y: [bottom, Math.max(northHeight, southHeight) + panelHeight], z: flightZ }),
-        );
-    }
-
-    /** Returns how far a pane of glass reaches, from its middle. */
-    function widen(middle: number): Extent {
-        return [middle - 0.015, middle + 0.015];
-    }
 }

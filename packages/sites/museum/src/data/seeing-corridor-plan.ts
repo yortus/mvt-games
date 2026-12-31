@@ -1,17 +1,21 @@
-import type { VisitorPlace } from '../artworks';
+import { HOLD_ON_TIGHT, HYPNOTIC_VIBES, type VisitorPlace } from '../artworks';
 import { type Block, createBlock, type Extent } from './block';
-import { EAST, LOWER_FLOOR, WALL_THICKNESS } from './constants';
+import { COLONNADE_BLOCKS, COLONNADE_LAMPS, COLONNADE_OPENING, COLONNADE_SURFACES } from './colonnade-plan';
+import { EAST, LOWER_FLOOR, SOUTH, WALL_THICKNESS, WEST } from './constants';
 import { createDoorway, createDoorwayBlocks, createDoorwayOpening, type Doorway } from './doorway';
-import { SEEING_DOORWAY } from './entrance-plan';
+import { ENTRANCE_SOUTH_Z, SEEING_DOORWAY } from './entrance-plan';
 import { createBench, createFloor, createPlantBlock, createPlinth } from './furniture';
 import type { FloorSpot, RoomId, RoomPlan, WalkingSurface } from './room-plan';
+import { placeLabel } from './sculpture-label';
 import { CEILING_THICKNESS, createCeiling } from './skylight';
 import { createWall, type WallOpening } from './wall';
+import { hangOnWall } from './wall-spot';
 
 // The way down to the Seeing gallery, east of the entrance hall. From a
 // lobby beside the hall, one flight goes down south to a landing under a
 // window, and a second one comes back north, below the lobby. It arrives in a
-// hall below the ground with two sculptures, and the gallery is on the left.
+// hall below the ground with two sculptures. The gallery is on the left, and
+// a colonnade that looks longer than it is on the right.
 
 // ---------------------------------------------------------------------------
 // Data
@@ -33,9 +37,10 @@ const SPINE: Extent = [8.1, 8.3];
 const CEILING = 3.2;
 const TOP = CEILING + CEILING_THICKNESS;
 const HALL_CEILING = LOWER_FLOOR + 3.4;
-/** Where the entrance hall's own wall stops, which is the rest of the west wall. */
-const ENTRANCE_SOUTH_Z = 17.1;
 const WINDOW: WallOpening = { along: [7.1, 9.3], y: [0.4, 2.7] };
+
+/** The hole in the lawn that the stairs go down through, from the edge of the lobby to the wall beyond the landing. */
+export const STAIRWELL: { readonly x: Extent; readonly z: Extent } = { x: [WEST_X - 0.1, EAST_X + 0.1], z: [STAIRS_NORTH_Z - 0.1, LANDING_SOUTH_Z + 0.1] };
 
 /** The impossible triangle, and where to stand to see it join up. */
 export const IMPOSSIBLE_TRIANGLE_SPOT: FloorSpot = { x: 8.45, z: 6.3, floor: LOWER_FLOOR };
@@ -55,8 +60,7 @@ const PLANTS: readonly FloorSpot[] = [{ x: EAST_X - 0.4, z: LOBBY_NORTH_Z + 0.4,
 
 export const SEEING_CORRIDOR_PLAN: RoomPlan = {
     room: {
-        id: 'seeing-corridor', minX: WEST_X - 0.15, maxX: EAST_X + WALL_THICKNESS, minY: LOWER_FLOOR - 1, maxY: 4,
-        minZ: HALL_NORTH_Z - WALL_THICKNESS, maxZ: LANDING_SOUTH_Z + WALL_THICKNESS,
+        id: 'seeing-corridor',
         visibleRooms: ['seeing-corridor', 'seeing-gallery', 'entrance', 'atrium', 'chaos-corridor'],
     },
     blocks: [
@@ -73,7 +77,8 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
         ...createDoorwayBlocks({ ...SEEING_DOORWAY, rooms: ROOMS, x: WEST_X, facing: EAST }),
         ...createDoorwayBlocks(SEEING_GALLERY_DOORWAY),
         ...[IMPOSSIBLE_TRIANGLE_SPOT, TWO_SHADOWS_SPOT].map((spot) => createPlinth(ROOMS, spot)),
-        ...createBench(ROOMS, { x: EAST_X - 0.35, z: 10.4, floor: LOWER_FLOOR }, 'z'),
+        ...createBench(ROOMS, { x: WEST_X + 0.35, z: 6.6, floor: LOWER_FLOOR }, 'z'),
+        ...COLONNADE_BLOCKS,
         ...PLANTS.map((spot) => createPlantBlock(ROOMS, spot)),
     ],
     walkingSurfaces: [
@@ -83,12 +88,14 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
         createFlight([WEST_X, SPINE[0]], LOWER_FLOOR),
         // Through the doorway into the gallery
         createFloor([WEST_X - WALL_THICKNESS, EAST_X], [HALL_NORTH_Z, STAIRS_NORTH_Z], LOWER_FLOOR),
+        ...COLONNADE_SURFACES,
     ],
     doorways: [SEEING_GALLERY_DOORWAY],
     lamps: [
         { x: 8.2, y: 2.2, z: 16.8, intensity: 9, range: 9 },
         { x: 7.6, y: LOWER_FLOOR + 2.6, z: 13.2, intensity: 5, range: 6 },
         { x: 8, y: LOWER_FLOOR + 2.7, z: 8.2, intensity: 6, range: 7 },
+        ...COLONNADE_LAMPS,
     ],
     ceilingPanels: [
         { x: 8.2, z: 14.2, ceiling: CEILING, sizeX: 1.8, sizeZ: 0.5 },
@@ -97,12 +104,28 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
         { x: 7.6, z: 8.2, ceiling: HALL_CEILING, sizeX: 0.5, sizeZ: 1.8 },
     ],
     plants: PLANTS,
-    artworks: [],
+    artworks: hangOnWall({
+        spots: [{ artwork: HYPNOTIC_VIBES, fromLeft: 0.83, pictureHeight: 1.2 }, { artwork: HOLD_ON_TIGHT, fromLeft: 6.9, pictureHeight: 1.2 }],
+        leftEnd: { x: EAST_X, z: HALL_NORTH_Z }, facing: WEST, floor: LOWER_FLOOR, ceiling: HALL_CEILING, hasLights: false,
+    }),
     viewpoints: [IMPOSSIBLE_TRIANGLE_VIEWPOINT],
     wallTexts: [{
         title: 'Seeing',
         text: 'The eye takes in patches of light, and the brain works out what they are most likely to be. It is quick and usually right. The works in this gallery are among the pictures that it gets wrong, and many were first made by scientists who wanted to know why. Two of them, here and in the gallery, have footprints on the floor to stand on. Some works move in ways that can cause dizziness. Those can be slowed or stopped with the controls beside them.',
         x: WEST_X, y: LOWER_FLOOR + 1.62, z: 13.3, facing: EAST, width: 1.5,
+    }, {
+        title: 'The Long Colonnade',
+        text: 'This colonnade is about six metres long, although from here it looks three times that. Toward the far end the columns grow shorter and stand closer together, the floor rises, the ceiling drops and the walls draw in. Francesco Borromini built a colonnade on the same principle in the early 1650s, in the courtyard of the Palazzo Spada in Rome. Visitors are welcome to walk in as far as the rail.',
+        x: EAST_X, y: LOWER_FLOOR + 1.62, z: 7.78, facing: WEST, width: 0.92,
+    }],
+    sculptureLabels: [{
+        title: 'Impossible Triangle',
+        text: 'From the footprints on the floor, three beams appear to meet at three right angles, which no triangle can have. The Swedish artist Oscar Reutersvärd drew the figure in 1934. A sculpture of it, 13.5 metres high, has stood in East Perth, Australia, since 1999. Walk round this one to see where the gap is.',
+        ...placeLabel({ beside: IMPOSSIBLE_TRIANGLE_SPOT, facing: SOUTH, aside: 0.85 }),
+    }, {
+        title: 'Rabbit and Duck',
+        text: 'One block casts two shadows. It was built up in thin layers, each as wide as a rabbit is at that height and as deep as a duck. The pairing comes from a drawing in a German humorous magazine of 1892 that can be seen as either animal. The psychologist Joseph Jastrow made it famous a few years later.',
+        ...placeLabel({ beside: TWO_SHADOWS_SPOT, facing: (-3 * Math.PI) / 4 }),
     }],
 };
 
@@ -112,7 +135,7 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
 
 /** Creates half of the way down, by its height at the north end. Both flights have the landing at the south end. */
 function createFlight(x: Extent, northHeight: number): WalkingSurface {
-    return { minX: x[0], maxX: x[1], minZ: STAIRS_NORTH_Z, maxZ: STAIRS_SOUTH_Z, northHeight, southHeight: LANDING };
+    return { ...createFloor(x, [STAIRS_NORTH_Z, STAIRS_SOUTH_Z], northHeight), southRise: LANDING - northHeight };
 }
 
 function createSlab(x: Extent, z: Extent, floor: number): Block {
@@ -175,7 +198,7 @@ function createWalls(): Block[] {
             openings: [createDoorwayOpening(SEEING_GALLERY_DOORWAY)], skirtings: [{ side: 'high', floor: LOWER_FLOOR, along: hallSkirting }],
         }),
         ...createWall({
-            rooms: ROOMS, axis: 'z', along: [HALL_NORTH_Z - WALL_THICKNESS, southEnd], lowSide: EAST_X, y: [LOWER_FLOOR, 0],
+            rooms: ROOMS, axis: 'z', along: [HALL_NORTH_Z - WALL_THICKNESS, southEnd], lowSide: EAST_X, y: [LOWER_FLOOR, 0], openings: [COLONNADE_OPENING],
             skirtings: [{ side: 'low', floor: LOWER_FLOOR, along: hallSkirting }],
         }),
         ...createWall({

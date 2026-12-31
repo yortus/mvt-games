@@ -1,12 +1,12 @@
 import { Container } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { LineCountsView } from '../line-counts-view';
 import { GRID_SIZE } from '../view-constants';
 
 const SIZE = { width: GRID_SIZE + 40, height: GRID_SIZE + 40, pixelArt: false };
 
 // The first row and the last column at the fewest they may keep, in red
-canvasTest('with lines at their fewest', SIZE, () => {
+pixiTest('with lines at their fewest', SIZE, () => {
     const view = new Container();
     const counts = LineCountsView({
         isShown: () => true,

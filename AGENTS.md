@@ -2,7 +2,7 @@
 
 > Terse, structured reference for AI coding agents. This file is the
 > orientation. For task-specific instructions, load the relevant
-> [skills file](#skills). The book and the repo's own pages are listed under
+> [skills file](#skills). The docs and the repo's own pages are listed under
 > [Documentation](#documentation).
 
 ## Architecture: MVT (Model-View-Ticker)
@@ -35,7 +35,7 @@ packages/
 │   ├── pixi-3d/         @mvtjs/pixi-3d (private while PixiJS 3D is new, but built as the others are): the view tick API for PixiJS 3D's scene nodes, its JSX runtime, and the views that mix 2D and 3D (Scene3DView, ScreenView, ScreenAnchorView)
 │   ├── html/            @mvtjs/html: the view tick API for DOM elements, its JSX runtime, and a Perfmon view
 │   ├── audio90/         audio90, on npm: the Audio80 and Audio90 sound chips, their tracker notation and sequencer; guides in docs/
-│   └── v-snap/          v-snap, on npm: visual snapshot tests for canvas and HTML views, as Vitest projects
+│   └── v-snap/          v-snap, on npm: visual snapshot tests for views drawn on a canvas, as a Vitest project
 ├── games/               The game kit, and games that stand alone. A proprietary game is a clone of a private repo of its own here, at games/<id>/, which this repo never tracks and npm never treats as a workspace
 │   └── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not: input, the entry host, the starter types, sound chip types, seeded randomness, storage, the Pixi views games share, the pixel glyphs, startGamePage (a standalone game's page), and scripts/ (defineGameConfig and the base Vite config, the spritesheet and data files plugins, pixel art, the texture scripts' runner, findGameDirs and the games' scripts)
 ├── sites/               What gets deployed
@@ -44,8 +44,8 @@ packages/
 │   ├── puzzles/         @mvtjs/puzzles (private): the puzzles' site, the same shape
 │   ├── site-kit/        @mvtjs/site-kit (private): what the three sites share, built on the game kit: the page, the card wall, the showcase, highscores, thumbnails, the Vite config and plugins, scripts/ (the one dev server, thumbnails, the pixel font), highscores-worker/ (the Cloudflare Worker that keeps the highscore tables)
 │   ├── museum/          @mvtjs/museum (private): the Museum of Living Pictures, to walk round, in PixiJS 3D (Vite). Its page calls startGamePage, not the site kit's page. Its rooms are plans in src/data/, one file each, and its artworks are small 2D Pixi models and views in src/artworks/. Its README says how to hang an artwork and open a gallery
-│   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the book's pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
-│   └── docs/            @mvtjs/docs (private): the book, and the pages for working in this repo (VitePress): index.md (the Preface), chapters/, appendices/, working-in-this-repo/, ai-agents/ (the skills, not published)
+│   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the docs' pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
+│   └── docs/            @mvtjs/docs (private): the docs, Building Web Games with MVT, and the pages for working in this repo (VitePress): index.md (the Preface), chapters/, appendices/, working-in-this-repo/, ai-agents/ (the skills, not published)
 └── internal/            What serves this repo only, and never ships
     ├── eslint-plugin/   @mvtjs/eslint-plugin (private): this repo's lint rules, loaded from source by `eslint.config.ts`
     ├── benchmarks/      @mvtjs/benchmarks (private): performance benchmarks, for the libraries and the games
@@ -107,8 +107,11 @@ walkthrough on a practice puzzle, with an arrow), as models and views. See
 [A Puzzle's Day and Its Way In](packages/sites/arcade/src/entries/README.md#a-puzzles-day-and-its-way-in).
 
 Visual tests are in a `visual-tests/` folder beside the views they test, one
-`<view file's name>.test.tsx` for each view, and declare `canvasTest` or
-`htmlTest`, from `v-snap` (`packages/libraries/v-snap/`).
+`<view file's name>.test.tsx` for each view. They declare `pixiTest`, from
+`v-snap/pixi`, for a Pixi view, `threeTest`, from `v-snap/three`, for a
+three.js view, or `canvasTest`, from `v-snap`, for a canvas that the pose
+drew itself (`packages/libraries/v-snap/`). HTML views don't have visual
+tests.
 A pose returns the view arranged into one state: stand-in bindings (for a
 top-level view, a model brought into a state through its actions), and
 `advanceTime` for time. Draw a leaf view at its own size, and give a
@@ -118,7 +121,15 @@ change. Keep a pose's game time short, starting a model in a state
 through its options rather than playing up to it. Reference images are
 beside the tests, named for the test file's stem and the image, such as
 `hud-view.at-the-start.png`, so a test needs no `describe` block that only
-names its view. See
+names its view.
+To see what a view draws while you work on it, don't write a throwaway test or
+a script. Run `npx v-snap draw <file>` on its visual test file, or on a
+throwaway one in `.vsnap/` in the package's root, which git and lint ignore.
+It prints the path of a labelled sheet of the pictures to open. After a
+change, add `--beside last` to see each picture that changed next to its old
+one. To see an animation or a stretch of play, draw a `pixiFilmstrip` there, or
+a `threeFilmstrip`. A picture isn't a check, so a state worth protecting still
+gets a test. See [Looking at Views](packages/libraries/v-snap/docs/looking-at-views.md),
 [Chapter 17, Visual Tests](packages/sites/docs/chapters/17-visual-tests.md), and the
 Arcade's test options in [Adding an Entry](packages/sites/arcade/src/entries/README.md#step-6-list-it-and-take-its-thumbnail).
 
@@ -144,7 +155,7 @@ Full reference: [Project Structure](packages/sites/docs/working-in-this-repo/pro
 
 - **Where** - a game kept in a private repo of its own, with no licence, cloned into `packages/games/<id>/` (`npm run proprietary -- clone <repo-url>`). `.gitignore` leaves out every folder there but `game-kit`. It is never an npm workspace: it finds its packages in the root `node_modules`, and may use only what this repo installs
 - **What it holds** - its `src/` (with `start/load.ts`, an entry's starter, and `main.ts`, which calls `startGamePage`), its notes, `index.html`, and config files of a few lines each that use the game kit's presets. See [the game kit's README](packages/games/game-kit/README.md#a-standalone-game)
-- **Tools** - `findGameDirs()` finds the games, and the dev server, `npm run typecheck`, the test run (a `visual-<id>-*` project for each game's visual tests) and lint all cover them. From a game's own folder, its `package.json` scripts run the same tools on that game alone, through the kit's `scripts/game.ts`: `npm run dev`, `build`, `typecheck`, `lint`, `test`, `test:unit`, `test:visual`, and `check`, which runs what the game's CI runs. This repo's CI never sees one
+- **Tools** - `findGameDirs()` finds the games, and the dev server, `npm run typecheck`, the test run (a `visual-<id>` project for each game's visual tests) and lint all cover them. From a game's own folder, its `package.json` scripts run the same tools on that game alone, through the kit's `scripts/game.ts`: `npm run dev`, `build`, `typecheck`, `lint`, `test`, `test:unit`, `test:visual`, and `check`, which runs what the game's CI runs. This repo's CI never sees one
 - **CI and deploys** - a game repo's two workflow files call `proprietary-game-ci.yml` and `deploy-proprietary-game.yml` here, at the ref in their `uses:` lines, which the workflows read from the run's identity token. A game follows `@main`, so CI builds against this repo's `main` as GitHub has it, while a local run builds against your checkout: push this repo before a game that uses its changes. The game's scripts warn when `main` on GitHub lacks commits you have. A game can pin a commit instead, with `node ../game-kit/scripts/game.ts pin` in its folder. `npm run deploy` starts the deploy. A deploy goes to the game repo's own Pages, only below `/<repo>/` until a `release: true` (`parse-game-pages.ts` holds the guard), with `noindex` and a storage prefix for each page
 - **Keep it quiet** - never write a proprietary game's name, or anything from its repo, in this repo: code, notes, docs, commit messages or pull requests. This repo's rules apply inside a game's folder too, and a game's own AGENTS.md adds to them
 - **Read a game's own AGENTS.md first** - before you work on a game, open `packages/games/<id>/AGENTS.md` with the Read tool, if it has one, and follow it to the page for your task. Claude Code loads it by itself only once you read or edit one of the game's files, and `grep`, `ls` and chained shell commands don't count
@@ -188,7 +199,7 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 | `npm run proprietary -- clone <repo-url>` | Clone a proprietary game into `packages/games/<id>/`; `worktree <id> <branch>` adds a worktree of it inside a worktree of this repo |
 | `npm run build:museum` | Build the museum alone, into `dist/museum/` |
 | `npm run build:playground` | Build the playground alone, into `dist/playground/` |
-| `npm run print -w @mvtjs/docs` | Typeset the book as a PDF, `dist/docs/building-web-games-with-mvt.pdf`, from the built site (run `npm run build` first), with Paged.js in Playwright's headless browser. The deploy prints it too, and publishes it beside the docs |
+| `npm run print -w @mvtjs/docs` | Typeset the docs as a book, a PDF at `dist/docs/building-web-games-with-mvt.pdf`, from the built site (run `npm run build` first), with Paged.js in Playwright's headless browser. Kept for later: the deploy doesn't run it, and the site doesn't link to the PDF |
 | `npm run lint`         | Check lint and formatting     |
 | `npm run lint:fix`     | ESLint auto-fix pass          |
 | `npm test`             | Every test but v-snap's and audio90's own: the unit tests, the slow tests and the visual tests (downloads the browser on first run) |
@@ -196,7 +207,7 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 | `npm run test:slow`    | The slow tests, `*.slow.test.ts` (Vitest's `slow` project): programs type-checked, games started, a site built, puzzles searched in full. CI runs them on every push |
 | `npm run test:watch`   | Every test but v-snap's and audio90's own, in watch mode |
 | `npm run test:ui`      | The same, with the Vitest UI in a browser: each test's result, and a failed image's reference, actual image and diff side by side (for people; agents use the commands above) |
-| `npm run test:visual`  | Visual tests (the `visual-*` projects, picked by their `visual-tests/` folders, since the vsnap() plugin's projects can't be picked with `-p`): compare each actual image with its reference image, and write a new image as its reference, except in CI (downloads the browser on first run) |
+| `npm run test:visual`  | Visual tests (the `visual` projects, one for each package, picked by their `visual-tests/` folders, since the vsnap() plugin's projects can't be picked with `-p`): compare each actual image with its reference image, and write a new image as its reference, except in CI (downloads the browser on first run) |
 | `npm run test:visual:update` | Also write changed actual images as reference images, and delete orphaned references; look at each before committing. `npx vitest run <test file> -u` for one file |
 | `npm run test:vsnap`   | All of v-snap's own tests, unit and visual, from its own config |
 | `npm run test:audio90` | All of audio90's own tests, from its own config |
@@ -269,12 +280,12 @@ Load the relevant skills file for task-specific instructions:
 
 ## Documentation
 
-The docs are a book, *Building Web Games with MVT*, plus pages for working in
+The docs are *Building Web Games with MVT*, plus pages for working in
 this repo. The reading order is in `packages/sites/docs/.vitepress/book.ts`.
 
 | Section | Content |
 | --- | --- |
-| [Preface](packages/sites/docs/index.md) | What the book teaches, who it's for, and MVT in a paragraph |
+| [Preface](packages/sites/docs/index.md) | What the docs teach, who they're for, and MVT in a paragraph |
 | [Chapters](packages/sites/docs/chapters/) | `01-games-in-the-browser.md` to `34-using-the-principles.md`, in seven parts, then `conclusion.md`: MVT taught once, in reading order, each idea in one chapter (its home). Part VII is the eight principles, a chapter each, introduced by [Chapter 25](packages/sites/docs/chapters/25-the-eight-principles.md) |
 | [Appendices](packages/sites/docs/appendices/) | [A, MVT on One Page](packages/sites/docs/appendices/a-mvt-on-one-page.md) (every rule), B Glossary, C Measurements, D Measuring Performance, E Timelines with GSAP, F Troubleshooting, G API Cheat Sheets, H MVT Beyond the Web |
 | [Working in This Repo](packages/sites/docs/working-in-this-repo/) | [Code Style](packages/sites/docs/working-in-this-repo/code-style.md), [Project Structure](packages/sites/docs/working-in-this-repo/project-structure.md), [Proprietary Games](packages/sites/docs/working-in-this-repo/proprietary-games.md), and the [Writing Guide](packages/sites/docs/working-in-this-repo/writing-guide.md) (the voice for all prose, and each idea's home) |

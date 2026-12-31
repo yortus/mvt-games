@@ -39,7 +39,7 @@ packages/
 │   ├── pixi-3d/         @mvtjs/pixi-3d (private while PixiJS 3D is new): the view tick API for PixiJS 3D's scene nodes, its JSX runtime, and the views that mix 2D and 3D
 │   ├── html/            @mvtjs/html: the view tick API for DOM elements, its JSX runtime, and a Perfmon view
 │   ├── audio90/         audio90, on npm: the Audio80 and Audio90 sound chips, their tracker notation and sequencer; guides in docs/
-│   └── v-snap/          v-snap, on npm: visual snapshot tests for canvas and HTML views, as Vitest projects
+│   └── v-snap/          v-snap, on npm: visual snapshot tests for views drawn on a canvas, as a Vitest project
 ├── games/               The game kit, and games that stand alone. A proprietary game is a clone of a private repo of its own here, which this repo never tracks
 │   └── game-kit/        @mvtjs/game-kit (private): what any game needs, whether a site lists it or not
 ├── sites/               What gets deployed
@@ -48,8 +48,8 @@ packages/
 │   ├── puzzles/         @mvtjs/puzzles (private): the Puzzles' site (Vite)
 │   ├── site-kit/        @mvtjs/site-kit (private): what the three sites share, and the Cloudflare Worker that keeps the highscore tables
 │   ├── museum/          @mvtjs/museum (private): the Museum of Living Pictures, to walk round (Vite)
-│   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the book's pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
-│   └── docs/            @mvtjs/docs (private): the book, and the pages for working in this repo (VitePress)
+│   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the docs' pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
+│   └── docs/            @mvtjs/docs (private): the docs, Building Web Games with MVT, and the pages for working in this repo (VitePress)
 └── internal/            What serves this repo only, and never ships
     ├── eslint-plugin/   @mvtjs/eslint-plugin (private): this repo's lint rules, loaded from source by `eslint.config.ts`
     ├── benchmarks/      @mvtjs/benchmarks (private): performance benchmarks, for the libraries and the games
@@ -161,13 +161,13 @@ packages/sites/museum/src/
 └── main.ts              The page
 ```
 
-The docs hold the book, *Building Web Games with MVT*, and the pages for
+The docs are *Building Web Games with MVT*, and the pages for
 working in this repo. The site's sidebar lists them in the order that
 `.vitepress/book.ts` sets:
 
 ```
 packages/sites/docs/
-├── index.md              The book's preface
+├── index.md              The docs' preface
 ├── chapters/             The chapters, one file each, numbered in reading order
 ├── appendices/           The lettered appendices, then one for each principle
 ├── working-in-this-repo/ Code style, project structure, and the Writing Guide
@@ -182,10 +182,11 @@ are in a `visual-tests/` directory beside the views they test, one
 `<view>.test.tsx` file for each view. Each test file's reference images
 are beside it, named for the file's stem and the image, such as
 `hud-view.at-the-start.png`. The tests come from v-snap, the package in
-`packages/libraries/v-snap/`. The root `vitest.config.ts` lists v-snap's
-projects beside the unit tests, and
-each site's `vsnap.config.ts` registers the kinds of view that the tests
-pose, which it refreshes and destroys the MVT way. v-snap's
+`packages/libraries/v-snap/`. It tests views that are drawn on a canvas, so
+HTML views don't have visual tests. The root `vitest.config.ts` adds a
+v-snap project for each package that has visual tests. Each package's
+`vsnap.config.ts` sets the options for its views, which it refreshes and
+destroys the MVT way. v-snap's
 [README](https://github.com/yortus/mvt-games/blob/main/packages/libraries/v-snap/README.md)
 describes the package for its users, and its
 [CONTRIBUTING.md](https://github.com/yortus/mvt-games/blob/main/packages/libraries/v-snap/CONTRIBUTING.md)

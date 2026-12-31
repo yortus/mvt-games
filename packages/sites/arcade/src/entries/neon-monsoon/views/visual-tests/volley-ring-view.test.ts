@@ -1,11 +1,11 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { VolleyRingView } from '../volley-ring-view';
 
 const SIZE = { width: 64, height: 64 };
 
-canvasTest('full', SIZE, () => poseRing(0));
-canvasTest('with shots lost', SIZE, () => poseRing(4));
-canvasTest('stopping a bullet', SIZE, () => poseRing(1, 60));
+pixiTest('full', SIZE, () => poseRing(0));
+pixiTest('with shots lost', SIZE, () => poseRing(4));
+pixiTest('stopping a bullet', SIZE, () => poseRing(1, 60));
 
 /** The ring around a ship in the middle, with `shotsLost` of its shots gone, and a spark `msSinceHit` after a bullet was stopped. */
 function poseRing(shotsLost: number, msSinceHit = Infinity) {

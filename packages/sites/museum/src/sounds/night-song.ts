@@ -28,8 +28,8 @@ export const NIGHT_SONG = createAudio90Song({
             () => '',
             // One chirps for a while and then rests, and the other answers at a pace of its own
             (row) => (row % 40 < 26 && row % 2 === 0 ? 'k vD' : ''),
-            (row) => ((row + 14) % 60 < 33 && row % 3 === 0 ? 'A-7 k v9' : ''),
-            writeAt({ 9: 'E-6 G v4', 22: 'B-5 G v5', 41: 'A-6 G v3', 57: 'E-6 G v4', 66: 'A-5 G v5', 83: 'B-6 G v3', 99: 'E-6 G v5', 108: 'A-6 G v3' }),
+            (row) => ((row + 14) % 60 < 33 && row % 3 === 0 ? 'D-7 k v9' : ''),
+            writeAt({ 9: 'E-5 G v4', 22: 'B-4 G v5', 41: 'A-5 G v3', 57: 'E-5 G v4', 66: 'A-4 G v5', 83: 'B-5 G v3', 99: 'E-5 G v5', 108: 'A-5 G v3' }),
             writeAt({ 75: 'o' }),
         ]),
     },

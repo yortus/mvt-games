@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Project, StartOptions } from '../project-api';
 import { EXAMPLES } from './examples';
 
-// The book's examples, in book/, which pages of the docs run in place. The
+// The docs' examples, in book/, which pages of the docs run in place. The
 // playground doesn't list them, but the embed page finds them by their
 // folder's name, as it finds the playground's own.
 
@@ -15,7 +15,7 @@ const INFOS = import.meta.glob<{ example: { name: string; description: string; s
 
 const FRAME_MS = 1000 / 60;
 
-describe("the book's examples", () => {
+describe("the docs' examples", () => {
     // Node has no window. Views that listen for keys there get one that takes listeners.
     beforeAll(() => {
         if (typeof window === 'undefined') vi.stubGlobal('window', new EventTarget());

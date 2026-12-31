@@ -1,88 +1,94 @@
 import { AURORA, FIREFLIES, FIREWORKS, GALAXY, LIGHTNING, SCOPE, TRACKS } from '../artworks';
-import { type Block, createBlock, type Extent } from './block';
-import { EAST, NORTH, SOUTH, WALL_THICKNESS, WEST } from './constants';
-import { createDoorwayBlocks, createDoorwayOpening } from './doorway';
-import { createBench, createFloor } from './furniture';
-import type { GalleryRoomPlan } from './gallery-room-plan';
-import { NIGHT_GALLERY_DOORWAY } from './night-corridor-plan';
-import type { RoomId } from './room-plan';
-import { CEILING_THICKNESS, createCeiling } from './skylight';
+import { createBlock, type Extent } from './block';
+import { EAST, WALL_THICKNESS, WEST } from './constants';
+import type { Dome } from './curved-ceiling';
+import { createDoorwayBlocks, createDoorwayInWall, createDoorwayOpening, type Doorway } from './doorway';
+import type { FloorPoint, Frame } from './frame';
+import { createFloor, createRoundBench, createSlab } from './furniture';
+import { NIGHT_CORRIDOR_END } from './night-corridor-plan';
+import type { GalleryPlan, RoomId } from './room-plan';
 import { createWall } from './wall';
-import { hangOnWall } from './wall-spot';
+import { hangInCurve } from './wall-spot';
 
-// The Night Room, in a low wing in the garden, north of the atrium. It has no
-// lamps, so all the light comes from the pictures. Its floor is polished
-// black, and shows them again, upside down. That's drawn as it would be if
-// the floor were a pool: each picture hangs a second time below it, in a pit
-// as deep as the room is high.
+// The Night Room is round, under a dark dome with stars on it, in the garden
+// north of the atrium. It has no lamps, so all the light comes from the
+// pictures. Its floor is polished black, and shows them again, upside down.
+// That's drawn as it would be if the floor were a pool: each picture hangs a
+// second time below it, and so does the dome, in a pit as deep as the room is
+// high.
+
+// ---------------------------------------------------------------------------
+// Interface
+// ---------------------------------------------------------------------------
+
+/** A sky with stars on it, on the inside of a dome. */
+export interface NightSky {
+    readonly dome: Dome;
+    readonly starCount: number;
+}
 
 // ---------------------------------------------------------------------------
 // Data
 // ---------------------------------------------------------------------------
 
 const ROOMS: readonly RoomId[] = ['night-room'];
-const WEST_X = -4.5;
-const EAST_X = 8.5;
-const NORTH_Z = -23.4;
-const SOUTH_Z = -13.3;
-/** Where the corridor's wall, which is the rest of the west wall, stops. */
-const CORRIDOR_NORTH_Z = -20.3;
-const CEILING = 3;
-const TOP = CEILING + CEILING_THICKNESS;
-const DOORWAY = { ...NIGHT_GALLERY_DOORWAY, rooms: ROOMS, x: WEST_X, facing: EAST };
-const SILL_Y: Extent = [-0.3, 0];
-const DARK = { floor: 0, ceiling: CEILING, isInTheDark: true, hasMirrorFloor: true };
+/** How far it is from the middle to the wall, and how big the pit below is, which the lawn goes round. */
+const RADIUS = 6.6;
+export const NIGHT_PIT_RADIUS = RADIUS + WALL_THICKNESS;
+const ROUND = 2 * Math.PI * RADIUS;
+const MIDDLE: FloorPoint = { x: NIGHT_CORRIDOR_END.x + NIGHT_PIT_RADIUS, z: NIGHT_CORRIDOR_END.z };
+export const NIGHT_ROOM_MIDDLE: FloorPoint = MIDDLE;
+const WALL_TOP = 2.75;
+const DOME_RISE = 1.65;
+/** The wall, clockwise from the east, so that the doorway, in the west, is half way along it. */
+const WALL: Frame = { ...MIDDLE, turn: EAST, radius: RADIUS };
+/** The same circle from the doorway, for the artworks. */
+const FROM_DOORWAY: Frame = { ...MIDDLE, turn: WEST, radius: RADIUS };
+const DOORWAY: Doorway = createDoorwayInWall({
+    gallery: 'Night Room', rooms: ROOMS, frame: WALL, along: ROUND / 2, width: 1.6, height: 2.16, hasNameOver: false,
+});
+const DOME: Dome = { kind: 'dome', look: 'night', rooms: ROOMS, ...MIDDLE, radius: RADIUS, holeRadius: 0, base: WALL_TOP, rise: DOME_RISE };
+const y: Extent = [-WALL_TOP, WALL_TOP + 0.1];
+const DISC: Extent = [0, ROUND];
 
-export const NIGHT_ROOM_PLAN: GalleryRoomPlan = {
-    room: {
-        id: 'night-room', minX: WEST_X - 0.15, maxX: EAST_X + WALL_THICKNESS, minY: -1, maxY: 4, minZ: NORTH_Z - WALL_THICKNESS, maxZ: SOUTH_Z + WALL_THICKNESS,
-        visibleRooms: ['night-room', 'night-corridor'],
-        isDark: true,
-    },
-    blocks: [
-        ...createWalls(),
-        ...createCeiling({ rooms: ROOMS, x: [WEST_X, EAST_X], z: [NORTH_Z, SOUTH_Z], ceiling: CEILING, look: 'night' }),
-        createBlock({ look: 'pool', rooms: ROOMS, x: [WEST_X, EAST_X], y: [-0.02, 0], z: [NORTH_Z, SOUTH_Z], isPassable: true }),
-        createBlock({ look: 'night', rooms: ROOMS, x: [WEST_X, EAST_X], y: [-TOP, -CEILING], z: [NORTH_Z, SOUTH_Z], isPassable: true }),
-        // The doorway's sill
-        createBlock({ look: 'slate', rooms: ROOMS, x: [WEST_X - WALL_THICKNESS, WEST_X], y: SILL_Y, z: createDoorwayOpening(NIGHT_GALLERY_DOORWAY).along, isPassable: true }),
-        ...createDoorwayBlocks(DOORWAY),
-        ...createBench(ROOMS, { x: 2.6, z: DOORWAY.z, floor: 0 }, 'z'),
+/** The stars on its dome. */
+export const NIGHT_SKY: NightSky = { dome: DOME, starCount: 420 };
+
+const hung = hangInCurve({
+    // Clockwise from the doorway. The largest is across from it, and the two beside it are for the way out
+    spots: [
+        { artwork: SCOPE, fromLeft: 4, pictureHeight: 1.4 },
+        { artwork: AURORA, fromLeft: 9.6, pictureHeight: 1.6 },
+        { artwork: GALAXY, fromLeft: 15.2, pictureHeight: 1.6 },
+        { artwork: FIREWORKS, fromLeft: ROUND / 2, pictureHeight: 1.9 },
+        { artwork: LIGHTNING, fromLeft: 26.3, pictureHeight: 1.6 },
+        { artwork: FIREFLIES, fromLeft: 31.9, pictureHeight: 1.6 },
+        { artwork: TRACKS, fromLeft: 37.4, pictureHeight: 1.4 },
     ],
-    walkingSurfaces: [createFloor([WEST_X, EAST_X], [NORTH_Z, SOUTH_Z], 0)],
-    doorways: [],
+    frame: FROM_DOORWAY, rooms: ROOMS, look: 'night', floor: 0, ceiling: WALL_TOP, isInTheDark: true, hasMirrorFloor: true,
+});
+
+export const NIGHT_ROOM_PLAN: GalleryPlan = {
+    room: { id: 'night-room', visibleRooms: ['night-room', 'night-corridor'], isDark: true },
+    blocks: [
+        ...createWall({
+            rooms: ['night-room', 'night-corridor'], frame: WALL, axis: 'x', along: DISC, lowSide: -WALL_THICKNESS, y, look: 'night', openings: [createDoorwayOpening(DOORWAY)],
+        }),
+        createBlock({ look: 'pool', rooms: ROOMS, frame: WALL, x: DISC, y: [-0.02, 0], z: [0, RADIUS], isPassable: true }),
+        // The doorway's sill
+        createSlab('slate', ['night-room', 'night-corridor'], [NIGHT_CORRIDOR_END.x, MIDDLE.x - RADIUS + 0.05], [MIDDLE.z - 0.8, MIDDLE.z + 0.8], 0),
+        ...createDoorwayBlocks({ ...DOORWAY, rooms: ROOMS }),
+        ...hung.panels,
+        ...createRoundBench(ROOMS, { ...MIDDLE, floor: 0 }, 1.1),
+    ],
+    walkingSurfaces: [createFloor(DISC, [0, RADIUS], 0, WALL)],
+    doorways: [DOORWAY],
     lamps: [],
     ceilingPanels: [],
     plants: [],
-    // Clockwise from the doorway, as a visitor would go round who starts on the left
-    artworks: [
-        ...hangOnWall({ spots: [{ artwork: AURORA, fromLeft: 3, pictureHeight: 1.7 }, { artwork: GALAXY, fromLeft: 9.1, pictureHeight: 1.8 }], leftEnd: { x: WEST_X, z: NORTH_Z }, facing: SOUTH, ...DARK }),
-        ...hangOnWall({ spots: [{ artwork: FIREWORKS, fromLeft: 4.7, pictureHeight: 2.3, middleHeight: 1.6 }], leftEnd: { x: EAST_X, z: NORTH_Z }, facing: WEST, ...DARK }),
-        ...hangOnWall({ spots: [{ artwork: LIGHTNING, fromLeft: 3, pictureHeight: 1.9 }, { artwork: FIREFLIES, fromLeft: 8.8, pictureHeight: 1.8 }], leftEnd: { x: EAST_X, z: SOUTH_Z }, facing: NORTH, ...DARK }),
-        // On each side of the doorway, for the way out
-        ...hangOnWall({ spots: [{ artwork: SCOPE, fromLeft: 1.7, pictureHeight: 1.6 }, { artwork: TRACKS, fromLeft: 7.5, pictureHeight: 1.6 }], leftEnd: { x: WEST_X, z: SOUTH_Z }, facing: EAST, ...DARK }),
-    ],
-    arrival: { x: WEST_X + 1.2, z: DOORWAY.z, floor: 0, heading: EAST },
+    artworks: hung.artworks,
+    curvedCeilings: [DOME, { ...DOME, base: -WALL_TOP, rise: -DOME_RISE }],
+    arrival: { x: MIDDLE.x - RADIUS + 1.2, z: MIDDLE.z, floor: 0, heading: EAST },
+    middle: MIDDLE,
+    outsideSeenFrom: ['atrium', 'mathematics-corridor'],
 };
-
-// ---------------------------------------------------------------------------
-// Internals
-// ---------------------------------------------------------------------------
-
-/** Creates the room's own walls. They reach down into the pit, which the floor shows as their reflections. */
-function createWalls(): Block[] {
-    const y: Extent = [-TOP, TOP];
-    const ends: Extent = [NORTH_Z - WALL_THICKNESS, SOUTH_Z + WALL_THICKNESS];
-    const across: Extent = [WEST_X, EAST_X];
-    return [
-        ...createWall({ rooms: ROOMS, axis: 'x', along: across, lowSide: NORTH_Z - WALL_THICKNESS, y, look: 'night' }),
-        ...createWall({ rooms: ROOMS, axis: 'x', along: across, lowSide: SOUTH_Z, y, look: 'night' }),
-        ...createWall({ rooms: ROOMS, axis: 'z', along: ends, lowSide: EAST_X, y, look: 'night' }),
-        ...createWall({ rooms: ROOMS, axis: 'z', along: [ends[0], CORRIDOR_NORTH_Z], lowSide: WEST_X - WALL_THICKNESS, y, look: 'night' }),
-        // Below the corridor's wall, round the doorway's sill
-        ...createWall({
-            rooms: ROOMS, axis: 'z', along: [CORRIDOR_NORTH_Z, ends[1]], lowSide: WEST_X - WALL_THICKNESS, y: [-TOP, 0], look: 'night',
-            openings: [{ along: createDoorwayOpening(NIGHT_GALLERY_DOORWAY).along, y: SILL_Y }],
-        }),
-    ];
-}

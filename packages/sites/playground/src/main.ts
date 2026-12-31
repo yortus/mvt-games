@@ -196,7 +196,7 @@ async function openDatabase(): Promise<ProjectDatabase> {
 /**
  * The project to open first, and which example it is, if it is one: what
  * the URL names, or else the kept project open last, or else the one saved
- * last, or else the first example. The URL may name one of the book's
+ * last, or else the first example. The URL may name one of the docs'
  * examples, which the playground doesn't list: it opens as a new project,
  * as a shared one does.
  */

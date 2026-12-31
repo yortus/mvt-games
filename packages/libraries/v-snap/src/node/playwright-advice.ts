@@ -10,8 +10,12 @@ import { PACKAGE_DIR, toDisplayPath } from './paths.ts';
 /** The Playwright that v-snap supports, and the one that this run uses. */
 export interface PlaywrightFacts {
     readonly vsnapVersion: string;
-    /** v-snap's peer range for Playwright, such as `~1.64.1`. */
-    readonly range: string;
+    /**
+     * The one version of Playwright that v-snap supports, such as `1.64.1`,
+     * from its peer dependencies. It is exact because even a patch release
+     * can bring a new build of Chromium.
+     */
+    readonly supported: string;
     /** The version of the Playwright that this run uses, if it could be found. */
     readonly version?: string;
     /** The folder of the Playwright that this run uses, if it could be found. */
@@ -29,7 +33,7 @@ export interface PlaywrightFacts {
  */
 export function findPlaywright(): PlaywrightFacts {
     const manifest = JSON.parse(readFileSync(join(PACKAGE_DIR, 'package.json'), 'utf8')) as { version: string; peerDependencies?: Record<string, string> };
-    const facts = { vsnapVersion: manifest.version, range: manifest.peerDependencies?.playwright ?? 'unknown' };
+    const facts = { vsnapVersion: manifest.version, supported: manifest.peerDependencies?.playwright ?? 'unknown' };
     try {
         const fromProvider = createRequire(createRequire(join(PACKAGE_DIR, 'package.json')).resolve('@vitest/browser-playwright'));
         const file = fromProvider.resolve('playwright/package.json');
@@ -44,21 +48,19 @@ export function findPlaywright(): PlaywrightFacts {
 /**
  * Returns what to do about a browser that isn't the reference environment's:
  * which Playwright v-snap supports, which one this run uses and where it is,
- * and how to fix it. Each Playwright minor version draws with its own build
- * of Chromium, so a version of the wrong minor is the usual cause.
+ * and how to fix it. Playwright's version decides the build of Chromium, so
+ * another version is the usual cause.
  */
 export function advisePlaywright(facts: PlaywrightFacts): string {
-    const { vsnapVersion, range, version, dir } = facts;
-    const minor = /(\d+\.\d+)/.exec(range)?.[1];
-    const supported = minor === undefined ? `Playwright ${range}` : `Playwright ${minor} (${range})`;
+    const { vsnapVersion, supported, version, dir } = facts;
+    const install = `Install the version that v-snap supports, as with npm install --save-dev --save-exact playwright@${supported}`;
     if (version === undefined || dir === undefined) {
-        return `v-snap ${vsnapVersion} supports ${supported}, and couldn't find the Playwright that this run uses. Install the version that v-snap supports, as with npm install --save-dev playwright@${range}.`;
+        return `v-snap ${vsnapVersion} supports Playwright ${supported}, and couldn't find the Playwright that this run uses. ${install}.`;
     }
     const uses = `this run uses Playwright ${version}, from ${toDisplayPath(dir)}`;
-    if (minor === undefined || !version.startsWith(`${minor}.`)) {
-        return `v-snap ${vsnapVersion} supports ${supported}, but ${uses}. Install the version that v-snap supports, as with npm install --save-dev playwright@${range}, and check that the project has only one copy of it (npm ls playwright).`;
+    if (version !== supported) {
+        return `v-snap ${vsnapVersion} supports Playwright ${supported}, but ${uses}. ${install}, and check that the project has only one copy of it (npm ls playwright).`;
     }
-    return `v-snap ${vsnapVersion} supports ${supported}, and ${uses}, which it supports, so the browser comes from somewhere else. `
-        + 'Check that the project has only one copy of Playwright (npm ls playwright), and that PLAYWRIGHT_BROWSERS_PATH, if it is set, holds this Playwright\'s browsers. '
-        + 'If both are right, this Playwright release may draw with a newer browser than v-snap knows, so report it to v-snap.';
+    return `v-snap ${vsnapVersion} supports Playwright ${supported}, and ${uses}, so the browser comes from somewhere else. `
+        + 'Check that the project has only one copy of Playwright (npm ls playwright), and that PLAYWRIGHT_BROWSERS_PATH, if it is set, holds this Playwright\'s browsers.';
 }

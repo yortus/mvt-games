@@ -16,12 +16,12 @@ export const FOOTSTEP_NOTES: Readonly<Record<FloorLook, number>> = { stone: 55, 
 
 /** The sound of a step on each kind of floor. */
 export const FOOTSTEP_SOUNDS: Readonly<Record<FloorLook, Audio90Sound>> = {
-    // Hard and bright, in a hall that answers
+    // Hard, in a hall that answers
     stone: createAudio90Sound({
         oscillator: { wave: 'triangle' },
-        noise: 0.55,
-        filter: { mode: 'lowpass12', cutoffHz: 2300 },
-        envelope: { attackMs: 1, decayMs: 0, sustain: 1, releaseMs: 25 },
+        noise: 0.45,
+        filter: { mode: 'lowpass12', cutoffHz: 1600 },
+        envelope: { attackMs: 3, decayMs: 0, sustain: 1, releaseMs: 25 },
         stepMs: 11,
         steps: `
             # pitch  vol  bright
@@ -38,15 +38,15 @@ export const FOOTSTEP_SOUNDS: Readonly<Record<FloorLook, Audio90Sound>> = {
         `,
         lengthMs: 110,
         maxVoices: 2,
-        volume: 1.42,
+        volume: 0.7,
         reverb: 0.45,
     }),
     // Low and hollow, as a wooden floor is with a space beneath it
     oak: createAudio90Sound({
         oscillator: { wave: 'sine' },
         noise: 0.3,
-        filter: { mode: 'lowpass12', cutoffHz: 1000 },
-        envelope: { attackMs: 1, decayMs: 0, sustain: 1, releaseMs: 40 },
+        filter: { mode: 'lowpass12', cutoffHz: 900 },
+        envelope: { attackMs: 3, decayMs: 0, sustain: 1, releaseMs: 40 },
         stepMs: 14,
         steps: `
             # pitch  vol  bright
@@ -62,7 +62,7 @@ export const FOOTSTEP_SOUNDS: Readonly<Record<FloorLook, Audio90Sound>> = {
         `,
         lengthMs: 126,
         maxVoices: 2,
-        volume: 0.75,
+        volume: 0.42,
         reverb: 0.15,
     }),
     // Dull and close, since a dark room's floor and walls soak it up
@@ -86,7 +86,7 @@ export const FOOTSTEP_SOUNDS: Readonly<Record<FloorLook, Audio90Sound>> = {
         `,
         lengthMs: 117,
         maxVoices: 2,
-        volume: 0.84,
+        volume: 0.54,
         reverb: 0.12,
     }),
     // A polished floor like still water: a soft step, with a small, clear ring to it
@@ -109,7 +109,7 @@ export const FOOTSTEP_SOUNDS: Readonly<Record<FloorLook, Audio90Sound>> = {
         `,
         lengthMs: 120,
         maxVoices: 3,
-        volume: 0.75,
+        volume: 0.38,
         reverb: 0.7,
     }),
 };

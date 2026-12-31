@@ -1,17 +1,17 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { advanceTime } from '@mvtjs/pixi';
 import { createThreadsModel, type ThreadsModel, WAYS_TO_SORT } from '../../models';
 import { ThreadsView } from '../threads-view';
 
-canvasTest.each(WAYS_TO_SORT.map(({ name }, index) => ({ name, index })))('$name', async ({ index }) => {
+pixiTest.each(WAYS_TO_SORT.map(({ name }, index) => ({ name, index })))('$name', async ({ index }) => {
     const model = createThreadsModel({ random: createRandom({ seed: 1 }) });
     model.wayIndex = index;
     await advanceTime(20_000, model);
     return ThreadsView({ model, width: 420, height: 350 });
 });
 
-canvasTest('a thread in the visitor\'s hand', () => {
+pixiTest('a thread in the visitor\'s hand', () => {
     const model = createTangleByHand();
     swapThreads(model, 2, 7);
     swapThreads(model, 0, 9);
@@ -20,7 +20,7 @@ canvasTest('a thread in the visitor\'s hand', () => {
     return ThreadsView({ model, width: 420, height: 350 });
 });
 
-canvasTest('sorted by hand', () => {
+pixiTest('sorted by hand', () => {
     const model = createTangleByHand();
     for (let place = 0; place < model.threadCount && !model.isHandSorted; place++) {
         const { places, stepCount } = model;

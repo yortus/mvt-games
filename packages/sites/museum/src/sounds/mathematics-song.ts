@@ -13,7 +13,7 @@ import { writeEvery, writePattern } from './write-pattern';
 export const MATHEMATICS_SONG = createAudio90Song({
     bpm: 100,
     rowsPerBeat: 1,
-    volume: 2.14,
+    volume: 2.4,
     instruments: { A: ROOM_AIR, G: GLASS },
     reverb: { size: 0.85, decayMs: 4200, damping: 0.4, level: 0.5 },
     echo: { timeBeats: 1.5, feedback: 0.35, toneHz: 2600, isPingPong: true, level: 0.3 },
@@ -28,7 +28,7 @@ export const MATHEMATICS_SONG = createAudio90Song({
             () => '',
             writeEvery(3, ['A-5', 'E-5', 'G-5', 'D-5', 'C-6'], 'G v4'),
             writeEvery(4, ['C-5', 'G-4', 'E-5'], 'G v6'),
-            writeEvery(5, ['C-4', 'A-3', 'E-4', 'G-3'], 'G v8'),
+            writeEvery(5, ['C-4', 'A-3', 'E-4', 'G-3'], 'G v6'),
         ]),
     },
     order: ['start', 'counting'],

@@ -6,13 +6,15 @@ import { setUpdate } from '@mvtjs/pixi-3d';
 import { WalkerCameraView } from '@mvtjs/site-kit/showcase';
 import type { PlayRect } from '@mvtjs/game-kit/entry-types';
 import type { ArtworkSession } from '../artworks';
-import { EYE_HEIGHT, FIELD_OF_VIEW, HUNG_ARTWORKS, ROOM_PLANS, type RoomId } from '../data';
+import { EYE_HEIGHT, FIELD_OF_VIEW, HUNG_ARTWORKS, NIGHT_SKY, ROOM_PLANS, type RoomId } from '../data';
 import type { MuseumModel } from '../models';
 import { ArtworkView } from './artwork-view';
 import { BuildingView } from './building-view';
 import type { ControlsPanelViewModel } from './controls-panel-view-model';
 import { GardenView } from './garden-view';
+import { NightSkyView } from './night-sky-view';
 import { PlantsView } from './plants-view';
+import { SculptureLabelsView } from './sculpture-labels-view';
 import { SculpturesView } from './sculptures-view';
 import { SignsView } from './signs-view';
 import { ViewpointsView } from './viewpoints-view';
@@ -79,10 +81,12 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
                 ));
             })}
             <BuildingView isAnyRoomShown={isAnyRoomShown} />
+            <NightSkyView sky={NIGHT_SKY} isShown={() => isAnyRoomShown(NIGHT_ROOM)} />
             <SignsView isAnyRoomShown={isAnyRoomShown} />
             <ViewpointsView isAnyRoomShown={isAnyRoomShown} />
             <PlantsView isAnyRoomShown={isAnyRoomShown} />
             <SculpturesView isAnyRoomShown={isAnyRoomShown} />
+            <SculptureLabelsView isAnyRoomShown={isAnyRoomShown} />
             {HUNG_ARTWORKS.map((hung, index) => {
                 const rooms = [hung.room];
                 return (
@@ -94,7 +98,7 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
                         isUsable={() => model.isUsable(index)}
                         isInView={() => model.mode === 'viewing' && model.artworkInView === hung}
                         isShown={() => isAnyRoomShown(rooms)}
-                        isLit={() => isAnyRoomLit(rooms)}
+                        isLit={() => isAnyRoomLit(rooms) && !model.isFarRoom(hung.room)}
                     />
                 );
             })}
@@ -122,9 +126,10 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
 // Internals
 // ---------------------------------------------------------------------------
 
+const NIGHT_ROOM: readonly RoomId[] = ['night-room'];
 const ORIGIN = { x: 0, y: 0, z: 0 };
 /** The sun is high in the north, a little to the east, so it shines through the tall window and down the stairs. */
 const SUN = { x: 9, y: 24, z: -21 };
 /** Down past the lower floor, since the sun shines on anything outside the shadow's bounds. */
-const SUN_SHADOW = { bounds: new Box(new Vector3(-24, -5.5, -24), new Vector3(24, 11, 24.5)), update: 'manual', normalBias: 0.03 } as const;
+const SUN_SHADOW = { bounds: new Box(new Vector3(-34, -5.5, -29), new Vector3(34, 14, 30)), update: 'manual', normalBias: 0.03 } as const;
 const FRAMES_TO_CAST_SHADOW = 3;

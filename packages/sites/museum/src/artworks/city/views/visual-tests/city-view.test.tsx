@@ -1,10 +1,10 @@
 import type { Container } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { createCityModel } from '../../models';
 import { CityView } from '../city-view';
 
-canvasTest('part way through a power cut', (): Container => {
+pixiTest('part way through a power cut', (): Container => {
     const model = createCityModel({ random: createRandom({ seed: 1 }) });
     model.cutPower();
     model.update(1500);

@@ -11,46 +11,43 @@ and messages are written.
 ## Running v-snap's Own Tests
 
 v-snap's own `vitest.config.ts` lists its projects by hand, as
-[Configuration](docs/configuration.md#listing-v-snaps-projects) describes.
-It has a unit project, a project for the plugin's tests, a project for the
-browser launcher's test, then the projects of two `vsnapProjects()` calls:
+[Configuration](docs/configuration.md#listing-v-snaps-project) describes.
+It has a unit project, a project for the plugin's tests, then the projects
+of two `vsnapProjects()` calls:
 
 - **`plugin`** runs `fixtures/plugin-project.test.ts`, which tests the
   `vsnap()` plugin from end to end. Each test runs Vitest on the small
   project in `fixtures/plugin-project/`, as a process of its own, and
   reads what it printed. The project's settings would break v-snap's
-  projects if they reached them, so a visual test that passes shows that
+  project if they reached it, so a visual test that passes shows that
   they didn't. Each run starts a browser, so these tests are left out of
   the unit tests.
-- **`launcher`** runs `src/node/browser-launcher.macos.test.ts`, which
-  runs on macOS alone. It starts the browser through two launchers, one
-  for each of macOS's scroll bar styles, and checks that a `<select>` is
-  a different width in each. That shows that the launcher's arguments set
-  the style, whatever the Mac's own setting says. It starts a browser
-  too, so it's left out of the unit tests.
-- **`visual-canvas` and `visual-html`** run v-snap's own visual tests, in
-  `src/browser/visual-tests/`, with the kinds of view that its
-  `vsnap.config.ts` registers. They also run the calibration set, which
+- **`draw`** runs the tests of the `v-snap draw` command, in
+  `fixtures/draw-project.test.ts`. Each test runs the command on a small
+  monorepo in `fixtures/draw-project/`, and reads what it printed and saved.
+  The monorepo's package has a Vite config of its own, which the command
+  must pass over to find the config that calls `vsnap()`. Each run starts a
+  browser, as the plugin's tests do.
+- **`visual`** runs v-snap's own visual tests, in the `visual-tests/`
+  folders of `src/browser/` and `src/pixi/`, with the options that its
+  `vsnap.config.ts` sets. It also runs the calibration set, which
   [The Environment](#the-environment) describes.
-- **`visual-fixture-canvas` and `visual-fixture-html`** run a small
-  project in `fixtures/visual-tests-folders/`. Its reference images are
-  named without their test file's stem, so each image belongs to a folder,
-  not to one file. Its run checks that layout from end to end. The fixture
-  also binds `canvasTest` to its own config, as a monorepo's packages can,
-  since it shares v-snap's TypeScript program.
+- **`visual-fixture`** runs a small project in
+  `fixtures/visual-tests-folders/`. Its reference images are named without
+  their test file's stem, so each image belongs to a folder, not to one
+  file. Its run checks that layout from end to end.
 
 These commands run in v-snap's folder:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs all of v-snap's tests: unit, the plugin's, the launcher's, visual and the fixture's |
+| `npm test` | Runs all of v-snap's tests: unit, the plugin's, the `draw` command's, visual and the fixture's |
 | `npm run test:unit` | Runs the unit tests alone, in Node |
 | `npx vitest run -p plugin` | Runs the plugin's tests alone |
-| `npx vitest run -p launcher` | Runs the browser launcher's test alone, on macOS |
+| `npx vitest run -p draw` | Runs the `draw` command's tests alone |
 | `npm run test:visual` | Runs the visual tests alone, the fixture's included |
 | `npm run test:visual:update` | Also writes changed actual images as reference images |
 | `npm run test:visual:environment` | Rewrites the environment's fingerprint and the calibration set's references, as [Upgrading Playwright](#upgrading-playwright) describes |
-| `npm run generate-blank-font` | Rewrites the blank font that HTML text is drawn in |
 | `npm run build` | Builds the package into `lib/`, as [Building and Publishing](#building-and-publishing) describes |
 | `npm run bench` | Runs the speed benchmark, which [The Speed Benchmark](#the-speed-benchmark) describes |
 
@@ -61,7 +58,7 @@ leaves out v-snap's own tests, as if v-snap lived in a repository of its
 own.
 
 Some unit tests check details of the libraries that v-snap relies on,
-which the libraries don't promise. For example, `src/pixi/pixi-views.test.ts`
+which the libraries don't promise. For example, `src/pixi/pixi-image.test.ts`
 fails if an update of Pixi fixes the bug that `patchPixiPools` works
 around, or stops reading the renderer's `_roundPixels` field. A failure
 there means that v-snap's code must change with the library.
@@ -79,14 +76,15 @@ used.
 
 | Folder | What it holds |
 | --- | --- |
-| `src/browser/` | The side that runs in the test page. The main entry point exports `canvasTest`, `htmlTest`, `bindCanvasTest`, `defineVsnapConfig` and `htmlViews` from here, with the types of the kinds of view. This side loads the project's `vsnap.config.ts`, reads canvases, captures HTML views, and sets the page up. The setup seeds random numbers, draws canvas text in the two test fonts or the project's own, blanks HTML text, and checks the calibration set |
-| `src/pixi/`, `src/three/` | The kinds of view for Pixi and three.js, which `v-snap/pixi` and `v-snap/three` export: `pixiViews`, `getPixiRenderer` and `threeViews`. Only these folders import the libraries |
+| `src/index.ts` | What `v-snap` exports: `canvasTest`, `createCanvasTest`, `canvasFilmstrip`, `defineVsnapConfig` and the helpers for another renderer |
+| `src/browser/` | The side that runs in the test page. `canvas-test.ts` creates every test function, from a definition of how to recognise and draw a view (`canvas-test-definition.ts`). `filmstrip.ts` creates every filmstrip function, from the same definitions. This side also loads the project's `vsnap.config.ts`, reads canvases, and sets the page up. The setup seeds random numbers, draws canvas text in the two test fonts or the project's own, and checks the calibration set |
+| `src/pixi/`, `src/three/` | The support for Pixi and three.js, which `v-snap/pixi` and `v-snap/three` export: `pixiTest`, `pixiFilmstrip`, `pixiViews`, `getPixiRenderer`, `threeTest`, `threeFilmstrip` and `threeViews`. Only these folders import the libraries |
 | `src/shared/` | Helpers that the test page and the support for Pixi and three.js share, such as the size budget |
-| `src/node/` | The side that runs in Node. `v-snap/vitest` exports `vsnap()` and `vsnapProjects()` from here, which make the plugin, the projects and the reporter. It also holds the layout, the browser commands, the PNG files, the comparison, the reporter, and the step that installs the browser |
+| `src/node/` | The side that runs in Node. `v-snap/vitest` exports `vsnap()` and `vsnapProjects()` from here, which make the plugin, the project and the reporter. It also holds the layout, the browser commands, the PNG files, the comparison, the reporter, and the step that installs the browser. `cli.ts` is the `v-snap` command, and `draw-file.ts` is what its `draw` does |
 | `src/browser/visual-tests/` | v-snap's own visual tests, and their references |
-| `src/browser/calibration-images/` | The calibration set's references, for each kind of page |
-| `scripts/` | The maintainers' scripts. They rewrite the environment, generate the blank font, and put the published `package.json` in place while npm packs the package |
-| `fixtures/visual-tests-folders/` | The fixture project, described above |
+| `src/browser/calibration-images/` | The calibration set's references |
+| `scripts/` | The maintainers' scripts. They rewrite the environment, and put the published `package.json` in place while npm packs the package |
+| `fixtures/` | The projects that the tests run on, described above, and the fonts of v-snap's own visual tests |
 | `bench/` | The speed benchmark |
 | `docs/` | The guides that the README links to, and the logo |
 
@@ -96,6 +94,30 @@ repository. The Node side differs in one way. It names each file with its
 as a file. That is because Node runs that source itself, inside the
 repository. Node needs whole file names, and can't import a folder through
 its index file.
+
+## How the Draw Command Works
+
+`v-snap draw` runs Vitest too, with a project that it makes for the one file
+that it draws.
+
+1. It puts the process in draw mode (`draw-mode.ts`). In that mode, each
+   `vsnap()` or `vsnapProjects()` call in a config records its options, and
+   doesn't add its project.
+2. It loads each config from the file upwards, until one has a call whose
+   root holds the file. It replaces that config's projects with its own,
+   which has the call's settings.
+3. Each test in the page draws its view as usual, then sends the image to
+   Node, in place of comparing it. The page also draws the image's
+   labels, since Node can't draw text. A filmstrip sends an image for each of
+   its frames, and records its change log (`change-log.ts`) with the test.
+4. Once every test has run, it saves the images (`picture-folder.ts`), and
+   keeps the old ones as the set called `last` if any of them changed.
+5. It lays the images out on sheets, beside older ones if it was asked to
+   (`create-sheets.ts` and `sheets.ts`), and prints what it did.
+
+The project has a name of its own, such as `visual-draw`, so Vite keeps its
+bundled libraries apart from the visual tests'. A bundle made for the one
+would otherwise be used by the other.
 
 ## The Environment
 
@@ -107,10 +129,9 @@ runs, in `src/browser/calibration.ts`. It checks two things:
   the browser's build, the WebGL renderer, the locale, the time zone and
   the screen's scale. Every machine's must match it.
 - **The calibration set** is a set of small images. Each one exercises one
-  way that drawing can differ between machines: shapes, images, text,
-  WebGL shading and textures, and HTML boxes, controls, filters and
-  rotation. Their references are in
-  `src/browser/calibration-images/canvas/` and `html/`.
+  way that drawing can differ between machines: shapes, images, text
+  and WebGL shading and textures. Their references are in
+  `src/browser/calibration-images/`.
 
 If anything differs beyond the tolerance, the run stops with one error
 that says what differs. That is clearer than every test failing for a
@@ -119,22 +140,15 @@ also names the Playwright version that v-snap supports, and the one that
 the run uses (`src/node/playwright-advice.ts`).
 
 Chromium's switches fix most of what differs between machines, and
-`src/node/config.ts` lists them. macOS's scroll bar style is the
-exception. Chromium reads it from the system, and it changes the size of
-a `<select>` and of a `<textarea>`. Chromium doesn't have a switch for it.
-A macOS program does read the setting from its own arguments, as
-`-AppleShowScrollBars Always`, but Playwright rejects an argument that
-isn't a switch. So on macOS, v-snap starts the browser through a launcher,
-a small shell script that adds the two arguments
-(`src/node/browser-launcher.ts`). The global setup step writes it into
-`.vitest/vsnap/`. If the form controls' calibration images are the only
-ones that differ on a Mac, the error names the scroll bar setting
-(`src/browser/advise-scroll-bars.ts`).
+`src/node/config.ts` lists them.
 
 ### Upgrading Playwright
 
-A new minor version of Playwright brings a new build of Chromium, which
-can draw differently. The repository's `playwright-releases` workflow
+A new version of Playwright can bring a new build of Chromium, which can
+draw differently. Even a patch release can: 1.65.1 moved from Chrome 158 to
+159, and v-snap 0.8.1, which allowed any patch release of 1.65, stopped
+working in new projects. So v-snap names one exact version, never a range,
+and a unit test checks that it does. The repository's `playwright-releases` workflow
 (`.github/workflows/playwright-releases.yml`) checks for one weekly. When
 one is out, the workflow opens an issue with these steps. Then it tries
 the new version, and comments on the issue with what changed: the new
@@ -144,9 +158,11 @@ review.
 
 To upgrade:
 
-1. Change the `playwright` range in v-snap's `package.json`, in both
-   `peerDependencies` and `devDependencies`, and in the repository root's
-   `devDependencies`. Then run `npm install` at the root.
+1. Change the `playwright` version in v-snap's `package.json`, in both
+   `peerDependencies` and `devDependencies`, in the repository root's
+   `devDependencies`, and in `packages/sites/docs/package.json`. Name the
+   exact version in each, so that the repository keeps one copy. Then run
+   `npm install` at the root.
 2. Run `npm run test:visual:environment`. It reruns v-snap's own visual
    tests in an environment mode, which writes the new fingerprint and the
    calibration set's references instead of checking them.
@@ -156,22 +172,14 @@ To upgrade:
 4. Run the Arcade's visual tests from the root, with
    `npm run test:visual`, and look at any image that changed.
 5. Change the Playwright version that the docs name: the README's badge
-   and Requirements table, and Getting Started's requirements.
+   and Requirements table, and Getting Started's requirements and
+   Playwright Versions.
 6. Add a changeset that gives `v-snap` a minor version.
 7. Let the visual tests' CI workflow run on Linux, Windows and macOS. A
    change of Playwright's version makes it run on all three, and their
    images must match.
 
-### The Blank Font
-
-HTML text is drawn in `src/browser/fonts/visual-blank.ttf`. It is a
-TrueType font in which every code point maps to one empty glyph, 0.625 em
-wide, with fixed vertical metrics. So text takes up room in the layout,
-but draws nothing, and every system lays it out alike.
-`scripts/blank-font.ts` says why it is TrueType, and how each system lays
-it out. `scripts/generate-blank-font.ts` writes it, and
-`scripts/blank-font.test.ts` checks that the committed file is what the
-script builds.
+### The Test Fonts
 
 Canvas text is drawn in the two test fonts, Source Sans 3 and Source Code
 Pro. They are under the SIL Open Font License, whose text is beside them.
@@ -187,7 +195,7 @@ made.
 
 `npm run bench` checks the speed figures that the README gives. It writes
 1000 tests of Pixi views, in 100 files, into `.vitest/bench/`, in two
-ways. One way uses v-snap's `canvasTest`. The other is how a project would
+ways. One way uses v-snap's `pixiTest`. The other is how a project would
 write them without v-snap: it draws on a canvas in the page, and checks it
 with Vitest's own `toMatchScreenshot`. Both ways run in the same browser,
 launched with the same settings. The screenshot tests run twice. One run
@@ -207,8 +215,8 @@ runs, since a busy machine slows each way by a different amount.
 
 ## Building and Publishing
 
-Inside this repository, nothing needs building. The entry points in
-`package.json` name the TypeScript source, and a Vitest config imports
+Inside this repository, nothing needs building. The entry points and the
+command in `package.json` name the TypeScript source, and a Vitest config imports
 `v-snap/vitest` by name, as the root's does.
 
 Node won't run TypeScript inside `node_modules`, so the published package
@@ -218,7 +226,7 @@ steps:
 1. tsdown builds the package into `lib/`, as one JavaScript file and one
    declaration file for each module.
 2. `scripts/publish-manifest.ts` puts in place a `package.json` whose
-   entry points name those files. Then it checks the package with publint
+   entry points and command name those files. Then it checks the package with publint
    and attw, packed as npm will pack it.
 
 `postpack` puts the repository's `package.json` back once the tarball is
@@ -233,8 +241,8 @@ Vite never bundles v-snap's page code, in a project or here. The setup
 file loads that code by path, and the tests load it by name. If Vite
 bundled it, it would load twice: once for the setup, and once in the
 bundle for the tests, which would also hold a copy of the project's
-`vsnap.config.ts`. So v-snap's projects leave its entry points out of
-Vite's bundling, and name the libraries that its page code imports
+`vsnap.config.ts`. So v-snap's project leaves its entry points out of
+Vite's bundling, and names the libraries that its page code imports
 instead. To check that a change keeps this working, pack the package,
 install the tarball in a scratch project outside the repository, and run a
 few tests there.

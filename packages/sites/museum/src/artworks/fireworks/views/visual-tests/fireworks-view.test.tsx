@@ -1,11 +1,11 @@
 import type { Container } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { advanceTime } from '@mvtjs/pixi';
 import { createFireworksModel, SHELL_KINDS } from '../../models';
 import { FireworksView } from '../fireworks-view';
 
-canvasTest('a ball, a ring and a willow, and a rocket on its way up', async (): Promise<Container> => {
+pixiTest('a ball, a ring and a willow, and a rocket on its way up', async (): Promise<Container> => {
     const model = createFireworksModel({ random: createRandom({ seed: 1 }) });
     model.launchesPerSecond = 0;
     const view = FireworksView({ model, width: 480, height: 270 });

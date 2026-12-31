@@ -1,12 +1,12 @@
 import { Container, Graphics } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { HowToPlayCardView } from '../how-to-play-card-view';
 import { EXAMPLE_SIZE, INK_COLOR, PAPER_COLOR, SCREEN_HEIGHT, SCREEN_WIDTH, THIN_LINE_COLOR } from '../view-constants';
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
 // A game's example is its own; this one is a plain grid, to show where it goes
-canvasTest('with an example, rules and controls', SIZE, () => {
+pixiTest('with an example, rules and controls', SIZE, () => {
     const view = new Container();
     view.addChild(new Graphics().rect(0, 0, SIZE.width, SIZE.height).fill(PAPER_COLOR));
     view.addChild(HowToPlayCardView({

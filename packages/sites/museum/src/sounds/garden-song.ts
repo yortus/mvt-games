@@ -52,12 +52,12 @@ export const GARDEN_SONG = createAudio90Song({
             |      |          |
             |      | t v6     |
             |      |          |
-            |      |          | D-7 w v4
+            |      |          | G-6 w v4
             |      |          |
             |      |          |
             |      |          |
-            |      | E-7 c v5 |
-            |      |          | D-7 w v5
+            |      | A-6 c v5 |
+            |      |          | G-6 w v5
             |      |          |
             |      |          |
             |      |          |

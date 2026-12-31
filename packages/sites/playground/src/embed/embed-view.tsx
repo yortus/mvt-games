@@ -16,7 +16,7 @@ export interface EmbedViewBindings {
     readonly isNameShown: boolean;
     /** Whether the bar has Open in the playground, for a page that doesn't link to it already. */
     readonly isPlaygroundLinkShown: boolean;
-    /** The address of a page of the book, by its path in the docs, for the cheat sheet's links. */
+    /** The address of a page of the docs, by its path there, for the cheat sheet's links. */
     readonly chapterUrlOf: (path: string) => string;
     readonly onOpenInPlaygroundPressed?: () => void;
     /** Reported with an import line, as a cheat sheet entry's Copy import is pressed. */

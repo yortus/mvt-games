@@ -1,6 +1,6 @@
-import { advanceTime } from '@mvtjs/html';
-import { htmlTest } from 'v-snap';
-import '../../penrose-tiling.css';
+import { onTestFinished } from 'vitest';
+import { canvasTest } from 'v-snap';
+import { advanceTime, destroyElement, refreshView } from '@mvtjs/html';
 import { SHIFT_STEP } from '../../data';
 import { createDemoModel, createMultigridTiles, type DemoModel } from '../../models';
 import type { ColorMode } from '../color-mode';
@@ -8,23 +8,23 @@ import { createLookViewModel, type LookViewModel } from '../look-view-model';
 import type { PaletteName } from '../palette-name';
 import { TileCanvasView } from '../tile-canvas-view';
 
-htmlTest('the Penrose tiling in sunset, coloured by shape', () => pose({ palette: 'sunset', colorMode: 'shapes' }));
+canvasTest('the Penrose tiling in sunset, coloured by shape', () => pose({ palette: 'sunset', colorMode: 'shapes' }));
 
-htmlTest('coloured by direction', () => pose({ palette: 'jewel', colorMode: 'directions' }));
+canvasTest('coloured by direction', () => pose({ palette: 'jewel', colorMode: 'directions' }));
 
-htmlTest('coloured in rings', () => pose({ palette: 'lagoon', colorMode: 'rings', radius: 24 }));
+canvasTest('coloured in rings', () => pose({ palette: 'lagoon', colorMode: 'rings', radius: 24 }));
 
-htmlTest('coloured in a spiral', () => pose({ palette: 'ember', colorMode: 'spiral', radius: 24 }));
+canvasTest('coloured in a spiral', () => pose({ palette: 'ember', colorMode: 'spiral', radius: 24 }));
 
-htmlTest('seven-fold, turned', () => pose({ palette: 'aurora', colorMode: 'shapes', symmetry: 7, rotation: 0.4 }));
+canvasTest('seven-fold, turned', () => pose({ palette: 'aurora', colorMode: 'shapes', symmetry: 7, rotation: 0.4 }));
 
-htmlTest('twelve-fold, with wide gaps', () => pose({ palette: 'blossom', colorMode: 'shapes', symmetry: 12, gap: 0.24 }));
+canvasTest('twelve-fold, with wide gaps', () => pose({ palette: 'blossom', colorMode: 'shapes', symmetry: 12, gap: 0.24 }));
 
-htmlTest('three-fold, as cubes, with no gaps', () => pose({ palette: 'ink', colorMode: 'directions', symmetry: 3, gap: 0 }));
+canvasTest('three-fold, as cubes, with no gaps', () => pose({ palette: 'ink', colorMode: 'directions', symmetry: 3, gap: 0 }));
 
-htmlTest('away from the middle, closer in', () => pose({ palette: 'orchard', colorMode: 'rings', centreX: 40, centreY: -25, radius: 5 }));
+canvasTest('away from the middle, closer in', () => pose({ palette: 'orchard', colorMode: 'rings', centreX: 40, centreY: -25, radius: 5 }));
 
-htmlTest('half way through a dissolve, with some tiles between two places', async () => {
+canvasTest('half way through a dissolve, with some tiles between two places', async () => {
     const { model, look } = createDemo();
     model.scope.radius = 5;
     model.tiling.shift = 2.5 * SHIFT_STEP + 0.3125;
@@ -32,38 +32,38 @@ htmlTest('half way through a dissolve, with some tiles between two places', asyn
     return poseDemo(model, look);
 });
 
-htmlTest('touching, at the bottom of the slider', () => {
+canvasTest('touching, at the bottom of the slider', () => {
     const { model, look } = createDemo();
     look.gridReveal = 0;
     return poseDemo(model, look);
 });
 
-htmlTest('part way back to the grids', () => {
+canvasTest('part way back to the grids', () => {
     const { model, look } = createDemo();
     look.gridReveal = 0.5;
     return poseDemo(model, look);
 });
 
-htmlTest('nearly back, with the tiles small at their crossings', () => {
+canvasTest('nearly back, with the tiles small at their crossings', () => {
     const { model, look } = createDemo();
     look.gridReveal = 0.8;
     return poseDemo(model, look);
 });
 
-htmlTest('only the lines, at the top of the slider', () => {
+canvasTest('only the lines, at the top of the slider', () => {
     const { model, look } = createDemo();
     look.gridReveal = 1;
     return poseDemo(model, look);
 });
 
-htmlTest('the grids, with a tile picked out', () => {
+canvasTest('the grids, with a tile picked out', () => {
     const { model, look } = createDemo();
     look.gridReveal = 0.8;
     model.tiling.pickTile(look.findDrawnTile(1, 1));
     return poseDemo(model, look);
 });
 
-htmlTest('the grids of the squares, which cross in a plain lattice', async () => {
+canvasTest('the grids of the squares, which cross in a plain lattice', async () => {
     const { model, look } = createDemo();
     model.tiling.symmetry = 4;
     look.gridReveal = 1;
@@ -86,12 +86,12 @@ interface Pose {
     readonly centreY?: number;
 }
 
-/** The canvas, in the stage the stylesheet gives it, with tiles laid as the model would lay them. */
-function pose(options: Pose): Element {
+/** Returns the canvas, drawn with tiles laid as the model would lay them. */
+function pose(options: Pose): HTMLCanvasElement {
     const { centreX = 0, centreY = 0, radius = 12, symmetry = 5 } = options;
     const tiles = createMultigridTiles();
     tiles.lay(symmetry, 0.1, centreX, centreY, radius * 1.3);
-    const canvas = TileCanvasView({
+    return draw(TileCanvasView({
         tiles: () => tiles,
         centreX: () => centreX,
         centreY: () => centreY,
@@ -106,8 +106,7 @@ function pose(options: Pose): Element {
         drawBack: () => 0,
         pickedTile: () => -1,
         picturesAsked: () => 0,
-    });
-    return placeOnStage(canvas);
+    }));
 }
 
 /** A scope, and how the tiling under it looks. */
@@ -117,9 +116,9 @@ function createDemo(): { model: DemoModel; look: LookViewModel } {
     return { model, look };
 }
 
-/** The canvas, showing what's under the scope as the entry shows it. */
-function poseDemo(model: DemoModel, look: LookViewModel): Element {
-    return placeOnStage(TileCanvasView({
+/** Returns the canvas, drawn with what's under the scope as the entry shows it. */
+function poseDemo(model: DemoModel, look: LookViewModel): HTMLCanvasElement {
+    return draw(TileCanvasView({
         tiles: () => model.tiling.tiles,
         nextTiles: () => model.tiling.nextTiles,
         tileBlend: () => model.tiling.tileBlend,
@@ -137,14 +136,16 @@ function poseDemo(model: DemoModel, look: LookViewModel): Element {
     }));
 }
 
-/** The canvas, in the stage the stylesheet gives it. */
-function placeOnStage(canvas: Element): Element {
-    const root = document.createElement('div');
-    root.className = 'penrose-tiling';
-    root.style.cssText = 'width:480px;height:320px;';
-    const stage = document.createElement('div');
-    stage.className = 'tiling-stage';
-    stage.append(canvas);
-    root.append(stage);
-    return root;
+/**
+ * Draws the view on its canvas, and returns the canvas. The view takes its
+ * size from the page's layout, so the canvas is in the page, at a fixed size,
+ * until the test ends.
+ */
+function draw(canvas: HTMLCanvasElement): HTMLCanvasElement {
+    canvas.style.width = '480px';
+    canvas.style.height = '320px';
+    document.body.append(canvas);
+    onTestFinished(() => destroyElement(canvas));
+    refreshView(canvas);
+    return canvas;
 }

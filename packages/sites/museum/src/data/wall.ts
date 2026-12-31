@@ -1,5 +1,6 @@
 import { type Block, type BlockLook, createBlock, type Extent } from './block';
 import { WALL_THICKNESS } from './constants';
+import type { Frame } from './frame';
 import type { RoomId } from './room-plan';
 
 // ---------------------------------------------------------------------------
@@ -27,13 +28,17 @@ export interface WallOptions {
     /** The axis that the wall runs along. */
     readonly axis: 'x' | 'z';
     readonly along: Extent;
-    /** Where its low side is, on the other axis. The wall is `WALL_THICKNESS` thick from there. */
+    /** Where its low side is, on the other axis. */
     readonly lowSide: number;
+    /** How thick it is. Defaults to `WALL_THICKNESS`. */
+    readonly thickness?: number;
     readonly y: Extent;
     readonly openings?: readonly WallOpening[];
     readonly skirtings?: readonly Skirting[];
     /** What it's painted with. Defaults to white plaster. */
     readonly look?: BlockLook;
+    /** The axes that it's planned on, for a wall at an angle, or one that bends round a circle. The museum's own, when it's absent. */
+    readonly frame?: Frame;
 }
 
 // ---------------------------------------------------------------------------
@@ -41,12 +46,12 @@ export interface WallOptions {
 // ---------------------------------------------------------------------------
 
 /**
- * Creates the blocks of a straight wall, with its openings left out of it.
+ * Creates the blocks of a wall, with its openings left out of it.
  * The wall is cut into upright strips at every opening's edges. A strip is
  * solid but for the openings that cross it.
  */
-export function createWall({ rooms, axis, along, lowSide, y, openings = [], skirtings = [], look = 'plaster' }: WallOptions): Block[] {
-    const highSide = lowSide + WALL_THICKNESS;
+export function createWall({ rooms, axis, along, lowSide, y, openings = [], skirtings = [], look = 'plaster', thickness = WALL_THICKNESS, frame }: WallOptions): Block[] {
+    const highSide = lowSide + thickness;
     const blocks: Block[] = [];
     for (const strip of cutIntoStrips(along, openings)) {
         let bottom = y[0];
@@ -67,7 +72,7 @@ export function createWall({ rooms, axis, along, lowSide, y, openings = [], skir
 
     function addBlock(blockLook: BlockLook, strip: Extent, height: Extent, across: Extent): void {
         blocks.push(createBlock({
-            look: blockLook, rooms, x: axis === 'x' ? strip : across, y: height, z: axis === 'x' ? across : strip, isPassable: blockLook === 'skirting',
+            look: blockLook, rooms, frame, x: axis === 'x' ? strip : across, y: height, z: axis === 'x' ? across : strip, isPassable: blockLook === 'skirting',
         }));
     }
 }

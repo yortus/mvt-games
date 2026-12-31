@@ -1,4 +1,5 @@
 import { type Block, type BlockLook, createBlock, type Extent } from './block';
+import type { Frame } from './frame';
 import type { RoomId } from './room-plan';
 
 // ---------------------------------------------------------------------------
@@ -20,6 +21,8 @@ export interface CeilingOptions {
     readonly skylights?: readonly Skylight[];
     /** What it's painted with. Defaults to white plaster. */
     readonly look?: BlockLook;
+    /** The axes that it's planned on. The museum's own, when it's absent. */
+    readonly frame?: Frame;
 }
 
 /** How thick a ceiling is. */
@@ -34,7 +37,7 @@ export const CEILING_THICKNESS = 0.2;
  * with steel bars across the top. The glass isn't drawn, as in the atrium's
  * roof, so the sky shows between the bars.
  */
-export function createCeiling({ rooms, x, z, ceiling, skylights = [], look = 'plaster' }: CeilingOptions): Block[] {
+export function createCeiling({ rooms, x, z, ceiling, skylights = [], look = 'plaster', frame }: CeilingOptions): Block[] {
     const top = ceiling + CEILING_THICKNESS;
     const blocks: Block[] = [];
     // The ceiling is cut into strips along x at each skylight's edges, and each strip is solid but for the skylights in it
@@ -64,13 +67,13 @@ export function createCeiling({ rooms, x, z, ceiling, skylights = [], look = 'pl
         const middleX = (across[0] + across[1]) / 2;
         const middleZ = (along[0] + along[1]) / 2;
         blocks.push(
-            createBlock({ look: 'steel', rooms, x: [middleX - 0.025, middleX + 0.025], y: barY, z: along, isPassable: true }),
-            createBlock({ look: 'steel', rooms, x: across, y: barY, z: [middleZ - 0.025, middleZ + 0.025], isPassable: true }),
+            createBlock({ look: 'steel', rooms, frame, x: [middleX - 0.025, middleX + 0.025], y: barY, z: along, isPassable: true }),
+            createBlock({ look: 'steel', rooms, frame, x: across, y: barY, z: [middleZ - 0.025, middleZ + 0.025], isPassable: true }),
         );
     }
 
     function addPlaster(across: Extent, along: Extent, y: Extent): void {
-        if (along[1] > along[0]) blocks.push(createBlock({ look, rooms, x: across, y, z: along, isPassable: true }));
+        if (along[1] > along[0]) blocks.push(createBlock({ look, rooms, frame, x: across, y, z: along, isPassable: true }));
     }
 }
 

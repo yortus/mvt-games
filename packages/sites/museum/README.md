@@ -103,21 +103,14 @@ out.
 1. Write its corridor's plan and its own, as
    [chaos-corridor-plan.ts](./src/data/chaos-corridor-plan.ts) and
    [chaos-gallery-plan.ts](./src/data/chaos-gallery-plan.ts) are, and add
-   both to [building.ts](./src/data/building.ts). A corridor that turns a
-   corner and a room with three walls of artworks each have a shared plan
-   already ([corner-corridor-plan.ts](./src/data/corner-corridor-plan.ts) and
-   [gallery-room-plan.ts](./src/data/gallery-room-plan.ts)), so you only say
-   what's in them. They take the floor from their doorway. Upstairs, they
-   have skylights in place of glowing panels. For a room of another shape,
-   write out its walls, as
-   [logic-gallery-plan.ts](./src/data/logic-gallery-plan.ts) does, and hang
-   its artworks with `hangOnWall`. The shared room plan can also paint the
-   walls green (`wallLook`) and hang the pictures in gilt frames
-   (`hasGiltFrames`), as the Painting gallery does.
+   both to [building.ts](./src/data/building.ts). The next section says how to
+   give each one a shape of its own.
 2. List the rooms that can be seen from each one, in `visibleRooms`. The
    museum shows only those, and loads only the artworks in them. PixiJS 3D
-   shades 32 lights at most, and every artwork has one. The tests check both
-   the lights and the lines of sight.
+   shades 32 lights at most, and every artwork in a gallery has one. If a
+   gallery can only be glimpsed from far away, list it in `farRooms` too, and
+   the lights over its artworks stay off until the visitor is closer. The tests
+   check both the lights and the lines of sight.
 3. Give it a doorway in the plan of the room before it. For most galleries
    that's the atrium. The stairs down to the Seeing gallery start in the
    entrance hall, so its doorway is in
@@ -126,6 +119,31 @@ out.
 4. List it in [galleries.ts](./src/data/galleries.ts), so both maps show it.
 5. Choose its song, and its corridor's, in
    [room-songs.ts](./src/sounds/room-songs.ts).
+
+## Shape a room
+
+You plan a room in metres, as if every wall ran straight along an axis. A
+`Frame` ([frame.ts](./src/data/frame.ts)) then turns those axes, or bends them
+round a circle, and takes everything planned on them along. So a curved wall
+is a straight one with a radius.
+
+- `createPassage` builds a corridor from straight and curved lengths, one
+  after another, with windows and skylights where you say.
+- `createWall`, `createSlab`, `createFloor` and `createDoorwayInWall` all
+  take a frame.
+- A dome or a vault goes in the plan's `curvedCeilings`, with holes in it for
+  the daylight ([curved-ceiling.ts](./src/data/curved-ceiling.ts)).
+- `hangInCurve` hangs pictures round the inside of a curved wall. A picture is
+  flat, so it puts a flat panel behind each one. `writeInCurve` does the same
+  for a wall text.
+
+For a room whose floor isn't one rectangle, list several walking surfaces, and
+let them overlap a little. The model stops the visitor at a curved wall by
+cutting it into short straight boxes, and you never see those.
+
+The shade in the corners is worked out once, as the museum opens. That takes
+about a second for the whole building, so a much larger one would open more
+slowly.
 
 ## Mark a place to stand
 
@@ -161,11 +179,17 @@ The corridors with windows all share the sound of the garden.
    Set the song's `volume` so it comes to about -24 LUFS. That's quieter than
    a game's music, so the command says that it's too quiet. Listen to the WAV
    file that it writes, too.
+4. Keep it gentle. The ear is sharpest between about 2000 and 6000 Hz, so a
+   whistle up there sounds harsh even when it's quiet. Play birds lower than
+   real ones sing, start each note over at least 5 ms, and put a low-pass
+   filter on anything that rings.
 
 A footstep sounds like the floor that it lands on. The model finds that in the
 plans, from the look of the floor's block, so a new room has footsteps already.
 If you add a new kind of floor, add it to `FloorLook`, and give it a sound in
-[footstep-sounds.ts](./src/sounds/footstep-sounds.ts).
+[footstep-sounds.ts](./src/sounds/footstep-sounds.ts). A visitor hears about
+two footsteps a second, so a walk across it should come to about -36 LUFS, well
+under the room's song.
 
 ## Hang an artwork in the dark
 
@@ -188,9 +212,10 @@ more:
 
 A room says how dark it is in its plan. `isDark` keeps daylight out of it.
 `fade` makes the daylight run out as the visitor walks, as it does in the
-corridors to both dark galleries. A short wall beside each gallery's doorway
-hides it from the atrium. Without that wall, a visitor in the atrium could see
-in, and every artwork in the gallery would run.
+corridors to both dark galleries. The bend in its corridor hides the Night Room
+from the atrium, and a short wall beside its doorway hides the Film gallery.
+Otherwise, a visitor in the atrium could see in, and every artwork in the
+gallery would run.
 
 ## Try the build
 
@@ -200,6 +225,31 @@ only what was registered before then.
 kind of display object. The dev server never shows a missing one, so walk
 round a build (`npm run build:museum`) if an artwork uses something new from
 Pixi.
+
+## Add a sculpture
+
+One that only turns is a single geometry, placed in
+[sculptures-view.tsx](./src/views/sculptures-view.tsx). One that changes shape
+is a view of its own in
+[src/views/moving-sculptures/](./src/views/moving-sculptures/):
+
+- `createShapeCycle` holds each of its shapes for a while, and then moves
+  gently on to the next.
+- `createMovingGrid` is a surface whose points you move every frame, such as
+  the twisting surface and the melting shape.
+- For many copies of one part, such as spheres or bars, use a `BatchedMesh3D`,
+  and write where each copy goes.
+
+Then give it a label, in the `sculptureLabels` of its room's plan. `placeLabel`
+stands it beside the sculpture, on the side that you say, and the building adds
+the stand. Put it where a visitor who comes along will meet it, and off to one
+side, so that the card doesn't cover the sculpture. A sculpture's label is
+shorter than a picture's: 40 to 60 words. A test checks that a visitor can
+stand and read it.
+
+Move the sculpture only while `isShown` returns true. Give it a visual test in a small
+scene of its own (`createSculptureScene`), since a test of the whole museum
+takes about 20 seconds.
 
 ## Avoid a pause
 
@@ -221,3 +271,29 @@ shader then compiles while the page still says that the museum is opening.
 
 Start each shader's source with `#version 300 es`. Without that
 line, Pixi writes it for WebGL 1, and links it twice.
+
+## Real works, and their credits
+
+The pictures in the corridors are real works by other people, from Wikimedia
+Commons. Each is in [src/artworks/loans/](./src/artworks/loans/), with a
+`loan` that says who made it, who took the photo and on what terms. Those
+details are on its label, and the list under the map links to the licence and
+to the photo's own page. Keep all of them, because the licences ask for it.
+Two of the photos are under CC BY-SA 3.0, one is in the public domain (CC0),
+and the rest are under CC BY-SA 4.0. The licences cover only the pictures, not
+the museum's code.
+
+| Work | By | Photo |
+| --- | --- | --- |
+| [Binakol Blanket](https://commons.wikimedia.org/wiki/File:Binakol,_Northern_Luzon,_Abra,_Tinguian,_20th_century,_III.JPG) | Tinguian weavers, Abra, Philippines | Hiart, [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [Hold on Tight](https://commons.wikimedia.org/wiki/File:Gianni_Sarcone,_2003,_Hold_on_Tight,_mixed_media,_76_x_76_cm,_Museum_of_Illusions,_Kuala_Lumpur.jpg) | Gianni Sarcone | Ruotailfoglio, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Hypnotic Vibes](https://commons.wikimedia.org/wiki/File:Gianni_Sarcone,_1997,_Hypnotic_Vibes,_mixed_media,_70_x_70_cm,_Museum_of_Illusions,_Ljubljana.jpg) | Gianni Sarcone | Ruotailfoglio, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Maya Temples](https://commons.wikimedia.org/wiki/File:Henrique_Matos_2007_Maya_Temples_01.jpg) | Henrique Matos | Henrique Matos, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Optical Motion VII: Journey into Space](https://commons.wikimedia.org/wiki/File:2016_Henrique_Matos_Optical_Motion_VII_02.jpg) | Henrique Matos | Henrique Matos, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [The Second Day](https://commons.wikimedia.org/wiki/File:1974_The_Second_Day.jpg) | Jacob Wexler | Iawexler, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Viagem ao Infinito](https://commons.wikimedia.org/wiki/File:Henrique_Matos_2006_Viagem_ao_infinito_01.jpg) | Henrique Matos | Henrique Matos, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Wheels](https://commons.wikimedia.org/wiki/File:1968_Wheels.jpg) | Jacob Wexler | Iawexler, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+To add one, check that its page on Commons says that the artist allowed it, and
+not only the person who took the photo. A photo of a recent painting is often
+there by mistake.

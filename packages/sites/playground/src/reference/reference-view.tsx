@@ -12,7 +12,7 @@ export interface ReferenceViewBindings {
     readonly model: ReferenceModel;
     /** Whether the cheat sheet shows. Its search field takes the focus each time it opens. */
     readonly isOpen: () => boolean;
-    /** The address of a page of the book, by its path in the docs, such as `chapters/09-noticing-changes`. */
+    /** The address of a page of the docs, by its path there, such as `chapters/09-noticing-changes`. */
     readonly chapterUrlOf: (path: string) => string;
     /** Reported with an entry's import line, as its Copy import is pressed. */
     readonly onCopyImportPressed?: (line: string) => void;
@@ -277,7 +277,7 @@ function element(tag: string, className: string, text?: string): HTMLElement {
     return made;
 }
 
-/** A link that opens in a new tab, so the playground or the book stays where it is. */
+/** A link that opens in a new tab, so the playground or the docs stay where they are. */
 function link(text: string, url: string): HTMLAnchorElement {
     const made = element('a', 'reference-link', text) as HTMLAnchorElement;
     made.href = url;

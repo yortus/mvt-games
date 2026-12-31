@@ -1,11 +1,11 @@
 import type { Container } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { advanceTime } from '@mvtjs/pixi';
 import { createTracksModel } from '../../models';
 import { TracksView } from '../tracks-view';
 
-canvasTest('two collisions, one still flying', async (): Promise<Container> => {
+pixiTest('two collisions, one still flying', async (): Promise<Container> => {
     const model = createTracksModel({ random: createRandom({ seed: 2 }), chamberWidth: 340 / 300 });
     model.collide(0.4, 0.35);
     await advanceTime(1500, model);

@@ -11,9 +11,9 @@ export const ROOMS_PREVIEW = createAudio80Sound({
     note: 'D-4',
     arpeggio: [0, 7, 14],
     stepMs: 45,
-    envelope: { attackMs: 12, decayMs: 0, sustain: 1, releaseMs: 180 },
+    envelope: { attackMs: 25, decayMs: 0, sustain: 1, releaseMs: 180 },
     lengthMs: 270,
-    volume: 0.42,
+    volume: 0.32,
 });
 
 /** A footstep, as its slider moves: a heel and then a toe. */
@@ -21,7 +21,7 @@ export const FOOTSTEPS_PREVIEW = createAudio80Sound({
     wave: 'noise',
     note: 'C-3',
     filter: 'a',
-    envelope: { attackMs: 0, decayMs: 0, sustain: 1, releaseMs: 20 },
+    envelope: { attackMs: 3, decayMs: 0, sustain: 1, releaseMs: 20 },
     stepMs: 14,
     steps: `
         # vol
@@ -34,5 +34,5 @@ export const FOOTSTEPS_PREVIEW = createAudio80Sound({
           v3
           v1
     `,
-    volume: 0.7,
+    volume: 0.42,
 });

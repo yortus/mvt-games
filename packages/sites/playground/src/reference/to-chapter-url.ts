@@ -3,8 +3,8 @@
 // ---------------------------------------------------------------------------
 
 /**
- * The address of a page of the book, by its path in the docs, such as
- * `chapters/09-noticing-changes`. The book is served at the site's `docs/`,
+ * The address of a page of the docs, by its path there, such as
+ * `chapters/09-noticing-changes`. The docs are served at the site's `docs/`,
  * beside the playground at its `playground/`, whose address is
  * `playgroundBase`, such as `/playground/`.
  */

@@ -1,5 +1,5 @@
 import type { Container } from 'pixi.js';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import type { ArtworkControl } from '../../artworks';
 import { createControlsPanelViewModel } from '../controls-panel-view-model';
 import { ControlsPanelView } from '../controls-panel-view';
@@ -11,13 +11,13 @@ const CONTROLS: readonly ArtworkControl[] = [
 ];
 
 // As it hangs beside its picture while the visitor walks past
-canvasTest('not in use', () => createPanel(false));
+pixiTest('not in use', () => createPanel(false));
 
 // With the visitor taking a closer look, and the second control chosen
-canvasTest('in use', () => createPanel(true));
+pixiTest('in use', () => createPanel(true));
 
 // As it hangs in a dark gallery, where a white card would light the room
-canvasTest('in the dark', () => createPanel(true, true));
+pixiTest('in the dark', () => createPanel(true, true));
 
 function createPanel(isInUse: boolean, isDark = false): Container {
     const panel = createControlsPanelViewModel(CONTROLS);

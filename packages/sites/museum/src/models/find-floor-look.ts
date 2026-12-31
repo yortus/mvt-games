@@ -1,4 +1,4 @@
-import type { Floor, FloorLook } from '../data';
+import { type Floor, type FloorLook, isOver } from '../data';
 
 // ---------------------------------------------------------------------------
 // Function
@@ -15,9 +15,8 @@ export function findFloorLook(floors: readonly Floor[], x: number, z: number, he
     let smallestGap = FURTHEST_BELOW;
     for (let i = 0; i < floors.length; i++) {
         const floor = floors[i];
-        if (x < floor.minX || x > floor.maxX || z < floor.minZ || z > floor.maxZ) continue;
         const gap = Math.abs(floor.maxY - height);
-        if (gap > smallestGap) continue;
+        if (gap > smallestGap || !isOver(floor, x, z)) continue;
         smallestGap = gap;
         look = floor.look;
     }

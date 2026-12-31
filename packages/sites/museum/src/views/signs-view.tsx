@@ -42,6 +42,7 @@ export function SignsView({ isAnyRoomShown }: SignsViewBindings): Container3D {
                     y={doorway.floor + doorway.height + 0.32}
                     z={doorway.z}
                     facing={doorway.facing}
+                    wallRadius={doorway.wall?.isOnLowSide === false ? doorway.wall.frame.radius : undefined}
                     isShown={() => isAnyRoomShown(doorway.rooms)}
                 />
             ))}
@@ -76,22 +77,26 @@ interface LettersViewBindings {
     readonly y: number;
     readonly z: number;
     readonly facing: number;
+    /** The radius of the wall, for letters on the inside of a round one. Defaults to a straight wall. */
+    readonly wallRadius?: number;
     readonly isShown: () => boolean;
 }
 
 /** A line of letters on a wall. */
-function LettersView({ text, size, x, y, z, facing, isShown }: LettersViewBindings): Container3D {
+function LettersView({ text, size, x, y, z, facing, wallRadius = Infinity, isShown }: LettersViewBindings): Container3D {
     const { texture, width, height } = createLettersTexture({ text, size });
     const plane = new PlaneGeometry({ width, height, flipV: true });
+    // The letters are flat, so on the inside of a round wall they stand out by enough for the first and the last to be clear of it
+    const out = STANDOFF + (wallRadius === Infinity ? 0 : wallRadius - Math.sqrt(wallRadius ** 2 - (width / 2) ** 2));
     const material = new Material3D({ baseColorTexture: texture, roughness: 0.8, alphaMode: 'blend' });
     return (
         <mesh
             geometry={plane}
             material={material}
             castShadow={false}
-            x={x + Math.cos(facing) * STANDOFF}
+            x={x + Math.cos(facing) * out}
             y={y}
-            z={z + Math.sin(facing) * STANDOFF}
+            z={z + Math.sin(facing) * out}
             rotationY={Math.PI / 2 - facing}
             visible={isShown}
             owns={[texture, plane, material]}

@@ -3,10 +3,10 @@ import { splitTestOptions } from './test-options';
 
 describe('splitTestOptions', () => {
     it("gives Vitest's options to the test, and the rest to the image", () => {
-        const options = { kind: 'three', width: 200, camera: 'a camera', timeout: 5000, retry: 2, repeats: 1, fails: true };
+        const options = { width: 200, camera: 'a camera', timeout: 5000, retry: 2, repeats: 1, fails: true };
         expect(splitTestOptions(options)).toEqual({
             test: { concurrent: false, timeout: 5000, retry: 2, repeats: 1, fails: true },
-            image: { kind: 'three', width: 200, camera: 'a camera' },
+            image: { width: 200, camera: 'a camera' },
         });
     });
 

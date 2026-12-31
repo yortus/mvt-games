@@ -1,7 +1,7 @@
 import { commands } from 'vitest/browser';
 import { expect } from 'vitest';
 import { toImageName } from '../image-name';
-import type { VisualCommands, PageKind, VisualScope, VisualSession, VisualVerdict } from '../protocol';
+import type { VisualCommands, VisualScope, VisualSession, VisualVerdict } from '../protocol';
 import { toUpdateCommand } from './update-command';
 
 // ---------------------------------------------------------------------------
@@ -24,11 +24,11 @@ export function nameImage(fullTestName: string): { readonly name: string; readon
 
 /**
  * Returns the session for a scope, which holds the hashes of the references
- * in scope. The scope is the running test file, or a calibration set. The
+ * in scope. The scope is the running test file, or the calibration set. The
  * page asks Node for each scope's session only once, and keeps it.
  */
 export function openSession(scope: VisualScope): Promise<VisualSession> {
-    const key = scope.calibration !== undefined ? `calibration-${scope.calibration}` : expect.getState().testPath ?? '';
+    const key = scope.isCalibration === true ? 'calibration' : expect.getState().testPath ?? '';
     let session = sessions.get(key);
     if (session === undefined) {
         session = visualCommands.openVisualSession(scope);
@@ -76,7 +76,7 @@ export function describeDifference(verdict: VisualVerdict): string {
  * the image name and the test's full name. It says what differs, where to
  * look, and what to run.
  */
-export function describeFailure(name: string, verdict: VisualVerdict, pageKind: PageKind, testName?: string): string {
+export function describeFailure(name: string, verdict: VisualVerdict, testName?: string): string {
     // The command accepts this test's image alone.
     const update = toUpdateCommand({ testFile: verdict.testFile, testName });
     switch (verdict.outcome) {
@@ -92,8 +92,7 @@ export function describeFailure(name: string, verdict: VisualVerdict, pageKind: 
                 + `Linux tells the two names apart, so the test would fail there. Run ${update} to rename the reference.`;
         default: {
             const where = `The actual image is ${verdict.actualFile}, the reference image is ${verdict.referenceFile}, and the diff is ${verdict.diffFile}`;
-            const htmlNote = pageKind === 'html' ? ' (HTML text is drawn blank, so only layout and styling show)' : '';
-            return `Image '${name}' differs from its reference in ${describeDifference(verdict)}${htmlNote}.${describeShaderCompilers(verdict)} ${where}. If the change is intended, run ${update}.`;
+            return `Image '${name}' differs from its reference in ${describeDifference(verdict)}.${describeShaderCompilers(verdict)} ${where}. If the change is intended, run ${update}.`;
         }
     }
 }

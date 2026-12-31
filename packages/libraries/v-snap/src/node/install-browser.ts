@@ -1,10 +1,8 @@
 /**
- * A global setup step for v-snap's projects. Vitest runs it in Node before
+ * A global setup step for v-snap's project. Vitest runs it in Node before
  * the browser starts. It installs Playwright's headless shell if it is
  * missing, which happens once, on a machine's first run. Every v-snap
- * project runs it, so it checks only once in each run. On macOS, it also
- * writes the launcher that the browser starts through (see
- * browser-launcher.ts).
+ * project runs it, so it checks only once in each run.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -12,27 +10,18 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { findBrowserLauncher, findHeadlessShell, writeBrowserLauncher } from './browser-launcher.ts';
 
 export default function installBrowser(): void {
-    const require = createRequire(import.meta.url);
-    const playwright = dirname(require.resolve('playwright/package.json'));
-    if (process.env.VSNAP_BROWSER_CHECKED !== '1') {
-        if (!isHeadlessShellInstalled(playwright)) {
-            // Playwright's installer reports its download. It goes to standard
-            // error, so that it can't corrupt a reporter's output on standard
-            // output.
-            const cli = join(playwright, 'cli.js');
-            const result = spawnSync(process.execPath, [cli, 'install', 'chromium-headless-shell'], { stdio: ['ignore', 2, 2] });
-            if (result.status !== 0) throw new Error(`Playwright could not install its headless shell (exit code ${result.status}).`);
-        }
-        process.env.VSNAP_BROWSER_CHECKED = '1';
+    if (process.env.VSNAP_BROWSER_CHECKED === '1') return;
+    const playwright = dirname(createRequire(import.meta.url).resolve('playwright/package.json'));
+    if (!isHeadlessShellInstalled(playwright)) {
+        // Playwright's installer reports its download. It goes to standard
+        // error, so that it can't corrupt a reporter's output on standard
+        // output.
+        const result = spawnSync(process.execPath, [join(playwright, 'cli.js'), 'install', 'chromium-headless-shell'], { stdio: ['ignore', 2, 2] });
+        if (result.status !== 0) throw new Error(`Playwright could not install its headless shell (exit code ${result.status}).`);
     }
-    // A run that Vitest starts from inside another run inherits the mark
-    // above, but may keep its launcher in another folder. So every run
-    // checks its own launcher, by reading one small file.
-    const launcher = findBrowserLauncher();
-    if (launcher !== undefined) writeBrowserLauncher({ file: launcher, browser: findHeadlessShell(playwright) });
+    process.env.VSNAP_BROWSER_CHECKED = '1';
 }
 
 // ---------------------------------------------------------------------------

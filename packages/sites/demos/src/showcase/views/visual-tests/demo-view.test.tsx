@@ -1,6 +1,6 @@
 import { Assets, type Texture } from 'pixi.js';
 import { expect, it } from 'vitest';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { advanceTime } from '@mvtjs/pixi';
 import { destroyAndFindLeaks } from '@mvtjs/pixi-3d';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
@@ -11,20 +11,20 @@ import { DemoView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../demo-view';
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
 // Just inside the door, looking along the first corridor, with paintings on both walls and a bench down the middle
-canvasTest('inside the door', SIZE, async () => {
+pixiTest('inside the door', SIZE, async () => {
     const { model, view } = await createGallery();
     await advanceTime(0, model, view);
     return view;
 });
 
 // Turned to face the first painting, close enough to view it, with the hint showing
-canvasTest('in reach of a painting', SIZE, async () => {
+pixiTest('in reach of a painting', SIZE, async () => {
     const { view } = await walkUpToFirstPainting();
     return view;
 });
 
 // Leant in to the first painting, with it in the middle of the view, as it would be just before its demo runs over it
-canvasTest('stepped up to a painting', SIZE, async () => {
+pixiTest('stepped up to a painting', SIZE, async () => {
     const { model, view } = await walkUpToFirstPainting();
     model.viewPaintingInReach();
     await advanceTime(700, model, view);
@@ -33,7 +33,7 @@ canvasTest('stepped up to a painting', SIZE, async () => {
 
 // In the lantern room, the gallery's hidden room, a few steps in from its door, looking up a little, with the
 // lanterns near the visitor risen and glowing, and those behind them still settling
-canvasTest('in the lantern room', SIZE, async () => {
+pixiTest('in the lantern room', SIZE, async () => {
     const { model, view } = await createGallery();
     // Back out through the door they came in by, and on into the room
     model.turnBy(Math.PI);

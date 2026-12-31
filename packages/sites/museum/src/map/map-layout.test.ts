@@ -3,9 +3,12 @@ import { MAP_FLOORS } from './map-layout';
 
 describe('the map', () => {
     it('keeps every floor inside its own part of the map', () => {
-        const outside = MAP_FLOORS.flatMap(({ name, area, floors, stairs }) => [...floors, ...stairs]
-            .filter((rect) => rect.x < area.x || rect.x + rect.width > area.x + area.width || rect.y < area.y || rect.y + rect.height > area.y + area.height)
-            .map((rect) => ({ name, rect })));
+        const outside = MAP_FLOORS.flatMap(({ name, area, shapes }) => shapes
+            .filter((shape) => shape.some((at, i) => {
+                const [low, size] = i % 2 === 0 ? [area.x, area.width] : [area.y, area.height];
+                return at < low || at > low + size;
+            }))
+            .map((shape) => ({ name, shape })));
         expect(outside).toEqual([]);
     });
 });

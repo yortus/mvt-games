@@ -1,9 +1,9 @@
 # MVT Beyond the Web
 
-> This book builds web games in TypeScript, but MVT isn't tied to the
+> These docs build web games in TypeScript, but MVT isn't tied to the
 > web, to a language, or to games. Its three parts, and the order in
 > which a tick calls them, work wherever a program runs in frames. This
-> appendix says what carries over unchanged, what is only this book's
+> appendix says what carries over unchanged, what is only these docs'
 > choice, and how MVT fits inside a game engine, in other languages, and
 > in programs that aren't games.
 
@@ -39,13 +39,13 @@ These are MVT itself, and they work the same anywhere:
   principles of [Part VII](../chapters/25-the-eight-principles.md),
   don't mention the web.
 
-## The Book's Own Choices
+## The Docs' Own Choices
 
-Everything else in the book's examples is a choice, made for the web and
+Everything else in the docs' examples is a choice, made for the web and
 for TypeScript. Elsewhere, you'd make the same choices in your platform's
 own way:
 
-| In this book | Elsewhere |
+| In these docs | Elsewhere |
 | --- | --- |
 | `requestAnimationFrame` calls the ticker once a frame | An engine's update function, a game library's main loop, or a loop around the platform's frame timer |
 | Pixi, three.js and the DOM draw the views' output | Any renderer: an engine's scene, a native UI toolkit, even a terminal |
@@ -125,7 +125,7 @@ so nearly every language can.
   view's refresh instead, as `view.refresh(&model)`. The tick's order
   suits this: every update borrows the models mutably, and every refresh
   only reads them.
-- **The book's style isn't MVT.** Factory functions and options objects
+- **The docs' style isn't MVT.** Factory functions and options objects
   suit TypeScript. In a language built around classes, models and views
   can be classes, as long as they follow the rules.
 
@@ -151,7 +151,7 @@ suit it better.
 MVT is a way of arranging code, not a web technology. Its three parts,
 the tick's order, `update(deltaMs)`, bindings, the rules and the
 principles carry over to any platform. The browser's frame callback, the
-renderers, the `@mvtjs` libraries and the book's TypeScript style are
+renderers, the `@mvtjs` libraries and the docs' TypeScript style are
 choices that you'd make your own way elsewhere. Inside an engine, one
 script acts as the ticker, and the models stay plain classes. In other
 languages, bindings become interfaces or delegates, and in Rust, views

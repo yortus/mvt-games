@@ -1,5 +1,5 @@
 // The benchmark's v-snap tests, which `run.ts` writes into
-// .vitest/bench/vsnap/. Each draws a panel with canvasTest.
+// .vitest/bench/vsnap/. Each draws a panel with pixiTest.
 import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 import { vsnapProjects } from 'v-snap/vitest';

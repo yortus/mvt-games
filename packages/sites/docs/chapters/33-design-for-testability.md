@@ -127,7 +127,7 @@ takes one image of the button in each of its modes (abridged):
 
 ```ts
 for (const mode of ['spin', 'stop', 'disabled'] as const) {
-    canvasTest(mode, () => SpinButtonView({ mode: () => mode, radius: BUTTON_RADIUS }));
+    pixiTest(mode, () => SpinButtonView({ mode: () => mode, radius: BUTTON_RADIUS }));
 }
 ```
 
@@ -332,7 +332,7 @@ Questions to ask of a design, or in a review:
   tested. An excerpt,
   ["Testing Effectively With Legacy Code"](https://www.informit.com/articles/article.aspx?p=359417&seqNum=2),
   defines the seam.
-- This book's chapters on testing,
+- The chapters on testing,
   [Testing Models](15-testing-models.md),
   [Testing Views](16-testing-views.md) and
   [Visual Tests](17-visual-tests.md): how MVT's models and

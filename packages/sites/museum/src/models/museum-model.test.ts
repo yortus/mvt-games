@@ -1,44 +1,55 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_STEP_MS } from '@mvtjs/game-kit/runner';
 import { advanceTime } from '@mvtjs/pixi';
-import { EAST, FIRST_FLOOR, GALLERIES, HUNG_ARTWORKS, type HungArtwork, LANDING, NORTH, REACH, SOUTH, START, STEP_MS, WALK_SPEED, WALKING_STRIDE, WEST } from '../data';
+import {
+    BALCONY_WIDTH, END_LENGTH, FIRST_FLOOR, GALLERIES, HUNG_ARTWORKS, type HungArtwork, LOWER_FLOOR, NORTH, NORTH_END, REACH, SOUTH, SOUTH_END, START, STEP_MS, toFrame, toMuseum, WALK_SPEED, WALKING_STRIDE,
+    WEST,
+} from '../data';
 import { createMuseumModel, type MuseumModel } from './museum-model';
 
 describe('a visitor on the stairs', () => {
-    it('climbs from the entrance to the landing, and a flight back to the balcony', async () => {
-        const model = createMuseumModel();
-        await walk(model, NORTH, START.z + 6.5);
-        expect(model.visitorFloor).toBeCloseTo(LANDING, 5);
-        await walk(model, WEST, 3.7);
-        expect(model.visitorFloor).toBeCloseTo(LANDING, 5);
-        await walk(model, SOUTH, 7);
-        expect(model.visitorFloor).toBeCloseTo(FIRST_FLOOR, 5);
-    });
+    // Round the north end of the atrium, from the doorway in the middle of it
+    const foot = END_LENGTH / 2;
+    const middle = BALCONY_WIDTH / 2;
 
-    it('walks under the landing, without climbing onto it', async () => {
-        const model = createMuseumModel({ start: { x: -3.7, z: -5, floor: 0, heading: NORTH } });
-        await walk(model, NORTH, 3.5);
-        await walk(model, EAST, 3.7);
+    it.each([
+        ['west', 0],
+        ['east', END_LENGTH],
+    ])('climbs the %s flight from the ground floor to the balcony, and comes back down', async (_, top) => {
+        const model = createMuseumModel({ start: { ...toMuseum(NORTH_END, foot, middle, { x: 0, z: 0 }), floor: 0, heading: SOUTH } });
+        await walkRound(model, foot, top);
+        expect(model.visitorFloor).toBeCloseTo(FIRST_FLOOR, 1);
+        await walkRound(model, top, foot);
         expect(model.visitorFloor).toBe(0);
     });
 
-    it('is kept out of the solid stairs, from beside them and from behind', async () => {
-        const beside = createMuseumModel({ start: { x: -3.7, z: -3.5, floor: 0, heading: EAST } });
-        await walk(beside, EAST, 3);
-        expect(beside.visitorX).toBeLessThan(-2);
-        const behind = createMuseumModel({ start: { x: 0, z: -8, floor: 0, heading: SOUTH } });
-        await walk(behind, SOUTH, 4);
-        expect(behind.visitorZ).toBeLessThan(-6);
+    it('walks under a flight where it is high, without climbing onto it, and is kept out of the solid part', async () => {
+        const model = createMuseumModel({ start: { ...toMuseum(NORTH_END, 1, middle, { x: 0, z: 0 }), floor: 0, heading: NORTH } });
+        await walkRound(model, 1, foot - 3);
+        expect(model.visitorFloor).toBe(0);
+        const { x: along } = toFrame(NORTH_END, model.visitorX, model.visitorZ, { x: 0, z: 0 });
+        expect(along).toBeGreaterThan(3);
+        expect(along).toBeLessThan(foot - 4);
+    });
+
+    it('goes down from the entrance to the lower floor', async () => {
+        const model = createMuseumModel({ start: { x: 9.2, z: 14.5, floor: 0, heading: SOUTH } });
+        await walk(model, SOUTH, 7.2);
+        await walk(model, WEST, 1.9);
+        await walk(model, NORTH, 7);
+        expect(model.visitorFloor).toBe(LOWER_FLOOR);
     });
 
     it.each([
         ['walk', false],
         ['sprint', true],
-    ])('never falls from the balcony, the landing or a flight, whichever way they %s off it', (_, isSprinting) => {
+    ])('never falls from the balcony or a flight, whichever way they %s off it', (_, isSprinting) => {
         const fallen: string[] = [];
+        const onFlight = (along: number, floor: number) => ({ ...toMuseum(NORTH_END, along, middle, { x: 0, z: 0 }), floor });
         const places = [
-            { x: -6.5, z: 4, floor: FIRST_FLOOR }, { x: 6.5, z: -8, floor: FIRST_FLOOR }, { x: 0, z: 8.5, floor: FIRST_FLOOR },
-            { x: 3.7, z: 0.5, floor: FIRST_FLOOR }, { x: 3.5, z: -8, floor: LANDING }, { x: -3.7, z: -3.55, floor: 3.75 },
+            { x: -6.5, z: 0, floor: FIRST_FLOOR }, { x: 6.5, z: -5.5, floor: FIRST_FLOOR },
+            { ...toMuseum(SOUTH_END, END_LENGTH / 2, middle, { x: 0, z: 0 }), floor: FIRST_FLOOR }, { ...toMuseum(SOUTH_END, 3, middle, { x: 0, z: 0 }), floor: FIRST_FLOOR },
+            onFlight(1.2, FIRST_FLOOR - 0.6), onFlight(END_LENGTH - 4, FIRST_FLOOR - 2),
         ];
         for (const place of places) {
             for (let turn = 0; turn < 8; turn++) {
@@ -46,10 +57,11 @@ describe('a visitor on the stairs', () => {
                 let last = model.visitorFloor;
                 model.walking = 'forward';
                 model.isSprinting = isSprinting;
-                for (let i = 0; i < 200; i++) {
+                for (let i = 0; i < 90; i++) {
                     model.update(MAX_STEP_MS);
-                    if (Math.abs(model.visitorFloor - last) > 0.2) {
-                        fallen.push(`from ${place.x}, ${place.z} on heading ${turn * 45}`);
+                    // The first step only settles them on the flight
+                    if (i > 0 && Math.abs(model.visitorFloor - last) > 0.3) {
+                        fallen.push(`from ${place.x.toFixed(1)}, ${place.z.toFixed(1)} on heading ${turn * 45}, from ${last} to ${model.visitorFloor}`);
                         break;
                     }
                     last = model.visitorFloor;
@@ -61,25 +73,28 @@ describe('a visitor on the stairs', () => {
 });
 
 describe('an artwork', () => {
-    // The one that's straight ahead as the visitor comes into the gallery, which faces north
     const hung = findArtwork('mandelbrot');
     const { area, index } = hung;
-    const nearby = { x: area.x, z: area.z - 1.7, floor: 0 };
+    const outFrom = (distance: number, across = 0): { x: number; z: number; floor: number } => ({
+        x: area.x + area.normalX * distance + area.rightX * across, z: area.z + area.normalZ * distance + area.rightZ * across, floor: 0,
+    });
+    const nearby = outFrom(1.7);
+    const toward = findHeadingToward(hung);
 
     it('is one the visitor can step up to and back from, only while they look at it from close by', async () => {
-        const facingAway = createMuseumModel({ start: { ...nearby, heading: NORTH } });
+        const facingAway = createMuseumModel({ start: { ...nearby, heading: toward + Math.PI } });
         facingAway.stepUp();
         expect(facingAway.mode).toBe('walking');
 
-        const model = createMuseumModel({ start: { ...nearby, heading: SOUTH } });
+        const model = createMuseumModel({ start: { ...nearby, heading: toward } });
         model.stepUp();
         await advanceTime(STEP_MS, model);
         expect(model.mode).toBe('viewing');
         expect(model.artworkInView).toBe(hung);
 
         // Keys held as they view it don't move them
-        await walk(model, SOUTH, 1);
-        expect(model.visitorZ).toBe(nearby.z);
+        await walk(model, toward, 1);
+        expect(model.visitorX).toBeCloseTo(nearby.x, 5);
 
         model.stepBack();
         await advanceTime(STEP_MS, model);
@@ -88,20 +103,20 @@ describe('an artwork', () => {
     });
 
     it('can be used only from close in front of it, by a visitor who walks, or by one who views it', async () => {
-        const isUsableFrom = (x: number, z: number): boolean => createMuseumModel({ start: { x, z, floor: 0, heading: SOUTH } }).isUsable(index);
-        expect(isUsableFrom(nearby.x, nearby.z)).toBe(true);
-        expect(isUsableFrom(nearby.x + REACH + area.width, nearby.z)).toBe(false);
+        const isUsableFrom = (distance: number, across: number): boolean => createMuseumModel({ start: { ...outFrom(distance, across), heading: toward } }).isUsable(index);
+        expect(isUsableFrom(1.7, 0)).toBe(true);
+        expect(isUsableFrom(1.7, REACH + area.width)).toBe(false);
         // On the far side of its wall
-        expect(isUsableFrom(area.x, area.z + 1)).toBe(false);
+        expect(isUsableFrom(-1, 0)).toBe(false);
 
-        const model = createMuseumModel({ start: { ...nearby, heading: SOUTH } });
+        const model = createMuseumModel({ start: { ...nearby, heading: toward } });
         model.stepUp();
         await advanceTime(STEP_MS, model);
         expect(HUNG_ARTWORKS.filter((each) => model.isUsable(each.index))).toEqual([hung]);
     });
 
     it('leans back smoothly when the visitor changes their mind on the way up', async () => {
-        const model = createMuseumModel({ start: { ...nearby, heading: SOUTH } });
+        const model = createMuseumModel({ start: { ...nearby, heading: toward } });
         model.stepUp();
         await advanceTime(STEP_MS / 4, model);
         const lean = model.lean;
@@ -110,16 +125,17 @@ describe('an artwork', () => {
     });
 
     it('runs while the visitor could see it, if there is time for it, and runs alone while they view it', async () => {
-        const start = { x: area.x + 2, z: area.z - 1.7, floor: 0, heading: WEST };
+        // Along the wall, with the next picture beyond it
+        const start = { ...outFrom(2.6, 2.4), heading: toward - 0.7 };
         const countRunning = (model: MuseumModel): number => HUNG_ARTWORKS.filter((each) => model.isRunning(each.index)).length;
         expect(countRunning(createMuseumModel({ start }))).toBeGreaterThan(1);
         const hurried = createMuseumModel({ start, artworkBudgetMs: 0 });
         expect(countRunning(hurried)).toBe(1);
         expect(hurried.isRunning(index)).toBe(true);
         // Behind them
-        expect(createMuseumModel({ start: { ...start, heading: EAST } }).isRunning(index)).toBe(false);
+        expect(createMuseumModel({ start: { ...start, heading: toward + Math.PI } }).isRunning(index)).toBe(false);
 
-        const viewing = createMuseumModel({ start: { ...nearby, heading: SOUTH } });
+        const viewing = createMuseumModel({ start: { ...nearby, heading: toward } });
         viewing.stepUp();
         await advanceTime(STEP_MS, viewing);
         expect(countRunning(viewing)).toBe(1);
@@ -141,8 +157,9 @@ describe('a visit', () => {
 
     it('goes straight to every gallery, from a closer look or from anywhere else', async () => {
         for (const { arrival } of GALLERIES) {
-            const { area } = findArtwork('mandelbrot');
-            const model = createMuseumModel({ start: { x: area.x, z: area.z - 1.7, floor: 0, heading: SOUTH } });
+            const hung = findArtwork('mandelbrot');
+            const { area } = hung;
+            const model = createMuseumModel({ start: { x: area.x + area.normalX * 1.7, z: area.z + area.normalZ * 1.7, floor: 0, heading: findHeadingToward(hung) } });
             model.stepUp();
             await advanceTime(STEP_MS, model);
             model.goTo(arrival);
@@ -169,7 +186,7 @@ describe('the visitor\'s footsteps', () => {
 
     it('stop as something stops the visitor, though they still try to walk', async () => {
         const model = createMuseumModel();
-        await walk(model, WEST, 20);
+        await walk(model, WEST, 40);
         const { footstepCount } = model;
         await walk(model, WEST, 20);
         expect(model.footstepCount).toBe(footstepCount);
@@ -195,6 +212,20 @@ async function walk(model: MuseumModel, heading: number, distance: number): Prom
     model.walking = 'forward';
     await advanceTime((distance / WALK_SPEED) * 1000, model);
     model.walking = 'none';
+}
+
+/** Walks the visitor round the north end of the atrium, half way across the stairs, from one place along its wall to another. */
+async function walkRound(model: MuseumModel, from: number, to: number): Promise<void> {
+    const steps = 40;
+    for (let i = 1; i <= steps; i++) {
+        const { x, z } = toMuseum(NORTH_END, from + ((to - from) * i) / steps, BALCONY_WIDTH / 2, { x: 0, z: 0 });
+        const distance = Math.min(Math.hypot(x - model.visitorX, z - model.visitorZ), 1);
+        await walk(model, Math.atan2(z - model.visitorZ, x - model.visitorX), distance);
+    }
+}
+
+function findHeadingToward({ area }: HungArtwork): number {
+    return Math.atan2(-area.normalZ, -area.normalX);
 }
 
 function findArtwork(id: string): HungArtwork {

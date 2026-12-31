@@ -1,6 +1,6 @@
 import { createHeadlessAudio80 } from 'audio90/headless';
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
 import { CAT_SPAWNS, MAZE_DATA, MOUSE_SPAWN, PEN_EXIT, textures } from '../../data';
 import { createGameModel } from '../../models';
@@ -16,7 +16,7 @@ async function poseGame(advanceMs: number): Promise<ReturnType<typeof GameView>>
     return view;
 }
 
-canvasTest('at the start', { width: SCREEN_WIDTH, height: SCREEN_HEIGHT }, () => poseGame(0));
+pixiTest('at the start', { width: SCREEN_WIDTH, height: SCREEN_HEIGHT }, () => poseGame(0));
 // The cats leave their pen, and the mouse runs on its own until the player
 // steers it.
-canvasTest('two seconds in', { width: SCREEN_WIDTH, height: SCREEN_HEIGHT }, () => poseGame(2000));
+pixiTest('two seconds in', { width: SCREEN_WIDTH, height: SCREEN_HEIGHT }, () => poseGame(2000));

@@ -1,4 +1,4 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createCameraViewModel } from '../camera-view-model';
 import { PuzzleView } from '../puzzle-view';
 import { BOARD_HEIGHT, BOARD_MARGIN, BOARD_WIDTH, MOST_SQUARE_SIZE, SCREEN_HEIGHT, SCREEN_WIDTH } from '../view-constants';
@@ -6,12 +6,12 @@ import { openToday, type Play, playSome, poseGame, solve } from './hedgerow-pose
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, pixelArt: false };
 
-canvasTest('an easy field, at the start', SIZE, () => pose((model) => openToday(model, 'easy')));
-canvasTest('an expert field, at the start', SIZE, () => pose((model) => openToday(model, 'expert')));
+pixiTest('an easy field, at the start', SIZE, () => pose((model) => openToday(model, 'easy')));
+pixiTest('an expert field, at the start', SIZE, () => pose((model) => openToday(model, 'expert')));
 // The showcase builds most of the hedge, and crosses out sides near the top
-canvasTest('part planted, with sides crossed out', SIZE, () => pose(playSome));
+pixiTest('part planted, with sides crossed out', SIZE, () => pose(playSome));
 
-canvasTest('marks that break the rules: a post with three sides of hedge, a dead end, and a loop closed too soon', SIZE, () => pose((model) => {
+pixiTest('marks that break the rules: a post with three sides of hedge, a dead end, and a loop closed too soon', SIZE, () => pose((model) => {
     openToday(model, 'easy');
     const puzzle = model.puzzle!;
     const { grid } = puzzle.puzzle;
@@ -28,8 +28,8 @@ canvasTest('marks that break the rules: a post with three sides of hedge, a dead
 
 // A wave sweeps across the field over 1600 ms, from the moment the hedge is finished, fading it to green as it goes,
 // and each flower grows over 900 ms, a little after the wave reaches it. All are open well within 3500 ms
-canvasTest('finished, the field partway in flower, its flowers growing', SIZE, () => pose((model) => openToday(model, 'easy'), solve, 1500));
-canvasTest('finished, the field in full flower', SIZE, () => pose((model) => openToday(model, 'medium'), solve, 3500));
+pixiTest('finished, the field partway in flower, its flowers growing', SIZE, () => pose((model) => openToday(model, 'easy'), solve, 1500));
+pixiTest('finished, the field in full flower', SIZE, () => pose((model) => openToday(model, 'medium'), solve, 3500));
 
 /**
  * The puzzle's screen after `setUp`, which opens a puzzle, with the camera

@@ -34,12 +34,12 @@ describe('the cheat sheets', () => {
         expect(findEntry(made, 'watch').importLineFor).toBeUndefined();
     });
 
-    it('each have a section in the book\'s Appendix G', () => {
+    it('each have a section in the docs\' Appendix G', () => {
         const appendix = readFileSync(join(import.meta.dirname, '../../docs/appendices/g-api-cheat-sheets.md'), 'utf8');
         for (const sheet of CHEAT_SHEETS) expect(appendix).toContain(`<CheatSheet id="${sheet.id}" />`);
     });
 
-    it('name each chapter as the book cites it', () => {
+    it('name each chapter as the docs cite it', () => {
         expect(findEntry(made, 'createReaction').chapter).toEqual({ path: 'chapters/09-noticing-changes', title: 'Chapter 9, Noticing Changes' });
     });
 });
@@ -64,7 +64,7 @@ describe('a cheat sheet with mistakes', () => {
         });
         expect(problems).toContain('Broken: @mvtjs/utils doesn\'t export createNothing.');
         expect(problems).toContain('Broken: Graphics.paint: Graphics has no member paint.');
-        expect(problems).toContain('Broken: the book has no page chapters/99-nowhere.');
+        expect(problems).toContain('Broken: the docs have no page chapters/99-nowhere.');
         expect(problems.some((p) => p.startsWith('createReaction, exported by @mvtjs/utils, is on no cheat sheet.'))).toBe(true);
         expect(problems.some((p) => p.startsWith('LEFT_OUT names notAnExport'))).toBe(true);
     }, RUN_MS);

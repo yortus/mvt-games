@@ -1009,3 +1009,57 @@ hall, and a sign over the way to the atrium points to them.
 - **A visitor can slow or stop anything that could make them dizzy**: the
   bars, the balls, the sails, the walker and the drift of the Moiré sheets.
   The wall text says so.
+
+### What reshaping the building found
+
+The first building was made of straight boxes, and most of its rooms were the
+same rectangle. Now most of the galleries have a shape of their own.
+
+- **The rooms**: an oval atrium under an arched glass roof, with a flight of
+  stairs curving up each side; Chaos in a spiral; Mathematics with ten sides;
+  Nature round, under a dome; Film like a fan; the Night Room round, under
+  stars; Painting as long as a palace's gallery, under a vault; and Logic and
+  Seeing still straight. The corridors curve too, and one ends in a small round
+  room.
+- **A curve is a bent axis.** A wall is planned as if it were straight, and its
+  frame bends it. So a curved room is built with the same walls, floors and
+  doorways as a straight one.
+- **Seven sculptures change shape**: spheres that hang from the atrium's roof
+  and rise into waves, rings and a dome; a solid that melts from one form to
+  the next; a sphere that opens and closes; a surface that twists from one
+  curve into another; three double pendulums that start together and part; a
+  triangle that swings round into a square; and a flower.
+- **A colonnade off the Seeing gallery's hall looks three times as long as it
+  is**, after the one in the Palazzo Spada in Rome.
+- **Eight real works hang in the corridors**, from Wikimedia Commons: seven
+  that play on the eye, by Jacob Wexler, Henrique Matos and Gianni Sarcone, and
+  a binakol blanket from the Philippines. Op art's most famous painters are
+  still in copyright, so we looked for photos that had been released with the
+  artist's permission.
+- **An S-shaped corridor doesn't hide what's at its end.** From the atrium, you
+  can see into Chaos and Painting, far away. With every light in them, that was
+  47 lights, and PixiJS 3D shades 32. So the lights over a gallery's pictures
+  stay off while it's that far away.
+- **A plant and a curved wall could push a visitor through the wall**, and they
+  fell to the lowest floor. A test that sprints off the balcony in every
+  direction found it. Someone who is wedged now stays where they are.
+- **Curves have many more parts.** Opening the museum took 5.6 seconds instead
+  of 3.4, because the shade at each point was worked out from every part of the
+  building. Now it's worked out from the few that are close, and the museum
+  opens in 2.1 seconds.
+- **The sculptures have labels**, on small cards that lean back on slim steel
+  stands, as in a real museum. The stands are part of the building, so a
+  visitor walks round them. The colonnade's sculpture is the only one without
+  a label, because a label there would give away how small it is.
+
+### What listening to it found
+
+- **The footsteps were too loud, and some sounds were harsh.** Someone
+  sprinting over the atrium's stone was as loud as its music. Footsteps are
+  now 4 to 8 dB quieter, and the loudest floor, the stone, came down the most.
+- **Harsh meant high.** The birds, the crickets and the ringing glass all had a
+  lot of sound between 2000 and 6000 Hz, where the ear is sharpest. The birds
+  jumped out most, 8 dB above the rest of the garden. They now sing lower and further off,
+  and the glass is struck more softly. In that range, the loudest moments are
+  10 to 18 dB quieter in the hall, the garden corridors, Mathematics, Nature,
+  the Night Room and Seeing.

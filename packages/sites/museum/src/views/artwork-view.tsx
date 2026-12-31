@@ -2,7 +2,7 @@
 
 import { type BaseMaterial3D, Container3D, CubeGeometry, FlatMaterial, Material3D, PlaneGeometry } from '@pixi/3d';
 import { ScreenView, setRefresh, setUpdate } from '@mvtjs/pixi-3d';
-import type { ArtworkSession } from '../artworks';
+import type { Artwork, ArtworkSession } from '../artworks';
 import { COLUMN_GAP, COLUMN_WIDTH, FRAME_WIDTH, type HungArtwork, MOUNT_WIDTH, PICTURE_STANDOFF } from '../data';
 import { computePanelHeight, ControlsPanelView, PANEL_WIDTH } from './controls-panel-view';
 import type { ControlsPanelViewModel } from './controls-panel-view-model';
@@ -46,7 +46,7 @@ export interface ArtworkViewBindings {
  * controls are dark. A polished floor shows them all upside down.
  */
 export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isInView, isShown, isLit }: ArtworkViewBindings): Container3D {
-    const { artwork, x, z, floor, facing, ceiling, pictureWidth, pictureHeight, middleHeight, hasColumn, isInTheDark, isReflected, isGilt } = hung;
+    const { artwork, x, z, floor, facing, ceiling, pictureWidth, pictureHeight, middleHeight, hasColumn, isInTheDark, isReflected, isGilt, hasLight } = hung;
     const mountWidth = pictureWidth + 2 * MOUNT_WIDTH;
     const mountHeight = pictureHeight + 2 * MOUNT_WIDTH;
     const frameZ = (FRAME_DEPTH - PICTURE_STANDOFF) / 2;
@@ -97,12 +97,10 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
                 visible={() => blankness > 0}
                 onRefresh={() => { sheet.alpha = blankness; }}
             />
-            {hasColumn ? <LabelView title={artwork.title} description={artwork.description} x={columnX} top={top} isDark={isInTheDark} reflectionY={isReflected ? reflectionY : undefined} /> : undefined}
-            {isInTheDark
+            {hasColumn ? <LabelView artwork={artwork} x={columnX} top={top} isDark={isInTheDark} reflectionY={isReflected ? reflectionY : undefined} /> : undefined}
+            {isInTheDark ? <pointLight color={() => shownSession?.glow?.colour() ?? 0x000000} intensity={findGlowIntensity} range={9} radius={0.4} z={GLOW_STANDOFF} visible={isLit} /> : undefined}
+            {hasLight && !isInTheDark
                 ? (
-                        <pointLight color={() => shownSession?.glow?.colour() ?? 0x000000} intensity={findGlowIntensity} range={9} radius={0.4} z={GLOW_STANDOFF} visible={isLit} />
-                    )
-                : (
                         <spotLight
                             color={0xfff1dc}
                             intensity={16}
@@ -115,7 +113,8 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
                             lookAt={PICTURE_MIDDLE}
                             visible={isLit}
                         />
-                    )}
+                    )
+                : undefined}
         </group>
     );
     // A hidden view isn't refreshed. This group never hides, so an artwork that's no longer needed is let go of even so
@@ -143,7 +142,8 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
             resolution: 2,
             antialias: true,
             hasMipmaps: true,
-            isLive: isRunning,
+            // One that never moves is drawn once
+            isLive: artwork.costMs > 0 && isRunning,
             isInteractive: artwork.hasUsablePicture && isUsable,
             extraBits: UNLIT_BITS,
         });
@@ -151,6 +151,7 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
         if (isReflected) screens.addChild(<ReflectionView material={picture.material} width={pictureWidth} height={pictureHeight} x={0} y={reflectionY} z={0} />);
         if (!hasColumn) return;
         const panel = findPanel(next);
+        if (panel.controls.length === 0) return;
         const contentHeight = computePanelHeight(panel.controls.length);
         const panelHeight = (contentHeight / PANEL_WIDTH) * COLUMN_WIDTH;
         const card = ScreenView({
@@ -195,8 +196,7 @@ const PICTURE_MIDDLE = { x: 0.25, y: 0, z: 0 };
 const FADE_IN_MS = 900;
 
 interface LabelViewBindings {
-    readonly title: string;
-    readonly description: string;
+    readonly artwork: Artwork;
     /** The label's middle, from side to side, and its top edge. */
     readonly x: number;
     readonly top: number;
@@ -207,8 +207,12 @@ interface LabelViewBindings {
 }
 
 /** An artwork's label. It's drawn unlit, so its letters are as clear on a dull wall as in the sun. */
-function LabelView({ title, description, x, top, isDark, reflectionY }: LabelViewBindings): Container3D {
-    const { texture, width, height } = createLabelTexture({ title, description, width: COLUMN_WIDTH, isDark });
+function LabelView({ artwork: { title, description, loan }, x, top, isDark, reflectionY }: LabelViewBindings): Container3D {
+    const { texture, width, height } = createLabelTexture({
+        title, description, width: COLUMN_WIDTH, isDark,
+        underTitle: loan === undefined ? undefined : [loan.maker, loan.made],
+        atFoot: loan === undefined ? undefined : `Photo: ${loan.photo}, ${loan.licence}, via ${loan.source}. ${loan.change}.`,
+    });
     const plane = new PlaneGeometry({ width, height, flipV: true });
     const material = new FlatMaterial({ baseColorTexture: texture, extraBits: UNLIT_BITS });
     const y = top - height / 2;

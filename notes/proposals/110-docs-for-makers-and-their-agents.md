@@ -14,7 +14,9 @@
 > comes in six stages. The first can land at once. The second waits for
 > the `pixi-3d` worktree to merge.
 
-**Status:** proposed. Nothing done yet. The `pixi-3d` worktree has since
+**Status:** proposed. Part of stage 0 is done (2026-12-29): the nav and the
+pages say docs, and the PDF is no longer built or linked. Its code stays,
+for a book later. The `pixi-3d` worktree has since
 merged into vnext (by 2026-11-24), so stage 1 can start too.
 
 **Written:** 2026-11-22, on `vnext` at `e78eb349`, from a review of the
@@ -140,6 +142,8 @@ argue for polling against events or signals.
   change "Book" to "Docs"; the home page is the docs' home, not a preface.
 - **No PDF.** The print scripts, the deploy step and the sidebar's PDF link
   go. Nobody has asked for a printed copy.
+  **Changed on 2026-12-29:** the print scripts stay, unused, for when there
+  may be a book again. The deploy step and the links are gone.
 - **No numbers.** No parts, chapter or appendix numbers, numbered headings
   or "Experiment 4A" labels. Links say a page's title ("see
   [Bindings](...)"), not "see Chapter 8". Experiments keep their pictures,
@@ -513,12 +517,16 @@ a chunk at a time.
 Touches no chapter's text, so it doesn't collide with the `pixi-3d`
 worktree.
 
-- The nav's "Book" becomes "Docs", in `site-nav.ts` and the playground's
-  `index.html`.
-- The PDF goes: the print scripts, `PRINTED_BOOK_FILE`, the sidebar's link,
-  the Preface's "online-only" block, and the deploy step.
-- The Preface's title and opening say "MVT docs", not a book; its "Who This
-  Book Is For" says who the docs are for (section 2).
+- **Done 2026-12-29.** The nav's "Book" becomes "Docs", in `site-nav.ts`,
+  the docs' theme and the playground's `index.html`. Every page, skill and
+  comment says "docs" too. The names `book.ts` and the playground's `book/`
+  stay for now.
+- **Done 2026-12-29.** The PDF is no longer built or linked: the sidebar's
+  link, the Preface's "online-only" block and the deploy step are gone. The
+  print scripts and `PRINTED_BOOK_FILE` stay, and the top of
+  `print-book.ts` says how to publish the PDF again.
+- The Preface gets a new name and opening, and its "Who These Docs Are For"
+  says who the docs are for now (section 2).
 - The writing guide gains the two terms of section 7.
 - 090 is pruned: items this proposal answers (the book's length, the
   sequence API's positional arguments, the libraries' READMEs naming the

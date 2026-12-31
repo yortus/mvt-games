@@ -1,6 +1,6 @@
 import { Container, type FederatedPointerEvent, Graphics } from 'pixi.js';
 import { advanceTime } from '@mvtjs/pixi';
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { PAPER_COLOR } from '../../../../shared';
 import { KeypadView } from '../keypad-view';
 import { GRID_SIZE, KEY_HEIGHT } from '../view-constants';
@@ -9,8 +9,8 @@ import { GRID_SIZE, KEY_HEIGHT } from '../view-constants';
 
 const SIZE = { width: GRID_SIZE + 20, height: KEY_HEIGHT + 20, pixelArt: false };
 
-canvasTest('a key held, its ring filling, to fill the cell selected', SIZE, () => pose(0, 4));
-canvasTest('the lit key held, its ring white, to clear the cell selected', SIZE, () => pose(1 << 4, 4));
+pixiTest('a key held, its ring filling, to fill the cell selected', SIZE, () => pose(0, 4));
+pixiTest('the lit key held, its ring white, to clear the cell selected', SIZE, () => pose(1 << 4, 4));
 
 /** The keypad on paper, lit for `digits`, with the key for `heldDigit` pressed and held. */
 async function pose(digits: number, heldDigit: number): Promise<Container> {

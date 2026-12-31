@@ -1,4 +1,4 @@
-import { GALLERIES, LANDING, LOWER_FLOOR, WALKING_SURFACES, type WalkingSurface } from '../data';
+import { FIRST_FLOOR, type FloorPoint, GALLERIES, listOutline, LOWER_FLOOR, toMuseum, WALKING_SURFACES, type WalkingSurface } from '../data';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -12,6 +12,12 @@ export interface MapRect {
     readonly height: number;
 }
 
+/** The corners of a shape on the map, in order round its edge: x and y by turns, in the map's own pixels. */
+export type MapShape = readonly number[];
+
+/** A line on the map, from one end to the other. */
+export type MapLine = readonly [fromX: number, fromY: number, toX: number, toY: number];
+
 /** A floor's place in `MAP_FLOORS`: the ground floor, the first floor, and the lower floor. */
 export type MapFloorIndex = 0 | 1 | 2;
 
@@ -24,9 +30,22 @@ export interface MapFloor {
     /** The middle of its name. */
     readonly nameX: number;
     readonly nameY: number;
-    /** Everywhere that a visitor can walk, but for the stairs. Together they make the floor's shape. */
-    readonly floors: readonly MapRect[];
-    readonly stairs: readonly MapRect[];
+    /** Everywhere that a visitor can walk. Together they make the floor's shape. */
+    readonly shapes: readonly MapShape[];
+    /** The edges of the stairs' steps, or enough of them to look like stairs. */
+    readonly steps: readonly MapLine[];
+}
+
+/** A gallery, as the map draws it. */
+export interface MapGallery {
+    readonly floor: MapFloorIndex;
+    /** Its parts. Together they make its shape. */
+    readonly shapes: readonly MapShape[];
+    /** What it fits inside. */
+    readonly area: MapRect;
+    /** The middle of its name. */
+    readonly nameX: number;
+    readonly nameY: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -35,25 +54,27 @@ export interface MapFloor {
 
 /** The map's size. It shows the ground floor and the first floor side by side, and the lower floor below them, with north at the top. */
 export const MAP_WIDTH = 900;
-export const MAP_HEIGHT = 760;
+export const MAP_HEIGHT = 640;
 
-const PIXELS_PER_METRE = 9;
-const NAME_DEPTH = 34;
+const PIXELS_PER_METRE = 7;
+const NAME_DEPTH = 30;
+/** How far apart the lines are that stand for a flight's steps, in metres. */
+const STEP_LENGTH = 0.6;
 
 /** Where each floor goes: its name, its part of the map, and where the middle of the atrium is in it, or would be. */
 const PLACES = [
-    { name: 'Ground floor', area: { x: 0, y: 0, width: 450, height: 520 }, middleX: 220, middleY: 284 },
-    { name: 'First floor', area: { x: 450, y: 0, width: 450, height: 520 }, middleX: 680, middleY: 284 },
-    { name: 'Lower floor', area: { x: 225, y: 520, width: 450, height: 240 }, middleX: 450, middleY: 536 },
+    { name: 'Ground floor', area: { x: 0, y: 0, width: 450, height: 435 }, middleX: 206, middleY: 250 },
+    { name: 'First floor', area: { x: 450, y: 0, width: 450, height: 435 }, middleX: 675, middleY: 250 },
+    { name: 'Lower floor', area: { x: 225, y: 435, width: 450, height: 205 }, middleX: 450, middleY: 460 },
 ] as const;
 
 // ---------------------------------------------------------------------------
 // Functions
 // ---------------------------------------------------------------------------
 
-/** Returns which floor of the map a visitor at this height is on. A landing goes with the floor above it. */
+/** Returns which floor of the map a visitor at this height is on. Half way up the stairs, it's the floor above. */
 export function findMapFloor(height: number): MapFloorIndex {
-    if (height >= LANDING) return 1;
+    if (height >= FIRST_FLOOR / 2) return 1;
     return height >= LOWER_FLOOR / 2 ? 0 : 2;
 }
 
@@ -71,26 +92,58 @@ export function toMapY(z: number, mapFloor: MapFloorIndex): number {
 
 export const MAP_FLOORS: readonly MapFloor[] = ([0, 1, 2] as const).map((index) => {
     const { name, area, middleX } = PLACES[index];
-    const surfaces = WALKING_SURFACES.filter((surface) => findMapFloor(Math.min(surface.northHeight, surface.southHeight)) === index);
-    const isLevel = (surface: WalkingSurface): boolean => surface.northHeight === surface.southHeight;
+    const surfaces = WALKING_SURFACES.filter((surface) => findSurfaceFloor(surface) === index);
     return {
         index,
         name,
         area,
-        nameX: middleX,
+        nameX: index === 0 ? area.x + area.width / 2 : middleX,
         nameY: area.y + NAME_DEPTH,
-        floors: surfaces.filter(isLevel).map((surface) => createRect(surface, index)),
-        stairs: surfaces.filter((surface) => !isLevel(surface)).map((surface) => createRect(surface, index)),
+        shapes: surfaces.map((surface) => createShape(surface, index)),
+        steps: surfaces.flatMap((surface) => listSteps(surface, index)),
     };
 });
 
 /** Where each gallery is on the map, in the order of the museum's list. */
-export const GALLERY_RECTS: readonly MapRect[] = GALLERIES.map((gallery) => createRect(gallery, findMapFloor(gallery.floor)));
+export const MAP_GALLERIES: readonly MapGallery[] = GALLERIES.map(({ floor: height, surfaces, nameSpot }) => {
+    const floor = findMapFloor(height);
+    const shapes = surfaces.map((surface) => createShape(surface, floor));
+    return { floor, shapes, area: measureShapes(shapes), nameX: toMapX(nameSpot.x, floor), nameY: toMapY(nameSpot.z, floor) };
+});
 
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
 
-function createRect({ minX, maxX, minZ, maxZ }: Pick<WalkingSurface, 'minX' | 'maxX' | 'minZ' | 'maxZ'>, mapFloor: MapFloorIndex): MapRect {
-    return { x: toMapX(minX, mapFloor), y: toMapY(minZ, mapFloor), width: (maxX - minX) * PIXELS_PER_METRE, height: (maxZ - minZ) * PIXELS_PER_METRE };
+/** Returns the floor that a surface is drawn on. A flight goes with the floor at its foot. */
+function findSurfaceFloor({ height, eastRise = 0, southRise = 0 }: WalkingSurface): MapFloorIndex {
+    return findMapFloor(Math.min(height, height + eastRise + southRise));
+}
+
+function createShape(surface: WalkingSurface, mapFloor: MapFloorIndex): MapShape {
+    return listOutline(surface).flatMap(({ x, z }) => [toMapX(x, mapFloor), toMapY(z, mapFloor)]);
+}
+
+/** Returns lines across a flight of stairs, square to the way it climbs. A level floor has none. */
+function listSteps({ minX, maxX, minZ, maxZ, frame, eastRise = 0, southRise = 0 }: WalkingSurface, mapFloor: MapFloorIndex): MapLine[] {
+    if (eastRise === 0 && southRise === 0) return [];
+    const [low, high] = eastRise === 0 ? [minZ, maxZ] : [minX, maxX];
+    const count = Math.round((high - low) / STEP_LENGTH);
+    const from: FloorPoint = { x: 0, z: 0 };
+    const to: FloorPoint = { x: 0, z: 0 };
+    return Array.from({ length: count + 1 }, (_, i) => {
+        const at = low + ((high - low) * i) / count;
+        toMuseum(frame, eastRise === 0 ? minX : at, eastRise === 0 ? at : minZ, from);
+        toMuseum(frame, eastRise === 0 ? maxX : at, eastRise === 0 ? at : maxZ, to);
+        return [toMapX(from.x, mapFloor), toMapY(from.z, mapFloor), toMapX(to.x, mapFloor), toMapY(to.z, mapFloor)] as const;
+    });
+}
+
+function measureShapes(shapes: readonly MapShape[]): MapRect {
+    const all = shapes.flat();
+    const xs = all.filter((_, i) => i % 2 === 0);
+    const ys = all.filter((_, i) => i % 2 === 1);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
 }

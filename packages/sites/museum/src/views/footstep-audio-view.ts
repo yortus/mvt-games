@@ -64,6 +64,6 @@ const VARIATIONS = [
     { semitones: -0.9, volume: 0.9 },
     { semitones: 1.1, volume: 0.82 },
 ] as const;
-const SPRINTING_VOLUME = 1.35;
+const SPRINTING_VOLUME = 1.15;
 /** How far each foot is from the middle, from 0 to 1. */
 const FOOT_PAN = 0.14;

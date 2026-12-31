@@ -1,6 +1,6 @@
 import { canvasTest } from 'v-snap';
 
-canvasTest('a dot', { kind: 'canvas' }, () => {
+canvasTest('a dot', () => {
     const canvas = document.createElement('canvas');
     canvas.width = 40;
     canvas.height = 40;

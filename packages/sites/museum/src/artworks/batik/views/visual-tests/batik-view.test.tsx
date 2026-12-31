@@ -1,10 +1,10 @@
-import { canvasTest } from 'v-snap';
+import { pixiTest } from 'v-snap/pixi';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { type BatikDye, createBatikModel } from '../../models';
 import { BatikView } from '../batik-view';
 
-canvasTest('in indigo', () => createBatik('indigo', 11));
-canvasTest('folded twice, in madder', () => createBatik('madder', 2));
+pixiTest('in indigo', () => createBatik('indigo', 11));
+pixiTest('folded twice, in madder', () => createBatik('madder', 2));
 
 /** Draws it a quarter of its size on the wall, since the test's renderer works out every pixel on the CPU. */
 function createBatik(dye: BatikDye, folds: number): ReturnType<typeof BatikView> {
