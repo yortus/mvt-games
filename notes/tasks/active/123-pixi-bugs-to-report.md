@@ -174,7 +174,9 @@ source's default alone, and the three places above are right as they are.
 **Confidence:** a bug, confirmed with a repro in Pixi 8.23.0 and 8.24.0.
 **Found:** 2026-12-25, in 8.23.0, with a filter over a whole scene that
 had 3D in it. The code is the same on Pixi's `dev` branch at `faa85b9db`
-(2026-12-18), and a search of its issues found no report.
+(2026-12-18). **Status:** the fix, the issue and the pull request are
+drafted, and wait for review (2026-12-30). We searched Pixi's issues, and
+didn't find it.
 
 **What goes wrong.** WebGL refuses to draw while a texture that's being drawn
 to is also bound for a shader to read. So `startRenderPass`, in
@@ -187,7 +189,15 @@ next draw doesn't put another texture in that slot, WebGL drops the draw, and
 logs "Feedback loop formed between Framebuffer and active Texture". The error
 is `GL_INVALID_OPERATION`.
 
-It needs all of these at once, which may be why nobody has reported it:
+**The common case** needs only a depth texture with nearest filtering, and a
+shader that reads it, as fog does. The texture stays bound after the shader
+reads it. The next frame draws the scene into the same target, and WebGL
+drops those draws until another texture takes that slot. In a simple scene,
+that's everything, on every frame after the first. We found this on
+2026-12-30, and the drafts lead with it.
+
+**The case we met first** drops draws for one frame, and needs all of these
+at once:
 
 - **A depth texture, made partway through a frame,** on a render target that
   is being drawn to. PixiJS 3D does this when a `View3D` is behind a filter,
@@ -199,11 +209,12 @@ It needs all of these at once, which may be why nobody has reported it:
   filtering, WebGL doesn't count a depth texture as readable, so it doesn't
   raise the error.
 
-What you see is 2D missing for one frame, over the 3D. It happens on the
+What you see then is 2D missing for one frame, over the 3D. It happens on the
 first frame, and again each time the canvas changes size, because the filter
 then uses a new texture. So the 2D flickers as you drag the window's edge.
 
-**Repro.** Plain Pixi, without PixiJS 3D. The render container stands in for
+**Repro of the case we met first.** Plain Pixi, without PixiJS 3D. (The common
+case's repro is with the drafts.) The render container stands in for
 what a `View3D` does. `makeTexture` returns a new 8 by 8 texture each time.
 
 ```ts
@@ -237,11 +248,13 @@ The first render logs the error, and the second doesn't. With eight sprites
 after the render container instead of one, neither does.
 
 **The fix to offer.** One line, at the end of `_attachDepthStencilTexture`:
-`renderer.texture.unbind(source);`. Patched in from outside, it stops the
-error in the repro, in both versions. Adding the depth texture to the colour
-textures that `startRenderPass` unbinds at its start isn't enough, because
-the texture may not have been made by then. Small enough for a pull request
-with the issue.
+`renderer.texture.unbind(source);`. That method runs on every pass, so the
+line fixes both cases, and there is a unit test for each. They are
+uncommitted edits on the branch `fix/depth-texture-feedback-loop`, in the
+local clone of Pixi's repo. The drafts, the repro page and its pictures are
+beside that clone, in `pixijs-drafts/depth-texture-feedback-loop/`. Adding
+the depth texture to the colour textures that `startRenderPass` unbinds at
+its start isn't enough, because the texture may not have been made by then.
 
 **How this repo works round it.** It doesn't need to yet, since nothing here
 puts a filter over a `View3D`. If something does, add a `RenderContainer`
@@ -481,3 +494,7 @@ context on purpose needed a renderer of their own too.
   and replaced the repro suggested here, which draws one shape after one
   shape and so may never show it. Found that item 2 is already reported, as
   #9538, with a fix offered in #12210.
+- 2026-12-30: Drafted item 9's fix, with its tests, issue and pull request.
+  Found that the bug is more common than we thought: it drops draws on every
+  frame once a shader has read the depth texture. We plan to submit it after
+  #12652 gets a first response, or in mid-January if it hasn't by then.
