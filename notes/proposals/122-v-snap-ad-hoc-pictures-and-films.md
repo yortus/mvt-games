@@ -688,10 +688,14 @@ Stop for review after each stage.
    `canvasFilmstrip`, with regular times, chosen moments, the change log and
    the blank check. Run section 2's trial again on two real views, one of them
    in a standalone game.~~ Done. Section 5.4 has the trial.
-4. **Check that agents use it.** After a few weeks of sessions, count the
-   throwaway visual tests, the scripts that join images, and the browser
-   scripts again, against section 1. If agents still write throwaway tests in
-   `visual-tests/`, find out why before going on.
+4. **Check that agents use it.** The `/draw-review` skill
+   (`.claude/skills/draw-review/`) reads the transcripts of past sessions. It
+   lists each draw, its time and any trouble, and the throwaway tests, image
+   scripts and browser scripts that agents wrote, to count against section 1.
+   Run it about a week after the merge of 2026-12-31, then as needed. If agents
+   still write throwaway tests in `visual-tests/`, find out why before going
+   on. Before stage 5, find out where a slow draw's time goes: a warm browser
+   saves the start-up, but not the drawing of a big 3D scene.
 5. **The warm process,** if stage 4 says it's worth it. Test that it exits
    when idle, when its project's folder is deleted, and when its starter is
    killed. Test that its browser closes even if the process itself is
