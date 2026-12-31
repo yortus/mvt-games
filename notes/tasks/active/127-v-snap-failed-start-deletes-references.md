@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | high       |
 | Created  | 2026-12-30 |
-| Updated  | 2026-12-30 |
+| Updated  | 2026-12-31 |
 
 ## Description
 
@@ -62,16 +62,25 @@ Until it's fixed, start visual runs one after another. To split them into
 
 ## Acceptance Criteria
 
-- [ ] A test reproduces it: a file that the run includes, whose page never
+- [x] A test reproduces it: a file that the run includes, whose page never
       starts, keeps its references
-- [ ] So does a file with an import error or a syntax error, one whose page
+- [x] So does a file with an import error or a syntax error, one whose page
       crashes halfway, and one that a timeout stops
-- [ ] A renamed test's old reference is still deleted, as the docs say
-- [ ] The summary says which references were kept, and why
-- [ ] [Running the tests](../../../packages/libraries/v-snap/docs/running-tests.md)
+- [x] A renamed test's old reference is still deleted, as the docs say
+- [x] The summary says which references were kept, and why
+- [x] [Running the tests](../../../packages/libraries/v-snap/docs/running-tests.md)
       describes the new rule
-- [ ] There's a changeset, and `npm run test:vsnap` passes
+- [x] There's a changeset, and `npm run test:vsnap` passes
 
 ## Progress Log
 
 - 2026-12-30: Created. The images were restored from git.
+- 2026-12-31: Reproduced and fixed, on Windows only so far. The likely cause
+  above was right: a file that the page never reached has no errors of its
+  own, but its state is `pending`. Any lost page did the same damage, not
+  only one that never started. A page that crashed or reloaded during one
+  file cost the files after it their references. Now `runChecks` looks at
+  each file's state, and a run with unhandled errors deletes nothing.
+- 2026-12-31: A file whose last test was deleted needed no decision. Vitest
+  fails such a file ("No test suite found"), so v-snap counts it as one that
+  failed to load, and keeps its references. Deleting the file removes them.

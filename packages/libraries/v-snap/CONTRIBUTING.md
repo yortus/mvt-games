@@ -12,8 +12,8 @@ and messages are written.
 
 v-snap's own `vitest.config.ts` lists its projects by hand, as
 [Configuration](docs/configuration.md#listing-v-snaps-project) describes.
-It has a unit project, a project for the plugin's tests, then the projects
-of two `vsnapProjects()` calls:
+It has a unit project, three projects whose tests each run Vitest, then the
+projects of two `vsnapProjects()` calls:
 
 - **`plugin`** runs `fixtures/plugin-project.test.ts`, which tests the
   `vsnap()` plugin from end to end. Each test runs Vitest on the small
@@ -28,6 +28,11 @@ of two `vsnapProjects()` calls:
   The monorepo's package has a Vite config of its own, which the command
   must pass over to find the config that calls `vsnap()`. Each run starts a
   browser, as the plugin's tests do.
+- **`references`** runs `fixtures/kept-references.test.ts`, which checks
+  that a run keeps the references of a test file that doesn't finish, such
+  as when the page crashes. Each test makes a small project in `.vitest/`,
+  with a git repository of its own, since a run deletes only the references
+  that git tracks.
 - **`visual`** runs v-snap's own visual tests, in the `visual-tests/`
   folders of `src/browser/` and `src/pixi/`, with the options that its
   `vsnap.config.ts` sets. It also runs the calibration set, which
@@ -41,10 +46,11 @@ These commands run in v-snap's folder:
 
 | Command | What it does |
 | --- | --- |
-| `npm test` | Runs all of v-snap's tests: unit, the plugin's, the `draw` command's, visual and the fixture's |
+| `npm test` | Runs all of v-snap's tests: unit, the plugin's, the `draw` command's, the references', visual and the fixture's |
 | `npm run test:unit` | Runs the unit tests alone, in Node |
 | `npx vitest run -p plugin` | Runs the plugin's tests alone |
 | `npx vitest run -p draw` | Runs the `draw` command's tests alone |
+| `npx vitest run -p references` | Runs the tests of which references a run keeps, alone |
 | `npm run test:visual` | Runs the visual tests alone, the fixture's included |
 | `npm run test:visual:update` | Also writes changed actual images as reference images |
 | `npm run test:visual:environment` | Rewrites the environment's fingerprint and the calibration set's references, as [Upgrading Playwright](#upgrading-playwright) describes |

@@ -77,7 +77,7 @@ export function createVisualReporter(options: {
         onTestModuleStart(module: TestModule) {
             if (module.project.name === projectName) started ??= performance.now();
         },
-        onTestRunEnd(allModules: readonly TestModule[], _errors: readonly unknown[], reason: TestRunEndReason) {
+        onTestRunEnd(allModules: readonly TestModule[], errors: readonly unknown[], reason: TestRunEndReason) {
             const testModules = allModules.filter((m) => m.project.name === projectName);
             if (testModules.length === 0 || vitest === undefined) return;
             // The checks run once the run's files have ended. They fail the run
@@ -85,7 +85,7 @@ export function createVisualReporter(options: {
             const failures = options.problems.length > 0 ? [describeProblems(options.problems)] : [];
             const isRerun = hasRun && vitest.config.watch;
             hasRun = true;
-            const outcome = reason === 'interrupted' ? undefined : runChecks({ layout, state, vitest, testFiles: options.testFiles, ownFiles, testModules, isRerun });
+            const outcome = reason === 'interrupted' ? undefined : runChecks({ layout, state, vitest, testFiles: options.testFiles, ownFiles, testModules, isRerun, hasRunErrors: errors.length > 0 });
             clearPassedOutputs(layout, testModules);
             failures.push(...(outcome?.failures ?? []));
             const seconds = (performance.now() - (started ?? performance.now())) / 1000;
@@ -379,6 +379,9 @@ function clearPassedOutputs(layout: VisualLayout, testModules: readonly TestModu
 /** The ends of the names of the files that a failed test writes beside its output base. */
 const OUTPUT_SUFFIXES = ['.actual.png', '.diff.png'];
 
+/** The states of a test file that didn't finish. */
+const UNFINISHED: ReadonlySet<string> = new Set(['queued', 'pending']);
+
 /** What a run's checks found. */
 interface CheckOutcome {
     /** Sentences for the summary, such as that only some files' references were checked. */
@@ -391,7 +394,7 @@ interface CheckOutcome {
     readonly failures: readonly string[];
     /** The references that the checks covered, with their sizes, found once for the summary too. */
     readonly references: readonly { readonly file: string; readonly bytes: number }[];
-    /** Whether every visual test file ran and loaded, so that the checks covered every reference, those of deleted test files too. */
+    /** Whether every visual test file loaded and finished, so that the checks covered every reference, those of deleted test files too. */
     readonly isComplete: boolean;
 }
 
@@ -419,7 +422,9 @@ interface UnusedReferences {
  *   with `-u`, if git tracks them and the run isn't a rerun in watch mode
  *   (see `settleOrphans`). In CI, they are listed, and fail the run. A test
  *   that didn't run, because it was skipped or a filter left it out, still
- *   uses its reference, by its name.
+ *   uses its reference, by its name. So does every test of a file that
+ *   failed to load, or that didn't finish, since the run can't tell which
+ *   tests such a file has.
  *
  * Each reference's pixels are checked against the hash it carries by its
  * own test, which fails if they don't match, so that the failure shows
@@ -441,6 +446,8 @@ function runChecks(options: {
     readonly testModules: readonly TestModule[];
     /** Whether the run is a rerun in watch mode. */
     readonly isRerun: boolean;
+    /** Whether the run had errors outside its tests, which Vitest calls unhandled errors. */
+    readonly hasRunErrors: boolean;
 }): CheckOutcome {
     const { layout, state, vitest } = options;
     // Unused references go as new ones arrive: outside CI, and with -u.
@@ -450,29 +457,37 @@ function runChecks(options: {
     // moment would lose its reference. It deletes only when told to update.
     const mayDelete = !options.isRerun || update === 'all';
     // A file that failed to load has no tests to say which references it uses.
-    const loaded = options.testModules.filter((m) => m.errors().length === 0);
-    const loadedKeys = new Set(loaded.map((m) => toFileKey(m.moduleId)));
+    // Nor has one that the page never reached, because it didn't start, or was
+    // lost while another file ran. That's an error of the run, not of the file,
+    // so only the file's state shows it.
+    const failed = options.testModules.filter((m) => m.errors().length > 0);
+    const unfinished = options.testModules.filter((m) => m.errors().length === 0 && UNFINISHED.has(m.state()));
+    const finished = options.testModules.filter((m) => !failed.includes(m) && !unfinished.includes(m));
+    const finishedKeys = new Set(finished.map((m) => toFileKey(m.moduleId)));
     const ran = new Set(options.testModules.map((m) => toFileKey(m.moduleId)));
     const notRun = options.testFiles.filter((file) => !ran.has(toFileKey(file))).length;
-    const isComplete = notRun === 0 && loaded.length === options.testModules.length;
-    const others = options.ownFiles.filter((file) => !loadedKeys.has(toFileKey(file)));
-    const covered = loaded.map((m) => m.moduleId);
+    const isComplete = notRun === 0 && finished.length === options.testModules.length;
+    const others = options.ownFiles.filter((file) => !finishedKeys.has(toFileKey(file)));
+    const covered = finished.map((m) => m.moduleId);
     const references = isComplete ? findReferences(layout, options.ownFiles) : findReferencesOfFiles(layout, covered, others);
     const used = listUsedReferences(layout, options.testModules);
-    const named = listNamedReferences(layout, loaded);
+    const named = listNamedReferences(layout, finished);
     const results = [
         describeSharedReferences(used),
-        settleOrphans({ layout, state, references: references.map((r) => r.file), used, named, isWriting, mayDelete }),
+        settleOrphans({ layout, state, references: references.map((r) => r.file), used, named, isWriting, mayDelete, hasRunErrors: options.hasRunErrors }),
     ];
     const notes: string[] = [];
     const failures = results.flatMap((result) => result.failure === undefined ? [] : [result.failure]);
     const deleted = results.flatMap((result) => result.deleted ?? []);
     const unused = results.find((result) => result.unused !== undefined)?.unused;
-    for (const module of options.testModules) {
-        if (!loadedKeys.has(toFileKey(module.moduleId))) notes.push(`${toDisplayPath(module.moduleId)} failed to load, so its references were not checked.`);
+    for (const module of failed) notes.push(`${toDisplayPath(module.moduleId)} failed to load, so its references were kept, and not checked.`);
+    // If the page never started, that's every file, so they aren't listed.
+    if (unfinished.length > 0) {
+        const [files, their] = unfinished.length === 1 ? [toDisplayPath(unfinished[0].moduleId), 'its'] : [`${unfinished.length} visual test files`, 'their'];
+        notes.push(`${files} didn't finish, so ${their} references were kept, and not checked.`);
     }
-    if (!isComplete && loaded.length > 0) {
-        const files = loaded.length === 1 ? 'the visual test file' : `the ${loaded.length} visual test files`;
+    if (!isComplete && finished.length > 0) {
+        const files = finished.length === 1 ? 'the visual test file' : `the ${finished.length} visual test files`;
         notes.push(`Only the references of ${files} that ran were looked at for unused ones. A run of every visual test file looks at them all, those of deleted test files too.`);
     }
     // The references that the run deleted are gone, so the summary leaves them out.
@@ -594,8 +609,9 @@ function listNamedReferences(layout: VisualLayout, testModules: readonly TestMod
  * references that git tracks, which git can bring back. A reference that
  * is new, and not yet added to git, is kept, and so is every reference if
  * git can't say which it tracks. A rerun in watch mode deletes none, unless
- * it updates references, since it follows each save. The summary lists the
- * references that were kept, and why.
+ * it updates references, since it follows each save. Nor does a run with
+ * errors outside its tests, which may not have gone as it should. The summary
+ * lists the references that were kept, and why.
  */
 function settleOrphans(options: {
     readonly layout: VisualLayout;
@@ -609,6 +625,8 @@ function settleOrphans(options: {
     readonly isWriting: boolean;
     /** Whether the run may delete them: not a rerun in watch mode, unless it updates references. */
     readonly mayDelete: boolean;
+    /** Whether the run had errors outside its tests. */
+    readonly hasRunErrors: boolean;
 }): CheckResult {
     const compared = [...options.state.calibrationReferences, ...[...options.used.values()].flatMap((u) => [...u.files])];
     const orphans = findOrphans({ references: options.references, compared }).filter((file) => !options.named.has(toFileKey(file)));
@@ -619,6 +637,7 @@ function settleOrphans(options: {
             + `This run writes no references, as in CI, so it doesn't delete ${it}. A run outside CI, or with Vitest's -u, deletes ${it}:`;
         return { failure: [heading, ...orphans.map((file) => `  ${toDisplayPath(file)}`)].join('\n') };
     }
+    if (options.hasRunErrors) return { unused: { files: orphans, why: ERRORS_KEEP } };
     if (!options.mayDelete) {
         return { unused: { files: orphans, why: RERUN_KEEPS } };
     }
@@ -628,6 +647,9 @@ function settleOrphans(options: {
     if (deleted.length === orphans.length) return { deleted };
     return { deleted, unused: { files: orphans.filter((file) => !deleted.includes(file)), why: tracked === undefined ? NO_GIT_KEEPS : UNTRACKED_KEEPS } };
 }
+
+/** Why a run with errors outside its tests kept the unused references. */
+const ERRORS_KEEP = 'The run had unhandled errors, which Vitest lists above, so it may have missed some tests. A run without them deletes the ones that git tracks.';
 
 /** Why a rerun in watch mode kept the unused references. */
 const RERUN_KEEPS = 'A rerun in watch mode deletes none, since a test may be commented out for only a moment. '
