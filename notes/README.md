@@ -161,7 +161,6 @@ deleted.
 | # | Task | Priority | Created |
 | --- | --- | --- | --- |
 | 123 | [Pixi Bugs to Report](tasks/active/123-pixi-bugs-to-report.md) | medium | 2026-12-23 |
-| 127 | [v-snap: A Test File That Never Starts Loses Its References](tasks/active/127-v-snap-failed-start-deletes-references.md) | high | 2026-12-30 |
 
 ### Backlog
 
@@ -278,6 +277,7 @@ deleted.
 | 118 | [Proposal: proprietary games, and a game kit they share with the sites](archive/118-proprietary-games.md) (games whose source isn't public each live in a private repo of their own, cloned into `packages/games/<id>/` beside the game kit, where git ignores it. They aren't npm workspaces, and a check fails if the lockfile ever names one. mvt-games' lint, tests, type-check and dev server find them when they're there. `game-kit` was split out of `site-kit`, and gained `defineGameConfig` and `startGamePage` for standalone games. CI and deploys are reusable workflows here, which each game repo calls, pinned to an mvt-games commit. Each game deploys to Pages from its own repo, only to a test path until a `release: true`. Robofleet moved into its repo under its real name without reaching a public branch, and deployed to `demo/`. Stages 7 (a frozen demo beside a test page) and 8 (Renovate and scaling CI) are in 119) | 2026-12-06 |
 | 124 | [Would v-snap suit Pixi's own visual tests?](archive/124-v-snap-for-pixis-visual-tests.md) (decided: no, so don't propose it. Drawing in software with fixed fonts would give Pixi images that match across platforms, and a comparison that caught 18 of 20 planted bugs where Pixi's caught 11. But v-snap replaces the text that Pixi needs to test, and lacks WebGPU and HTMLText. Better to offer fixes to Pixi's harness (123's items 6 to 8), then a move to PixiJS 3D's) | 2026-12-23 |
 | 121 | [Proposal: v-snap for canvas views only](archive/121-v-snap-canvas-only.md) (released in v-snap 0.9.0, a breaking change. HTML support is removed, and each renderer has a test function of its own: `pixiTest`, `threeTest`, and `canvasTest` for a canvas that the pose drew. So a project's config is optional, and TypeScript no longer has to learn the kinds of view from it. Every Pixi and three.js reference image is unchanged, and CI passed on Windows, Linux and macOS. v-snap also needs one exact version of Playwright now, since a patch release can bring a new Chromium. Moving the standalone games is in 119) | 2026-12-30 |
+| 127 | [v-snap: A Test File That Never Starts Loses Its References](archive/127-v-snap-failed-start-deletes-references.md) (a run now keeps the references of every file that didn't finish, and deletes nothing if it had unhandled errors) | 2026-12-31 |
 
 ## Elsewhere
 

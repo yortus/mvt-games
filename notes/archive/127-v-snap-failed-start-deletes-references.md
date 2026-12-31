@@ -34,7 +34,7 @@ were started at the same moment. Both were outside CI, and without `-u`.
 This comes from reading the code. Nobody has reproduced it yet.
 
 `runChecks`, in
-[reporter.ts](../../../packages/libraries/v-snap/src/node/reporter.ts), already
+[reporter.ts](../../packages/libraries/v-snap/src/node/reporter.ts), already
 leaves out a file that failed to load, "because it has no tests to say which
 references it uses". It finds those files with `m.errors().length === 0`. A page
 that never starts seems to be an error of the run, not of the file, so the file
@@ -68,7 +68,7 @@ Until it's fixed, start visual runs one after another. To split them into
       crashes halfway, and one that a timeout stops
 - [x] A renamed test's old reference is still deleted, as the docs say
 - [x] The summary says which references were kept, and why
-- [x] [Running the tests](../../../packages/libraries/v-snap/docs/running-tests.md)
+- [x] [Running the tests](../../packages/libraries/v-snap/docs/running-tests.md)
       describes the new rule
 - [x] There's a changeset, and `npm run test:vsnap` passes
 
@@ -84,3 +84,5 @@ Until it's fixed, start visual runs one after another. To split them into
 - 2026-12-31: A file whose last test was deleted needed no decision. Vitest
   fails such a file ("No test suite found"), so v-snap counts it as one that
   failed to load, and keeps its references. Deleting the file removes them.
+- 2026-12-31: Merged into `vnext`. CI passed, with the new tests on macOS,
+  Windows and Ubuntu. Finished.
