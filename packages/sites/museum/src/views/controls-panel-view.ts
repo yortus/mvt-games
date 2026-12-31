@@ -2,6 +2,7 @@ import { Container, Graphics, Text, type TextStyleOptions } from 'pixi.js';
 import { setRefresh } from '@mvtjs/pixi';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import type { ArtworkButton, ArtworkChoice, ArtworkControl, ArtworkSlider } from '../artworks';
+import { TEXT_FONT } from '../fonts';
 import type { ControlsPanelViewModel } from './controls-panel-view-model';
 
 // ---------------------------------------------------------------------------
@@ -83,7 +84,7 @@ interface PanelColours {
 
 const PALE_COLOURS: PanelColours = { card: 0xfbfaf6, highlight: 0xe9e4d8, ink: 0x2b2c30, track: 0xc9c3b6, accent: 0x2f6f8f, button: 0x2b2c30 };
 const DARK_COLOURS: PanelColours = { card: 0x1b1a22, highlight: 0x2a2935, ink: 0xc4bfb4, track: 0x45434f, accent: 0x4a86a8, button: 0x3a3947 };
-const LABEL_STYLE: TextStyleOptions = { fontFamily: 'system-ui, sans-serif', fontSize: 38, fontWeight: '600' };
+const LABEL_STYLE: TextStyleOptions = { fontFamily: TEXT_FONT, fontSize: 38, fontWeight: '600' };
 const OPTION_STYLE: TextStyleOptions = { ...LABEL_STYLE, fontSize: 34 };
 
 function createRow(control: ArtworkControl, colours: PanelColours, onChosen: () => void): Container {

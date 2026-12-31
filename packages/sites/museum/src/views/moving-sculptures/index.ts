@@ -1,4 +1,5 @@
 export { BreathingSphereView } from './breathing-sphere-view';
+export { CubeFoxView } from './cube-fox-view';
 export { DoublePendulumView } from './double-pendulum-view';
 export { FlowerView } from './flower-view';
 export { HingedSquareView } from './hinged-square-view';

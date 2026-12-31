@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-    BLOCKS, type Box, CURVED_CEILINGS, type CurvedCeiling, DOORWAYS, EYE_HEIGHT, findReadingPlace, FLOORS, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, isInBox, isOver, listBoxes, MAX_LIGHTS, measureToBox, OBSTACLES, ROOM_PLANS, type RoomPlan, START, STEP_OVER_HEIGHT,
+    BLOCKS, type Box, CURVED_CEILINGS, type CurvedCeiling, DOORWAYS, EYE_HEIGHT, findReadingPlace, FLOORS, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, isInBox, isOver, listBoxes, MAX_LIGHTS, measureToBox, OBSTACLES, PICTURE_STANDOFF, ROOM_PLANS, type RoomPlan, START, STEP_OVER_HEIGHT,
     VISITOR_RADIUS, WALKING_SURFACES,
 } from '../data';
 import { findArtworkLookedAt } from './find-artwork-looked-at';
@@ -63,10 +63,11 @@ describe('the plan of the museum', () => {
     it('shows every room that has a clear line of sight from the room the visitor is in', () => {
         const hidden = new Set<string>();
         // Small things hide too little to matter
-        const isClear = createSightCheck(BLOCKS.filter((block) => block.look !== 'glass' && block.look !== 'hidden').flatMap(listBoxes).filter((box) => box.reach > 0.2));
-        const roomOfPlace = new Map(places.map((place) => [place, findRoom(ROOM_PLANS, place.x, place.z, place.floor)]));
+        const isClear = createSightCheck(BLOCKS.filter(({ look }) => look !== 'glass' && look !== 'pane' && look !== 'hidden').flatMap(listBoxes).filter((box) => box.reach > 0.2));
+        const placesByRoom = new Map<RoomPlan | undefined, Place[]>(ROOM_PLANS.map((plan) => [plan, []]));
+        for (const place of places) placesByRoom.get(findRoom(ROOM_PLANS, place.x, place.z, place.floor))?.push(place);
         const placesIn = (plan: RoomPlan, spacing: number): Place[] => (
-            places.filter((place) => roomOfPlace.get(place) === plan && isOnGrid(place.x, spacing) && isOnGrid(place.z, spacing))
+            placesByRoom.get(plan)?.filter(({ x, z }) => isOnGrid(x, spacing) && isOnGrid(z, spacing)) ?? []
         );
         // A visitor who sees one place from another could be seen from there too, so each pair of rooms is tried one way round
         for (let i = 0; i < ROOM_PLANS.length; i++) {
@@ -75,7 +76,7 @@ describe('the plan of the museum', () => {
                 const unseen = [[from, to], [to, from]].filter(([eye, other]) => !eye.room.visibleRooms.includes(other.room.id));
                 if (unseen.length === 0) continue;
                 const targets = placesIn(to, 4 * GRID);
-                if (!placesIn(from, 3 * GRID).some((eye) => targets.some((target) => isClear(eye, target)))) continue;
+                if (!placesIn(from, 4 * GRID).some((eye) => targets.some((target) => isClear(eye, target)))) continue;
                 for (const [eye, other] of unseen) hidden.add(`${other.room.id} from ${eye.room.id}`);
             }
         }
@@ -162,10 +163,11 @@ function findObstaclesNear(x: number, z: number): Box[] {
     return near;
 }
 
-/** Returns points all over an artwork, on the face of it and just in front. */
+/** Returns points all over an artwork: on the face of its wall, on the face of its picture and just in front. */
 function listPointsOf({ area }: HungArtwork): (readonly [x: number, y: number, z: number])[] {
     const shares = [-0.5, -0.375, -0.25, -0.125, 0, 0.125, 0.25, 0.375, 0.5];
-    return [0, 0.04].flatMap((out) => shares.flatMap((across) => shares.map((up) => [
+    // The label is flat on the wall, and the picture stands out from it
+    return [0.005 - PICTURE_STANDOFF, 0, 0.04].flatMap((out) => shares.flatMap((across) => shares.map((up) => [
         area.x + area.rightX * across * area.width + area.normalX * out,
         area.y + up * area.height,
         area.z + area.rightZ * across * area.width + area.normalZ * out,
@@ -178,14 +180,23 @@ function createSightCheck(boxes: Box[]): (from: Place, to: Place) => boolean {
     boxes.sort((a, b) => b.reach * (b.maxY - b.minY) - a.reach * (a.maxY - a.minY));
     // The boxes that hid the last few places, which most likely hide the next one too
     const recent: Box[] = [];
+    // And the box that last hid each place, which most likely hides it from the next place along as well
+    const lastToHide = new Map<Place, Box>();
     return (from, to) => {
         const isInTheWay = (box: Box): boolean => (
             measureToBox(box, from.x, from.floor + EYE_HEIGHT, from.z, to.x - from.x, to.floor - from.floor, to.z - from.z) < 1
         );
-        if (recent.some(isInTheWay)) return false;
+        const last = lastToHide.get(to);
+        if (last !== undefined && isInTheWay(last)) return false;
+        const again = recent.find(isInTheWay);
+        if (again !== undefined) {
+            lastToHide.set(to, again);
+            return false;
+        }
         if (CURVED_CEILINGS.some((ceiling) => goesThrough(ceiling, from, to))) return false;
         const blocker = boxes.find(isInTheWay);
         if (blocker === undefined) return true;
+        lastToHide.set(to, blocker);
         recent.unshift(blocker);
         recent.length = Math.min(recent.length, 12);
         return false;

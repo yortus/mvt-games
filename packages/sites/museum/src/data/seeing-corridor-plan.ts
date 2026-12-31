@@ -4,7 +4,8 @@ import { COLONNADE_BLOCKS, COLONNADE_LAMPS, COLONNADE_OPENING, COLONNADE_SURFACE
 import { EAST, LOWER_FLOOR, SOUTH, WALL_THICKNESS, WEST } from './constants';
 import { createDoorway, createDoorwayBlocks, createDoorwayOpening, type Doorway } from './doorway';
 import { ENTRANCE_SOUTH_Z, SEEING_DOORWAY } from './entrance-plan';
-import { createBench, createFloor, createPlantBlock, createPlinth } from './furniture';
+import { createFloor, createPlantBlock, createPlinth } from './furniture';
+import { SEEING_PASSAGE_END } from './lower-hall-plan';
 import type { FloorSpot, RoomId, RoomPlan, WalkingSurface } from './room-plan';
 import { placeLabel } from './sculpture-label';
 import { CEILING_THICKNESS, createCeiling } from './skylight';
@@ -15,7 +16,8 @@ import { hangOnWall } from './wall-spot';
 // lobby beside the hall, one flight goes down south to a landing under a
 // window, and a second one comes back north, below the lobby. It arrives in a
 // hall below the ground with two sculptures. The gallery is on the left, and
-// a colonnade that looks longer than it is on the right.
+// a colonnade that looks longer than it is on the right. The passage to the
+// Lower Hall is straight ahead, beside the impossible triangle.
 
 // ---------------------------------------------------------------------------
 // Data
@@ -43,9 +45,9 @@ const WINDOW: WallOpening = { along: [7.1, 9.3], y: [0.4, 2.7] };
 export const STAIRWELL: { readonly x: Extent; readonly z: Extent } = { x: [WEST_X - 0.1, EAST_X + 0.1], z: [STAIRS_NORTH_Z - 0.1, LANDING_SOUTH_Z + 0.1] };
 
 /** The impossible triangle, and where to stand to see it join up. */
-export const IMPOSSIBLE_TRIANGLE_SPOT: FloorSpot = { x: 8.45, z: 6.3, floor: LOWER_FLOOR };
+export const IMPOSSIBLE_TRIANGLE_SPOT: FloorSpot = { x: 9.15, z: 6.3, floor: LOWER_FLOOR };
 export const IMPOSSIBLE_TRIANGLE_VIEWPOINT: VisitorPlace = {
-    x: 7.6, z: 10.9, floor: LOWER_FLOOR, heading: Math.atan2(IMPOSSIBLE_TRIANGLE_SPOT.z - 10.9, IMPOSSIBLE_TRIANGLE_SPOT.x - 7.6),
+    x: 8.3, z: 10.9, floor: LOWER_FLOOR, heading: Math.atan2(IMPOSSIBLE_TRIANGLE_SPOT.z - 10.9, IMPOSSIBLE_TRIANGLE_SPOT.x - 8.3),
 };
 /** The block with two shadows, in the corner beside the stairs, with a wall on two sides of it. */
 export const TWO_SHADOWS_SPOT: FloorSpot = { x: 9.15, z: 14.35, floor: LOWER_FLOOR };
@@ -56,12 +58,13 @@ export const TWO_SHADOWS_WALLS = { eastX: EAST_X, southZ: STAIRS_NORTH_Z } as co
 export const SEEING_GALLERY_DOORWAY: Doorway = createDoorway({
     gallery: 'Seeing', rooms: ROOMS, x: WEST_X, z: 10, floor: LOWER_FLOOR, facing: EAST, width: 1.8, height: 2.4,
 });
+const PLACE = { floor: LOWER_FLOOR, ceiling: HALL_CEILING, hasLights: false };
 const PLANTS: readonly FloorSpot[] = [{ x: EAST_X - 0.4, z: LOBBY_NORTH_Z + 0.4, floor: 0 }];
 
 export const SEEING_CORRIDOR_PLAN: RoomPlan = {
     room: {
         id: 'seeing-corridor',
-        visibleRooms: ['seeing-corridor', 'seeing-gallery', 'entrance', 'atrium', 'chaos-corridor'],
+        visibleRooms: ['seeing-corridor', 'seeing-gallery', 'entrance', 'atrium', 'chaos-corridor', 'lower-hall', 'lower-stairs'],
     },
     blocks: [
         ...createWalls(),
@@ -72,12 +75,13 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
         createSlab([WEST_X - WALL_THICKNESS, WEST_X], createDoorwayOpening(SEEING_DOORWAY).along, 0),
         createSlab([WEST_X, EAST_X], [STAIRS_SOUTH_Z, LANDING_SOUTH_Z], LANDING),
         createSlab([WEST_X, EAST_X], [HALL_NORTH_Z, STAIRS_NORTH_Z], LOWER_FLOOR),
+        // Through the opening from the Lower Hall's passage
+        createSlab(SEEING_PASSAGE_END.x, [HALL_NORTH_Z - WALL_THICKNESS, HALL_NORTH_Z], LOWER_FLOOR),
         ...createCeiling({ rooms: ROOMS, x: [WEST_X, EAST_X], z: [LOBBY_NORTH_Z, LANDING_SOUTH_Z], ceiling: CEILING }),
         ...createCeiling({ rooms: ROOMS, x: [WEST_X, EAST_X], z: [HALL_NORTH_Z, STAIRS_NORTH_Z], ceiling: HALL_CEILING }),
         ...createDoorwayBlocks({ ...SEEING_DOORWAY, rooms: ROOMS, x: WEST_X, facing: EAST }),
         ...createDoorwayBlocks(SEEING_GALLERY_DOORWAY),
         ...[IMPOSSIBLE_TRIANGLE_SPOT, TWO_SHADOWS_SPOT].map((spot) => createPlinth(ROOMS, spot)),
-        ...createBench(ROOMS, { x: WEST_X + 0.35, z: 6.6, floor: LOWER_FLOOR }, 'z'),
         ...COLONNADE_BLOCKS,
         ...PLANTS.map((spot) => createPlantBlock(ROOMS, spot)),
     ],
@@ -104,10 +108,10 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
         { x: 7.6, z: 8.2, ceiling: HALL_CEILING, sizeX: 0.5, sizeZ: 1.8 },
     ],
     plants: PLANTS,
-    artworks: hangOnWall({
-        spots: [{ artwork: HYPNOTIC_VIBES, fromLeft: 0.83, pictureHeight: 1.2 }, { artwork: HOLD_ON_TIGHT, fromLeft: 6.9, pictureHeight: 1.2 }],
-        leftEnd: { x: EAST_X, z: HALL_NORTH_Z }, facing: WEST, floor: LOWER_FLOOR, ceiling: HALL_CEILING, hasLights: false,
-    }),
+    artworks: [
+        ...hangOnWall({ spots: [{ artwork: HYPNOTIC_VIBES, fromLeft: 1.75, pictureHeight: 1.2 }], leftEnd: { x: WEST_X, z: 9.1 }, facing: EAST, ...PLACE }),
+        ...hangOnWall({ spots: [{ artwork: HOLD_ON_TIGHT, fromLeft: 6.9, pictureHeight: 1.2 }], leftEnd: { x: EAST_X, z: HALL_NORTH_Z }, facing: WEST, ...PLACE }),
+    ],
     viewpoints: [IMPOSSIBLE_TRIANGLE_VIEWPOINT],
     wallTexts: [{
         title: 'Seeing',
@@ -121,7 +125,7 @@ export const SEEING_CORRIDOR_PLAN: RoomPlan = {
     sculptureLabels: [{
         title: 'Impossible Triangle',
         text: 'From the footprints on the floor, three beams appear to meet at three right angles, which no triangle can have. The Swedish artist Oscar Reutersvärd drew the figure in 1934. A sculpture of it, 13.5 metres high, has stood in East Perth, Australia, since 1999. Walk round this one to see where the gap is.',
-        ...placeLabel({ beside: IMPOSSIBLE_TRIANGLE_SPOT, facing: SOUTH, aside: 0.85 }),
+        ...placeLabel({ beside: IMPOSSIBLE_TRIANGLE_SPOT, facing: SOUTH, aside: -0.85 }),
     }, {
         title: 'Rabbit and Duck',
         text: 'One block casts two shadows. It was built up in thin layers, each as wide as a rabbit is at that height and as deep as a duck. The pairing comes from a drawing in a German humorous magazine of 1892 that can be seen as either animal. The psychologist Joseph Jastrow made it famous a few years later.',
@@ -203,7 +207,7 @@ function createWalls(): Block[] {
         }),
         ...createWall({
             rooms: ROOMS, axis: 'x', along: across, lowSide: HALL_NORTH_Z - WALL_THICKNESS, y: [LOWER_FLOOR, HALL_CEILING + CEILING_THICKNESS],
-            skirtings: [{ side: 'high', floor: LOWER_FLOOR }],
+            openings: [{ along: SEEING_PASSAGE_END.x, y: [LOWER_FLOOR - 0.3, LOWER_FLOOR + 2.7] }], skirtings: [{ side: 'high', floor: LOWER_FLOOR }],
         }),
     ];
 }

@@ -69,7 +69,7 @@ const words = writeInCurve({
 export const PAINTING_CORRIDOR_PLAN: RoomPlan = {
     room: {
         id: 'painting-corridor',
-        visibleRooms: ['painting-corridor', 'painting-gallery', 'atrium', 'entrance', 'chaos-corridor', 'nature-corridor', 'logic-corridor'],
+        visibleRooms: ['painting-corridor', 'painting-gallery', 'atrium', 'entrance', 'chaos-corridor', 'nature-corridor', 'logic-corridor', 'lower-stairs'],
     },
     blocks: [
         ...passage.blocks,

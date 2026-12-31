@@ -1,4 +1,4 @@
-import { type Box, measureToBox } from '../data';
+import type { Box } from '../data';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -38,15 +38,15 @@ export function measureOpenness(
         const gapUp = Math.max(0, box.minY - y, y - box.maxY);
         return gapAlong ** 2 + gapAcross ** 2 + gapUp ** 2 < REACH ** 2;
     });
+    NEAREST.fill(REACH);
+    for (const box of inFront) lookForBox(box, x, y, z);
     let open = 0;
     let total = 0;
-    for (const [directionX, directionY, directionZ] of DIRECTIONS) {
+    for (let i = 0; i < DIRECTION_COUNT; i++) {
         // Light that arrives square on counts for more than light that grazes the surface
-        const weight = directionX * normalX + directionY * normalY + directionZ * normalZ;
+        const weight = DIRECTIONS[i][0] * normalX + DIRECTIONS[i][1] * normalY + DIRECTIONS[i][2] * normalZ;
         if (weight <= 0.05) continue;
-        let nearest = REACH;
-        for (const box of inFront) nearest = Math.min(nearest, measureToBox(box, x, y, z, directionX, directionY, directionZ));
-        open += (nearest / REACH) * weight;
+        open += (NEAREST[i] / REACH) * weight;
         total += weight;
     }
     return open / total;
@@ -106,3 +106,40 @@ const DIRECTIONS: readonly (readonly [number, number, number])[] = Array.from({ 
     const turn = 0.5 + i * Math.PI * (3 - Math.sqrt(5));
     return [Math.cos(turn) * radius, y, Math.sin(turn) * radius];
 });
+/** How far it is to the nearest box in each direction from the point that's being measured. */
+const NEAREST = new Float64Array(DIRECTION_COUNT);
+
+/**
+ * Looks for a box from a point in every direction, and shortens the distances
+ * in `NEAREST` where it finds it. It's `measureToBox` for many directions at
+ * once: what depends only on the box and the point is worked out once, which
+ * matters with millions of lines to try as the museum opens.
+ */
+function lookForBox({ x: boxX, z: boxZ, cos, sin, halfLength, halfWidth, minY, maxY }: Box, x: number, y: number, z: number): void {
+    const dx = x - boxX;
+    const dz = z - boxZ;
+    const along = dx * cos + dz * sin;
+    const across = dz * cos - dx * sin;
+    for (let i = 0; i < DIRECTION_COUNT; i++) {
+        const direction = DIRECTIONS[i];
+        // How far along the line it goes into the box and comes out of it, one pair of sides at a time
+        const byLength = 1 / (direction[0] * cos + direction[2] * sin);
+        const toMiddle = -along * byLength;
+        const half = Math.abs(halfLength * byLength);
+        let enter = toMiddle - half;
+        let leave = toMiddle + half;
+        if (leave < 0 || enter > NEAREST[i]) continue;
+        const byWidth = 1 / (direction[2] * cos - direction[0] * sin);
+        const toMiddleAcross = -across * byWidth;
+        const halfAcross = Math.abs(halfWidth * byWidth);
+        enter = Math.max(enter, toMiddleAcross - halfAcross);
+        leave = Math.min(leave, toMiddleAcross + halfAcross);
+        if (leave < 0 || enter > leave || enter > NEAREST[i]) continue;
+        const byHeight = 1 / direction[1];
+        const toFoot = (minY - y) * byHeight;
+        const toTop = (maxY - y) * byHeight;
+        enter = Math.max(enter, Math.min(toFoot, toTop));
+        leave = Math.min(leave, Math.max(toFoot, toTop));
+        if (leave >= 0 && enter <= leave && enter < NEAREST[i]) NEAREST[i] = Math.max(0, enter);
+    }
+}

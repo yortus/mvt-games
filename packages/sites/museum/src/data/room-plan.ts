@@ -28,7 +28,9 @@ export type RoomId =
     | 'night-corridor' | 'night-room'
     | 'painting-corridor' | 'painting-gallery'
     | 'film-corridor' | 'film-gallery'
-    | 'seeing-corridor' | 'seeing-gallery';
+    | 'seeing-corridor' | 'seeing-gallery'
+    | 'lower-stairs' | 'lower-hall'
+    | 'pixels-corridor' | 'pixels-gallery';
 
 /** Everything that the building's data says about one room. */
 export interface RoomPlan {

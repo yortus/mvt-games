@@ -1,4 +1,5 @@
 import { CanvasSource, Texture } from 'pixi.js';
+import { SIGN_FONT, TEXT_FONT } from '../fonts';
 
 // ---------------------------------------------------------------------------
 // Options
@@ -88,15 +89,15 @@ const SMALL_SIZE = 0.023;
 const SMALL_LINE = 0.031;
 
 function titleFont(): string {
-    return `700 ${TITLE_SIZE * PIXELS_PER_METRE}px Georgia, 'Times New Roman', serif`;
+    return `${TITLE_SIZE * PIXELS_PER_METRE}px ${SIGN_FONT}`;
 }
 
 function smallFont(): string {
-    return `${SMALL_SIZE * PIXELS_PER_METRE}px system-ui, sans-serif`;
+    return `${SMALL_SIZE * PIXELS_PER_METRE}px ${TEXT_FONT}`;
 }
 
 function textFont(): string {
-    return `${TEXT_SIZE * PIXELS_PER_METRE}px system-ui, sans-serif`;
+    return `${TEXT_SIZE * PIXELS_PER_METRE}px ${TEXT_FONT}`;
 }
 
 /** Splits `text` into lines no wider than `width` pixels, at spaces, in the canvas's current font. */

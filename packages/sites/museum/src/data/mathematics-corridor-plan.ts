@@ -52,7 +52,7 @@ const passage = createPassage({
 export const MATHEMATICS_CORRIDOR_PLAN: RoomPlan = {
     room: {
         id: 'mathematics-corridor',
-        visibleRooms: ['mathematics-corridor', 'mathematics-gallery', 'atrium', 'entrance', 'chaos-corridor', 'nature-corridor', 'night-corridor'],
+        visibleRooms: ['mathematics-corridor', 'mathematics-gallery', 'atrium', 'entrance', 'chaos-corridor', 'nature-corridor', 'night-corridor', 'lower-stairs'],
     },
     blocks: [
         ...passage.blocks,

@@ -52,7 +52,7 @@ const words = writeInCurve({
 export const NIGHT_CORRIDOR_PLAN: RoomPlan = {
     room: {
         id: 'night-corridor',
-        visibleRooms: ['night-corridor', 'night-room', 'atrium', 'entrance', 'logic-corridor', 'chaos-corridor', 'mathematics-corridor', 'film-corridor'],
+        visibleRooms: ['night-corridor', 'night-room', 'atrium', 'entrance', 'logic-corridor', 'chaos-corridor', 'mathematics-corridor', 'film-corridor', 'lower-stairs'],
         fade: NIGHT_FADE,
     },
     blocks: [

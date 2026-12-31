@@ -26,7 +26,7 @@ describe('watercolour', () => {
     });
 
     it('runs further on wet paper than on dry', () => {
-        const measureReach = (paperIndex: number): number => dropInCorner(paperIndex, 8).reduce((reach, colour, i) => (colour > 6 ? i : reach), 0);
+        const measureReach = (paperIndex: number): number => dropInCorner(paperIndex, 4).reduce((reach, colour, i) => (colour > 6 ? i : reach), 0);
         expect(measureReach(PAPERS.indexOf('Soaked'))).toBeGreaterThan(measureReach(PAPERS.indexOf('Dry')) + 2);
     });
 });

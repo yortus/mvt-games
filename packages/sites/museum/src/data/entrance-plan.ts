@@ -52,7 +52,7 @@ export const NAME_SIGN = { x: 3.95, y: 2.85, z: ENTRANCE_NORTH_Z, facing: SOUTH 
 export const ENTRANCE_PLAN: RoomPlan = {
     room: {
         id: 'entrance',
-        visibleRooms: ['entrance', 'atrium', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'painting-corridor', 'night-corridor', 'film-corridor', 'seeing-corridor'],
+        visibleRooms: ['entrance', 'atrium', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'painting-corridor', 'night-corridor', 'film-corridor', 'seeing-corridor', 'lower-stairs'],
     },
     blocks: [
         ...createWalls(),

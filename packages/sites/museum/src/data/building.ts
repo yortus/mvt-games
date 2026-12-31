@@ -11,6 +11,8 @@ import { FILM_GALLERY_PLAN } from './film-gallery-plan';
 import { createHungArtwork, type HungArtwork } from './hung-artwork';
 import { LOGIC_CORRIDOR_PLAN } from './logic-corridor-plan';
 import { LOGIC_GALLERY_PLAN } from './logic-gallery-plan';
+import { LOWER_HALL_PLAN } from './lower-hall-plan';
+import { LOWER_STAIRS_PLAN } from './lower-stairs-plan';
 import { MATHEMATICS_CORRIDOR_PLAN } from './mathematics-corridor-plan';
 import { MATHEMATICS_GALLERY_PLAN } from './mathematics-gallery-plan';
 import { NATURE_CORRIDOR_PLAN } from './nature-corridor-plan';
@@ -19,6 +21,8 @@ import { NIGHT_CORRIDOR_PLAN } from './night-corridor-plan';
 import { NIGHT_ROOM_PLAN } from './night-room-plan';
 import { PAINTING_CORRIDOR_PLAN } from './painting-corridor-plan';
 import { PAINTING_GALLERY_PLAN } from './painting-gallery-plan';
+import { PIXELS_CORRIDOR_PLAN } from './pixels-corridor-plan';
+import { PIXELS_GALLERY_PLAN } from './pixels-gallery-plan';
 import type { Room, RoomId, RoomPlan, WalkingSurface } from './room-plan';
 import { createLabelStand } from './sculpture-label';
 import { SEEING_CORRIDOR_PLAN } from './seeing-corridor-plan';
@@ -44,8 +48,10 @@ import { SEEING_GALLERY_PLAN } from './seeing-gallery-plan';
 // screen, to the north east, and Painting is a long gallery to the south of
 // it. All three stand on pillars. Logic is over the entrance.
 //
-// Downstairs, the Seeing gallery is under the entrance and the south end of
-// the atrium. The stairs down to it are to the east of the entrance.
+// Downstairs, the Lower Hall is a round hall under the atrium's glass floor.
+// Seeing is to the south of it, under the entrance, and Pixels is to the
+// west. One way down is from the atrium, under the west flight of stairs. The
+// other is to the east of the entrance, and comes out by Seeing.
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -68,7 +74,7 @@ export const ROOM_PLANS: readonly RoomPlan[] = [
     ENTRANCE_PLAN, ATRIUM_PLAN, CHAOS_CORRIDOR_PLAN, CHAOS_GALLERY_PLAN, MATHEMATICS_CORRIDOR_PLAN, MATHEMATICS_GALLERY_PLAN,
     NATURE_CORRIDOR_PLAN, NATURE_GALLERY_PLAN, LOGIC_GALLERY_PLAN, LOGIC_CORRIDOR_PLAN,
     NIGHT_ROOM_PLAN, NIGHT_CORRIDOR_PLAN, PAINTING_CORRIDOR_PLAN, PAINTING_GALLERY_PLAN, FILM_CORRIDOR_PLAN, FILM_GALLERY_PLAN,
-    SEEING_CORRIDOR_PLAN, SEEING_GALLERY_PLAN,
+    SEEING_CORRIDOR_PLAN, SEEING_GALLERY_PLAN, LOWER_HALL_PLAN, LOWER_STAIRS_PLAN, PIXELS_CORRIDOR_PLAN, PIXELS_GALLERY_PLAN,
 ];
 
 export const ROOMS: readonly Room[] = ROOM_PLANS.map((plan) => plan.room);
@@ -106,5 +112,5 @@ function isFloor(block: Block): block is Floor {
 }
 
 function isFloorLook(look: BlockLook): look is FloorLook {
-    return look === 'stone' || look === 'oak' || look === 'slate' || look === 'pool';
+    return look === 'stone' || look === 'oak' || look === 'slate' || look === 'pool' || look === 'pane';
 }

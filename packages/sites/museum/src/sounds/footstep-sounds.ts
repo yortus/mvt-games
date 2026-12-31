@@ -12,7 +12,7 @@ import type { FloorLook } from '../data';
 // ---------------------------------------------------------------------------
 
 /** The note that a step on each kind of floor knocks at, as a MIDI note number. It's played at this note, or very near it. */
-export const FOOTSTEP_NOTES: Readonly<Record<FloorLook, number>> = { stone: 55, oak: 47, slate: 52, pool: 62 };
+export const FOOTSTEP_NOTES: Readonly<Record<FloorLook, number>> = { stone: 55, oak: 47, slate: 52, pool: 62, pane: 58 };
 
 /** The sound of a step on each kind of floor. */
 export const FOOTSTEP_SOUNDS: Readonly<Record<FloorLook, Audio90Sound>> = {
@@ -111,5 +111,29 @@ export const FOOTSTEP_SOUNDS: Readonly<Record<FloorLook, Audio90Sound>> = {
         maxVoices: 3,
         volume: 0.38,
         reverb: 0.7,
+    }),
+    // Thick glass on steel beams: a firm knock, with a little of the beams' hum under it
+    pane: createAudio90Sound({
+        oscillator: { wave: 'triangle' },
+        noise: 0.22,
+        filter: { mode: 'lowpass12', cutoffHz: 1300 },
+        envelope: { attackMs: 3, decayMs: 0, sustain: 1, releaseMs: 70 },
+        stepMs: 13,
+        steps: `
+            # pitch  vol  bright
+              +4     vF   fF
+              +0     vA   fC
+              -12    v7   f9
+              -12    v5   f8
+              -12    v4   f7
+              +1     v7   fD
+              -12    v5   f9
+              -12    v3   f8
+              -12    v2   f7
+        `,
+        lengthMs: 117,
+        maxVoices: 2,
+        volume: 0.4,
+        reverb: 0.5,
     }),
 };

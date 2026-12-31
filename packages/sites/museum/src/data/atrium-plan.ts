@@ -5,6 +5,8 @@ import type { Rib } from './curved-ceiling';
 import { createDoorway, createDoorwayBlocks, createDoorwayInWall, createDoorwayOpening, type Doorway } from './doorway';
 import type { Frame } from './frame';
 import { createBench, createColumn, createFloor, createPlantBlock, createPlinth, createRoundBench } from './furniture';
+import { GLASS_FLOOR, GLASS_FLOOR_BLOCKS, GLASS_HOLE_HALF_WIDTH } from './glass-floor-plan';
+import { STAIR_HOLE } from './lower-stairs-plan';
 import type { FloorSpot, RoomId, RoomPlan } from './room-plan';
 import { placeLabel } from './sculpture-label';
 import { GROUND_BY_THE_STAIRS, PANEL_HEIGHT, STAIRCASE_BLOCKS, STAIRCASE_SURFACES } from './staircase-plan';
@@ -13,8 +15,9 @@ import { createWall, type WallOpening } from './wall';
 // The atrium is an oval hall, 16 m by 24 m, under an arched glass roof. A
 // balcony runs round it, and two curved flights of stairs climb to it round
 // the north end, below a row of tall windows. The ways to seven of the
-// galleries are here, three on the ground floor and four on the first. The
-// way down to the eighth is in the entrance.
+// galleries are here, three on the ground floor and four on the first. Two
+// more are on the lower floor. A round glass floor in the middle looks down
+// into the hall there, and stairs go down to it under the west flight.
 
 // ---------------------------------------------------------------------------
 // Data
@@ -48,8 +51,8 @@ const DOORWAYS: readonly Doorway[] = [CHAOS_DOORWAY, MATHEMATICS_DOORWAY, NIGHT_
 /** The two sculptures at the foot of the stairs, one on each side of the way to the Night Room. */
 export const KLEIN_BOTTLE_SPOT: FloorSpot = { x: -2.75, z: -8.5, floor: 0 };
 export const MELTING_SHAPE_SPOT: FloorSpot = { x: 2.75, z: -8.5, floor: 0 };
-/** What the hanging spheres hang over. */
-export const RISING_SPHERES_SPOT: FloorSpot = { x: 0, z: -2, floor: 0 };
+/** What the hanging spheres hang over: the middle of the glass floor. */
+export const RISING_SPHERES_SPOT: FloorSpot = { x: GLASS_FLOOR.x, z: GLASS_FLOOR.z, floor: 0 };
 
 /** Seven tall windows, over the doorway and the stairs. */
 const WINDOWS: readonly WallOpening[] = [-3, -2, -1, 0, 1, 2, 3].map((i) => {
@@ -64,13 +67,14 @@ const PLANTS: readonly FloorSpot[] = [-1, 1].flatMap((side) => [
 export const ATRIUM_PLAN: RoomPlan = {
     room: {
         id: 'atrium',
-        visibleRooms: ['atrium', 'entrance', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'logic-corridor', 'night-corridor', 'painting-corridor', 'film-corridor', 'seeing-corridor', 'chaos-gallery', 'painting-gallery'],
+        visibleRooms: ['atrium', 'entrance', 'chaos-corridor', 'mathematics-corridor', 'nature-corridor', 'logic-corridor', 'night-corridor', 'painting-corridor', 'film-corridor', 'seeing-corridor', 'lower-hall', 'lower-stairs', 'chaos-gallery', 'painting-gallery'],
         farRooms: ['chaos-gallery', 'painting-gallery'],
     },
     blocks: [
         ...createWalls(),
         ...createWindowFrames(),
         ...createFloorSlabs(),
+        ...GLASS_FLOOR_BLOCKS,
         ...createBalcony(),
         ...STAIRCASE_BLOCKS,
         ...DOORWAYS.flatMap(createDoorwayBlocks),
@@ -102,6 +106,8 @@ export const ATRIUM_PLAN: RoomPlan = {
     ceilingPanels: [],
     plants: PLANTS,
     artworks: [],
+    // Beside the top of the stairs, which are under the west flight, where a visitor could walk past them
+    directions: [{ text: 'Pixels and Seeing, downstairs \u2192', size: 0.16, x: -ATRIUM_RADIUS, y: 1.9, z: -3.9, facing: EAST }],
     ribs: createRoofRibs(),
     sculptureLabels: [{
         title: 'Suspended Spheres',
@@ -175,9 +181,17 @@ function listBalconyFloors(): readonly { readonly x: Extent; readonly z: Extent;
 
 function createFloorSlabs(): Block[] {
     const createStone = (x: Extent, z: Extent, frame?: Frame): Block => createBlock({ look: 'stone', rooms: ROOMS, frame, x, y: [-0.3, 0], z, isPassable: true });
+    const { x, z } = GLASS_FLOOR;
+    const holeX: Extent = [x - GLASS_HOLE_HALF_WIDTH, x + GLASS_HOLE_HALF_WIDTH];
+    const holeZ: Extent = [z - GLASS_HOLE_HALF_WIDTH, z + GLASS_HOLE_HALF_WIDTH];
     return [
-        createStone([-ATRIUM_RADIUS, ATRIUM_RADIUS], SIDE_Z),
-        createStone([0, END_LENGTH], [0, ATRIUM_RADIUS], NORTH_END),
+        // Round the glass floor, and round the stairs to the lower floor
+        createStone([-ATRIUM_RADIUS, holeX[0]], SIDE_Z),
+        createStone([holeX[1], ATRIUM_RADIUS], SIDE_Z),
+        createStone(holeX, [SIDE_Z[0], holeZ[0]]),
+        createStone(holeX, [holeZ[1], SIDE_Z[1]]),
+        createStone([0, END_LENGTH], [STAIR_HOLE.across[1], ATRIUM_RADIUS], NORTH_END),
+        createStone([STAIR_HOLE.along[1], END_LENGTH], STAIR_HOLE.across, NORTH_END),
         createStone([0, END_LENGTH], [0, ATRIUM_RADIUS], SOUTH_END),
         // A raised floor is stone on top, and plaster underneath, where it's the ceiling of the floor below
         ...listBalconyFloors().flatMap(({ x, z, frame }) => [

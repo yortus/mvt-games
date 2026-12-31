@@ -56,16 +56,16 @@ export interface MapGallery {
 export const MAP_WIDTH = 900;
 export const MAP_HEIGHT = 640;
 
-const PIXELS_PER_METRE = 7;
+const PIXELS_PER_METRE = 6;
 const NAME_DEPTH = 30;
 /** How far apart the lines are that stand for a flight's steps, in metres. */
 const STEP_LENGTH = 0.6;
 
 /** Where each floor goes: its name, its part of the map, and where the middle of the atrium is in it, or would be. */
 const PLACES = [
-    { name: 'Ground floor', area: { x: 0, y: 0, width: 450, height: 435 }, middleX: 206, middleY: 250 },
-    { name: 'First floor', area: { x: 450, y: 0, width: 450, height: 435 }, middleX: 675, middleY: 250 },
-    { name: 'Lower floor', area: { x: 225, y: 435, width: 450, height: 205 }, middleX: 450, middleY: 460 },
+    { name: 'Ground floor', area: { x: 0, y: 0, width: 450, height: 365 }, middleX: 209, middleY: 213 },
+    { name: 'First floor', area: { x: 450, y: 0, width: 450, height: 365 }, middleX: 675, middleY: 213 },
+    { name: 'Lower floor', area: { x: 225, y: 365, width: 450, height: 275 }, middleX: 491, middleY: 502 },
 ] as const;
 
 // ---------------------------------------------------------------------------
@@ -91,13 +91,13 @@ export function toMapY(z: number, mapFloor: MapFloorIndex): number {
 // ---------------------------------------------------------------------------
 
 export const MAP_FLOORS: readonly MapFloor[] = ([0, 1, 2] as const).map((index) => {
-    const { name, area, middleX } = PLACES[index];
+    const { name, area } = PLACES[index];
     const surfaces = WALKING_SURFACES.filter((surface) => findSurfaceFloor(surface) === index);
     return {
         index,
         name,
         area,
-        nameX: index === 0 ? area.x + area.width / 2 : middleX,
+        nameX: area.x + area.width / 2,
         nameY: area.y + NAME_DEPTH,
         shapes: surfaces.map((surface) => createShape(surface, index)),
         steps: surfaces.flatMap((surface) => listSteps(surface, index)),

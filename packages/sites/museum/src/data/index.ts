@@ -12,13 +12,15 @@ export * from './constants';
 export type { CurvedCeiling, Dome, Rib, Vault } from './curved-ceiling';
 export { NAME_SIGN, START } from './entrance-plan';
 export { WIREFRAME_HEAD_SPOT } from './film-corridor-plan';
-export { type FloorPoint, type Frame, isOver, listOutline, toFrame, toMuseum } from './frame';
+export { type FloorPoint, type Frame, type FramedArea, isOver, listOutline, toFrame, toMuseum } from './frame';
 export { PLINTH_HEIGHT } from './furniture';
 export { GALLERIES, type Gallery } from './galleries';
 export {
     type ArtworkSpot, COLUMN_GAP, COLUMN_WIDTH, FRAME_WIDTH, type HungArtwork, MOUNT_WIDTH, PICTURE_STANDOFF,
 } from './hung-artwork';
+export { GLASS_FLOOR, GLASS_HOLE_HALF_WIDTH } from './glass-floor-plan';
 export { GROWN_PYRAMID_SPOT, HINGED_SQUARE_SPOT, KNIGHTS_TOUR_SPOT } from './logic-corridor-plan';
+export { STAIR_HOLE } from './lower-stairs-plan';
 export { MOBIUS_BAND_SPOT, STRAIGHT_RODS_SPOT, TWISTING_SURFACE_SPOT } from './mathematics-corridor-plan';
 export { BREATHING_SPHERE_SPOT } from './mathematics-gallery-plan';
 export { SEED_HEAD_SPOT, SHELL_SPOT } from './nature-corridor-plan';
@@ -27,6 +29,7 @@ export { MUSEUM_NAME, MUSEUM_NAME_LINES } from './museum-name';
 export { NIGHT_PIT_RADIUS, NIGHT_ROOM_MIDDLE, NIGHT_SKY, type NightSky } from './night-room-plan';
 export { PAINTED_KNOT_SPOT } from './painting-corridor-plan';
 export { BRUSH_STROKE_SPOT } from './painting-gallery-plan';
+export { CUBE_FOX_SPOT } from './pixels-corridor-plan';
 export type { CeilingPanel, DaylightFade, Direction, FloorSpot, Lamp, Room, RoomId, RoomPlan, WalkingSurface, WallText } from './room-plan';
 export { CARD_HEIGHT, CARD_LEAN, findReadingPlace, type SculptureLabel } from './sculpture-label';
 export { IMPOSSIBLE_TRIANGLE_SPOT, IMPOSSIBLE_TRIANGLE_VIEWPOINT, STAIRWELL, TWO_SHADOWS_SPOT, TWO_SHADOWS_WALLS } from './seeing-corridor-plan';

@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
+import { SIGN_FONT } from '../../../fonts';
 import type { TicketMachineModel } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -110,5 +111,5 @@ function drawTicket(ticket: Graphics): Graphics {
 }
 
 function createText(text: string, x: number, y: number, fontSize: number, fill: number): Text {
-    return new Text({ text, x, y, anchor: 0.5, resolution: 2, style: { fontFamily: 'Georgia, \'Times New Roman\', serif', fontSize, fontWeight: '700', fill, align: 'center' } });
+    return new Text({ text, x, y, anchor: 0.5, resolution: 2, style: { fontFamily: SIGN_FONT, fontSize, fill, align: 'center' } });
 }

@@ -41,13 +41,16 @@ export function BuildingView({ isAnyRoomShown }: BuildingViewBindings): Containe
         dark: new Material3D({ baseColor: 0x23222a, roughness: 0.6, vertexColors }),
         night: new Material3D({ baseColor: 0x3b3e5c, roughness: 0.9, vertexColors }),
         wine: new Material3D({ baseColor: 0x6a3441, roughness: 0.95, vertexColors }),
+        petrol: new Material3D({ baseColor: 0x2c5560, roughness: 0.95, vertexColors }),
         velvet: new Material3D({ baseColor: 0x8c2233, roughness: 1, vertexColors }),
         slate: new Material3D({ baseColor: 0x3a3b42, roughness: 0.55, vertexColors }),
         pool: new Material3D({ baseColor: 0x101118, roughness: 0.3, alpha: 0.6, alphaMode: 'blend' }),
         soil: new Material3D({ baseColor: 0x4a3626, roughness: 1, vertexColors }),
         steel: new Material3D({ baseColor: 0x5b5f64, roughness: 0.4, metallic: 0.3 }),
         glass: new Material3D({ baseColor: 0xdcefee, roughness: 0.08, alpha: 0.16, alphaMode: 'blend' }),
+        pane: new Material3D({ baseColor: 0xbfe3dc, roughness: 0.12, alpha: 0.3, alphaMode: 'blend' }),
         glow: new FlatMaterial({ baseColor: 0xfffaf0, extraBits: [UNDO_ACES_BIT] }),
+        neon: new FlatMaterial({ baseColor: 0x3f9fb4, extraBits: [UNDO_ACES_BIT] }),
     };
     const parts = createParts();
     const panels = ROOM_PLANS.flatMap((plan) => plan.ceilingPanels.map((panel) => ({
@@ -90,10 +93,10 @@ export function BuildingView({ isAnyRoomShown }: BuildingViewBindings): Containe
 // ---------------------------------------------------------------------------
 
 /** What is too thin or too clear for a soft shade to show on it. Its material doesn't read vertex colours. */
-const UNSHADED_LOOKS: readonly BlockLook[] = ['steel', 'glass', 'pool', 'glow'];
-const LOOKS_WITHOUT_SHADOW: readonly BlockLook[] = ['glass', 'pool', 'glow'];
+const UNSHADED_LOOKS: readonly BlockLook[] = ['steel', 'glass', 'pane', 'pool', 'glow', 'neon'];
+const LOOKS_WITHOUT_SHADOW: readonly BlockLook[] = ['glass', 'pane', 'pool', 'glow', 'neon'];
 /** What keeps hardly any light off the walls beside it: what's clear, and what's thin or stands only a little way out. */
-const LOOKS_THAT_LET_LIGHT_PAST: readonly BlockLook[] = ['glass', 'pool', 'glow', 'hidden', 'steel', 'trim', 'skirting'];
+const LOOKS_THAT_LET_LIGHT_PAST: readonly BlockLook[] = ['glass', 'pane', 'pool', 'glow', 'neon', 'hidden', 'steel', 'trim', 'skirting'];
 
 /** What looks alike and shows in the same rooms, as one geometry. */
 interface BuildingPart {

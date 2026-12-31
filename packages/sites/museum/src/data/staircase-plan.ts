@@ -15,12 +15,12 @@ import type { RoomId, WalkingSurface } from './room-plan';
 // ---------------------------------------------------------------------------
 
 /** Where the west flight has its foot, and the east one. The doorway is between them. */
-const WEST_FOOT = END_LENGTH / 2 - 2.51;
+export const WEST_FOOT = END_LENGTH / 2 - 2.51;
 const EAST_FOOT = END_LENGTH / 2 + 2.51;
 /** How high a flight is where it stops being solid. */
 const SOLID_HEIGHT = 2.35;
 /** How far along the wall that is from each end of the stairs. */
-const OPEN_LENGTH = WEST_FOOT * (1 - SOLID_HEIGHT / FIRST_FLOOR);
+export const OPEN_LENGTH = WEST_FOOT * (1 - SOLID_HEIGHT / FIRST_FLOOR);
 /** How high a balustrade's glass is. */
 export const PANEL_HEIGHT = 1.02;
 /** What's lower than this keeps out a visitor who walks underneath. */
@@ -35,8 +35,8 @@ export const STAIRCASE_SURFACES: readonly WalkingSurface[] = [
     { ...createFloor([EAST_FOOT, END_LENGTH], ACROSS, 0, NORTH_END), eastRise: FIRST_FLOOR },
 ];
 
-/** Where the ground floor carries on by the wall: under the open part of each flight, and between the two. */
-export const GROUND_BY_THE_STAIRS: readonly Extent[] = [[0, OPEN_LENGTH], [WEST_FOOT, EAST_FOOT], [END_LENGTH - OPEN_LENGTH, END_LENGTH]];
+/** Where the ground floor carries on by the wall: between the two flights, and under the open part of the east one. The stairs to the lower floor are under the west one. */
+export const GROUND_BY_THE_STAIRS: readonly Extent[] = [[WEST_FOOT, EAST_FOOT], [END_LENGTH - OPEN_LENGTH, END_LENGTH]];
 
 // ---------------------------------------------------------------------------
 // Internals

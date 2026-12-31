@@ -42,6 +42,11 @@ Run it with `npm run dev`, and open `http://localhost:5173/museum/`.
    `grid`. The shader reads them with `readGrid`, which blends each cell into
    the next, so a coarse grid still draws a smooth picture. For cells with
    crisp edges, as in the Game of Life, read them with `texelFetch` instead.
+   For a picture drawn in pixels, use `createPixelPicture`. It holds a number
+   for each square and a list of up to 64 colours, as an old computer did, so
+   changing one colour changes every square that uses it.
+   [pixel-art.ts](./src/artworks/shared/pixel-art.ts) helps you draw the
+   squares, with shades mixed from two colours and smooth random numbers.
    For sparks and other things that shine, pass `isSoft` to
    `createLinesPicture`, and each line fades out toward its edges. For wet
    paint, pass `isGlossy`. To paint with a brush, use `createStrokesPicture`,
@@ -81,6 +86,14 @@ as a curator would, not as this README is written:
   open with a person and a date, open with the picture.
 - **Say what a touch does**, if it does anything, in one plain sentence.
 
+The names of the rooms and every title are set in Marcellus, whose letters are
+drawn like ones cut in stone. Everything longer is in Hanken Grotesk, which is
+easier to read when it's small. Take both from
+[src/fonts/](./src/fonts/font-families.ts) rather than naming a font yourself.
+Marcellus has one weight, so make a title stand out by its size, not in bold.
+The font files are also listed in the repo's `vitest.config.ts`, so that visual
+tests draw them.
+
 Aim for 45 to 80 words. A test photographs a few labels, but none of them
 measures yours, so look at it on the wall. A name on a control is a noun or a
 short instruction, such as "Solar wind" or "Start again", and fits on one line.
@@ -112,9 +125,8 @@ out.
    the lights over its artworks stay off until the visitor is closer. The tests
    check both the lights and the lines of sight.
 3. Give it a doorway in the plan of the room before it. For most galleries
-   that's the atrium. The stairs down to the Seeing gallery start in the
-   entrance hall, so its doorway is in
-   [entrance-plan.ts](./src/data/entrance-plan.ts). If a doorway is easy to
+   that's the atrium. On the lower floor, it's the Lower Hall, whose round
+   wall has room for two more. If a doorway is easy to
    miss, add a sign that points to it, in the plan's `directions`.
 4. List it in [galleries.ts](./src/data/galleries.ts), so both maps show it.
 5. Choose its song, and its corridor's, in
@@ -137,9 +149,17 @@ is a straight one with a radius.
   flat, so it puts a flat panel behind each one. `writeInCurve` does the same
   for a wall text.
 
+- `createSteppedRoom` builds a room from a drawing of it in squares, as the
+  Pixels gallery is, with a ceiling that can go up in steps too.
+
 For a room whose floor isn't one rectangle, list several walking surfaces, and
 let them overlap a little. The model stops the visitor at a curved wall by
 cutting it into short straight boxes, and you never see those.
+
+To let a visitor walk on glass, use the look `pane`. It has footsteps of its
+own, and you can see through it, so list the room below in `visibleRooms`. A
+ray of sunlight goes through it as well. The museum counts the lights of both
+rooms together, so keep the lamps below to a few.
 
 The shade in the corners is worked out once, as the museum opens. That takes
 about a second for the whole building, so a much larger one would open more
@@ -193,9 +213,9 @@ under the room's song.
 
 ## Hang an artwork in the dark
 
-The Night Room and the Film gallery have no lamps. Their pictures light the
-walls, the seats and the floor, so an artwork that hangs there needs a little
-more:
+The Night Room and the Film gallery have no lamps, and the Pixels gallery has
+only two dim blue ones. The pictures light the walls, the seats and the floor,
+so an artwork that hangs there needs a little more:
 
 1. Return a `glow` from its `start-<id>.ts`: the colour of the light that the
    picture gives off, and how bright it is. Both are read every frame, so the
@@ -212,7 +232,7 @@ more:
 
 A room says how dark it is in its plan. `isDark` keeps daylight out of it.
 `fade` makes the daylight run out as the visitor walks, as it does in the
-corridors to both dark galleries. The bend in its corridor hides the Night Room
+corridors to the dark galleries. The bend in its corridor hides the Night Room
 from the atrium, and a short wall beside its doorway hides the Film gallery.
 Otherwise, a visitor in the atrium could see in, and every artwork in the
 gallery would run.
@@ -238,7 +258,8 @@ is a view of its own in
 - `createMovingGrid` is a surface whose points you move every frame, such as
   the twisting surface and the melting shape.
 - For many copies of one part, such as spheres or bars, use a `BatchedMesh3D`,
-  and write where each copy goes.
+  and write where each copy goes. To give each copy a colour of its own as
+  well, see the fox in cubes.
 
 Then give it a label, in the `sculptureLabels` of its room's plan. `placeLabel`
 stands it beside the sculpture, on the side that you say, and the building adds
@@ -266,8 +287,9 @@ not later.
 
 If a sculpture needs a shader that nothing in the entrance uses, draw a speck
 with its material in the first frame, as
-[sculptures-view.tsx](./src/views/sculptures-view.tsx) does for the shell. The
-shader then compiles while the page still says that the museum is opening.
+[sculptures-view.tsx](./src/views/sculptures-view.tsx) does for the shell and
+the fox. The shader then compiles while the page still says that the museum is
+opening.
 
 Start each shader's source with `#version 300 es`. Without that
 line, Pixi writes it for WebGL 1, and links it twice.

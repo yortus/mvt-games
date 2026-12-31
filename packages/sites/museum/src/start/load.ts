@@ -3,6 +3,7 @@ import { createRandom } from '@mvtjs/game-kit/random';
 import { fitShowcaseWidth, type MouseCapture } from '@mvtjs/site-kit/showcase';
 import { createArtworkLoader, createShaderPrecompiler } from '../artworks';
 import { HUNG_ARTWORKS } from '../data';
+import { loadFonts } from '../fonts';
 import type { MuseumModel } from '../models';
 import { MuseumView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../views';
 import './register-pixi-parts';
@@ -37,7 +38,7 @@ export const load = ({ model, mouseCapture }: LoadOptions) => definePixiLoader(a
         createRandomFor: (id) => createRandom({ seed: toSeed(model.ticket, id) }),
         visit: model,
     });
-    await loader.loadNeeded();
+    await Promise.all([loader.loadNeeded(), loadFonts()]);
     let viewWidth = SCREEN_WIDTH;
     return {
         kind: 'pixi',

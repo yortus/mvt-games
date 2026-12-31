@@ -7,6 +7,7 @@ import { MATHEMATICS_GALLERY_PLAN } from './mathematics-gallery-plan';
 import { NATURE_GALLERY_PLAN } from './nature-gallery-plan';
 import { NIGHT_ROOM_PLAN } from './night-room-plan';
 import { PAINTING_GALLERY_PLAN } from './painting-gallery-plan';
+import { PIXELS_GALLERY_PLAN } from './pixels-gallery-plan';
 import type { GalleryPlan, WalkingSurface } from './room-plan';
 import { SEEING_GALLERY_PLAN } from './seeing-gallery-plan';
 
@@ -43,6 +44,7 @@ export const GALLERIES: readonly Gallery[] = [
     createGallery('Painting', 0xb9801f, PAINTING_GALLERY_PLAN),
     createGallery('Film', 0x8d4059, FILM_GALLERY_PLAN),
     createGallery('Seeing', 0x2c7f78, SEEING_GALLERY_PLAN),
+    createGallery('Pixels', 0x2b4a9b, PIXELS_GALLERY_PLAN),
 ];
 
 // ---------------------------------------------------------------------------

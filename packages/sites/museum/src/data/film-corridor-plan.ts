@@ -39,7 +39,7 @@ export const FILM_GALLERY_DOORWAY: Doorway = createDoorway({
 export const FILM_CORRIDOR_PLAN: RoomPlan = {
     room: {
         id: 'film-corridor',
-        visibleRooms: ['film-corridor', 'film-gallery', 'atrium', 'entrance', 'chaos-corridor', 'nature-corridor', 'logic-corridor', 'night-corridor'],
+        visibleRooms: ['film-corridor', 'film-gallery', 'atrium', 'entrance', 'chaos-corridor', 'nature-corridor', 'logic-corridor', 'night-corridor', 'lower-stairs'],
         fade: FILM_FADE,
     },
     blocks: [

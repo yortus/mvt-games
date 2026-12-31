@@ -3,7 +3,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    font: 16px/1.5 system-ui, sans-serif;
+    font: 16px/1.5 'Hanken Grotesk', system-ui, sans-serif;
     color: #2b2c30;
 }
 
@@ -57,7 +57,7 @@
 
 .closer-look-label h2 {
     margin: 0 0 6px;
-    font: 600 20px/1.2 Georgia, 'Times New Roman', serif;
+    font: 400 20px/1.2 Marcellus, Georgia, serif;
 }
 
 .closer-look-label p {

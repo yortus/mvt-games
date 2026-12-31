@@ -58,7 +58,10 @@ export default defineConfig({
         vsnap({ root: resolve(ROOT, 'packages/sites/arcade'), viteConfig: './vite.config.ts' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/demos'), viteConfig: './vite.config.ts', name: 'visual-demos' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/puzzles'), viteConfig: './vite.config.ts', name: 'visual-puzzles' }),
-        vsnap({ root: resolve(ROOT, 'packages/sites/museum'), viteConfig: './vite.config.ts', name: 'visual-museum' }),
+        vsnap({
+            root: resolve(ROOT, 'packages/sites/museum'), viteConfig: './vite.config.ts', name: 'visual-museum',
+            fonts: { 'Marcellus': 'src/fonts/marcellus.woff2', 'Hanken Grotesk': ['src/fonts/hanken-grotesk-regular.woff2', 'src/fonts/hanken-grotesk-semibold.woff2'] },
+        }),
         vsnap({ root: resolve(ROOT, 'packages/games/game-kit'), name: 'visual-game-kit' }),
         // Each standalone game's, built with its own Vite config, as a site's
         // are. A game kept in a private repo is there only in a checkout that

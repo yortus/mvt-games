@@ -9,6 +9,7 @@ import { MATHEMATICS_SONG } from './mathematics-song';
 import { NATURE_SONG } from './nature-song';
 import { NIGHT_SONG } from './night-song';
 import { PAINTING_SONG } from './painting-song';
+import { PIXELS_SONG } from './pixels-song';
 import { SEEING_SONG } from './seeing-song';
 
 // Each room's own quiet sound, for the Audio90. They're songs, but slow ones,
@@ -45,4 +46,8 @@ export const ROOM_SONGS: Readonly<Record<RoomId, Audio90Song>> = {
     'film-gallery': FILM_SONG,
     'seeing-corridor': SEEING_SONG,
     'seeing-gallery': SEEING_SONG,
+    'lower-hall': HALL_SONG,
+    'lower-stairs': HALL_SONG,
+    'pixels-corridor': PIXELS_SONG,
+    'pixels-gallery': PIXELS_SONG,
 };

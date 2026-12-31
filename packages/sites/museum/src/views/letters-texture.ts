@@ -1,4 +1,5 @@
 import { CanvasSource, Texture } from 'pixi.js';
+import { SIGN_FONT } from '../fonts';
 
 // ---------------------------------------------------------------------------
 // Options
@@ -26,8 +27,8 @@ export function createLettersTexture({ text, size }: LettersTextureOptions): Let
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (context === null) throw new Error('museum: a sign needs a 2D canvas');
-    const font = `600 ${LETTER_PIXELS}px Georgia, 'Times New Roman', serif`;
-    const letterSpacing = `${LETTER_PIXELS * 0.06}px`;
+    const font = `${LETTER_PIXELS}px ${SIGN_FONT}`;
+    const letterSpacing = `${LETTER_PIXELS * 0.03}px`;
     context.font = font;
     context.letterSpacing = letterSpacing;
     canvas.width = Math.ceil(context.measureText(text).width + LETTER_PIXELS * 0.2);

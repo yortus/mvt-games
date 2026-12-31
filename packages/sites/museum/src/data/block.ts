@@ -6,10 +6,10 @@ import type { RoomId } from './room-plan';
 // ---------------------------------------------------------------------------
 
 /** What a floor is made of, which decides how a footstep sounds on it. A pool is a dark floor, polished like still water. */
-export type FloorLook = 'stone' | 'oak' | 'slate' | 'pool';
+export type FloorLook = 'stone' | 'oak' | 'slate' | 'pool' | 'pane';
 
-/** What a block is made of. A hidden block isn't drawn, and only keeps the visitor out. One that glows is a light in a ceiling. */
-export type BlockLook = FloorLook | 'glow' | 'soil' | 'plaster' | 'green' | 'skirting' | 'trim' | 'timber' | 'dark' | 'night' | 'wine' | 'velvet' | 'steel' | 'glass' | 'hidden';
+/** What a block is made of. A hidden block isn't drawn, and only keeps the visitor out. One that glows is a light in a ceiling, and a neon one is a line of dim blue light. */
+export type BlockLook = FloorLook | 'glow' | 'neon' | 'soil' | 'plaster' | 'green' | 'skirting' | 'trim' | 'timber' | 'dark' | 'night' | 'wine' | 'petrol' | 'velvet' | 'steel' | 'glass' | 'hidden';
 
 /**
  * A box that the building is made of, such as a length of wall. With a frame,

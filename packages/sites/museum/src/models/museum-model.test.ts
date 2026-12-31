@@ -24,12 +24,20 @@ describe('a visitor on the stairs', () => {
     });
 
     it('walks under a flight where it is high, without climbing onto it, and is kept out of the solid part', async () => {
-        const model = createMuseumModel({ start: { ...toMuseum(NORTH_END, 1, middle, { x: 0, z: 0 }), floor: 0, heading: NORTH } });
-        await walkRound(model, 1, foot - 3);
+        const model = createMuseumModel({ start: { ...toMuseum(NORTH_END, END_LENGTH - 1, middle, { x: 0, z: 0 }), floor: 0, heading: NORTH } });
+        await walkRound(model, END_LENGTH - 1, END_LENGTH - foot + 3);
         expect(model.visitorFloor).toBe(0);
         const { x: along } = toFrame(NORTH_END, model.visitorX, model.visitorZ, { x: 0, z: 0 });
-        expect(along).toBeGreaterThan(3);
-        expect(along).toBeLessThan(foot - 4);
+        expect(along).toBeLessThan(END_LENGTH - 3);
+        expect(along).toBeGreaterThan(END_LENGTH - foot + 4);
+    });
+
+    it('goes down under the west flight to the lower floor, and comes back up', async () => {
+        const model = createMuseumModel({ start: { ...toMuseum(NORTH_END, 0, middle, { x: 0, z: 0 }), floor: 0, heading: NORTH } });
+        await walkRound(model, 0, foot + 0.5);
+        expect(model.visitorFloor).toBeCloseTo(LOWER_FLOOR, 1);
+        await walkRound(model, foot + 0.5, 0.1);
+        expect(model.visitorFloor).toBeCloseTo(0, 1);
     });
 
     it('goes down from the entrance to the lower floor', async () => {

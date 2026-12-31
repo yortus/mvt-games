@@ -53,7 +53,7 @@ export const LOGIC_GALLERY_DOORWAY: Doorway = createDoorway({
 export const LOGIC_CORRIDOR_PLAN: RoomPlan = {
     room: {
         id: 'logic-corridor',
-        visibleRooms: ['logic-corridor', 'logic-gallery', 'atrium', 'nature-corridor', 'entrance', 'painting-corridor', 'night-corridor', 'film-corridor'],
+        visibleRooms: ['logic-corridor', 'logic-gallery', 'atrium', 'nature-corridor', 'entrance', 'painting-corridor', 'night-corridor', 'film-corridor', 'lower-stairs'],
     },
     blocks: [
         ...createWalls(),

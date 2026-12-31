@@ -10,11 +10,11 @@
 > to one, read its label, and change it with the controls beside it. The
 > museum opens with one gallery, then grows a gallery at a time.
 
-**Status:** all five stages are done, with seven galleries: Chaos, Mathematics,
-Nature, Logic, the Night Room, Painting and Film. It's called the Museum of
-Living Pictures.
-[What the spike found](#13-what-the-spike-found)
-is at the end, with what it changed.
+**Status:** all five stages are done, and it has grown since, to nine
+galleries: Chaos, Mathematics, Nature, Logic, the Night Room, Painting, Film,
+Seeing and Pixels. The Lower Hall has room for two more. It's called the Museum
+of Living Pictures. [What the spike found](#13-what-the-spike-found) is at the
+end, with what it changed.
 
 **Written:** 2026-12-28, on `vnext` at `22b9355f`, from the code of the
 demos' Gallery, the site kit's showcase parts, the game kit's game page and
@@ -1063,3 +1063,48 @@ same rectangle. Now most of the galleries have a shape of their own.
   and the glass is struck more softly. In that range, the loudest moments are
   10 to 18 dB quieter in the hall, the garden corridors, Mathematics, Nature,
   the Night Room and Seeing.
+
+### What the Lower Hall and Pixels found
+
+The lower floor was one gallery at the foot of a staircase. Now it has a round
+hall of its own under the atrium, with the Pixels gallery off it.
+
+- **The middle of the atrium's floor is glass.** You can walk across it, and
+  sunlight falls through it into the hall. From below, you look up past the
+  hanging spheres to the roof. The visitor sees both rooms through it, so
+  their lights count together. The atrium now has exactly the 32 that PixiJS
+  3D shades, and the hall has only two lamps.
+- **There are two ways down**, so the lower floor is a loop: the old stairs
+  from the entrance, and new ones that curve down beside the grand staircase.
+- **The Pixels gallery is a circle drawn in seven squares by seven.** It was
+  too gloomy at first. A thin blue line round each step in the ceiling now
+  shows its shape.
+- **Its six pictures are each about a way to draw with very little**: a
+  waterfall where only the colours change, a sunset in 2 to 256 colours, a
+  television's beam slowed 2,000 times, a camp fire made of squares of heat, a
+  creature that you redraw while it walks, and a town made of 32 tiles whose
+  memory you can disturb. All of them work by touch.
+- **The oldest trick is still a cheap one.** The waterfall's squares go to the
+  GPU once. After that, only its short list of colours changes.
+- **An eighth sculpture changes shape**: a fox made of a few large cubes, which
+  come apart into thousands and join up again.
+- **A real television's lines are too fast to see even 200 times slower.** At
+  2,000 times slower, each one takes an eighth of a second, and you can follow
+  the spot.
+- **Working out the shade is twice as fast**, which nearly makes up for the new
+  rooms. On the same machine, minutes apart, the museum opened in 2.0 to 2.4
+  seconds before, and 2.2 to 2.4 now. Every new room runs at 60 frames a second.
+
+A first visit found four things to change:
+
+- **A label was half inside a wall.** The test that looks for this missed it,
+  because it only checked where the picture is, which is 5 cm out from the
+  wall. Now it checks the wall's own face too.
+- **The fox's inside jumped as each change ended.** The cubes that are hidden
+  are left out, and the list of them was worked out separately for each change.
+  Now both sides of every change leave out the same ones, and a test compares
+  them. Drawn 1 ms before and after each change, no pixels differ.
+- **The town needed a way back.** "Put it right" mends it at once.
+- **Georgia looked like a web page.** The signs and titles are now in
+  Marcellus, which is drawn after carved Roman letters, and the text is in
+  Hanken Grotesk. Both are free to use under the Open Font License.

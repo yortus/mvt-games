@@ -80,6 +80,25 @@ export const FAR_PIANO = createAudio90Sound({
     reverb: 0.5,
 });
 
+/** A square wave, as old computers and games consoles made, with its edge taken off and a gentle end. */
+export const SOFT_SQUARE = createAudio90Sound({
+    oscillator: { wave: 'pulse', pulseWidth: 0.35 },
+    filter: { mode: 'lowpass12', cutoffHz: 850, keyTrack: 0.3 },
+    envelope: { attackMs: 18, decayMs: 700, sustain: 0, releaseMs: 300 },
+    volume: 0.4,
+    echo: 0.45,
+    reverb: 0.35,
+});
+
+/** A round, low note under it. */
+export const SOFT_BASS = createAudio90Sound({
+    oscillator: { wave: 'triangle' },
+    filter: { mode: 'lowpass12', cutoffHz: 420 },
+    envelope: { attackMs: 90, decayMs: 2600, sustain: 0.35, releaseMs: 1200 },
+    volume: 0.4,
+    reverb: 0.2,
+});
+
 // ---------------------------------------------------------------------------
 // Birds
 // ---------------------------------------------------------------------------
