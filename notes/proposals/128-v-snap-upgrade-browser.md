@@ -12,10 +12,9 @@
 > is known to come from the browser. It updates the images that changed, and
 > shows them to you, before and after.
 
-**Status:** proposed, not yet built. The main assumption, that one version of
-Playwright can drive another version's browser, was tested on Windows on x64
-(section 2). It still has to be tested on macOS, Linux and arm64, which is
-stage 1.
+**Status:** stage 1 of section 11 is done, and the rest isn't built yet. The
+main assumption, that one version of Playwright can drive another version's
+browser, held on Windows, Linux and macOS, on x64 and arm64 (section 2).
 
 **Written:** 2026-12-31, against `vnext` at `fd97c90a` and v-snap 0.10.0.
 
@@ -57,9 +56,9 @@ misses the fixes too.
 
 ## 2. What the Trials Found
 
-All of these ran on 2026-12-31, on one Windows x64 machine, in a throwaway
-clone. They compared 510 images with their references: 489 from the sites, the
-game kit and a standalone game, and 21 from v-snap's own tests.
+The first trials ran on 2026-12-31, on one Windows x64 machine, in a throwaway
+clone. They compared 510 images with their references. 489 came from the sites,
+the game kit and a standalone game, and 21 from v-snap's own tests.
 
 **Most new browsers draw the same images.** Each version of Playwright drove its own
 browser. The references match Playwright 1.65.0.
@@ -89,6 +88,24 @@ option:
 | 1.62.1 | Chrome 161 | 21 | All identical |
 
 So v-snap can choose the browser separately from Playwright.
+
+**The same is true on every system.** Stage 1 repeated the second trial in CI,
+in a stricter form. Each pairing drew every image from scratch, and the script
+compared the exact pixels, so the tolerance couldn't hide a difference. The
+standalone game's images were left out. These are the images that differed:
+
+| System | Chrome 158, by Playwright 1.65.0 and 1.66.1 | Chrome 161, by the same two | Chrome 158 against 161 |
+| --- | --- | --- | --- |
+| Windows x64 | 0 of 413 | 0 of 413 | 12 |
+| Linux x64 | 0 of 413 | 0 of 413 | 12 |
+| Linux arm64 | 0 of 413 | 0 of 413 | 12 |
+| macOS x64 | 0 of 413 | 0 of 413 | 12 |
+| macOS arm64 | 0 of 413 | 0 of 413 | 12 |
+
+The last column shows that the script can find a difference. The same 12 images
+changed on every system. Playwright 1.62.1 with Chrome 161, and 1.66.1 with
+Chrome 151, also drew all 24 of v-snap's own images as they should, on every
+system.
 
 **It's fast enough to draw everything twice.** The 489 images took about 40 s
 in each browser.
@@ -147,6 +164,12 @@ the calibration images alike share one set of references.
   If the installed Playwright has the same browser, they share it. Otherwise,
   v-snap keeps its own in a separate folder. Playwright deletes a browser from
   its cache once the versions installed on the machine have stopped using it.
+- **It installs a browser with that browser's own Playwright,** by running
+  `npx playwright-core@1.65.0 install chromium-headless-shell`, for example.
+  Stage 1 did this on all five systems, and it took 3 to 20 s in CI. It also
+  uses the project's mirror setting (`PLAYWRIGHT_DOWNLOAD_HOST`).
+- **It has to search for the browser's file.** Playwright 1.62.1 uses another
+  folder and file name on Linux on arm64 than later versions do.
 - **Each browser stays for about a year.** Dropping one is a breaking change,
   announced in the changelog. A project that still uses it gets a message that
   names the last v-snap release with both browsers, so that it can upgrade the
@@ -223,8 +246,12 @@ Some details matter here:
   stay as they are. Section 6 covers them once they run again.
 - **Anyone can repeat it.** On the commit before the upgrade, the same command
   should write the same images. So a reviewer doesn't have to trust the person
-  who ran it.
-- **It's quick.** For the 489 images here, it should take about 90 s.
+  who ran it. On a Mac, some three.js images may differ by 1 level of 255 from
+  those of other systems, which is within the tolerance
+  ([114](../tasks/backlog/114-v-snap-shader-compiler-loose-ends.md)).
+- **It's quick on most machines.** For the 489 images here, it should take about
+  90 s. The slowest machine in stage 1, an Intel Mac in CI, took 3 to 5 minutes
+  for each browser.
 
 ### 5.1 Machines With the Other Shader Compiler
 
@@ -235,7 +262,8 @@ on both sides. An image that didn't change keeps its reference, whichever
 shader compiler drew it.
 
 One case is left. A new browser could change what only one of the shader
-compilers draws. An upgrade on a Mac with Apple silicon would then miss a
+compilers draws. That didn't happen between Chrome 158 and 161, but it could
+with another browser. An upgrade on a Mac with Apple silicon would then miss a
 change that shows on x64. CI would find it. The docs should advise running the
 command on the same kind of machine as CI, if there's a choice.
 
@@ -313,15 +341,15 @@ version, then run the command.
 
 ## 10. Open Questions
 
-1. **How should v-snap download a browser that the installed Playwright doesn't
-   have?** Running the older `playwright-core`'s own installer through `npx` is
-   the likely answer, since it should respect the project's proxy and mirror
-   settings. It needs access to npm during a run. Stage 1 should try it.
-2. **Can two visual projects in one Vitest run use different browsers?** A
-   standalone game has its own repository, so it would have its own file, but
-   this repo's root run includes its tests. v-snap also checks the calibration
-   images once in each run, so it would need to do that once for each browser.
-   Stage 1 should find out.
+1. ~~**How should v-snap download a browser that the installed Playwright doesn't
+   have?**~~ With that browser's own Playwright, through `npx` (section 4.2).
+   This needs access to npm the first time that a machine draws with the browser.
+2. ~~**Can two visual projects in one Vitest run use different browsers?**~~ Yes.
+   One run drew with Chrome 158 in two projects and 161 in a third. So this
+   repo's root run can include a standalone game that names another browser.
+   v-snap already checks the calibration images once for each `vsnap()` call.
+   Only the step that installs the browser has to change, since it runs once for
+   the whole run.
 3. **Is a year the right time to keep a browser?** It depends on how well older
    ones keep working with new versions of Playwright.
 4. **Should CI be able to check an upgrade?** A job could repeat the command on
@@ -332,9 +360,10 @@ version, then run the command.
 
 Stop for review after each stage.
 
-1. **Test the assumption on the other systems.** Run section 2's second trial in
+1. ~~**Test the assumption on the other systems.** Run section 2's second trial in
    CI, on macOS, Linux and arm64. Answer the first two open questions. If the
-   trial fails on a system, stop, and look again at section 9.
+   trial fails on a system, stop, and look again at section 9.~~ Done on
+   2026-12-31. It held on every system.
 2. **The project's browser.** Add `vsnap-browser.json`, the list of supported
    browsers, their downloads and calibration references, the record in each
    reference, and the wide range of Playwright versions. Support Chrome 158, and
