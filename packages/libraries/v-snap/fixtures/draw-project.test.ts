@@ -122,7 +122,9 @@ describe('v-snap draw', { timeout: 60_000 }, () => {
         writeFileSync(reference, bytes);
         try {
             const { status, output } = draw([join(tests, 'badge.test.ts'), '--beside', 'reference']);
-            expect(output).toContain(`wide, 300 x 40: ${292 * 32} pixels changed, in 4,4,292,32\n`);
+            // The reference doesn't record a shader compiler, so it counts as drawn with Subzero. On a machine
+            // that draws with LLVM, such as a Mac, the badge's edge pixels are then within what's allowed.
+            expect(output).toMatch(/wide, 300 x 40: (9344 pixels changed, in 4,4,292,32|8700 pixels changed, in 5,5,290,30)\n/);
             expect(output).toContain('tall, 40 x 300: shown alone');
             expect(status).toBe(0);
             expect(readFileSync(reference).equals(bytes)).toBe(true);
