@@ -33,7 +33,7 @@ a progress log.
 **Numbering.** Proposals and tasks share one sequence, so a number identifies
 one document wherever it lives, and references such as "004 section 11" stay
 valid when it moves. Numbers are never reused. The next free number is
-**127**. 085 was set aside for a worktree and never used, 115 is taken
+**128**. 085 was set aside for a worktree and never used, 115 is taken
 by a proposal on the `timelines` branch, and 116 is left for a note
 written on another computer.
 
@@ -192,6 +192,7 @@ deleted.
 | 119 | [Proprietary Games: Follow-Ons](tasks/backlog/119-proprietary-games-follow-ons.md) | low | 2026-12-06 |
 | 120 | [Browse the Sites With a Gamepad](tasks/backlog/120-browse-the-sites-with-a-gamepad.md) | medium | 2026-12-11 |
 | 126 | [v-snap 0.9: Follow-Ons](tasks/backlog/126-v-snap-0.9-follow-ons.md) | medium | 2026-12-30 |
+| 127 | [v-snap: A Test File That Never Starts Loses Its References](tasks/backlog/127-v-snap-failed-start-deletes-references.md) | high | 2026-12-30 |
 
 ## Archive
 
