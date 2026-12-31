@@ -58,6 +58,8 @@ export const MACHINES_GALLERY_PLAN: GalleryPlan = {
         ...HEADINGS.flatMap(createToothEnd),
         // It runs on under the walls, where nothing sees that it's round
         createSlab('slate', ROOMS, [0, 2 * Math.PI * CORNER_OUT], [0, CORNER_OUT], FLOOR, { ...MIDDLE, turn: 0, radius: CORNER_OUT }),
+        // The doorway's sill, since the round floor stops short of the passage there
+        createSlab('slate', ROOMS, [MIDDLE.x - 1, MIDDLE.x + 1], [MIDDLE.z - BACK_OUT - WALL_THICKNESS, MIDDLE.z - BACK_OUT + 0.1], FLOOR - 0.001),
         createBlock({
             look: 'plaster', rooms: ROOMS, frame: { ...MIDDLE, turn: 0, radius: CORNER_OUT + 0.1 }, x: [0, 2 * Math.PI * (CORNER_OUT + 0.1)],
             y: [CEILING, CEILING + CEILING_THICKNESS], z: [0, CORNER_OUT + 0.1 - DOME_RADIUS],

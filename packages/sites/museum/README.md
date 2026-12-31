@@ -159,7 +159,9 @@ round a circle, and takes everything planned on them along. So a curved wall
 is a straight one with a radius.
 
 - `createPassage` builds a corridor from straight and curved lengths, one
-  after another, with windows and skylights where you say.
+  after another, with windows and skylights where you say. Where an end meets a
+  curved wall, set `intoWallAtStart` or `intoWallAtEnd`, so that its walls and
+  ceiling run on into the curve. A straight end leaves a slit on each side.
 - `createWall`, `createSlab`, `createFloor` and `createDoorwayInWall` all
   take a frame.
 - A dome or a vault goes in the plan's `curvedCeilings`, with holes in it for
@@ -178,6 +180,11 @@ is a straight one with a radius.
 For a room whose floor isn't one rectangle, list several walking surfaces, and
 let them overlap a little. The model stops the visitor at a curved wall by
 cutting it into short straight boxes, and you never see those.
+
+The slabs of floor that you see are separate from those surfaces. A doorway
+needs a slab of its own where a round floor stops short of it. Where two slabs
+overlap, put one a millimetre lower, or they flicker through each other. A test
+checks every doorway for both.
 
 To let a visitor walk on glass, use the look `pane`. It has footsteps of its
 own, and you can see through it, so list the room below in `visibleRooms`. A

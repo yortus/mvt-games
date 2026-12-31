@@ -48,20 +48,24 @@ const ROOF: Dome = {
     kind: 'dome', look: 'plaster', rooms: ROOMS, ...MIDDLE, radius: TO_CORNER, holeRadius: 1.5, base: WALL_HEIGHT, rise: ROOF_RISE, sides: SIDES, turn: NORTH + TURN / 2,
 };
 const y: Extent = [0, WALL_HEIGHT + 0.2];
-const DISC: Frame = { ...MIDDLE, turn: 0, radius: TO_CORNER - 0.03 };
+/** The floor is round, and big enough to reach under the walls at the corners. */
+const FLOOR_RADIUS = TO_CORNER + 0.05;
+const DISC: Frame = { ...MIDDLE, turn: 0, radius: FLOOR_RADIUS };
 
 export const MATHEMATICS_GALLERY_PLAN: GalleryPlan = {
     room: { id: 'mathematics-gallery', visibleRooms: ['mathematics-gallery', 'mathematics-corridor'] },
     blocks: [
         ...createWalls(),
-        createSlab('oak', ROOMS, [0, 2 * Math.PI * TO_CORNER], [0, TO_CORNER], 0, DISC),
+        // A hair lower than the corridor's floor, which it reaches under
+        createSlab('oak', ROOMS, [0, 2 * Math.PI * FLOOR_RADIUS], [0, FLOOR_RADIUS], -0.001, DISC),
         // The doorway's sill
-        createSlab('oak', ROOMS, createDoorwayOpening(MATHEMATICS_GALLERY_DOORWAY).along, [MATHEMATICS_GALLERY_DOORWAY.z, NORTH_FACE_Z + 0.1], -0.001),
+        createSlab('oak', ROOMS, createDoorwayOpening(MATHEMATICS_GALLERY_DOORWAY).along, [MATHEMATICS_GALLERY_DOORWAY.z, NORTH_FACE_Z + 0.1], -0.002),
         ...createDoorwayBlocks({ ...MATHEMATICS_GALLERY_DOORWAY, rooms: ROOMS, z: NORTH_FACE_Z, facing: SOUTH }),
         ...createRoundBench(ROOMS, BREATHING_SPHERE_SPOT, 1.5),
     ],
     walkingSurfaces: [
-        createFloor([0, 2 * Math.PI * TO_CORNER], [0, TO_CORNER], 0, DISC),
+        // Only as far as the corners, since the map shows it
+        createFloor([0, 2 * Math.PI * TO_CORNER], [0, TO_CORNER], 0, { ...DISC, radius: TO_CORNER - 0.03 }),
         createFloor(createDoorwayOpening(MATHEMATICS_GALLERY_DOORWAY).along, [MATHEMATICS_GALLERY_DOORWAY.z - 0.05, NORTH_FACE_Z + 0.1], 0),
     ],
     doorways: [],

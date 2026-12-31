@@ -92,6 +92,8 @@ function createWalls(): Block[] {
     return [
         ...createWall({
             rooms: ROOMS, frame: NORTH_END, axis: 'x', along: [0, LANDING_END + WALL_THICKNESS], lowSide: -WALL_THICKNESS, y: [FOOT, 0],
+            // Past the hole, its top is just under the floor that covers it, which shows in the doorway to the Night Room
+            openings: [{ along: [OPEN_LENGTH, LANDING_END + WALL_THICKNESS], y: [-0.01, 0] }],
             skirtings: [{ side: 'high', floor: LOWER_FLOOR, along: landing }],
         }),
         ...createWall({

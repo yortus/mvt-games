@@ -1,6 +1,7 @@
 import { type Block, createBlock, type Extent } from './block';
 import { EAST, LOWER_FLOOR, NORTH, SOUTH, WALL_THICKNESS } from './constants';
 import { type FloorPoint, type Frame, toMuseum } from './frame';
+import { createSlab } from './furniture';
 import { SOUND_DOORWAY, SOUND_HEADING } from './lower-hall-plan';
 import { createPassage } from './passage';
 import type { FloorSpot, RoomId, RoomPlan } from './room-plan';
@@ -55,7 +56,7 @@ export const PENDULUM_GAP = 0.3;
 export const PENDULUM_ROW_ROOMS: readonly RoomId[] = ['sound-corridor', 'lower-hall'];
 
 const passage = createPassage({
-    rooms: ROOMS, width: WIDTH, floor: FLOOR, ceiling: CEILING,
+    rooms: ROOMS, width: WIDTH, floor: FLOOR, ceiling: CEILING, intoWallAtStart: 0.15,
     parts: [
         { frame: { ...step(start, SOUND_HEADING - Math.PI / 2, WIDTH / 2), turn: SOUND_HEADING }, length: FIRST_LENGTH, light: { along: [0.8, FIRST_LENGTH], across: [0.08, 0.16] } },
         { frame: createBend(firstBendMiddle, FIRST_BEND, SOUND_HEADING), length: (EAST - SOUND_HEADING) * (FIRST_BEND + WIDTH / 2), light: { along: [0, (EAST - SOUND_HEADING) * (FIRST_BEND + WIDTH / 2)], across: [0.08, 0.16] } },
@@ -114,5 +115,7 @@ function createNiche(): Block[] {
         createPart('petrol', [east, east + NICHE_WALL], y, [back, wallZ - WALL_THICKNESS]),
         createPart('petrol', [west - NICHE_WALL, east + NICHE_WALL], [y[1], y[1] + NICHE_WALL], [back - NICHE_WALL, wallZ - WALL_THICKNESS]),
         createPart('dark', [west, east], [FLOOR, FLOOR + STAND_HEIGHT], [back, wallZ - 0.02]),
+        // The stand is set back a little from the wall, so the passage's floor carries on under it
+        createSlab('oak', ROOMS, nicheX, [wallZ - WALL_THICKNESS, wallZ], FLOOR),
     ];
 }

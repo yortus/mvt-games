@@ -1,6 +1,7 @@
 import { type Block, type BlockLook, createBlock, type Extent } from './block';
 import { LOWER_FLOOR, NORTH, SOUTH, WALL_THICKNESS, WEST } from './constants';
 import { type FloorPoint, toMuseum } from './frame';
+import { createSlab } from './furniture';
 import { MACHINES_DOORWAY, MACHINES_HEADING } from './lower-hall-plan';
 import { createPassage } from './passage';
 import type { FloorSpot, RoomId, RoomPlan } from './room-plan';
@@ -55,7 +56,7 @@ export const WAVE_MACHINE_STAND_HEIGHT = STAND_HEIGHT;
 export const ROD_GAP = 0.056;
 
 const passage = createPassage({
-    rooms: ROOMS, width: WIDTH, floor: FLOOR, ceiling: CEILING, floorLook: 'slate',
+    rooms: ROOMS, width: WIDTH, floor: FLOOR, ceiling: CEILING, floorLook: 'slate', intoWallAtStart: 0.15,
     parts: [
         { frame: { ...step(start, MACHINES_HEADING - Math.PI / 2, WIDTH / 2), turn: MACHINES_HEADING }, length: FIRST_LENGTH, light: { along: [0.6, FIRST_LENGTH], across: [0.08, 0.16] } },
         { frame: { ...firstBendMiddle, turn: MACHINES_HEADING - Math.PI / 2, radius: FIRST_BEND + WIDTH / 2 }, length: TURN_WEST * (FIRST_BEND + WIDTH / 2), light: { along: [0, TURN_WEST * (FIRST_BEND + WIDTH / 2)], across: [0.08, 0.16] } },
@@ -111,5 +112,7 @@ function createNiche(): Block[] {
         createPart('petrol', [east, east + NICHE_WALL], y, [back, wallZ - WALL_THICKNESS]),
         createPart('petrol', [west - NICHE_WALL, east + NICHE_WALL], [y[1], y[1] + NICHE_WALL], [back - NICHE_WALL, wallZ - WALL_THICKNESS]),
         createPart('dark', [west, east], [FLOOR, FLOOR + STAND_HEIGHT], [back, wallZ - 0.02]),
+        // The stand is set back a little from the wall, so the passage's floor carries on under it
+        createSlab('slate', ROOMS, nicheX, [wallZ - WALL_THICKNESS, wallZ], FLOOR),
     ];
 }

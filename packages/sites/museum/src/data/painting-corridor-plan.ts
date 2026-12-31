@@ -52,7 +52,7 @@ const SIGNED_DOORWAY: Doorway = createDoorwayInWall({
 
 const y: Extent = [FLOOR - 0.3, CEILING + 0.12];
 const passage = createPassage({
-    rooms: ROOMS, width: WIDTH, floor: FLOOR, ceiling: CEILING,
+    rooms: ROOMS, width: WIDTH, floor: FLOOR, ceiling: CEILING, intoWallAtStart: 0.1, intoWallAtEnd: 0.31,
     parts: [{ frame: { x: START_X, z: MIDDLE.z - WIDTH / 2, turn: 0 }, length: 3.33, skylights: [{ x: [0.7, 2.7], z: [0.8, 2.2] }] }],
 });
 const DOME: Dome = { kind: 'dome', look: 'plaster', rooms: ROOMS, ...MIDDLE, radius: RADIUS, holeRadius: 0.8, base: CEILING, rise: 1.8 };

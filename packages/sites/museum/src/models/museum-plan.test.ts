@@ -24,6 +24,21 @@ describe('the plan of the museum', () => {
         expect(places.filter(({ x, z, floor }) => findFloorLook(FLOORS, x, z, floor) === undefined)).toEqual([]);
     });
 
+    it('has one floor in every doorway, with no gap in it, and nothing else at the same height to flicker through it', () => {
+        const wrong = new Set<string>();
+        for (const doorway of DOORWAYS) {
+            // The highest first, which is the one that shows
+            const level = BLOCKS.filter((block) => Math.abs(block.maxY - doorway.floor) < 0.01).sort((a, b) => b.maxY - a.maxY);
+            for (const [x, z] of listPlacesInDoorway(doorway)) {
+                const [top, next] = level.filter((block) => isOver(block, x, z));
+                const name = `${doorway.gallery} at ${doorway.x.toFixed(1)}, ${doorway.z.toFixed(1)}`;
+                if (top === undefined || !FLOORS.some((floor) => floor === top)) wrong.add(`${name} has a gap`);
+                else if (next !== undefined && next.look !== top.look && top.maxY - next.maxY < 0.0005) wrong.add(`${name} has ${top.look} and ${next.look} at one height`);
+            }
+        }
+        expect([...wrong]).toEqual([]);
+    });
+
     it('lets the visitor stand where they can step up to every artwork', () => {
         const unreached = HUNG_ARTWORKS.filter(({ index, area }) => !places.some(({ x, z, floor }) => {
             // Straight out from the middle of it, looking at the wall
@@ -161,6 +176,19 @@ function findObstaclesNear(x: number, z: number): Box[] {
         obstaclesBySquare.set(key, near);
     }
     return near;
+}
+
+/** Returns places close together all over a doorway's floor, through its wall and a little way out on each side. */
+function listPlacesInDoorway({ x, z, facing, width }: (typeof DOORWAYS)[number]): (readonly [x: number, z: number])[] {
+    const step = 0.03;
+    const places: (readonly [x: number, z: number])[] = [];
+    for (let across = 0.02 - width / 2; across < width / 2; across += step) {
+        // An odd number, so that no place is exactly on the line where two floors meet
+        for (let out = -0.437; out < 0.45; out += step) {
+            places.push([x + out * Math.cos(facing) - across * Math.sin(facing), z + out * Math.sin(facing) + across * Math.cos(facing)]);
+        }
+    }
+    return places;
 }
 
 /** Returns points all over an artwork: on the face of its wall, on the face of its picture and just in front. */

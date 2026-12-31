@@ -59,8 +59,8 @@ export const NIGHT_CORRIDOR_PLAN: RoomPlan = {
         ...passage.blocks,
         ...createPaint(),
         words.panel,
-        // The floor reaches through the doorway from the atrium
-        createSlab('slate', ROOMS, [-NIGHT_ROOM_DOORWAY.width / 2, NIGHT_ROOM_DOORWAY.width / 2], [START_Z, START_Z + 0.12], -0.001),
+        // The floor reaches through the doorway from the atrium, and a little way under the wall on each side of it
+        createSlab('slate', ROOMS, [-NIGHT_ROOM_DOORWAY.width / 2 - 0.1, NIGHT_ROOM_DOORWAY.width / 2 + 0.1], [START_Z, START_Z + 0.2], -0.001),
     ],
     walkingSurfaces: [
         ...passage.walkingSurfaces,

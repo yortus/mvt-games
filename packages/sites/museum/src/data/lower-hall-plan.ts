@@ -26,7 +26,7 @@ const FLOOR = LOWER_FLOOR;
 const RADIUS = LOWER_HALL_RADIUS;
 const MIDDLE = { x: GLASS_FLOOR.x, z: GLASS_FLOOR.z } as const;
 /** Its wall, clockwise from the south. */
-const WALL: Frame = { ...MIDDLE, turn: SOUTH, radius: RADIUS };
+export const LOWER_HALL_WALL: Frame = { ...MIDDLE, turn: SOUTH, radius: RADIUS };
 const WALL_LENGTH = 2 * Math.PI * RADIUS;
 /** Where the wall stops, and the dome starts. */
 const DOME_FOOT = FLOOR + 3.3;
@@ -41,11 +41,11 @@ const STAIRS_ANGLE = Math.PI;
 const SOUND_ANGLE = (4 * Math.PI) / 3;
 const ILLUSIONS_ANGLE = (5 * Math.PI) / 3;
 const DOORWAY_SIZE = { width: 1.8, height: 2.4, floor: FLOOR } as const;
-export const MACHINES_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Machines', rooms: ROOMS, frame: WALL, along: MACHINES_ANGLE * RADIUS, ...DOORWAY_SIZE });
-export const PIXELS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Pixels', rooms: ROOMS, frame: WALL, along: PIXELS_ANGLE * RADIUS, ...DOORWAY_SIZE });
-const STAIRS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Atrium', rooms: ROOMS, frame: WALL, along: STAIRS_ANGLE * RADIUS, ...DOORWAY_SIZE });
-const ILLUSIONS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Illusions', rooms: ROOMS, frame: WALL, along: ILLUSIONS_ANGLE * RADIUS, ...DOORWAY_SIZE });
-export const SOUND_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Sound', rooms: ROOMS, frame: WALL, along: SOUND_ANGLE * RADIUS, ...DOORWAY_SIZE });
+export const MACHINES_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Machines', rooms: ROOMS, frame: LOWER_HALL_WALL, along: MACHINES_ANGLE * RADIUS, ...DOORWAY_SIZE });
+export const PIXELS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Pixels', rooms: ROOMS, frame: LOWER_HALL_WALL, along: PIXELS_ANGLE * RADIUS, ...DOORWAY_SIZE });
+const STAIRS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Atrium', rooms: ROOMS, frame: LOWER_HALL_WALL, along: STAIRS_ANGLE * RADIUS, ...DOORWAY_SIZE });
+const ILLUSIONS_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Illusions', rooms: ROOMS, frame: LOWER_HALL_WALL, along: ILLUSIONS_ANGLE * RADIUS, ...DOORWAY_SIZE });
+export const SOUND_DOORWAY: Doorway = createDoorwayInWall({ gallery: 'Sound', rooms: ROOMS, frame: LOWER_HALL_WALL, along: SOUND_ANGLE * RADIUS, ...DOORWAY_SIZE });
 /** The ways that the passages to Machines and Sound leave the hall: straight out from the middle. */
 export const MACHINES_HEADING = SOUTH + MACHINES_ANGLE;
 export const SOUND_HEADING = SOUTH + SOUND_ANGLE - 2 * Math.PI;
@@ -69,9 +69,9 @@ const passage = createPassage({
         { frame: { x: ILLUSIONS_PASSAGE_END.x[1], z: bendMiddle.z, turn: SOUTH }, length: ILLUSIONS_PASSAGE_END.z - bendMiddle.z },
     ],
 });
-const PLANTS: readonly FloorSpot[] = [0.75, 2.45, 3.62].map((angle) => ({ ...toMuseum(WALL, angle * RADIUS, 0.5, { x: 0, z: 0 }), floor: FLOOR }));
+const PLANTS: readonly FloorSpot[] = [0.75, 2.45, 3.62].map((angle) => ({ ...toMuseum(LOWER_HALL_WALL, angle * RADIUS, 0.5, { x: 0, z: 0 }), floor: FLOOR }));
 const words = writeInCurve({
-    frame: WALL, along: 0.48 * RADIUS, rooms: ROOMS, look: 'plaster', floor: FLOOR, width: 1.4,
+    frame: LOWER_HALL_WALL, along: 0.48 * RADIUS, rooms: ROOMS, look: 'plaster', floor: FLOOR, width: 1.4,
     title: 'The Lower Hall',
     text: 'The round window at the top of the dome is also the floor of the atrium. It is made of three sheets of glass bonded together, laid on steel beams, and visitors upstairs are welcome to walk across it. On a clear day the sun makes a bright circle on the floor of this hall. The hanging spheres can be seen from below by standing in the middle and looking up.',
 });
@@ -84,10 +84,11 @@ export const LOWER_HALL_PLAN: RoomPlan = {
     room: { id: 'lower-hall', visibleRooms: ['lower-hall', 'lower-stairs', 'atrium', 'entrance', 'illusions-corridor', 'pixels-corridor', 'sound-corridor', 'machines-corridor'] },
     blocks: [
         ...createWall({
-            rooms: ROOMS, frame: WALL, axis: 'x', along: [0, WALL_LENGTH], lowSide: -WALL_THICKNESS, y: [FLOOR - 0.3, DOME_FOOT + 0.05],
+            rooms: ROOMS, frame: LOWER_HALL_WALL, axis: 'x', along: [0, WALL_LENGTH], lowSide: -WALL_THICKNESS, y: [FLOOR - 0.3, DOME_FOOT + 0.05],
             openings: DOORWAYS.map(createDoorwayOpening), skirtings: [{ side: 'high', floor: FLOOR }],
         }),
-        createSlab('oak', ROOMS, [0, WALL_LENGTH], [-WALL_THICKNESS, RADIUS], FLOOR, WALL),
+        // It reaches under the ends of the passages, a hair lower than their floors, so that the two never flicker where they overlap
+        createSlab('oak', ROOMS, [0, WALL_LENGTH], [-WALL_THICKNESS - 0.05, RADIUS], FLOOR - 0.001, LOWER_HALL_WALL),
         ...DOORWAYS.flatMap(createDoorwayBlocks),
         ...passage.blocks,
         ...createColonnade(),
@@ -98,7 +99,7 @@ export const LOWER_HALL_PLAN: RoomPlan = {
     ],
     walkingSurfaces: [
         // Through each doorway, as far as the passage beyond it
-        createFloor([0, WALL_LENGTH], [-WALL_THICKNESS - 0.05, RADIUS], FLOOR, WALL),
+        createFloor([0, WALL_LENGTH], [-WALL_THICKNESS - 0.05, RADIUS], FLOOR, LOWER_HALL_WALL),
         ...passage.walkingSurfaces,
         // Through the wall at the other end of the passage
         createFloor(ILLUSIONS_PASSAGE_END.x, [ILLUSIONS_PASSAGE_END.z, ILLUSIONS_PASSAGE_END.z + WALL_THICKNESS], FLOOR),

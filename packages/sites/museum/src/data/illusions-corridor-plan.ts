@@ -209,7 +209,9 @@ function createWalls(): Block[] {
         // Below the ground. The gallery is on the other side of the first one
         ...createWall({
             rooms: ['illusions-corridor', 'illusions-gallery'], axis: 'z', along: [HALL_NORTH_Z - WALL_THICKNESS, southEnd], lowSide: WEST_X - WALL_THICKNESS, y: [LOWER_FLOOR, 0],
-            openings: [createDoorwayOpening(ILLUSIONS_GALLERY_DOORWAY)], skirtings: [{ side: 'high', floor: LOWER_FLOOR, along: hallSkirting }],
+            // As far as the stairs, its top is just under the floor that covers it, which shows in the doorway from the entrance
+            openings: [createDoorwayOpening(ILLUSIONS_GALLERY_DOORWAY), { along: [HALL_NORTH_Z - WALL_THICKNESS, STAIRS_NORTH_Z], y: [-0.01, 0] }],
+            skirtings: [{ side: 'high', floor: LOWER_FLOOR, along: hallSkirting }],
         }),
         // Painted green in the hall, since a shadow is hard to see on a white wall that other lamps light too
         ...createWall({

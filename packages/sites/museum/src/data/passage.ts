@@ -1,6 +1,6 @@
 import { type Block, type BlockLook, createBlock, type Extent, type FloorLook } from './block';
 import { WALL_THICKNESS } from './constants';
-import type { Frame } from './frame';
+import { type Frame, toMuseum } from './frame';
 import { createFloor, createSlab } from './furniture';
 import type { RoomId, WalkingSurface } from './room-plan';
 import { CEILING_THICKNESS, createCeiling, type Skylight } from './skylight';
@@ -43,6 +43,9 @@ export interface PassageOptions {
     readonly floor: number;
     /** The height of its ceiling. */
     readonly ceiling: number;
+    /** How far its walls and ceiling carry on past its start or its end, to go into a curved wall that it meets. A straight end would leave a slit on each side. */
+    readonly intoWallAtStart?: number;
+    readonly intoWallAtEnd?: number;
     /** What it's made of. Defaults to an oak floor, and white plaster. */
     readonly floorLook?: FloorLook;
     readonly wallLook?: BlockLook;
@@ -54,7 +57,7 @@ export interface PassageOptions {
 // ---------------------------------------------------------------------------
 
 /** Creates the floor, the ceiling and both walls of a passage, one part after another. Its ends are open. */
-export function createPassage({ rooms, parts, width, floor, ceiling, floorLook = 'oak', wallLook = 'plaster', ceilingLook = wallLook }: PassageOptions): Passage {
+export function createPassage({ rooms, parts, width, floor, ceiling, intoWallAtStart = 0, intoWallAtEnd = 0, floorLook = 'oak', wallLook = 'plaster', ceilingLook = wallLook }: PassageOptions): Passage {
     const y: Extent = [floor, ceiling + CEILING_THICKNESS];
     const hasSkirting = wallLook === 'plaster';
     const blocks: Block[] = [];
@@ -75,7 +78,19 @@ export function createPassage({ rooms, parts, width, floor, ceiling, floorLook =
         if (light !== undefined) blocks.push(createBlock({ look: 'glow', rooms, frame, x: light.along, y: [ceiling - 0.015, ceiling], z: light.across, isPassable: true }));
         walkingSurfaces.push(createFloor(along, across, floor, frame));
     }
+    const last = parts[parts.length - 1];
+    if (intoWallAtStart > 0) addEnd(straighten(straighten(parts[0].frame, 0), -intoWallAtStart), intoWallAtStart);
+    if (intoWallAtEnd > 0) addEnd(straighten(last.frame, last.length), intoWallAtEnd);
     return { blocks, walkingSurfaces };
+
+    function addEnd(frame: Frame, length: number): void {
+        const along: Extent = [0, length];
+        blocks.push(
+            ...createCeiling({ rooms, frame, x: along, z: [0, width], ceiling, look: ceilingLook }),
+            ...createWall({ rooms, frame, axis: 'x', along, lowSide: -WALL_THICKNESS, y, look: wallLook, skirtings: hasSkirting ? [{ side: 'high', floor }] : [] }),
+            ...createWall({ rooms, frame, axis: 'x', along, lowSide: width, y, look: wallLook, skirtings: hasSkirting ? [{ side: 'low', floor }] : [] }),
+        );
+    }
 }
 
 /** Creates two crossed bars in the middle of each window along x. An opening that reaches the floor is a doorway, and has none. */
@@ -89,4 +104,14 @@ export function createWindowBars(rooms: readonly RoomId[], openings: readonly Wa
             createBlock({ look: 'steel', rooms, frame, x: along, y: [crossbar, crossbar + 0.05], z: across }),
         ];
     });
+}
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+/** Returns a frame that starts at `x` along another one, and goes straight on from there. */
+function straighten(frame: Frame, x: number): Frame {
+    const turn = frame.radius === undefined ? frame.turn : frame.turn + x / frame.radius + Math.PI / 2;
+    return { ...toMuseum(frame, x, 0, { x: 0, z: 0 }), turn };
 }

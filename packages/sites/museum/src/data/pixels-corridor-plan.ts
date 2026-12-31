@@ -1,8 +1,8 @@
 import { type Block, createBlock, type Extent } from './block';
 import { EAST, LOWER_FLOOR, WALL_THICKNESS, WEST } from './constants';
-import { createDoorway, createDoorwayBlocks, type Doorway } from './doorway';
+import { createDoorway, createDoorwayBlocks, createDoorwayOpening, type Doorway } from './doorway';
 import { createFloor, createPlinth, createSlab } from './furniture';
-import { PIXELS_DOORWAY } from './lower-hall-plan';
+import { LOWER_HALL_WALL, PIXELS_DOORWAY } from './lower-hall-plan';
 import type { DaylightFade, FloorSpot, RoomId, RoomPlan } from './room-plan';
 import { placeLabel } from './sculpture-label';
 import { CEILING_THICKNESS, createCeiling } from './skylight';
@@ -24,6 +24,8 @@ const CEILING = FLOOR + 2.9;
 const LOOK = 'petrol';
 /** The hall's wall is round, so the corridor starts a little way inside it. */
 const START_X = PIXELS_DOORWAY.x - WALL_THICKNESS + 0.08;
+/** Its walls and ceiling go further in, or there would be a slit on each side. */
+const WALLS_START_X = START_X + 0.15;
 /** The first part, up to the back of the alcove. */
 const FIRST_Z: Extent = [-3.1, -0.9];
 /** The second part, up to the gallery's wall on the west. */
@@ -45,9 +47,9 @@ export const PIXELS_CORRIDOR_PLAN: RoomPlan = {
     room: { id: 'pixels-corridor', visibleRooms: ['pixels-corridor', 'pixels-gallery', 'lower-hall', 'sound-corridor'], fade: PIXELS_FADE },
     blocks: [
         ...createWalls(),
-        createSlab('slate', ROOMS, [ALCOVE_X, START_X], FIRST_Z, FLOOR),
+        createSlab('slate', ROOMS, [ALCOVE_X, START_X + 0.05], FIRST_Z, FLOOR),
         createSlab('slate', ROOMS, SECOND_X, SECOND_Z, FLOOR),
-        ...createCeiling({ rooms: ROOMS, x: [ALCOVE_X, START_X], z: FIRST_Z, ceiling: CEILING, look: 'dark' }),
+        ...createCeiling({ rooms: ROOMS, x: [ALCOVE_X, WALLS_START_X], z: FIRST_Z, ceiling: CEILING, look: 'dark' }),
         ...createCeiling({ rooms: ROOMS, x: SECOND_X, z: SECOND_Z, ceiling: CEILING, look: 'dark' }),
         ...createDoorwayBlocks(PIXELS_GALLERY_DOORWAY),
         createPlinth(ROOMS, CUBE_FOX_SPOT),
@@ -79,20 +81,23 @@ export const PIXELS_CORRIDOR_PLAN: RoomPlan = {
 // ---------------------------------------------------------------------------
 
 /** Creates the walls that aren't the gallery's own. */
+/** Paints this side of the hall's wall, round the doorway. */
+function createPaint(): Block[] {
+    const [from, to] = createDoorwayOpening(PIXELS_DOORWAY).along;
+    const createFace = (x: Extent, y: Extent): Block => createBlock({
+        look: LOOK, rooms: ROOMS, frame: LOWER_HALL_WALL, x, y, z: [-WALL_THICKNESS - 0.01, -WALL_THICKNESS], isPassable: true,
+    });
+    return [createFace([from - 0.4, from], [FLOOR, CEILING]), createFace([to, to + 0.4], [FLOOR, CEILING]), createFace([from, to], [FLOOR + PIXELS_DOORWAY.height, CEILING])];
+}
+
 function createWalls(): Block[] {
     const y: Extent = [FLOOR, CEILING + CEILING_THICKNESS];
     const [north, south] = FIRST_Z;
     return [
-        ...createWall({ rooms: ROOMS, axis: 'x', along: [ALCOVE_X, START_X], lowSide: south, y, look: LOOK }),
-        ...createWall({ rooms: ROOMS, axis: 'x', along: [SECOND_X[1] + WALL_THICKNESS, START_X], lowSide: north - WALL_THICKNESS, y, look: LOOK }),
+        ...createWall({ rooms: ROOMS, axis: 'x', along: [ALCOVE_X, WALLS_START_X], lowSide: south, y, look: LOOK }),
+        ...createWall({ rooms: ROOMS, axis: 'x', along: [SECOND_X[1] + WALL_THICKNESS, WALLS_START_X], lowSide: north - WALL_THICKNESS, y, look: LOOK }),
         ...createWall({ rooms: ROOMS, axis: 'z', along: [SECOND_Z[0], north], lowSide: SECOND_X[1], y, look: LOOK }),
         ...createWall({ rooms: ROOMS, axis: 'x', along: [SECOND_X[0], SECOND_X[1] + WALL_THICKNESS], lowSide: SECOND_Z[0] - WALL_THICKNESS, y, look: LOOK }),
-        // This side of the hall's wall is painted, round the doorway
-        ...[[north, PIXELS_DOORWAY.z - PIXELS_DOORWAY.width / 2], [PIXELS_DOORWAY.z + PIXELS_DOORWAY.width / 2, south]].map(([from, to]) => createBlock({
-            look: LOOK, rooms: ROOMS, x: [START_X - 0.09, START_X - 0.08], y: [FLOOR, CEILING], z: [from, to], isPassable: true,
-        })),
-        createBlock({
-            look: LOOK, rooms: ROOMS, x: [START_X - 0.09, START_X - 0.08], y: [FLOOR + PIXELS_DOORWAY.height, CEILING], z: FIRST_Z, isPassable: true,
-        }),
+        ...createPaint(),
     ];
 }

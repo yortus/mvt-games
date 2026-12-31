@@ -34,7 +34,7 @@ export const SEED_HEAD_SPOT: FloorSpot = { ...toMuseum(BEND, 5, 2.15, { x: 0, z:
 export const SHELL_SPOT: FloorSpot = { ...toMuseum(BEND, 11, 2.15, { x: 0, z: 0 }), floor: FLOOR };
 
 const SKYLIGHTS: readonly Skylight[] = [1.8, 4.4, 7, 9.6, 12.1].map((x) => ({ x: [x - 0.75, x + 0.75], z: [0.75, 2.15] }));
-const passage = createPassage({ rooms: ROOMS, width: WIDTH, floor: FLOOR, ceiling: CEILING, parts: [{ frame: BEND, length: LENGTH, skylights: SKYLIGHTS }] });
+const passage = createPassage({ rooms: ROOMS, width: WIDTH, floor: FLOOR, ceiling: CEILING, intoWallAtEnd: 0.3, parts: [{ frame: BEND, length: LENGTH, skylights: SKYLIGHTS }] });
 const picture = hangInCurve({ spots: [{ artwork: MAYA_TEMPLES, fromLeft: 8.6, pictureHeight: 1.2 }], frame: BEND, rooms: ROOMS, look: 'plaster', floor: FLOOR, ceiling: CEILING, hasLights: false });
 const words = writeInCurve({
     frame: BEND, along: 3.6, rooms: ROOMS, look: 'plaster', floor: FLOOR, width: 1.5,

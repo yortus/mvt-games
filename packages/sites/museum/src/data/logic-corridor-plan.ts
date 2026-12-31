@@ -60,8 +60,8 @@ export const LOGIC_CORRIDOR_PLAN: RoomPlan = {
         ...createWindowBars(),
         createSlab([WEST_X, EAST_X], [NORTH_Z, TURN_Z]),
         createSlab([TURN_X, EAST_X], [TURN_Z, SOUTH_Z]),
-        // The floor reaches through the doorway from the atrium
-        createBlock({ look: 'oak', rooms: ROOMS, x: WAY_IN.along, y: [FLOOR - 0.3, FLOOR - 0.001], z: [9.85, NORTH_Z], isPassable: true }),
+        // The floor reaches through the doorway from the atrium, and under the wall on each side of it, which is round
+        createBlock({ look: 'oak', rooms: ROOMS, x: [WAY_IN.along[0] - 0.1, WAY_IN.along[1] + 0.1], y: [FLOOR - 0.3, FLOOR - 0.001], z: [9.85, NORTH_Z], isPassable: true }),
         ...createDoorwayBlocks(createDoorway({ gallery: 'Logic', rooms: ROOMS, x: 0, z: NORTH_Z, floor: FLOOR, facing: SOUTH })),
         ...createCeiling({ rooms: ROOMS, x: [WEST_X, TURN_X], z: [NORTH_Z, TURN_Z], ceiling: CEILING, skylights: SKYLIGHTS.slice(0, 3) }),
         ...createCeiling({ rooms: ROOMS, x: [TURN_X, EAST_X], z: [NORTH_Z, SOUTH_Z], ceiling: CEILING, skylights: SKYLIGHTS.slice(3) }),

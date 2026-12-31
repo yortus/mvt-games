@@ -75,8 +75,8 @@ export const NIGHT_ROOM_PLAN: GalleryPlan = {
             rooms: ['night-room', 'night-corridor'], frame: WALL, axis: 'x', along: DISC, lowSide: -WALL_THICKNESS, y, look: 'night', openings: [createDoorwayOpening(DOORWAY)],
         }),
         createBlock({ look: 'pool', rooms: ROOMS, frame: WALL, x: DISC, y: [-0.02, 0], z: [0, RADIUS], isPassable: true }),
-        // The doorway's sill
-        createSlab('slate', ['night-room', 'night-corridor'], [NIGHT_CORRIDOR_END.x, MIDDLE.x - RADIUS + 0.05], [MIDDLE.z - 0.8, MIDDLE.z + 0.8], 0),
+        // The doorway's sill, a hair lower than the pool, so that the two never flicker where they overlap
+        createSlab('slate', ['night-room', 'night-corridor'], [NIGHT_CORRIDOR_END.x, MIDDLE.x - RADIUS + 0.05], [MIDDLE.z - 0.9, MIDDLE.z + 0.9], -0.001),
         ...createDoorwayBlocks({ ...DOORWAY, rooms: ROOMS }),
         ...hung.panels,
         ...createRoundBench(ROOMS, { ...MIDDLE, floor: 0 }, 1.1),

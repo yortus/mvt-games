@@ -61,8 +61,8 @@ export const NATURE_GALLERY_PLAN: GalleryPlan = {
             openings: [createDoorwayOpening(DOORWAY)], skirtings: [{ side: 'high', floor: FLOOR }],
         }),
         createSlab('oak', ROOMS, [0, ROUND], [0, RADIUS], FLOOR, WALL),
-        // The doorway's sill
-        createSlab('oak', ROOMS, [MIDDLE.x - 0.9, MIDDLE.x + 0.9], [MIDDLE.z + RADIUS - 0.1, NATURE_CORRIDOR_END.z + 0.02], FLOOR - 0.001),
+        // The doorway's sill. It's as wide as the corridor, whose floor stops short of the round wall on each side of the doorway
+        createSlab('oak', ROOMS, [MIDDLE.x - 1.5, MIDDLE.x + 1.5], [MIDDLE.z + RADIUS - 0.1, NATURE_CORRIDOR_END.z + 0.02], FLOOR - 0.001),
         ...createDoorwayBlocks(DOORWAY),
         ...createDoorwayBlocks(WAY_IN),
         ...hung.panels,
