@@ -210,11 +210,17 @@ A new or changed view that's drawn on a canvas gets a visual test
   The run's summary lists the slowest tests.
 - The sites' options (`pixelArt: false`, `camera`, `scene`) are in
   [Adding an Entry](../../arcade/src/entries/README.md#step-6-list-it-and-take-its-thumbnail).
-- A new reference image is written on the first run. Accept a change with
-  `npx vitest run <test file> -u`. Look at every new or changed PNG, and
-  the diff of a failure, before you accept it
+- A new reference image is written on the first run. Look at every new one.
+- When images change, the test run's output ends with the paths of sheets that
+  show each one before and after, with the changed pixels marked. Open every
+  sheet, and check that each change is one you meant. Then accept them with
+  `npx vitest run <test files> -u`
   ([Reviewing a Change](../chapters/17-visual-tests.md#reviewing-a-change)).
-  Never accept a change you haven't looked at.
+  Never accept a change you haven't looked at. Don't write a script to compare
+  the images, or fetch the old ones from git: a run with `-u` makes the same
+  sheets, with the references it replaced.
+- The sheets show the 50 largest changes. If there are more, run the test files
+  in smaller groups to see the rest. Each run replaces the last run's sheets.
 - Visual runs use Playwright's own browser, so you can repeat them freely.
 
 ### Looking at a View While You Work
@@ -249,7 +255,7 @@ pixiTest('a long hint', () => HudView({ score: () => 0, hint: 'Swipe anywhere to
   you meant. Draw the file once before you start, so there is an old one.
 - Before a change that will take several tries, draw with `--keep <name>`,
   then compare each try with `--beside <name>`. To compare with the committed
-  images, use `--beside reference`, before you accept any change with `-u`.
+  images, run the tests, which make sheets of every image that changed.
 - The last lines of the output name each failure and the images to open, so
   it's safe to read only its end.
 - To see an animation, or a stretch of play, draw a filmstrip, as shown below.
@@ -306,5 +312,5 @@ details.
 
 - `npm run lint`, `npx tsc -b`, `npm run test:unit` and
   `npm run test:visual` pass.
-- Every new or changed reference image has been looked at.
+- Every new reference image has been looked at, and every sheet of changed ones.
 - Load the `code-style` skill's checklist too.

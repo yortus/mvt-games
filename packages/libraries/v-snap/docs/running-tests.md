@@ -1,12 +1,13 @@
 # Running the Tests
 
 You run visual tests with Vitest's own commands. This page lists them,
-explains what every run checks, and covers failed images, CI and watch
+explains what every run checks, and covers changed images, CI and watch
 mode.
 
 - [Commands](#commands)
 - [Checks of the Reference Images](#checks-of-the-reference-images)
 - [The Summary](#the-summary)
+- [Sheets of the Changed Images](#sheets-of-the-changed-images)
 - [Reviewing a Failed Image](#reviewing-a-failed-image)
 - [In CI](#in-ci)
 - [Watch Mode](#watch-mode)
@@ -131,13 +132,63 @@ outcome, and gives the tests' median and 95th percentile times. It also
 shows how many references there are, how much space they take, which browser
 drew the images, and which `vsnap.config.ts` the run used, if you have one. Then come any references
 that the run added, deleted or kept as unused, the slowest tests, and the
-largest references. Last come any references that were drawn smaller to fit
+largest references. Next come any references that were drawn smaller to fit
 the size budget (`maxPixels`, in [Configuration](configuration.md#options)).
+If images changed, the summary ends with a list of them, and the sheets that
+show them ([Sheets of the Changed Images](#sheets-of-the-changed-images)).
 
 A run of only some test files, such as a rerun in watch mode, gets a
 shorter summary. It leaves out the references' count, the slowest tests
 and the largest references, since it hasn't seen them all. In GitHub
 Actions, the summary also goes to the job's summary page.
+
+## Sheets of the Changed Images
+
+One change to your code can alter many images, and you should look at each
+of them before you accept it. So when a run finds changed images, v-snap lays
+them out side by side on one image, called a sheet. The end of the run's
+output lists the changes, and says where the sheet is:
+
+```
+ Changed images
+   1248 pixels   in 340,268,88,24   src/farm/visual-tests/farm-fenced-view.with-the-pie-on-its-way.png
+   2576 pixels   in 121,25,86,54    src/farm/visual-tests/meadow-view.on-farm-1-breezy-acres.png
+
+ Before and after
+ Look at every change before you accept it. They are in the same order as above.
+   .vitest/vsnap/changes/visual/sheet.png
+```
+
+Here is that sheet. Someone working on a farm game painted the truck blue, and
+made the pond lighter:
+
+![A sheet with two rows. The first shows the truck, enlarged, in red before and in blue after. The second shows the whole meadow, with a darker pond before and a lighter one after. Each row ends with a dimmed picture that marks the changed pixels in red.](images/example-sheet.png)
+
+Each row shows the reference, the actual image, and a dimmed picture that
+marks the pixels that changed, in the colours of a
+[failed image's diff](#reviewing-a-failed-image). A few things help you read it:
+
+- **A small change is enlarged.** If the change fits in less than a tenth of
+  the image, all three pictures show only that part of it, as with the truck
+  above. Otherwise, they show the whole image. The list says where each change
+  is, as `x,y,width,height`.
+- **The largest changes come first.** That depends on how much each pixel
+  changed, as well as how many did. So the truck comes before the pond, though
+  fewer of its pixels changed.
+- **An image whose size changed has two pictures,** before and after, since its
+  pixels can't be compared.
+- **Many changes take several sheets.** The sheets show the 50 largest changes,
+  and the output says so if there are more.
+
+You get sheets after a run with `-u` too. Their "before" pictures are the
+references that the run replaced, so you can still check what you accepted.
+If you run `-u` twice, the second run's sheets show only what changed since
+the first.
+
+Each run replaces the sheets of the run before, and a run without changes
+deletes them. So they only ever show the last run's changes, even if it ran
+only some of your tests. If a test fails at first and then passes on a retry, its
+image isn't shown.
 
 ## Reviewing a Failed Image
 
@@ -242,8 +293,11 @@ strategy:
 runs-on: ${{ matrix.os }}
 ```
 
-When a test fails, the last step uploads its actual and diff images from
-`.vitest/vsnap/`, so that a reviewer can look at them. If your repository
+When a test fails, the last step uploads `.vitest/vsnap/`, which holds the
+actual and diff images, and the
+[sheets of the changed images](#sheets-of-the-changed-images). So a reviewer can
+download them, and see every change on the sheets. The end of the run's output
+says where the sheets are in that folder. If your repository
 keeps its references in Git LFS (Large File Storage), check them out with
 `lfs: true` in `actions/checkout`. Without it, each reference is a small
 pointer file instead of an image, and each test fails and says so.

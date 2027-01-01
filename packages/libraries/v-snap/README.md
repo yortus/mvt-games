@@ -100,6 +100,12 @@ with a command that makes this one image the new reference. The Vitest UI
 shows the same three images, with a slider that lets you compare the
 reference and the actual image.
 
+One change to your code can alter many images. So v-snap also lays out every
+image that the run changed on one sheet, before and after, and ends its output
+with the sheet's path. You get a sheet when you accept changes, too.
+[Sheets of the Changed Images](docs/running-tests.md#sheets-of-the-changed-images)
+shows an example.
+
 ## Looking at a View Without a Test
 
 While you work on a view, you can see what it draws without testing it:

@@ -381,7 +381,9 @@ checked the new references, delete the old files by hand.
 When a test fails, v-snap writes its actual image to `.vitest/vsnap/` at
 the root of your repository. If the image changed but kept its size, a
 diff goes beside it. The folders there mirror the reference's path, so
-you can find a test's images easily. Outside a git repository, the
+you can find a test's images easily. The
+[sheets of the changed images](running-tests.md#sheets-of-the-changed-images)
+go in a `changes` folder there. Outside a git repository, the
 `.vitest/vsnap/` folder is in the folder that you run Vitest in. Add
 `.vitest/` to `.gitignore`, so that you don't commit these images.
 

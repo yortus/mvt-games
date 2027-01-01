@@ -262,7 +262,9 @@ worse than a missing test, because it looks like a check.
 ::: info In these docs
 v-snap writes a failed test's actual image and diff to a folder that
 isn't committed, and its failure message ends with a command that accepts
-that one image as the new reference. The
+that one image as the new reference. If a run changed several images, it also
+lays them out side by side on one image, before and after, and ends its output
+with the path to open. The
 [v-snap README](https://github.com/yortus/mvt-games/blob/main/packages/libraries/v-snap/README.md)
 shows the three images, and its guides cover the commands.
 :::

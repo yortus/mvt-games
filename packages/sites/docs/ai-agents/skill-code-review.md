@@ -27,7 +27,8 @@ Spend your attention on what it can't check.
 
 - Run `npm run lint`, `npx tsc -b` and `npm run test:unit`. For a change
   to views, also `npm run test:visual`, and open every new or changed
-  reference image. Report any failure as Critical.
+  reference image. If images changed in the run, its output ends with sheets
+  that show them before and after. Report any failure as Critical.
 - Read the change in full, then the code around it that it depends on.
 
 ---

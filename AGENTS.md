@@ -128,7 +128,9 @@ It prints the path of a labelled sheet of the pictures to open. Name several
 files to draw them all in one run. After a change, add `--beside last` to see
 each picture that changed next to its old one. To see an animation or a stretch
 of play, draw a `pixiFilmstrip` there, or a `threeFilmstrip`. A picture isn't a check, so a state worth protecting still
-gets a test. If the command gets in your way, or you look at a view some other
+gets a test. When a test run changes images, with or without `-u`, its output
+ends with the paths of sheets that show each one before and after. Open them
+all before you accept or commit the changes. If the command gets in your way, or you look at a view some other
 way because it falls short, say so in your reply, so that it can be fixed.
 See [Looking at Views](packages/libraries/v-snap/docs/looking-at-views.md),
 [Chapter 17, Visual Tests](packages/sites/docs/chapters/17-visual-tests.md), and the
@@ -208,7 +210,7 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 | `npm run test:watch`   | Every test but v-snap's and audio90's own, in watch mode |
 | `npm run test:ui`      | The same, with the Vitest UI in a browser: each test's result, and a failed image's reference, actual image and diff side by side (for people; agents use the commands above) |
 | `npm run test:visual`  | Visual tests (the `visual` projects, one for each package, picked by their `visual-tests/` folders, since the vsnap() plugin's projects can't be picked with `-p`): compare each actual image with its reference image, and write a new image as its reference, except in CI (downloads the browser on first run) |
-| `npm run test:visual:update` | Also write changed actual images as reference images, and delete orphaned references; look at each before committing. `npx vitest run <test file> -u` for one file |
+| `npm run test:visual:update` | Also write changed actual images as reference images, and delete orphaned references; look at each before committing, on the sheets that the run's output ends with. `npx vitest run <test file> -u` for one file |
 | `npx v-snap upgrade-browser` | Move the visual tests to the newest browser that v-snap can draw with, and update the references that it changes ([Upgrading the Browser](packages/libraries/v-snap/docs/upgrading-the-browser.md)). Do it only when asked, in a commit of its own. If a test fails after a merge because another browser drew its reference, the same command updates it |
 | `npm run test:vsnap`   | All of v-snap's own tests, unit and visual, from its own config |
 | `npm run test:audio90` | All of audio90's own tests, from its own config |

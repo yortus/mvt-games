@@ -10,7 +10,8 @@
 > pixels that changed. Then v-snap prints the sheet's path. `v-snap upgrade-browser` already
 > makes such a sheet, so most of the code exists.
 
-**Status:** stage 1 is built, and awaits review. Section 8 has what it found.
+**Status:** stage 1 is done, and stage 2 is written and awaits review. Section 8
+has what stage 1 found.
 Section 3 describes what was built.
 
 **Written:** 2027-01-01, against `vnext` at `670ef004` and v-snap 0.11.2.
@@ -123,7 +124,7 @@ that changed, enlarged. A change to your code is different. You want to know
 whether the view still looks right, and that needs the whole image.
 
 So each row has the whole reference, the whole new image, and the changed
-pixels marked. If the change fits in less than a tenth of the image's area, all
+pixels marked. The order depends on how many pixels changed, and by how much. If the change fits in less than a tenth of the image's area, all
 three pictures show that part, enlarged. The part is at least 100 pixels each
 way, so that you can tell where in the view it is. Each change's rectangle is
 in the printed list, in the form that `v-snap draw --crop` takes. An image
@@ -179,12 +180,12 @@ suggest it as a later stage, once the first has been used.
 
 Each stage stops for review.
 
-1. **The sheet of changes** (built). Keep the old pixels in `judge`, ask the page for
+1. **The sheet of changes** (done). Keep the old pixels in `judge`, ask the page for
    labels once an image has changed, make the sheets in the reporter, and print
    the list. Add tests of a failing run, a run with `-u`, and a run without
    changes that deletes the old sheet. Time a run with 50 changes, and check
    that a run without any takes no longer than before.
-2. **The docs.** Update "Reviewing a Failed Image" and "In CI", in v-snap's
+2. **The docs** (awaiting review). Update "Reviewing a Failed Image" and "In CI", in v-snap's
    Running the Tests, then the view skill.
 3. **A sheet of new references** (section 3.5), if stage 1 proves useful.
 
