@@ -8,6 +8,7 @@ export { createShaderPicture, type PictureGrid, type ShaderPicture, type ShaderP
 export { createStrokes, createStrokesPicture, type Strokes, type StrokesPicture, type StrokesPictureOptions } from './create-strokes-picture';
 export { createTrianglesPicture, type TrianglesPicture, type TrianglesPictureOptions } from './create-triangles-picture';
 export { DAYLIGHT_SHADER } from './daylight-shader';
+export { HASH_SHADER } from './hash-shader';
 export { MACHINE_COLOURS } from './machine-colours';
 export { NOISE_SHADER } from './noise-shader';
 export { findNoise, findThreshold, mixColours, pickHeight, pickShade, spreadColours } from './pixel-art';

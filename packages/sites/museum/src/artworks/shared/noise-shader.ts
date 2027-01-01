@@ -1,21 +1,15 @@
+import { HASH_SHADER } from './hash-shader';
+
 // ---------------------------------------------------------------------------
 // Data
 // ---------------------------------------------------------------------------
 
 /**
- * GLSL for numbers that look random, but are the same each time. `hash` returns
- * one from 0 to 1 for each cell of a grid. `noise` blends from each cell to
- * the next. `layers` adds up four layers of it, each finer than the last, and
- * is a little under 0.5 on average.
+ * GLSL for smooth, uneven patterns, along with `hash`, which they're made from.
+ * `noise` blends from each cell's number to the next. `layers` adds up four
+ * layers of it, each finer than the last, and is a little under 0.5 on average.
  */
-export const NOISE_SHADER = `
-float hash(ivec2 cell) {
-    uvec2 q = uvec2(cell) * uvec2(1597334673u, 3812015801u);
-    uint n = (q.x ^ q.y) * 1597334673u;
-    n ^= n >> 15;
-    return float(n * 2147001325u >> 8) / 16777216.0;
-}
-
+export const NOISE_SHADER = `${HASH_SHADER}
 float noise(vec2 at) {
     vec2 cell = floor(at);
     vec2 part = at - cell;

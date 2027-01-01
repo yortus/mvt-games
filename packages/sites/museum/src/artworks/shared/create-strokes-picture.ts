@@ -1,4 +1,5 @@
 import { Buffer, BufferUsage, Geometry, GlProgram, Mesh, Shader } from 'pixi.js';
+import { HASH_SHADER } from './hash-shader';
 import { createShaderNumbers } from './shader-numbers';
 
 // ---------------------------------------------------------------------------
@@ -191,21 +192,17 @@ flat in float vDone;
 in float vLit;
 out vec4 finalColor;
 uniform float uStrength;
-
-float pick(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
+${HASH_SHADER}
 // A smooth, uneven surface, and then how steeply it rises across the stroke
 vec2 noise(vec2 at) {
     vec2 cell = floor(at);
     vec2 part = at - cell;
     vec2 rise = 6.0 * part * (1.0 - part);
     part = part * part * (3.0 - 2.0 * part);
-    float a = pick(cell);
-    float b = pick(cell + vec2(1.0, 0.0));
-    float c = pick(cell + vec2(0.0, 1.0));
-    float d = pick(cell + vec2(1.0, 1.0));
+    float a = hash(cell);
+    float b = hash(cell + vec2(1.0, 0.0));
+    float c = hash(cell + vec2(0.0, 1.0));
+    float d = hash(cell + vec2(1.0, 1.0));
     return vec2(mix(mix(a, b, part.x), mix(c, d, part.x), part.y), rise.x * mix(b - a, d - c, part.y));
 }
 

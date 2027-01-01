@@ -80,6 +80,13 @@ Run it with `npm run dev`, and open `http://localhost:5173/molp/`. Its address o
    `createTrianglesPicture`. A landscape's shader can start from
    `NOISE_SHADER`, which has layers of smooth random numbers, and
    `DAYLIGHT_SHADER`, which has a sky, a sun and the air between.
+
+   For random numbers in a shader, start from `HASH_SHADER`. Its `hash` works
+   them out from whole numbers, so every GPU draws the same picture. Leave out
+   the formula you'll see in many shaders, `fract(sin(...) * 43758.5453)`. Each
+   GPU rounds `sin` a little differently, and the formula turns that into a
+   different number. A visual test that uses it can pass on one machine and fail
+   on another.
 4. Add it to a wall in its gallery's plan, such as `chaos-gallery-plan.ts`,
    with how far along the wall it hangs. A test checks that it hangs clear of
    its neighbours, and that a visitor can stand in front of it.

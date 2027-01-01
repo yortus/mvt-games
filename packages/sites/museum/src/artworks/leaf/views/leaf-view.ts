@@ -1,6 +1,6 @@
 import { Container } from 'pixi.js';
 import { setRefresh } from '@mvtjs/pixi';
-import { createLinesPicture, createShaderPicture } from '../../shared';
+import { createLinesPicture, createShaderPicture, NOISE_SHADER } from '../../shared';
 import { LEAF_SHAPES, type LeafModel, MAX_VEINS } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -116,20 +116,9 @@ const EDGE_REACH = 0.08;
 const GREEN_REACH = 0.05;
 const EDGE_POINTS = 240;
 
-const BLADE = `
-float speck(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float cloud(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = fract(at);
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), part.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + 1.0), part.x), part.y);
-}
-
+const BLADE = `${NOISE_SHADER}
 vec3 paint(vec2 at) {
-    vec3 paper = vec3(0.955, 0.940, 0.895) * (0.985 + 0.02 * cloud(at * 140.0));
+    vec3 paper = vec3(0.955, 0.940, 0.895) * (0.985 + 0.02 * noise(at * 140.0));
     paper *= 1.0 - 0.10 * dot(at - 0.5, at - 0.5) * 2.0;
     // The leaf's shadow on it
     float shadow = readGrid(at - vec2(0.018, 0.016)).r;
@@ -139,7 +128,7 @@ vec3 paint(vec2 at) {
     float inside = clamp((cell.r - 0.5) / pixel + 0.5, 0.0, 1.0);
     if (inside <= 0.0) return paper;
     float edge = clamp((cell.r - 0.5) * 2.0, 0.0, 1.0);
-    float mottle = 0.65 * cloud(at * 7.0 + uLeaf * 3.0) + 0.35 * cloud(at * 26.0 + uLeaf);
+    float mottle = 0.65 * noise(at * 7.0 + uLeaf * 3.0) + 0.35 * noise(at * 26.0 + uLeaf);
     vec3 green = mix(vec3(0.24, 0.47, 0.12), vec3(0.47, 0.66, 0.20), 0.55 * mottle + 0.45 * smoothstep(1.0, 0.0, at.y));
     // Each tree turns to colours of its own
     vec3 first = uTree < 0.5 ? vec3(0.95, 0.72, 0.16) : uTree < 1.5 ? vec3(0.86, 0.58, 0.18) : vec3(1.0, 0.83, 0.18);

@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, HASH_SHADER } from '../../shared';
 import { type BeamModel, LINE_COUNT, LINES_SHOWN, SLOWINGS, STAIN_COLUMNS, STAIN_ROWS } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -55,15 +55,17 @@ export function BeamView({ model, width, height }: BeamViewBindings): Container 
 // Internals
 // ---------------------------------------------------------------------------
 
-const FRAGMENT = `
+const FRAGMENT = `${HASH_SHADER}
 const float LINES = ${LINE_COUNT}.0;
 const float SHOWN = ${LINES_SHOWN}.0;
 /** How much of its time along a line the beam spends on the screen. */
 const float ACROSS = 0.84;
 /** The size of the picture that's being shown, in squares. */
 const vec2 SCENE = vec2(160.0, 100.0);
+/** Chooses the sizes and places of everything in the tank. This one spreads the fish out at the start, which stays on view for a long time while the beam is slowed down. */
+const float TANK = 2732.0;
 
-float hash(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+float pick(float n) { return hash(vec2(n, TANK)); }
 
 /** One fish, facing the way it swims. The place is measured in squares from its middle. */
 vec4 drawFish(vec2 p, float size, float beat, vec3 body, vec3 stripe) {
@@ -92,13 +94,13 @@ vec3 drawTank(vec2 at) {
     float ray = sin((p.x + p.y * 0.55) * 0.085 + 0.35 * uSeconds) + sin((p.x + p.y * 0.55) * 0.041 - 0.23 * uSeconds);
     colour += vec3(0.10, 0.17, 0.15) * step(0.75, ray) * (1.0 - down);
     // Rocks at the back
-    float rock = 80.0 - 15.0 * exp(-pow((p.x - 118.0) / 19.0, 2.0)) - 8.0 * exp(-pow((p.x - 92.0) / 11.0, 2.0)) - 2.0 * hash(floor(p.x / 3.0));
-    if (p.y > rock) colour = mix(vec3(0.42, 0.34, 0.50), vec3(0.20, 0.17, 0.34), step(0.5, hash(floor(p.x / 4.0) + 31.0 * floor((p.y - rock) / 4.0))));
+    float rock = 80.0 - 15.0 * exp(-pow((p.x - 118.0) / 19.0, 2.0)) - 8.0 * exp(-pow((p.x - 92.0) / 11.0, 2.0)) - 2.0 * pick(floor(p.x / 3.0));
+    if (p.y > rock) colour = mix(vec3(0.42, 0.34, 0.50), vec3(0.20, 0.17, 0.34), step(0.5, pick(floor(p.x / 4.0) + 31.0 * floor((p.y - rock) / 4.0))));
     // Weeds, which sway more toward the top
     for (int i = 0; i < 9; i++) {
         float n = float(i);
         float root = i < 5 ? 8.0 + n * 8.0 : 128.0 + (n - 5.0) * 8.0;
-        float tall = 24.0 + 34.0 * hash(n + 3.0);
+        float tall = 24.0 + 34.0 * pick(n + 3.0);
         float up = 92.0 - p.y;
         float x = root + up / tall * 5.0 * sin(0.9 * uSeconds + n * 1.7 + up * 0.09);
         float leaf = 1.4 + 1.3 * step(0.5, fract(up / 7.0 + 0.5 * step(p.x, x)));
@@ -106,10 +108,10 @@ vec3 drawTank(vec2 at) {
     }
     for (int i = 0; i < 5; i++) {
         float n = float(i);
-        float size = 6.5 + 5.5 * hash(n + 11.0);
-        float speed = 9.0 + 8.0 * hash(n + 5.0);
+        float size = 6.5 + 5.5 * pick(n + 11.0);
+        float speed = 9.0 + 8.0 * pick(n + 5.0);
         float way = mod(n, 2.0) < 0.5 ? 1.0 : -1.0;
-        float x = mod(hash(n + 23.0) * 220.0 + way * speed * uSeconds + 34.0 * n, 210.0) - 25.0;
+        float x = mod(pick(n + 23.0) * 220.0 + way * speed * uSeconds + 34.0 * n, 210.0) - 25.0;
         float y = 15.0 + 13.5 * n + 3.0 * sin(0.7 * uSeconds + n * 2.0);
         vec3 body = i == 0 ? vec3(1.0, 0.56, 0.12) : i == 1 ? vec3(0.96, 0.86, 0.22) : i == 2 ? vec3(0.95, 0.30, 0.42) : i == 3 ? vec3(0.62, 0.50, 0.98) : vec3(1.0, 0.70, 0.30);
         vec4 fish = drawFish(vec2((p.x - floor(x)) * way, p.y - floor(y)) + 0.5, size, 7.0 * uSeconds + n, body, i == 3 ? vec3(0.2, 0.9, 0.9) : vec3(0.98, 0.96, 0.90));
@@ -118,14 +120,14 @@ vec3 drawTank(vec2 at) {
     // Bubbles, from between the rocks
     for (int i = 0; i < 7; i++) {
         float n = float(i);
-        float rise = fract(hash(n + 41.0) + uSeconds * 0.13);
+        float rise = fract(pick(n + 41.0) + uSeconds * 0.13);
         vec2 middle = floor(vec2(104.0 + 3.0 * sin(rise * 21.0 + n), 80.0 - 84.0 * rise));
         float away = abs(length(p - middle) - 1.6 - mod(n, 2.0));
         if (away < 0.55) colour = vec3(0.82, 0.96, 1.0);
     }
     // Gravel
     if (p.y > 91.0 + 1.5 * sin(p.x * 0.11)) {
-        float stone = hash(floor(p.x / 2.0) + 57.0 * floor(p.y / 2.0));
+        float stone = pick(floor(p.x / 2.0) + 57.0 * floor(p.y / 2.0));
         colour = stone < 0.3 ? vec3(0.86, 0.66, 0.42) : stone < 0.65 ? vec3(0.70, 0.48, 0.34) : stone < 0.93 ? vec3(0.95, 0.80, 0.56) : vec3(0.98, 0.45, 0.50);
     }
     return clamp(colour, 0.0, 1.0);

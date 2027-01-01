@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createCanvasPicture, createLinesPicture } from '../../shared';
+import { createCanvasPicture, createLinesPicture, HASH_SHADER } from '../../shared';
 import { DOT_PAINTS } from '../data';
 import { DOT_COUNT, type DotsModel, TOUCH_COUNT } from '../models';
 
@@ -70,10 +70,10 @@ const CANVAS_COLOUR = 0xe9dcc0;
 /** How many dots are growing at once. */
 const GROWING_COUNT = 60;
 
-const PLACE = `
+const PLACE = `${HASH_SHADER}
 void placeLine(float line, float end, out vec2 from, out vec2 to, out float width, out vec4 colour) {
     vec2 home = aHome;
-    float uneven = fract(sin(line * 12.9898) * 43758.5453);
+    float uneven = hash(vec2(line, 0.0));
     float turn = 6.2832 * fract(uneven * 57.0);
     for (int i = 0; i < ${TOUCH_COUNT}; i++) {
         vec3 touch = uTouches[i];

@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createLinesPicture, createShaderPicture } from '../../shared';
+import { createLinesPicture, createShaderPicture, NOISE_SHADER } from '../../shared';
 import { GROUND_LEVEL, type LightningModel, MOST_BRANCHES } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -82,19 +82,8 @@ void placeLine(float line, float end, out vec2 from, out vec2 to, out float widt
 }
 `;
 
-const FRAGMENT = `
+const FRAGMENT = `${NOISE_SHADER}
 const float GROUND = ${GROUND_LEVEL.toFixed(3)};
-
-float pick(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = at - cell;
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(pick(cell), pick(cell + vec2(1.0, 0.0)), part.x), mix(pick(cell + vec2(0.0, 1.0)), pick(cell + vec2(1.0, 1.0)), part.x), part.y);
-}
 
 float heap(vec2 at) {
     float sum = 0.0;
@@ -150,7 +139,7 @@ vec3 paint(vec2 at) {
     colour = mix(colour, vec3(0.006, 0.008, 0.012), max(trunk, crown));
     // Rain close by, which only the flash shows
     vec2 drop = vec2(place.x * 60.0 + 9.0 * at.y, at.y * 5.0 - uSeconds * 9.0);
-    float fall = step(0.93, pick(vec2(floor(drop.x), floor(drop.y + 7.0 * pick(vec2(floor(drop.x), 1.0)))))) * smoothstep(0.5, 0.0, abs(fract(drop.x) - 0.5) * 3.0);
+    float fall = step(0.93, hash(vec2(floor(drop.x), floor(drop.y + 7.0 * hash(vec2(floor(drop.x), 1.0)))))) * smoothstep(0.5, 0.0, abs(fract(drop.x) - 0.5) * 3.0);
     colour += vec3(0.10, 0.11, 0.16) * fall * (0.10 + glowSky);
     return colour;
 }

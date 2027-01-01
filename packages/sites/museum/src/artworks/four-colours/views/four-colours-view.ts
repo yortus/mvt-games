@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh, setUpdate } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, NOISE_SHADER } from '../../shared';
 import { type FourColoursModel, SITES_ACROSS, WAVES } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -79,19 +79,8 @@ function createFragment(): string {
     const [pushX, pushY] = [WAVES.slice(0, 3), WAVES.slice(3)].map((waves) => (
         waves.map(([push, across, down, start]) => `${push.toFixed(4)} * sin(${across.toFixed(1)} * at.x + ${down.toFixed(1)} * at.y + ${start.toFixed(1)})`).join(' + ')
     ));
-    return `
+    return `${NOISE_SHADER}
 const int SITES = ${SITE_COUNT};
-
-float speck(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float cloud(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = fract(at);
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), part.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + 1.0), part.x), part.y);
-}
 
 const vec3 PAPER = vec3(0.955, 0.925, 0.85);
 const vec3 INK = vec3(0.24, 0.17, 0.14);
@@ -127,7 +116,7 @@ vec3 paint(vec2 at) {
         border = min(border, away);
         if (min(uSites[i].z, mine.z) < 0.0) coast = min(coast, away);
     }
-    float paper = 0.94 + 0.05 * cloud(at * 9.0) + 0.05 * cloud(at * vec2(160.0, 150.0));
+    float paper = 0.94 + 0.05 * noise(at * 9.0) + 0.05 * noise(at * vec2(160.0, 150.0));
     float pixel = fwidth(at.x);
     if (mine.z < 0.0) {
         // Lines that follow the coast, farther and farther apart, and fade out at sea
@@ -143,7 +132,7 @@ vec3 paint(vec2 at) {
     vec3 colour = mix(wash(facts.g), wash(facts.r), soaked);
     float number = mix(facts.g, facts.r, soaked);
     float strength = number < 0.5 ? 0.0 : 1.0;
-    float pool = cloud(at * 14.0 + mine.z);
+    float pool = noise(at * 14.0 + mine.z);
     colour = mix(colour, colour * colour, strength * (0.16 + 0.55 * smoothstep(0.014, 0.0, border) + 0.25 * pool));
     colour *= paper;
     float isCoast = step(coast, border + 0.0001);

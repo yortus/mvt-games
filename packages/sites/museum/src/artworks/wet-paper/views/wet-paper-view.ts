@@ -1,7 +1,7 @@
 import type { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, NOISE_SHADER } from '../../shared';
 import { GRID_COLUMNS, GRID_ROWS, type WetPaperModel } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -52,18 +52,7 @@ export function WetPaperView({ model, width, height }: WetPaperViewBindings): Co
 // Internals
 // ---------------------------------------------------------------------------
 
-const FRAGMENT = `
-float pick(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = at - cell;
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(pick(cell), pick(cell + vec2(1.0, 0.0)), part.x), mix(pick(cell + vec2(0.0, 1.0)), pick(cell + vec2(1.0, 1.0)), part.x), part.y);
-}
-
+const FRAGMENT = `${NOISE_SHADER}
 /** The bumps of the paper, from 0 to 1. */
 float findTooth(vec2 place) {
     return 0.6 * noise(place * 0.23) + 0.4 * noise(place * 0.52);

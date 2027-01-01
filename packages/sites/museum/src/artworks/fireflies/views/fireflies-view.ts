@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createLinesPicture, createShaderPicture } from '../../shared';
+import { createLinesPicture, createShaderPicture, NOISE_SHADER } from '../../shared';
 import { type FirefliesModel, FIREFLY_COUNT, WOOD_WIDTH } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -103,18 +103,7 @@ void placeLine(float line, float end, out vec2 from, out vec2 to, out float widt
 }
 `;
 
-const FRAGMENT = `
-float pick(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = at - cell;
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(pick(cell), pick(cell + vec2(1.0, 0.0)), part.x), mix(pick(cell + vec2(0.0, 1.0)), pick(cell + vec2(1.0, 1.0)), part.x), part.y);
-}
-
+const FRAGMENT = `${NOISE_SHADER}
 vec3 paint(vec2 at) {
     vec2 place = vec2(at.x * uShape, at.y);
     float light = readGrid(at).r;
@@ -130,13 +119,13 @@ vec3 paint(vec2 at) {
         float cell = floor(place.x / apart + 0.37 * float(layer));
         for (float i = -1.0; i <= 1.0; i++) {
             float one = cell + i;
-            float middle = (one + 0.2 + 0.6 * pick(vec2(one, float(layer))) - 0.37 * float(layer)) * apart;
-            float foot = mix(0.46, 0.90, near) + 0.04 * pick(vec2(one, 20.0));
-            float wide = mix(0.006, 0.030, near) * (0.7 + 0.7 * pick(vec2(one, 30.0 + float(layer))));
+            float middle = (one + 0.2 + 0.6 * hash(vec2(one, float(layer))) - 0.37 * float(layer)) * apart;
+            float foot = mix(0.46, 0.90, near) + 0.04 * hash(vec2(one, 20.0));
+            float wide = mix(0.006, 0.030, near) * (0.7 + 0.7 * hash(vec2(one, 30.0 + float(layer))));
             wide *= 1.0 + 1.6 * exp(-(foot - at.y) * 22.0);
-            float lean = (pick(vec2(one, 40.0)) - 0.5) * 0.10 * (foot - at.y) + 0.004 * sin(at.y * 14.0 + one);
+            float lean = (hash(vec2(one, 40.0)) - 0.5) * 0.10 * (foot - at.y) + 0.004 * sin(at.y * 14.0 + one);
             float side = (place.x - middle - lean) / wide;
-            if (abs(side) > 1.0 || at.y > foot || (pick(vec2(one, 50.0 + float(layer))) < 0.18)) continue;
+            if (abs(side) > 1.0 || at.y > foot || (hash(vec2(one, 50.0 + float(layer))) < 0.18)) continue;
             vec3 bark = mix(vec3(0.026, 0.050, 0.070), vec3(0.006, 0.011, 0.015), near);
             float rough = noise(vec2(side * 2.5 + one * 7.0, at.y * mix(60.0, 22.0, near)));
             float round = sqrt(1.0 - side * side);

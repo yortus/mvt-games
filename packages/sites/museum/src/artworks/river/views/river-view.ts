@@ -1,6 +1,6 @@
 import { Container, Text } from 'pixi.js';
 import { setRefresh } from '@mvtjs/pixi';
-import { createLinesPicture, createShaderPicture } from '../../shared';
+import { createLinesPicture, createShaderPicture, NOISE_SHADER } from '../../shared';
 import { COURSE_COUNT, MAX_POINTS, type RiverModel } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -79,21 +79,10 @@ export function RiverView({ model, riverWidth, width, height }: RiverViewBinding
 // Internals
 // ---------------------------------------------------------------------------
 
-const PAPER = `
-float speck(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float cloud(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = fract(at);
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), part.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + 1.0), part.x), part.y);
-}
-
+const PAPER = `${NOISE_SHADER}
 vec3 paint(vec2 at) {
     vec3 colour = vec3(0.925, 0.880, 0.775);
-    colour *= 0.95 + 0.05 * cloud(at * 5.0) + 0.03 * cloud(at * 90.0);
+    colour *= 0.95 + 0.05 * noise(at * 5.0) + 0.03 * noise(at * 90.0);
     // The survey's square miles, in faint ink
     vec2 square = abs(fract(at * vec2(8.0, 6.0)) - 0.5);
     float line = smoothstep(0.492, 0.498, max(square.x, square.y));

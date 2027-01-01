@@ -1,6 +1,6 @@
 import type { Container } from 'pixi.js';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, HASH_SHADER } from '../../shared';
 import type { BlockPortraitModel } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -39,17 +39,13 @@ export function BlockPortraitView({ model, width, height }: BlockPortraitViewBin
 
 /** Writes the shader, for a picture that's `shape` times as wide as it's tall. */
 function createFragment(shape: number): string {
-    return `
+    return `${HASH_SHADER}
 const float SHAPE = ${shape.toFixed(4)};
 /** How much smaller the picture is when it's as far away as it goes. */
 const float SMALLEST = 0.14;
 /** How much of a tile is inside its middle, and inside its ring. */
 const float MIDDLE_AREA = 0.17;
 const float RING_AREA = 0.52;
-
-float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
 
 /** A soft blob, 1 in the middle and 0 well outside. */
 float blob(vec2 p, vec2 middle, vec2 size) {

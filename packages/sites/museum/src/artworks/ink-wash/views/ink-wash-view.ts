@@ -1,7 +1,7 @@
 import type { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, NOISE_SHADER } from '../../shared';
 import type { InkWashModel } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -54,19 +54,8 @@ export function InkWashView({ model, width, height }: InkWashViewBindings): Cont
 // Internals
 // ---------------------------------------------------------------------------
 
-const FRAGMENT = `
+const FRAGMENT = `${NOISE_SHADER}
 const int RIDGES = 5;
-
-float pick(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = at - cell;
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(pick(cell), pick(cell + vec2(1.0, 0.0)), part.x), mix(pick(cell + vec2(0.0, 1.0)), pick(cell + vec2(1.0, 1.0)), part.x), part.y);
-}
 
 /** How high up a ridge's top is, as a place from the top of the paper. */
 float findRidge(float x, float ridge) {
@@ -139,7 +128,7 @@ vec3 paint(vec2 at) {
             float high = 0.034 + 0.044 * (ridge - 1.0);
             float cell = floor(x / space);
             for (int each = -1; each <= 1; each++) {
-                float own = pick(vec2(cell + float(each), ridge + floor(uSeed)));
+                float own = hash(vec2(cell + float(each), ridge + floor(uSeed)));
                 // Pines keep to clumps, with bare rock between them
                 if (own > 0.95 * noise(vec2((cell + float(each)) * 0.42, ridge * 9.0 + uSeed))) continue;
                 float foot = (cell + float(each) + 0.25 + 0.5 * fract(own * 311.0)) * space;

@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, NOISE_SHADER } from '../../shared';
 import type { CoatsModel } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -48,18 +48,7 @@ export function CoatsView({ model, width, height }: CoatsViewBindings): Containe
 // Internals
 // ---------------------------------------------------------------------------
 
-const FRAGMENT = `
-float speck(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float cloud(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = fract(at);
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(speck(cell), speck(cell + vec2(1.0, 0.0)), part.x), mix(speck(cell + vec2(0.0, 1.0)), speck(cell + 1.0), part.x), part.y);
-}
-
+const FRAGMENT = `${NOISE_SHADER}
 // How far a place is from the nearest line along the top of the colour's hills. How the ground slopes, and how it bends, say where that is
 float findRidge(vec2 at) {
     const float STEP = 0.021;
@@ -94,7 +83,7 @@ vec3 paintFish(vec2 at) {
     // This one covers the top of the next row's
     if (rim > 1.0) rim = length(vec2(beside.x, 0.5 * (1.0 - beside.y))) / 0.56;
     float on = smoothstep(0.42, 0.58, readGrid(at).r);
-    vec3 blue = mix(vec3(0.04, 0.16, 0.42), vec3(0.10, 0.45, 0.68), cloud(at * 3.0));
+    vec3 blue = mix(vec3(0.04, 0.16, 0.42), vec3(0.10, 0.45, 0.68), noise(at * 3.0));
     vec3 gold = mix(vec3(0.98, 0.72, 0.16), vec3(0.98, 0.50, 0.14), at.y);
     vec3 colour = mix(blue, gold, on);
     colour *= 1.06 - 0.34 * smoothstep(0.62, 1.0, rim) - 0.10 * smoothstep(0.7, 0.0, rim);
@@ -105,16 +94,16 @@ vec3 paintFish(vec2 at) {
 vec3 paint(vec2 at) {
     if (uCoat > 2.5) return paintFish(at);
     // Fur: thin strands that all lie nearly one way, which carry the colour a little along with them
-    float lie = 0.35 * (cloud(at * 3.0) - 0.5);
+    float lie = 0.35 * (noise(at * 3.0) - 0.5);
     vec2 combed = vec2(at.x + lie * at.y, at.y);
-    float strand = cloud(combed * vec2(230.0, 22.0));
-    float fine = cloud(combed * vec2(420.0, 40.0) + 9.0);
+    float strand = noise(combed * vec2(230.0, 22.0));
+    float fine = noise(combed * vec2(420.0, 40.0) + 9.0);
     vec2 root = at + vec2(0.004 * (fine - 0.5), 0.022 * (strand - 0.5));
     float value = readGrid(root).r;
     vec3 colour;
     if (uCoat < 0.5) {
         // The leopard: rosettes, whose middles are a warmer gold than the coat
-        vec3 coat = mix(vec3(0.93, 0.72, 0.42), vec3(0.98, 0.85, 0.62), smoothstep(0.35, 1.0, cloud(at * 2.5)));
+        vec3 coat = mix(vec3(0.93, 0.72, 0.42), vec3(0.98, 0.85, 0.62), smoothstep(0.35, 1.0, noise(at * 2.5)));
         float ring = smoothstep(0.34, 0.50, value);
         float middle = smoothstep(0.80, 0.93, value);
         colour = mix(coat, vec3(0.13, 0.08, 0.06), ring);

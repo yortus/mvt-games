@@ -1,7 +1,7 @@
 import type { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, HASH_SHADER } from '../../shared';
 import { MARBLING_PALETTES } from '../data';
 import { type MarblingModel, STEP_COUNT, TINE_FADE } from '../models';
 
@@ -58,11 +58,7 @@ export function MarblingView({ model, width, height }: MarblingViewBindings): Co
 
 const PAINT_COUNT = 5;
 
-const FRAGMENT = `
-float pick(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
+const FRAGMENT = `${HASH_SHADER}
 /** Finds the paint at a place, by undoing the steps from the last to the first. */
 vec3 findPaint(vec2 at) {
     for (int i = int(uStepCount) - 1; i >= 0; i--) {
@@ -107,7 +103,7 @@ vec3 paint(vec2 at) {
         + findPaint(at + pixel * vec2(0.125, 0.375)) + findPaint(at + pixel * vec2(-0.375, 0.125));
     colour *= 0.25;
     vec2 cell = at * uSize / 1.6;
-    float grain = pick(floor(cell)) * 0.5 + pick(floor(cell * 0.37)) * 0.5;
+    float grain = hash(floor(cell)) * 0.5 + hash(floor(cell * 0.37)) * 0.5;
     return mix(uPaints[0], colour, uStrength) * (0.965 + 0.06 * grain);
 }
 `;

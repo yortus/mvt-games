@@ -1,7 +1,7 @@
 import type { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, NOISE_SHADER } from '../../shared';
 import { type AuroraModel, RIPPLE_COUNT } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -45,20 +45,9 @@ export function AuroraView({ model, width, height }: AuroraViewBindings): Contai
 // asks how close that spot is to the foot of a curtain, seen from above. The
 // feet are where a wavy field of numbers crosses 0, so they're long lines that
 // bend and fold.
-const FRAGMENT = `
+const FRAGMENT = `${NOISE_SHADER}
 const float SHORE = 0.74;
 const int STEPS = 22;
-
-float pick(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = at - cell;
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(pick(cell), pick(cell + vec2(1.0, 0.0)), part.x), mix(pick(cell + vec2(0.0, 1.0)), pick(cell + vec2(1.0, 1.0)), part.x), part.y);
-}
 
 // How far the ripples push the curtains away from the viewer, at a place across the picture
 float findBend(float across) {
@@ -87,8 +76,8 @@ vec3 findSky(vec2 at, float seed) {
     float up = SHORE - at.y;
     vec3 colour = mix(vec3(0.016, 0.040, 0.075), vec3(0.004, 0.008, 0.030), smoothstep(0.0, 0.6, up));
     vec2 starAt = vec2(at.x * uShape, at.y) * 70.0;
-    float star = pick(floor(starAt));
-    if (star > 0.975) colour += vec3(0.75, 0.82, 1.0) * smoothstep(0.30, 0.04, length(fract(starAt) - 0.2 - 0.6 * vec2(pick(floor(starAt) + 3.0), pick(floor(starAt) + 9.0)))) * (star - 0.97) * 26.0;
+    float star = hash(floor(starAt));
+    if (star > 0.975) colour += vec3(0.75, 0.82, 1.0) * smoothstep(0.30, 0.04, length(fract(starAt) - 0.2 - 0.6 * vec2(hash(floor(starAt) + 3.0), hash(floor(starAt) + 9.0)))) * (star - 0.97) * 26.0;
     vec3 look = normalize(vec3((at.x - 0.5) * uShape * 1.5, up * 2.1 + 0.12, 1.0));
     vec3 light = vec3(0.0);
     float bend = findBend(at.x);
@@ -111,7 +100,7 @@ vec3 findSky(vec2 at, float seed) {
 }
 
 vec3 paint(vec2 at) {
-    float seed = pick(floor(at * 1900.0));
+    float seed = hash(floor(at * 1900.0));
     float across = at.x * uShape;
     bool isLake = at.y > SHORE;
     vec2 seen = at;
@@ -128,8 +117,8 @@ vec3 paint(vec2 at) {
     float tree = 0.0;
     for (float i = -1.0; i <= 1.0; i++) {
         float one = cell + i;
-        float tall = 0.030 + 0.060 * pick(vec2(one, 6.0)) * (0.35 + noise(vec2(one * 0.13, 8.0)));
-        float side = abs(across * 34.0 - one - 0.5 - 0.5 * (pick(vec2(one, 2.0)) - 0.5)) / 34.0;
+        float tall = 0.030 + 0.060 * hash(vec2(one, 6.0)) * (0.35 + noise(vec2(one * 0.13, 8.0)));
+        float side = abs(across * 34.0 - one - 0.5 - 0.5 * (hash(vec2(one, 2.0)) - 0.5)) / 34.0;
         float part = 1.0 - up / tall;
         float wide = 0.26 * tall * part * (0.72 + 0.28 * fract(part * 6.0));
         if (part > 0.0 && side < wide) tree = 1.0;

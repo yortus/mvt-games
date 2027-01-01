@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createLinesPicture, createShaderPicture } from '../../shared';
+import { createLinesPicture, createShaderPicture, HASH_SHADER } from '../../shared';
 import { type GalaxyModel, STAR_COUNT } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -108,20 +108,16 @@ void placeLine(float line, float end, out vec2 from, out vec2 to, out float widt
 }
 `;
 
-const FRAGMENT = `
-float pick(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
+const FRAGMENT = `${HASH_SHADER}
 vec3 paint(vec2 at) {
     vec2 place = (at - 0.5) * vec2(uShape, 1.0);
     vec3 colour = vec3(0.006, 0.007, 0.018) + vec3(0.010, 0.006, 0.020) * exp(-3.0 * dot(place, place));
     for (float layer = 0.0; layer < 2.0; layer++) {
         vec2 cells = place * mix(55.0, 24.0, layer) + 30.0;
         vec2 cell = floor(cells);
-        float star = pick(cell + layer * 17.0);
-        vec2 middle = 0.25 + 0.5 * vec2(pick(cell + 3.0), pick(cell + 9.0));
-        colour += mix(vec3(0.7, 0.8, 1.0), vec3(1.0, 0.8, 0.6), pick(cell + 5.0)) * step(0.93, star) * smoothstep(0.13, 0.02, length(fract(cells) - middle)) * (0.25 + 0.6 * pick(cell + 1.0));
+        float star = hash(cell + layer * 17.0);
+        vec2 middle = 0.25 + 0.5 * vec2(hash(cell + 3.0), hash(cell + 9.0));
+        colour += mix(vec3(0.7, 0.8, 1.0), vec3(1.0, 0.8, 0.6), hash(cell + 5.0)) * step(0.93, star) * smoothstep(0.13, 0.02, length(fract(cells) - middle)) * (0.25 + 0.6 * hash(cell + 1.0));
     }
     // The haze of all the stars that are too faint to draw
     vec2 flat2 = vec2(place.x, place.y / max(0.28, cos(uTilt))) / uShape * 2.0;

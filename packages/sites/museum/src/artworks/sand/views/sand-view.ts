@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, HASH_SHADER } from '../../shared';
 import type { SandModel } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -61,14 +61,10 @@ function findPlace(share: number, inset: number): number {
 }
 
 function createFragment(columns: number, rows: number, tallness: number): string {
-    return `
+    return `${HASH_SHADER}
 const vec2 SIZE = vec2(${columns}.0, ${rows}.0);
 const vec2 INSET = vec2(${INSET_X}, ${INSET_Y});
 const float TALLNESS = ${tallness.toFixed(5)};
-
-float speck(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
 
 vec3 grain(float number) {
     if (number < 1.5) return vec3(0.90, 0.38, 0.24);
@@ -81,7 +77,7 @@ vec3 grain(float number) {
 
 vec3 timber(vec2 along) {
     float line = sin(along.y * 150.0 + 5.0 * sin(along.x * 7.0) + 2.0 * sin(along.x * 23.0));
-    return vec3(0.40, 0.25, 0.15) * (1.0 + 0.10 * line + 0.05 * speck(floor(along * 500.0)));
+    return vec3(0.40, 0.25, 0.15) * (1.0 + 0.10 * line + 0.05 * hash(floor(along * 500.0)));
 }
 
 vec3 paint(vec2 at) {
@@ -111,7 +107,7 @@ vec3 paint(vec2 at) {
         float number = floor(texelFetch(uGrid, ivec2(clamp(cell, vec2(0.0), SIZE - 1.0)), 0).r * 255.0 + 0.5);
         vec3 back = mix(vec3(0.975, 0.965, 0.94), vec3(0.92, 0.91, 0.88), at.y);
         if (number > 200.0) colour = timber(inside * 0.8 + 0.3) * 1.15;
-        else if (number > 0.5) colour = grain(number) * (0.86 + 0.24 * speck(cell));
+        else if (number > 0.5) colour = grain(number) * (0.86 + 0.24 * hash(cell));
         else colour = back;
         // The frame's shadow on what is behind the glass
         colour *= 0.80 + 0.20 * smoothstep(0.0, 0.022, -glass);

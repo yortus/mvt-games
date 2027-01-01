@@ -1,7 +1,7 @@
 import type { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, NOISE_SHADER } from '../../shared';
 import { type BalanceModel, BLOCK_COUNT } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -62,18 +62,7 @@ export function findPictureHeight(width: number, height: number): number {
     return (height / width - 2 * MARGIN - BEAM_ROOM) / INNER_WIDTH;
 }
 
-const FRAGMENT = `
-float pick(vec2 cell) {
-    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float noise(vec2 at) {
-    vec2 cell = floor(at);
-    vec2 part = at - cell;
-    part = part * part * (3.0 - 2.0 * part);
-    return mix(mix(pick(cell), pick(cell + vec2(1.0, 0.0)), part.x), mix(pick(cell + vec2(0.0, 1.0)), pick(cell + vec2(1.0, 1.0)), part.x), part.y);
-}
-
+const FRAGMENT = `${NOISE_SHADER}
 /** Paint laid on with a broad, flat brush. */
 vec3 lay(vec3 paint, vec2 place, float turn) {
     vec2 brush = turn > 0.5 ? place.yx : place;

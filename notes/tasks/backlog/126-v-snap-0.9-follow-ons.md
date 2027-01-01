@@ -80,6 +80,16 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
 
 ### The museum's images on Apple silicon
 
+**Changed on 2027-01-01, and waiting for a run on `macos-latest`.** All 21
+artworks below that use the formula now use a hash made from whole numbers,
+`HASH_SHADER`, in
+[hash-shader.ts](../../../packages/sites/museum/src/artworks/shared/hash-shader.ts).
+`pinwheel` had another cause. With five answers, its edges are so fine that
+rounding decides the colour of over a hundred pixels. Its tests now use three
+answers and a small twist. The nine artworks that use the formula and pass are
+as they were. The rest of this section is the evidence that the change is based
+on.
+
 31 of the museum's visual tests, of 22 artworks, fail on `macos-latest`. They
 pass on Ubuntu and Windows. The references were drawn with the Subzero shader
 compiler, and Macs with Apple silicon draw with LLVM
@@ -200,3 +210,6 @@ doing it.
 - 2027-01-01: Added the museum's images that fail on Apple silicon, with the
   likely cause. The cause comes from comparing the code and the diff images, and
   hasn't been tested.
+- 2027-01-01: Changed the random numbers in the museum's 21 artworks, and
+  `pinwheel`'s tests. They pass on Windows x64. Only a run on `macos-latest`
+  can show whether the change works there.

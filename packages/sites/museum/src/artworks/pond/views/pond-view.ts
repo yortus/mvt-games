@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
 import { setRefresh } from '@mvtjs/pixi';
-import { createShaderPicture } from '../../shared';
+import { createShaderPicture, HASH_SHADER } from '../../shared';
 import { FISH_COUNT, MAX_RINGS, type PondModel } from '../models';
 
 // ---------------------------------------------------------------------------
@@ -58,13 +58,12 @@ export function PondView({ model, width, height }: PondViewBindings): Container 
 // Internals
 // ---------------------------------------------------------------------------
 
-const FRAGMENT = `
+const FRAGMENT = `${HASH_SHADER}
 const int RINGS = ${MAX_RINGS};
 const int FISH = ${FISH_COUNT};
 
 vec2 scatter(vec2 cell) {
-    vec2 mixed = vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)));
-    return fract(sin(mixed) * 43758.5453);
+    return vec2(hash(cell), hash(cell + vec2(57.0, 113.0)));
 }
 
 // The stones on the bottom. Each is the part of the bottom that's closest to its own middle
