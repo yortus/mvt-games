@@ -14,8 +14,8 @@ import { vsnapProjects } from 'v-snap/vitest';
 // without a browser installed. The fixture's reference images are named without their
 // test file's stem, so each one belongs to its folder, not to one file. The
 // visual tests draw canvas text in fonts that they register, from the
-// fixtures: a family of their own, and a font for monospace, which no other
-// test asks for. `npm test` runs them all.
+// fixtures: two families of their own, and a font for monospace, which no
+// other test asks for. `npm test` runs them all.
 const suffix = process.env.VSNAP_BROWSER === undefined ? '' : `-${process.env.VSNAP_BROWSER.split('.')[0]}`;
 const visual = vsnapProjects({
     name: `visual${suffix}`,
@@ -23,6 +23,7 @@ const visual = vsnapProjects({
     exclude: ['fixtures/**'],
     fonts: {
         'Fixture Mono': ['fixtures/fonts/fixture-mono-regular.otf', 'fixtures/fonts/fixture-mono-bold.woff'],
+        'Fixture Flex': 'fixtures/fonts/fixture-flex-variable.woff2',
         'monospace': 'fixtures/fonts/fixture-sans-regular.otf',
     },
 });

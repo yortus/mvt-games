@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -61,5 +61,15 @@ describe('resolveFonts', () => {
         const path = resolve(packageRoot, regular).replaceAll('\\', '/').replace(/^\/+/, '');
         expect(families[0].faces[0].url).toBe(`/@fs/${path}`);
         expect(folders).toEqual([resolve(packageRoot, 'fixtures/fonts')]);
+    });
+
+    it("writes a file's URL so that Vite decodes it to the same path, as in an npm scope's folder", () => {
+        const path = join(folder, '@scope', 'my fonts', 'mono.otf');
+        mkdirSync(join(folder, '@scope', 'my fonts'), { recursive: true });
+        copyFileSync(resolve(packageRoot, regular), path);
+        const { url } = resolveFonts(folder, { Mono: '@scope/my fonts/mono.otf' }).families[0].faces[0];
+        expect(url).not.toContain(' ');
+        // Vite decodes it with decodeURI, which leaves an escaped @ as %40.
+        expect(decodeURI(url)).toBe(`/@fs/${path.replaceAll('\\', '/').replace(/^\/+/, '')}`);
     });
 });

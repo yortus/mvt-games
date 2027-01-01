@@ -200,7 +200,8 @@ The paths are relative to v-snap's `root`. v-snap reads each face's weight
 and style from its file, so you only need `weight` or `style` if the file
 is wrong, or if you use a face as another weight. A variable font covers
 the range of its weight axis. Files may be OpenType, TrueType, WOFF or
-WOFF2, with one font in each.
+WOFF2, with one font in each. They may come from an npm package, such as
+`node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2`.
 
 v-snap draws your fonts in the same way as its own. It lays the text out
 itself, from the font file, and draws each letter as a shape. The file is

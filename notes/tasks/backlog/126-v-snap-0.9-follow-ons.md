@@ -104,7 +104,7 @@ doing it.
 - [x] A released v-snap works with Playwright 1.66.1, and the visual tests
       pass on Windows, Linux and macOS (done by 128, which accepts a range of
       versions rather than one)
-- [ ] v-snap loads a variable WOFF2 font, or says clearly that it can't
+- [x] v-snap loads a variable WOFF2 font, or says clearly that it can't
 - [ ] awesome-vitest no longer says that v-snap tests HTML views, or a pull
       request there says so
 - [x] Issue #4 is closed
@@ -118,3 +118,8 @@ doing it.
   of them still fail as canvas tests, and 3 more do.
 - 2027-01-01: 128 settled the first two items, and was released in 0.11.0. So
   issue #4 is closed, with a comment that says so.
+- 2027-01-01: v-snap now loads variable WOFF2 fonts, and variable WOFF fonts,
+  which failed too. fontkit can't set a packed font to a weight, so the test
+  page unpacks it first, with a new dependency, `woff2-encoder`, for WOFF2.
+  A trial with Outfit found that a font in an npm scope's folder, such as
+  `@fontsource-variable`, got a 404. That's fixed too.
