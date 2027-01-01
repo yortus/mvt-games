@@ -18,8 +18,9 @@ export interface TicketAddressViewBindings {
 
 /**
  * Shows the visitor's ticket in the browser's address bar, so that a
- * bookmark, or the page loaded again, returns to the same museum. It draws
- * nothing on the page itself.
+ * bookmark, or the page loaded again, returns to the same museum. A visitor
+ * who came by a link to an exhibit keeps its address until they buy another
+ * ticket, at the entrance. It draws nothing on the page itself.
  */
 export function TicketAddressView({ ticket }: TicketAddressViewBindings): Element {
     const updateAddressWhenTicketChanges = createReaction({

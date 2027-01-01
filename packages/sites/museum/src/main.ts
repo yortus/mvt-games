@@ -3,15 +3,18 @@ import { type GamePage, startGamePage } from '@mvtjs/game-kit/game-page';
 import { createGamePageModel } from '@mvtjs/game-kit/game-page/plain';
 import { createRandom } from '@mvtjs/game-kit/random';
 import { createMouseCapture } from '@mvtjs/site-kit/showcase';
-import { SOUND_ROOMS } from './data';
-import { createMuseumModel } from './models';
-import { CloserLookView, createMuseumLink, findTicketInLink, MuseumMenuView, SoundOfferView, TicketAddressView, VolumePreviewAudioView } from './page';
+import { EXHIBITS, type HungArtwork, SOUND_ROOMS } from './data';
+import { createMuseumModel, findViewingPlace } from './models';
+import { CloserLookView, createMuseumLink, findExhibitInLink, findTicketInLink, MuseumMenuView, SoundOfferView, TicketAddressView, VolumePreviewAudioView } from './page';
 import { load } from './start';
 
+// A link to an exhibit opens the museum in front of it
+const linkedExhibit = findExhibitInLink(window.location.href);
 const model = createMuseumModel({
     // Each visit finds another museum, unless the visitor came with a ticket
     random: createRandom({ seed: Math.floor(Math.random() * 2 ** 32) }),
     ticket: findTicketInLink(window.location.href),
+    start: linkedExhibit && findViewingPlace(linkedExhibit),
 });
 const loading = document.querySelector('#loading');
 // The browser keeps the Escape that frees the mouse to itself, so the menu opens as the mouse is lost
@@ -30,6 +33,10 @@ try {
     page.element.append(CloserLookView({
         isOffered: () => model.artworkInReach !== undefined,
         artwork: () => (model.mode === 'viewing' ? model.artworkInView?.artwork : undefined),
+        link: () => {
+            const exhibit = findExhibitInUse();
+            return exhibit && linkTo(exhibit.artwork.id);
+        },
         isSmallScreen: isHandheldDevice(),
         onSteppedUp: model.stepUp,
         onSteppedBack: model.stepBack,
@@ -41,6 +48,17 @@ try {
 catch (error) {
     if (loading !== null) loading.textContent = 'Sorry, the museum could not be opened. It needs a browser with support for 3D graphics.';
     throw error;
+}
+
+/** Returns the address of this museum, which opens in front of an exhibit, or at the entrance without one. */
+function linkTo(exhibitId: string | undefined): string {
+    return createMuseumLink(window.location.href, model.ticket, exhibitId);
+}
+
+/** Returns the exhibit that the visitor looks at from close by, if there is one. The map and the ticket machine aren't exhibits. */
+function findExhibitInUse(): HungArtwork | undefined {
+    const hung = model.artworkInView ?? model.artworkInReach;
+    return hung !== undefined && EXHIBITS.includes(hung) ? hung : undefined;
 }
 
 /** Opens the menu, and frees the mouse to use it with. */
@@ -65,7 +83,8 @@ function addMenu(page: GamePage): void {
     page.element.append(MuseumMenuView({
         isOpen: () => page.isPaused,
         visit: model,
-        link: () => createMuseumLink(window.location.href, model.ticket),
+        exhibit: () => findExhibitInUse()?.artwork,
+        linkTo,
         isPerformanceShown: () => page.isMeasured,
         onOpened: () => openMenu(mouseCapture.isCaptured),
         onClosed: () => closeMenu(page),

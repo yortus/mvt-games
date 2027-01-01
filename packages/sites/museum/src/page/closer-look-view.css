@@ -17,7 +17,11 @@
     top: 12px;
     right: 12px;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 8px;
+    /* Clear of the menu's button, on a narrow screen */
+    max-width: calc(100% - 116px);
 }
 
 .closer-look button {

@@ -11,6 +11,15 @@
     color: #2b2c30;
 }
 
+/* Under the others, where there's no space between them */
+@media (max-width: 960px) {
+    .sound-offer {
+        top: 64px;
+        justify-content: flex-start;
+        padding-left: 12px;
+    }
+}
+
 /* The view hides it with the `hidden` attribute, which the `display` above would override */
 .sound-offer[hidden] {
     display: none;

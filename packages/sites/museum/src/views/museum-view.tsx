@@ -10,7 +10,7 @@ import type { MusicChip, SfxChip } from '@mvtjs/game-kit/sound';
 import { Scene3DView } from '@mvtjs/pixi-3d';
 import { LookDragView, type MouseCapture, ShowcaseHudView } from '@mvtjs/site-kit/showcase';
 import type { ArtworkSession } from '../artworks';
-import { FIELD_OF_VIEW } from '../data';
+import { FIELD_OF_VIEW, type HungArtwork } from '../data';
 import type { MuseumModel } from '../models';
 import { type ControlsPanelViewModel, createControlsPanelViewModel } from './controls-panel-view-model';
 import { FootstepAudioView } from './footstep-audio-view';
@@ -215,14 +215,19 @@ export function MuseumView({ model, sessionAt, music, sfx, controls, gamepads, o
         model.turnBy(radians);
     }
 
+    /** Returns how to use an artwork, in one line, and how to walk. */
+    function addWalkHelp({ touch, hand, mouse }: Help): string {
+        if (isHandheld) return `${touch}\n${TOUCH_HELP}`.trim();
+        return `${(mouseCapture.isCaptured ? hand : mouse).split('\n')[0]}\n${WALK_HELP}`;
+    }
+
     /** What the visitor hasn't done yet: how to use the controls of the artwork they look at, how to use the block, the pendulums or the rods that they're close to, how to walk, and how to look round. */
     function hint(): string {
         if (model.mode !== 'walking') return '';
         if (model.artworkInReach !== undefined && !hasUsedControls) {
-            // Something with no controls beside it, such as the map, is all there to be pressed
-            const { hasColumn, artwork } = model.artworkInReach;
-            const beside = artwork.hasUsablePicture ? PICTURE_HELP : CONTROLS_HELP;
-            const help = hasColumn ? beside : PRESS_HELP;
+            const help = findHelp(model.artworkInReach);
+            // A visitor who came by a link to an artwork starts here, and doesn't know yet that they can walk away from it
+            if (!model.hasVisitorWalked) return addWalkHelp(help);
             if (isHandheld) return help.touch;
             return mouseCapture.isCaptured ? help.hand : help.mouse;
         }
@@ -269,6 +274,15 @@ const BUTTONS_HEIGHT = 58;
 const HANDHELD_BUTTONS_HEIGHT = 88;
 const PAD_WIDTH = 194;
 /** How to use an artwork: with the mouse while it's free, with the hand while it's captured, and by touch. */
+type Help = Readonly<Record<'mouse' | 'hand' | 'touch', string>>;
+
+function findHelp({ hasColumn, artwork }: HungArtwork): Help {
+    // Something with nothing beside it, such as the ticket machine, is all there to be pressed
+    if (!hasColumn) return PRESS_HELP;
+    if (artwork.loan !== undefined) return LOAN_HELP;
+    return artwork.hasUsablePicture ? PICTURE_HELP : CONTROLS_HELP;
+}
+
 const CONTROLS_HELP = {
     mouse: 'Click or drag the controls to use them\nTap Space for a closer look',
     hand: 'Hold Space to use the controls\nTap Space for a closer look',
@@ -278,6 +292,12 @@ const PICTURE_HELP = {
     mouse: 'Click or drag the picture or its controls\nTap Space for a closer look',
     hand: 'Hold Space to touch the picture or its controls\nTap Space for a closer look',
     touch: 'Tap or drag the picture or its controls',
+};
+/** The real works are only to be looked at. */
+const LOAN_HELP = {
+    mouse: 'Tap Space for a closer look',
+    hand: 'Tap Space for a closer look',
+    touch: '',
 };
 const PRESS_HELP = {
     mouse: 'Click to use',

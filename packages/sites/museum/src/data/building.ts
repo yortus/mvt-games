@@ -1,3 +1,4 @@
+import { MAP, TICKET_MACHINE } from '../fittings';
 import { ATRIUM_PLAN } from './atrium-plan';
 import type { Block, BlockLook, FloorLook } from './block';
 import { type Box, listBoxes } from './box';
@@ -102,6 +103,8 @@ export const DOORWAYS: readonly Doorway[] = ROOM_PLANS.flatMap((plan) => plan.do
 export const HUNG_ARTWORKS: readonly HungArtwork[] = ROOM_PLANS
     .flatMap(({ room, artworks }) => artworks.map((spot) => ({ spot, room: room.id })))
     .map(({ spot, room }, index) => createHungArtwork(spot, room, index));
+/** The artworks alone, without the map and the ticket machine. */
+export const EXHIBITS: readonly HungArtwork[] = HUNG_ARTWORKS.filter(({ artwork }) => artwork !== MAP && artwork !== TICKET_MACHINE);
 
 // ---------------------------------------------------------------------------
 // Internals

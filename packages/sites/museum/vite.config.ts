@@ -11,7 +11,7 @@ const REPO_ROOT = resolve(import.meta.dirname, '..', '..', '..');
 /** Where the museum is served, from the sites' root. */
 const MUSEUM_PATH = 'museum/';
 
-const DESCRIPTION = 'An online museum of computer art. Walk through nine galleries of moving pictures inspired by mathematics, nature, painting, film and the way we see.';
+const DESCRIPTION = 'An online museum of computer art. Walk through eleven galleries of moving pictures inspired by mathematics, nature, painting, film and the way we see.';
 
 /** What a link to the museum shows when it's shared: the Chaos gallery, 1200 by 630 pixels. */
 const SHARE_IMAGE = 'share.jpg';

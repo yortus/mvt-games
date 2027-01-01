@@ -3,7 +3,7 @@ export { findAtriumRoof, KLEIN_BOTTLE_SPOT, MELTING_SHAPE_SPOT, RISING_SPHERES_S
 export type { Block, BlockLook, Extent, FloorLook } from './block';
 export { type Box, isInBox, listBoxes, measureToBox } from './box';
 export {
-    BLOCKS, CURVED_CEILINGS, DOORWAYS, type Floor, FLOORS, HUNG_ARTWORKS, OBSTACLES, RIBS, ROOM_PLANS, ROOMS, WALKING_SURFACES,
+    BLOCKS, CURVED_CEILINGS, DOORWAYS, EXHIBITS, type Floor, FLOORS, HUNG_ARTWORKS, OBSTACLES, RIBS, ROOM_PLANS, ROOMS, WALKING_SURFACES,
 } from './building';
 export { ATTRACTOR_SPOT, SPONGE_SPOT } from './chaos-corridor-plan';
 export { DOUBLE_PENDULUM_SPOT, PENDULUM_STAND_HEIGHT } from './chaos-gallery-plan';

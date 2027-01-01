@@ -1,6 +1,6 @@
 /** @jsxImportSource @mvtjs/html */
 
-import type { Visit } from '../artworks';
+import type { Artwork, Visit } from '../artworks';
 import { type Gallery, MUSEUM_NAME } from '../data';
 import { MuseumMapView } from './museum-map-view';
 import { VolumeSliderView } from './volume-slider-view';
@@ -14,8 +14,10 @@ export interface MuseumMenuViewBindings {
     readonly isOpen: () => boolean;
     /** Whose visit it is, which the map and the ticket show. */
     readonly visit: Omit<Visit, 'buyTicket' | 'goTo'>;
-    /** The address of this museum, with its ticket. */
-    readonly link: () => string;
+    /** The exhibit that the visitor is at, if any. */
+    readonly exhibit: () => Pick<Artwork, 'id' | 'title'> | undefined;
+    /** Returns the address of this museum, with its ticket. It opens in front of an exhibit, if it's passed the exhibit's id. */
+    readonly linkTo: (exhibitId: string | undefined) => string;
     /** Whether the panel of how fast the page runs is showing. */
     readonly isPerformanceShown: () => boolean;
     /** Whether every sound is off. */
@@ -52,13 +54,15 @@ export interface MuseumMenuViewBindings {
  * shows, and don't walk the visitor.
  */
 export function MuseumMenuView({
-    isOpen, visit, link, isPerformanceShown, isMuted, roomsVolume, footstepsVolume,
+    isOpen, visit, exhibit, linkTo, isPerformanceShown, isMuted, roomsVolume, footstepsVolume,
     onOpened, onClosed, onGalleryPressed, onPerformanceToggled, onSoundToggled, onRoomsVolumeChanged, onFootstepsVolumeChanged,
 }: MuseumMenuViewBindings): Element {
     // Presentation state: which page of the menu shows. It opens at the first
     let isMapOpen = false;
     // Presentation state: whether the visitor has copied the link since the menu opened
     let isLinkCopied = false;
+    // Presentation state: whether the link opens at the exhibit that the visitor is at, rather than at the entrance
+    let isLinkToExhibit = false;
     // The page that showed at the last refresh, so its first button receives the focus as it opens
     let shownPage: 'none' | 'main' | 'map' = 'none';
     let walkOnButton: HTMLButtonElement | undefined;
@@ -108,6 +112,10 @@ export function MuseumMenuView({
                     <div class="museum-menu-link">
                         <input type="text" readOnly aria-label="A link to this museum" ref={(e) => { linkField = e; }} value={link} onFocus={() => linkField?.select()} />
                         <button type="button" onClick={() => void copyLink()} text={() => (isLinkCopied ? 'Copied' : 'Copy link')} />
+                        <label visible={() => exhibit() !== undefined}>
+                            <input type="checkbox" checked={() => isLinkToExhibit} onChange={toggleLinkToExhibit} />
+                            <span text={() => `Start at ${exhibit()?.title ?? ''}`} />
+                        </label>
                     </div>
                 </div>
                 <div class="museum-menu museum-menu-map" role="dialog" aria-modal="true" aria-label="Map" visible={() => isMapOpen}>
@@ -127,6 +135,16 @@ export function MuseumMenuView({
             </div>
         </div>
     );
+
+    function link(): string {
+        return linkTo(isLinkToExhibit ? exhibit()?.id : undefined);
+    }
+
+    function toggleLinkToExhibit(): void {
+        isLinkToExhibit = !isLinkToExhibit;
+        // What was copied was the other link
+        isLinkCopied = false;
+    }
 
     /** Copies the link. A browser that doesn't allow it, as on a page without HTTPS, leaves the link selected instead, to copy by hand. */
     async function copyLink(): Promise<void> {
@@ -170,5 +188,6 @@ export function MuseumMenuView({
         shownPage = 'none';
         isMapOpen = false;
         isLinkCopied = false;
+        isLinkToExhibit = false;
     }
 }

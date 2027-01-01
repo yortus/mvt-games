@@ -20,6 +20,12 @@ Run it with `npm run dev`, and open `http://localhost:5173/museum/`.
   a source of random numbers that comes from the ticket and the artwork's
   own id. So `/museum/?ticket=1234` shows everyone the same museum, and a
   new artwork leaves the others as they were.
+- **A link can open at an exhibit.** `/museum/?ticket=1234&exhibit=fern`
+  starts the visitor in front of the artwork whose id is `fern`. Visitors copy
+  these links as they take a closer look, or from the menu. So an artwork's id
+  is part of its address: if you rename one, its old links open at the
+  entrance. `findViewingPlace` chooses where the visitor stands, and a test
+  checks that there's room in front of everything you hang.
 
 ## Hang an artwork
 

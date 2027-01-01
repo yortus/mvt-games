@@ -87,7 +87,7 @@
     gap: 8px;
 }
 
-.museum-menu-link input {
+.museum-menu-link input[type='text'] {
     flex: 1 1 200px;
     min-width: 0;
     padding: 8px;
@@ -96,6 +96,22 @@
     background: #fbfaf6;
     color: inherit;
     font: inherit;
+}
+
+.museum-menu-link label {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.museum-menu-link input[type='checkbox'] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #33353a;
+    cursor: pointer;
 }
 
 .museum-menu-volumes {

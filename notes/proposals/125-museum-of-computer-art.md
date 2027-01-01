@@ -133,7 +133,7 @@ and it shows fractals among other things. Ours would have the same name, in
 the same medium, on the same subject. The originality rules say that a title
 must be our own, so I recommend choosing another before the museum opens.
 
-**It's the Museum of Living Pictures, for now.** A search found none of
+**It's the Museum of Living Pictures.** That was settled on 2027-01-01. A search found none of
 these four names in use:
 
 - The Museum of Moving Pictures by Numbers
@@ -617,8 +617,8 @@ Each stage ends with something you can walk round and review.
 
 ## 12. Open Questions
 
-1. **Is the title right?** Stage 3 went ahead with "The Museum of Living
-   Pictures" (section 3.3).
+1. **Is the title right?** Yes. It's "The Museum of Living Pictures"
+   (section 3.3), decided on 2027-01-01 after comparing it with nine others.
 2. **Should the ticket be the seed?** Stage 3 went ahead with yes.
 3. **Should the museum have the sites' nav across the top?** Stage 3 went
    ahead without it. The museum fills the window, with its own small menu,
@@ -1205,3 +1205,22 @@ gap is the doorway.
   about a quarter of a second. Half of the work on the soft shade in the
   corners was wasted, on directions that don't count, so leaving those out won
   it back.
+
+### What links to an exhibit found
+
+A link can now open the museum in front of one exhibit. You copy it as you take
+a closer look, or from the menu, which has a box to tick for it.
+
+- **The visitor arrives on their feet**, not in a closer look. They can use the
+  exhibit at once, and walk away from it into the rest of the museum. The help
+  says how to walk, since they haven't come through the entrance.
+- **The place to stand is worked out, not written down.** The visitor is straight
+  in front, far enough back to see the whole work with its label. In a narrow
+  corridor, or behind a sculpture, they're moved to one side. We looked at all
+  93 exhibits this way, and three are too wide to be used from there.
+- **The real works were offered controls that they don't have.** The help asked
+  visitors to drag the controls. It now offers only the closer look.
+- **A phone held upright needs work.** A closer look there takes the visitor so
+  far back that they're outside the building, and the help is cut off at both
+  sides. It was like this before the links. Held sideways, a phone is fine.
+- **Sculptures don't have links yet.**
