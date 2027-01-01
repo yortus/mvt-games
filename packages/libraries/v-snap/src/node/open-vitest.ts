@@ -10,6 +10,7 @@
 import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { Writable } from 'node:stream';
+import { stripVTControlCharacters } from 'node:util';
 import type { Plugin, TestProjectInlineConfiguration } from 'vitest/config';
 import { createVitest, type Reporter, type TestModule, type Vitest } from 'vitest/node';
 import { listCalls, type ResolvedCall, startCommandMode } from './command-mode.ts';
@@ -28,11 +29,14 @@ export interface OpenedVitest<T> {
 /**
  * Where Vitest prints errors. They go to the process's own error stream,
  * except that `capture` returns what a function prints instead, so that the
- * command can print each error where it belongs.
+ * command can print each error where it belongs. Colours are left out, unless
+ * the process's error stream is a terminal.
  */
 export interface ErrorStream {
     readonly stream: Writable;
     readonly capture: (print: () => void) => string;
+    /** Returns everything that went to the process's own error stream. */
+    readonly readPrinted: () => string;
 }
 
 // ---------------------------------------------------------------------------
@@ -139,9 +143,13 @@ export function listModuleErrors(module: TestModule): readonly unknown[] {
 
 function createErrorStream(): ErrorStream {
     let captured: string | undefined;
+    let printed = '';
     const stream = new Writable({
         write: (chunk, _encoding, done) => {
-            if (captured === undefined) process.stderr.write(String(chunk));
+            if (captured === undefined) {
+                printed += String(chunk);
+                process.stderr.write(process.stderr.isTTY ? String(chunk) : stripVTControlCharacters(String(chunk)));
+            }
             else captured += String(chunk);
             done();
         },
@@ -155,6 +163,7 @@ function createErrorStream(): ErrorStream {
             captured = undefined;
             return text;
         },
+        readPrinted: () => printed,
     };
 }
 

@@ -265,7 +265,7 @@ The package also has two commands, which you run with `npx`:
 
 | Command | What it does |
 | --- | --- |
-| `v-snap draw <file>` | Draws a visual test file's views, without testing them. [Looking at Views](docs/looking-at-views.md) lists its options |
+| `v-snap draw <file>...` | Draws the views of one or more visual test files, without testing them. [Looking at Views](docs/looking-at-views.md) lists its options |
 | `v-snap upgrade-browser` | Moves the visual tests in the folder to the newest browser that v-snap can draw with. [Upgrading the Browser](docs/upgrading-the-browser.md) covers it |
 
 ## Requirements

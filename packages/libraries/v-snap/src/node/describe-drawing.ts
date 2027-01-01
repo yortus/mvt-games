@@ -1,5 +1,6 @@
+import { stripVTControlCharacters } from 'node:util';
 import { describeChangeLog } from './describe-change-log.ts';
-import type { Drawing, DrawnPicture, SavedImage } from './draw-file.ts';
+import type { Drawing, DrawnFile, DrawnPicture, SavedImage } from './draw-files.ts';
 import { LAST_SET } from './picture-folder.ts';
 
 // ---------------------------------------------------------------------------
@@ -7,12 +8,61 @@ import { LAST_SET } from './picture-folder.ts';
 // ---------------------------------------------------------------------------
 
 /**
- * Returns the text that the `v-snap draw` command prints: the image to open
- * first, then the folder of the pictures, then what the poses wrote, and what
- * went wrong.
+ * Returns the text that the `v-snap draw` command prints. For each file, it
+ * has the image to open first, then the folder of the pictures, then what the
+ * poses wrote, and what went wrong.
+ *
+ * Agents often read only the last few lines of what a command prints. So
+ * unless the text is short, it ends with a line for each thing that went
+ * wrong, then the images to open.
  */
 export function describeDrawing(drawing: Drawing): string {
-    const { pictures, tests, beside, sheets } = drawing;
+    const { files, logs, errors } = drawing;
+    const isEmpty = files.every((file) => file.tests.length === 0);
+    const lines = files.flatMap((file) => {
+        const own = describeFile(file, { beside: drawing.beside, isEmpty });
+        // The file's name takes the place of the blank line that its errors start with.
+        return files.length === 1 ? own : ['', toSlashes(file.path), ...own[0] === '' ? own.slice(1) : own];
+    });
+    if (logs.length > 0) lines.push('', 'Outside the poses', ...logs.flatMap((log) => toRows('log', log)));
+    for (const error of errors) lines.push('', error);
+    const failures = listFailures(drawing);
+    const images = files.flatMap((file): readonly SavedImage[] => file.sheets.length > 0 ? file.sheets : file.pictures.length === 1 ? file.pictures : []);
+    const isShort = failures.length === 0 && lines.length <= SHORT_OUTPUT;
+    if (failures.length > 0) lines.push('', describeFailureCount(drawing), ...failures.map((failure) => `  ${failure}`));
+    if (!isShort && images.length > 0) lines.push('', ...images.map((image, i) => toRow(i === 0 ? 'open' : '', toSlashes(image.file))));
+    return lines.join('\n').replace(/^\n+/, '');
+}
+
+/** Returns whether any part of a drawing failed, or it drew nothing, which makes the command exit with an error. */
+export function hasFailed(drawing: Drawing): boolean {
+    return listFailures(drawing).length > 0 || drawing.files.every((file) => file.tests.length === 0);
+}
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+/** The width of the column of labels. */
+const LABEL_WIDTH = 12;
+
+/** The most lines that an output may have without a summary at its end. */
+const SHORT_OUTPUT = 3;
+
+/** What Vitest prints before the error that caused another. */
+const CAUSE = 'Caused by: ';
+
+/** The most characters of an error to show in the summary. */
+const MOST_ERROR = 300;
+
+/** Returns what the command prints for one file. */
+function describeFile(file: DrawnFile, options: {
+    readonly beside: string | undefined;
+    /** Whether none of the files has a picture. */
+    readonly isEmpty: boolean;
+}): string[] {
+    const { pictures, tests, sheets } = file;
+    const { beside } = options;
     const failed = tests.filter((test) => test.errors.length > 0);
     const sizes = new Set(pictures.map(describeSize));
     const describePicture = (picture: DrawnPicture): string => {
@@ -30,11 +80,10 @@ export function describeDrawing(drawing: Drawing): string {
     }
     const isAlone = sheets.length === 0 && pictures.length === 1;
     if (isAlone) lines.push(toRow('picture', describeImage(pictures[0])), toRow('', nameInFull(pictures[0])));
-    if (beside !== undefined && pictures.length > 0) lines.push(...describeComparison(drawing, beside));
-    if (!isAlone && pictures.length > 0) lines.push(toRow('pictures', `${toSlashes(drawing.folder)}/${sizes.size === 1 ? `   each ${[...sizes][0]}` : ''}`));
-    if (drawing.keep !== undefined) lines.push(toRow('kept', `as ${drawing.keep}. To compare with them later, use --beside ${drawing.keep}`));
-    if (tests.length === 0 && drawing.errors.length === 0) lines.push(...describeNoPictures(drawing.skipped));
-    for (const log of drawing.logs) lines.push(...toRows('log', log));
+    if (beside !== undefined && pictures.length > 0) lines.push(...describeComparison(file, beside));
+    if (!isAlone && pictures.length > 0) lines.push(toRow('pictures', `${toSlashes(file.folder)}/${sizes.size === 1 ? `   each ${[...sizes][0]}` : ''}`));
+    if (file.keep !== undefined) lines.push(toRow('kept', `as ${file.keep}. To compare with them later, use --beside ${file.keep}`));
+    if (tests.length === 0 && file.errors.length === 0) lines.push(...describeNoPictures(file.skipped, options));
     for (const test of tests) {
         if (test.logs.length === 0 && test.notes.length === 0 && test.changeLog.length === 0) continue;
         lines.push('', test.name);
@@ -46,22 +95,44 @@ export function describeDrawing(drawing: Drawing): string {
         const isPartial = pictures.some((picture) => picture.test === test.name);
         lines.push('', `${test.name}: couldn't be drawn${isPartial ? ' in full' : ''}`, ...test.errors);
     }
-    for (const error of drawing.errors) lines.push('', error);
-    if (failed.length > 0) lines.push('', `${failed.length} of ${tests.length} couldn't be drawn, or not in full.`);
-    return lines.join('\n').replace(/^\n+/, '');
+    for (const error of file.errors) lines.push('', error);
+    return lines;
 }
 
-/** Returns whether any part of a drawing failed, or it drew nothing, which makes the command exit with an error. */
-export function hasFailed(drawing: Drawing): boolean {
-    return drawing.errors.length > 0 || drawing.tests.length === 0 || drawing.tests.some((test) => test.errors.length > 0);
+/** Returns a line for each thing that went wrong: where, and the start of its error. */
+function listFailures({ files, errors, loadErrors }: Drawing): string[] {
+    const failures = [
+        ...files.flatMap((file) => [
+            ...file.errors.map((error) => `${toSlashes(file.path)}: ${shortenError(error)}`),
+            ...file.tests.filter((test) => test.errors.length > 0).map((test) => {
+                const name = files.length === 1 ? test.name : `${toSlashes(file.path)}, ${test.name}`;
+                return `${name}: ${shortenError(test.errors[0])}`;
+            }),
+        ]),
+        ...errors.map(shortenError),
+    ];
+    // A pose may handle a failed import itself, so one alone isn't a failure.
+    return failures.length === 0 ? [] : [...failures, ...loadErrors.map(shortenError)];
 }
 
-// ---------------------------------------------------------------------------
-// Internals
-// ---------------------------------------------------------------------------
+/** Returns what comes before the list of what went wrong: how many poses failed, and how many files didn't load. */
+function describeFailureCount({ files }: Drawing): string {
+    const tests = files.flatMap((file) => file.tests);
+    const failed = tests.filter((test) => test.errors.length > 0);
+    const broken = files.filter((file) => file.errors.length > 0);
+    const parts = [
+        ...failed.length === 0 ? [] : [`${failed.length} of ${count(tests.length, 'pose')}`],
+        ...broken.length === 0 ? [] : [count(broken.length, 'file')],
+    ];
+    return parts.length === 0 ? 'What went wrong:' : `${parts.join(' and ')} couldn't be drawn, or not in full:`;
+}
 
-/** The width of the column of labels. */
-const LABEL_WIDTH = 12;
+/** Returns the line of an error that says the most: its message, or that of what caused it. */
+function shortenError(error: string): string {
+    const lines = stripVTControlCharacters(error).split('\n').map((text) => text.trim()).filter((text) => text !== '');
+    const line = lines.filter((text) => text.startsWith(CAUSE)).at(-1)?.slice(CAUSE.length) ?? lines[0] ?? '';
+    return line.length > MOST_ERROR ? `${line.slice(0, MOST_ERROR)}...` : line;
+}
 
 function toRow(label: string, text: string): string {
     return `${label.padEnd(LABEL_WIDTH)}${text}`;
@@ -72,9 +143,10 @@ function toRows(label: string, text: string): string[] {
     return text.split('\n').map((line, i) => toRow(i === 0 ? label : '', line));
 }
 
-/** Says why a file drew nothing, and names its tests, so that a mistake in `-t` is quick to put right. */
-function describeNoPictures(skipped: readonly string[]): string[] {
+/** Says why a file drew nothing. If no file drew anything, it also names the tests, so that a mistake in `-t` is quick to put right. */
+function describeNoPictures(skipped: readonly string[], { isEmpty }: { readonly isEmpty: boolean }): string[] {
     if (skipped.length === 0) return ['The file has no visual tests, so there is nothing to draw.'];
+    if (!isEmpty) return ['No pictures were drawn, since its tests are skipped, or -t leaves them out.'];
     return ['No pictures were drawn, since these tests are skipped, or -t leaves them out:', ...skipped.map((name) => `  ${name}`)];
 }
 
@@ -102,11 +174,11 @@ function describeTimes(frames: readonly DrawnPicture[], beside: string | undefin
 }
 
 /** Names the pictures that are the same as those beside them. It also says when there is nothing to compare with, and when `last` is older than it may seem. */
-function describeComparison(drawing: Drawing, beside: string): string[] {
-    const { pictures } = drawing;
+function describeComparison(file: DrawnFile, beside: string): string[] {
+    const { pictures } = file;
     if (pictures.every((picture) => picture.change === undefined)) return [toRow('beside', `there aren't any ${beside} pictures to show yet`)];
     const unchanged = pictures.filter((picture) => picture.change?.outcome === 'unchanged');
-    const names = drawing.tests.flatMap((test) => {
+    const names = file.tests.flatMap((test) => {
         const own = unchanged.filter((picture) => picture.test === test.name);
         if (own.length === 0) return [];
         if (own[0].frame === undefined) return [test.name];
@@ -114,7 +186,7 @@ function describeComparison(drawing: Drawing, beside: string): string[] {
         return [isWhole ? `${test.name}, every frame` : `${test.name}: ${own.map((picture) => picture.frame?.label).join('; ')}`];
     });
     const lines = names.map((name, i) => toRow(i === 0 ? 'unchanged' : '', name));
-    if (beside === LAST_SET && !drawing.hasChanged) {
+    if (beside === LAST_SET && !file.hasChanged) {
         lines.push(toRow('last', 'from an earlier draw, since this one drew the same pictures as the one before it'));
     }
     return lines;

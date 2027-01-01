@@ -6,6 +6,7 @@ poses, and saves them as pictures, without testing them. It suits AI agents
 especially, since an agent can open an image but can't watch your screen.
 
 - [Drawing a File](#drawing-a-file)
+- [Drawing Several Files](#drawing-several-files)
 - [Throwaway Files](#throwaway-files)
 - [Sheets](#sheets)
 - [Looking Closer](#looking-closer)
@@ -33,10 +34,31 @@ sheet       C:/game/.vsnap/images/src/hud/visual-tests/hud-view/sheet.png   532 
             at the start
             a high score
 pictures    C:/game/.vsnap/images/src/hud/visual-tests/hud-view/   each 242 x 68
+
+open        C:/game/.vsnap/images/src/hud/visual-tests/hud-view/sheet.png
 ```
+
+The last lines repeat which images to open. So if the output is long, you can
+read only its end.
 
 It never writes the tests' reference images. So you can draw a
 view as often as you like, while its test still passes or fails as before.
+
+## Drawing Several Files
+
+Name as many files as you like:
+
+```sh
+npx v-snap draw src/hud/visual-tests/hud-view.test.tsx src/map/visual-tests/map-view.test.tsx
+```
+
+This takes less time than a command for each file, since the browser
+starts only once. The output has a part for each file, and each file has sheets
+of its own. The options apply to every file, so `-t` can leave out all the
+pictures of some of them.
+
+One config has to cover all the files. If you have several, draw the files of
+each in a command of its own.
 
 ## Throwaway Files
 
@@ -133,6 +155,8 @@ sheet       C:/game/.vsnap/images/lever/sheet.png   532 x 122, 1 picture
             pulled: 214 pixels changed, in 116,108,16,16
 unchanged   at rest
 pictures    C:/game/.vsnap/images/lever/   each 242 x 68
+
+open        C:/game/.vsnap/images/lever/sheet.png
 ```
 
 The four numbers are the smallest rectangle that holds every changed pixel,
@@ -308,6 +332,16 @@ log         handle 41 -18
 If a pose throws an error, the command says which, prints the error, and
 draws the rest. It then exits with code 1. It does the same if it draws
 nothing at all.
+
+Near its end, the output has one line for each thing that went wrong. You can
+find the whole error, and the line of code that it came from, further up:
+
+```
+1 of 3 poses couldn't be drawn, or not in full:
+  pulled: TypeError: Cannot read properties of undefined (reading 'angle')
+
+open        C:/game/.vsnap/images/lever/sheet.png
+```
 
 A picture that is one colour all over usually means that the view drew
 nothing. The command still saves it, and prints a note that says it's blank.

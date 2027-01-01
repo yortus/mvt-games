@@ -240,6 +240,8 @@ pixiTest('a high score', () => HudView({ score: () => 98_765, hint: '', width: 5
 pixiTest('a long hint', () => HudView({ score: () => 0, hint: 'Swipe anywhere to steer', width: 560 }));
 ```
 
+- To draw several files, name them all in one command. It's quicker than a
+  command for each.
 - `-t <name>` draws some of the poses. `--crop <x,y,width,height>` and
   `--zoom <n>` show a part of each one, enlarged.
 - After a change, `--beside last` shows each picture that changed next to its
@@ -247,7 +249,9 @@ pixiTest('a long hint', () => HudView({ score: () => 0, hint: 'Swipe anywhere to
   you meant. Draw the file once before you start, so there is an old one.
 - Before a change that will take several tries, draw with `--keep <name>`,
   then compare each try with `--beside <name>`. To compare with the committed
-  images, use `--beside reference`.
+  images, use `--beside reference`, before you accept any change with `-u`.
+- The last lines of the output name each failure and the images to open, so
+  it's safe to read only its end.
 - To see an animation, or a stretch of play, draw a filmstrip, as shown below.
 - `console.log` in a pose prints values under the picture's name.
 - If you write the same long set-up in several poses, such as starting a whole

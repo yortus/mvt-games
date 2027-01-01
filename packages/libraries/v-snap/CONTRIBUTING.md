@@ -97,7 +97,7 @@ used.
 | `src/browser/` | The side that runs in the test page. `canvas-test.ts` creates every test function, from a definition of how to recognise and draw a view (`canvas-test-definition.ts`). `filmstrip.ts` creates every filmstrip function, from the same definitions. This side also loads the project's `vsnap.config.ts`, reads canvases, and sets the page up. The setup seeds random numbers, draws canvas text in the two test fonts or the project's own, and checks the calibration set |
 | `src/pixi/`, `src/three/` | The support for Pixi and three.js, which `v-snap/pixi` and `v-snap/three` export: `pixiTest`, `pixiFilmstrip`, `pixiViews`, `getPixiRenderer`, `threeTest`, `threeFilmstrip` and `threeViews`. Only these folders import the libraries |
 | `src/shared/` | Helpers that the test page and the support for Pixi and three.js share, such as the size budget |
-| `src/node/` | The side that runs in Node. `v-snap/vitest` exports `vsnap()` and `vsnapProjects()` from here, which make the plugin, the project and the reporter. It also holds the layout, the browser commands, the PNG files, the comparison, the reporter, and the step that installs the browser. `cli.ts` is the `v-snap` command. `draw-file.ts` is what its `draw` does, and `upgrade-browser.ts` is what its `upgrade-browser` does |
+| `src/node/` | The side that runs in Node. `v-snap/vitest` exports `vsnap()` and `vsnapProjects()` from here, which make the plugin, the project and the reporter. It also holds the layout, the browser commands, the PNG files, the comparison, the reporter, and the step that installs the browser. `cli.ts` is the `v-snap` command. `draw-files.ts` is what its `draw` does, and `upgrade-browser.ts` is what its `upgrade-browser` does |
 | `src/browser/visual-tests/` | v-snap's own visual tests, and their references |
 | `src/browser/calibration-images/` | The calibration set's references, in a folder for each set of browsers that draw them alike |
 | `supported-browsers.json` | The browsers that v-snap can draw with |
@@ -115,15 +115,15 @@ its index file.
 
 ## How the Draw Command Works
 
-`v-snap draw` runs Vitest too, with a project that it makes for the one file
-that it draws.
+`v-snap draw` runs Vitest too, with a project that it makes for the files that
+it draws. If several calls cover them, each call has a project.
 
 1. It puts the process in command mode (`command-mode.ts`). In that mode, each
    `vsnap()` or `vsnapProjects()` call in a config records its options, and
    doesn't add its project.
-2. It loads each config from the file upwards, until one has a call whose
-   root holds the file (`open-vitest.ts`). It replaces that config's projects with its own,
-   which has the call's settings.
+2. It loads each config from the first file upwards, until one has calls whose
+   roots hold all the files (`open-vitest.ts`). It replaces that config's
+   projects with its own, which have the calls' settings.
 3. Each test in the page draws its view as usual, then sends the image to
    Node, in place of comparing it. The page also draws the image's
    labels, since Node can't draw text. A filmstrip sends an image for each of

@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import { PNG } from 'pngjs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -18,11 +19,11 @@ const COMMAND = join(import.meta.dirname, '..', 'src', 'node', 'cli.ts');
 /** The badge's colour, from the package's own Vite config. */
 const BADGE = [0xff, 0x4f, 0x8b, 0xff];
 
-/** Runs the command in the fixture's package, and returns its exit code and what it printed. */
-function draw(args: readonly string[]): { status: number | undefined; output: string } {
+/** Runs the command in the fixture's package, and returns its exit code and what it printed. Its output isn't a terminal. */
+function draw(args: readonly string[], colours = { NO_COLOR: '1', FORCE_COLOR: '0' } as Record<string, string>): { status: number | undefined; output: string } {
     // This run's own settings, which Vitest passes to its workers, stay out of the fixture's run.
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('VITEST') && key !== 'TEST' && key !== 'NODE_ENV'));
-    const run = spawnSync(process.execPath, [COMMAND, 'draw', ...args], { cwd: PACKAGE, encoding: 'utf8', env: { ...env, NO_COLOR: '1', FORCE_COLOR: '0' } });
+    const run = spawnSync(process.execPath, [COMMAND, 'draw', ...args], { cwd: PACKAGE, encoding: 'utf8', env: { ...env, ...colours } });
     return { status: run.status ?? undefined, output: `${run.stdout}${run.stderr}` };
 }
 
@@ -201,6 +202,35 @@ describe('v-snap draw', { timeout: 60_000 }, () => {
         expect(output).toMatch(/a box\nnote +still: every frame is the same/);
         expect(status).toBe(1);
         expect(pixelAt(readImage('moments', 'a-square_halfway.png'), 30, 5)).toEqual([255, 0, 0, 255]);
+    });
+
+    it('draws several files in one run, and ends with what went wrong and the images to open, without colours', () => {
+        mkdirSync(FOLDER);
+        const write = (name: string, body: string): void => writeFileSync(join(FOLDER, name), `
+            import { canvasTest } from 'v-snap';
+            import { drawBadge } from '../src/draw-badge';
+            ${body}
+        `);
+        write('sizes.ts', "canvasTest('small', () => drawBadge(40, 30)); canvasTest('large', () => drawBadge(80, 60));");
+        write('broken.ts', "canvasTest('whole', () => drawBadge(40, 30)); canvasTest('broken', () => { throw new Error('the badge is missing'); });");
+        write('lost.ts', "import { nothing } from './nowhere'; canvasTest('lost', () => nothing);");
+        const { status, output } = draw(['.vsnap/sizes.ts', '.vsnap/broken.ts', '.vsnap/lost.ts', 'src/visual-tests/badge.test.ts'], { FORCE_COLOR: '1' });
+        expect(status).toBe(1);
+        expect(stripVTControlCharacters(output)).toBe(output);
+        // The command's own lines come before those that Vite printed to the error stream.
+        const end = output.slice(output.indexOf('1 of 6 poses'));
+        expect(end).toMatch(/^1 of 6 poses and 1 file couldn't be drawn, or not in full:\n {2}\.vsnap\/broken\.ts, broken: Error: the badge is missing\n/);
+        expect(end).toContain('\n  Failed to resolve import "./nowhere"');
+        expect(end).toMatch(/\nopen +\S+\/images\/sizes\/sheet\.png\n +\S+\/images\/broken\/whole\.png\n +\S+\/images\/src\/visual-tests\/badge\/sheet\.png\n/);
+        expect(pixelAt(readImage('sizes', 'large.png'), 40, 30)).toEqual(BADGE);
+    });
+
+    it('refuses two files that would save their pictures in one folder', () => {
+        mkdirSync(FOLDER);
+        for (const name of ['lever.ts', 'lever.test.ts']) writeFileSync(join(FOLDER, name), '');
+        const { status, output } = draw(['.vsnap/lever.ts', '.vsnap/lever.test.ts']);
+        expect(output).toContain('would both save their pictures in');
+        expect(status).toBe(1);
     });
 
     it('names the kept sets when it is asked for another', () => {

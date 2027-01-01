@@ -124,10 +124,10 @@ names its view.
 To see what a view draws while you work on it, don't write a throwaway test or
 a script. Run `npx v-snap draw <file>` on its visual test file, or on a
 throwaway one in `.vsnap/` in the package's root, which git and lint ignore.
-It prints the path of a labelled sheet of the pictures to open. After a
-change, add `--beside last` to see each picture that changed next to its old
-one. To see an animation or a stretch of play, draw a `pixiFilmstrip` there, or
-a `threeFilmstrip`. A picture isn't a check, so a state worth protecting still
+It prints the path of a labelled sheet of the pictures to open. Name several
+files to draw them all in one run. After a change, add `--beside last` to see
+each picture that changed next to its old one. To see an animation or a stretch
+of play, draw a `pixiFilmstrip` there, or a `threeFilmstrip`. A picture isn't a check, so a state worth protecting still
 gets a test. If the command gets in your way, or you look at a view some other
 way because it falls short, say so in your reply, so that it can be fixed.
 See [Looking at Views](packages/libraries/v-snap/docs/looking-at-views.md),

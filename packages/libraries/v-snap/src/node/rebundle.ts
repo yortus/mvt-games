@@ -41,11 +41,11 @@ export interface VsnapCall {
     readonly name: string;
     readonly root: string;
     /**
-     * A folder to read as well as the repository's sources, for the `draw`
+     * The folders to read as well as the repository's sources, for the `draw`
      * command, whose files are usually in `.vsnap/`. The search for the
      * sources skips folders whose names start with a dot.
      */
-    readonly extraSources?: string;
+    readonly extraSources?: readonly string[];
 }
 
 // ---------------------------------------------------------------------------
@@ -148,7 +148,7 @@ function memory(): Memory {
 function findFingerprint(call: VsnapCall): string {
     const remembered = memory();
     remembered.fingerprint ??= fingerprintSources(findRepoRoot());
-    return call.extraSources === undefined ? remembered.fingerprint : `${remembered.fingerprint} ${fingerprintSources(call.extraSources)}`;
+    return [remembered.fingerprint, ...(call.extraSources ?? []).map(fingerprintSources)].join(' ');
 }
 
 /**

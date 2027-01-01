@@ -199,25 +199,25 @@ export function createUpgradeProject(options: {
 }
 
 /**
- * Returns the project that draws one file for the `draw` command, with the
- * settings of the `vsnap` call that covers the file.
+ * Returns the project that draws files for the `draw` command, with the
+ * settings of the `vsnap` call that covers them.
  */
 export function createDrawProject(options: {
     readonly call: ResolvedCall;
-    /** The file to draw, as an absolute path. */
-    readonly file: string;
+    /** The files to draw, as absolute paths. */
+    readonly files: readonly string[];
     readonly maxPixels: number;
     /** What the command shows beside each picture, if anything. */
     readonly beside: string | undefined;
     readonly commands: NonNullable<BrowserConfigOptions['commands']>;
 }): TestProjectInlineConfiguration {
-    const { call, file } = options;
+    const { call, files } = options;
     const layout = createLayout(call);
     return createCommandProject({
         call,
         suffix: 'draw',
-        files: [file],
-        extraSources: dirname(file),
+        files,
+        extraSources: [...new Set(files.map((file) => dirname(file)))].sort(),
         maxPixels: options.maxPixels,
         beside: options.beside ?? '',
         commands: options.commands,
@@ -241,7 +241,7 @@ function createCommandProject(options: {
     /** What the project's name ends with, after the call's name. */
     readonly suffix: string;
     readonly files: readonly string[];
-    readonly extraSources?: string;
+    readonly extraSources?: readonly string[];
     readonly maxPixels: number;
     readonly beside: string | undefined;
     readonly commands: NonNullable<BrowserConfigOptions['commands']>;

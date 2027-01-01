@@ -9,6 +9,7 @@
 //       Records that a review has covered everything up to a time.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 import { findTranscripts, parseLine, readMessage, readRecord, splitLines, updateRecord } from '../retro/feedback.mjs';
 
 /** When the finished command reached the main branch of work. Earlier draws were its own development. */
@@ -30,8 +31,15 @@ const INSTEAD = [
     ['a script that works on images', /(?:from|require\(|import\()\s*['"](?:pngjs|sharp|pixelmatch)['"]|\bfrom PIL\b|\bimport PIL\b|(?:^|[\s;&|(])magick\s/],
     ['a visual test that was deleted', /(?:^|[\s;&|(])rm\s[^;&|\n]*visual-tests\/[^;&|\n]*\.test\.tsx?/],
 ];
-/** What v-snap or npx prints if a draw fails, can't draw a pose, or draws a blank picture. Other commands in the same call print errors of their own. */
-const TROUBLE = /: couldn't be drawn|^v-snap: |couldn't find a config|could not determine executable|^note +blank/m;
+/** What v-snap or npx prints if a draw fails, or can't draw a pose. Agents often keep only the end of the output, so any of its lines may be missing. */
+const TROUBLE = /couldn't be drawn|^v-snap: |v-snap draw takes|couldn't find (?:a|one) config|could not determine executable|Failed to import test file|^No pictures were drawn/m;
+/** A picture with a note that it's blank, and nothing logged before the note. A pose that only logs values draws a blank picture on purpose. */
+const BLANK = /^(?!log\b|note\b| )\S.*\nnote +blank/m;
+/** A line that a draw prints about its pictures, which shows that it worked. */
+const DRAWN = /^(?:sheet|pictures?|unchanged|open) {2}/m;
+/** The path of an image, and of one that the command drew. */
+const IMAGE = /\.(?:png|jpe?g|webp|gif)$/i;
+const DRAWN_IMAGE = /\.vsnap[\\/]+images[\\/]/;
 /** Words that a remark about the command holds. */
 const ABOUT_DRAW = /v-snap draw|\.vsnap\b|filmstrip|contact sheet/i;
 
@@ -68,7 +76,7 @@ function readSessions(sinceMs, untilMs) {
 }
 
 function readSession({ file, sinceMs, untilMs, ids }) {
-    const session = { name: nameSession(file), startMs: Infinity, cwd: '', draws: [], instead: [], remarks: [], looks: 0 };
+    const session = { name: nameSession(file), startMs: Infinity, cwd: '', draws: [], instead: [], remarks: [], looks: 0, otherLooks: 0 };
     /** The draws whose output hasn't come yet, by their tool call's ID. */
     const waiting = new Map();
     for (const entry of readEntries(file)) {
@@ -81,13 +89,13 @@ function readSession({ file, sinceMs, untilMs, ids }) {
         for (const [i, part] of content.entries()) {
             if (part.type === 'tool_result') {
                 const draw = waiting.get(part.tool_use_id);
-                if (draw !== undefined) Object.assign(draw, { seconds: (timeMs - draw.timeMs) / 1000, isError: part.is_error === true, output: readOutput(part.content) });
+                if (draw !== undefined) Object.assign(draw, { seconds: (timeMs - draw.timeMs) / 1000, isError: part.is_error === true, output: stripVTControlCharacters(readOutput(part.content)) });
             }
             if (part.type === 'text' && entry.type === 'assistant' && ABOUT_DRAW.test(part.text) && isNew(ids, `${entry.uuid}:${i}`)) {
                 session.remarks.push({ timeMs, who: 'Claude', text: part.text });
             }
             if (part.type !== 'tool_use' || !isNew(ids, part.id)) continue;
-            if (part.name === 'Read' && /\.vsnap[\\/]+images/.test(part.input.file_path ?? '')) session.looks++;
+            if (part.name === 'Read' && IMAGE.test(part.input.file_path ?? '')) session[DRAWN_IMAGE.test(part.input.file_path) ? 'looks' : 'otherLooks']++;
             const command = part.input.command ?? '';
             for (const [what, pattern] of INSTEAD) {
                 const code = `${command}\n${part.input.content ?? ''}\n${part.input.new_string ?? ''}`;
@@ -109,11 +117,11 @@ function readSession({ file, sinceMs, untilMs, ids }) {
 function describeSummary(sessions) {
     const draws = sessions.flatMap((session) => session.draws);
     const runs = draws.flatMap((draw) => draw.runs);
-    const rows = sessions.map((s) => `| ${s.name} | ${s.draws.length} | ${s.draws.filter(hasTrouble).length} | ${findSlowest(s.draws)} | ${s.looks} | ${s.instead.length} | ${s.remarks.length} |`);
+    const rows = sessions.map((s) => `| ${s.name} | ${s.draws.length} | ${s.draws.filter(hasTrouble).length} | ${findSlowest(s.draws)} | ${s.looks} | ${s.otherLooks} | ${s.instead.length} | ${s.remarks.length} |`);
     const used = ['-t', '--crop', '--zoom', '--beside', '--keep'].map((option) => `${option} ${runs.filter((run) => run.split(/[\s=]/).includes(option)).length}`);
     return [
-        '| Session | Draws | With trouble | Slowest | Pictures opened | Other ways | Remarks |',
-        '| --- | --- | --- | --- | --- | --- | --- |',
+        '| Session | Draws | With trouble | Slowest | Drawn images opened | Other images opened | Other ways | Remarks |',
+        '| --- | --- | --- | --- | --- | --- | --- | --- |',
         ...rows,
         '',
         `Options, over ${runs.length} runs of the command: ${used.join(', ')}. Draws that printed a filmstrip: ${draws.filter((draw) => /\d+ frames/.test(draw.output ?? '')).length}.`,
@@ -145,9 +153,9 @@ function describeDraw(draw) {
     ];
 }
 
-/** Returns whether a draw printed trouble, or its command failed without printing a sheet. */
+/** Returns whether a draw printed trouble, or its command failed without a sign that the draw worked. Another command in the same call may be what failed. */
 function hasTrouble({ isError, output = '' }) {
-    return TROUBLE.test(output) || (isError === true && !/^sheet {2}/m.test(output));
+    return TROUBLE.test(output) || BLANK.test(output) || (isError === true && !DRAWN.test(output));
 }
 
 function findSlowest(draws) {
@@ -157,7 +165,7 @@ function findSlowest(draws) {
 
 /** Returns what a command printed from the draw's first line on, or all of it if the draw's part can't be found. */
 function findOwnOutput(output) {
-    const start = output.search(/^(?:sheet {2}|v-snap: |npm error)|: couldn't be drawn/m);
+    const start = output.search(/^(?:sheet {2}|picture {2}|v-snap|npm error|.*couldn't be drawn)/m);
     return start === -1 ? output : output.slice(start);
 }
 

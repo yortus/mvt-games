@@ -44,7 +44,8 @@ test it.
   view, so a browser script is the way to check a page, input or frame rates.
   Count the ones that `draw` could have done, and find out why it wasn't used.
 - **An option that nobody uses.** Is it unknown, or not needed?
-- **Pictures that were drawn and never opened.**
+- **Pictures that were drawn and never opened.** The table counts the images
+  that the command drew apart from all others, such as reference images.
 - **A remark** from the user or an agent. The user's count most. An agent
   that says it went well is weak evidence, so go by what it did.
 
