@@ -5,6 +5,7 @@ import { checkCalibration } from './calibration';
 import { installCanvasText, type RegisteredFamily } from './canvas-text';
 import { monoFontUrl, sansFontUrl } from './fonts';
 import { installSeededRandom } from './page-state';
+import { unpackFont } from './unpack-font';
 import { loadVsnapConfig } from './vsnap-config';
 
 // ---------------------------------------------------------------------------
@@ -98,5 +99,9 @@ async function loadFamilies(provided: readonly ProvidedFontFamily[]): Promise<Re
 
 async function readFont(response: Response): Promise<fontkit.Font> {
     const bytes = new Uint8Array(await response.arrayBuffer());
-    return fontkit.create(bytes as unknown as Buffer) as fontkit.Font;
+    const font = fontkit.create(bytes as unknown as Buffer) as fontkit.Font;
+    // fontkit can read a packed variable font, but can't set it to a weight.
+    const isVariable = Object.keys(font.variationAxes).length > 0;
+    if (font.type === 'TTF' || !isVariable) return font;
+    return fontkit.create(await unpackFont(bytes, font.type) as Buffer) as fontkit.Font;
 }

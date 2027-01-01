@@ -170,14 +170,15 @@ pixel. Now and then, it moves the edge of a 3D shape by a fraction of a
 pixel. Then a few pixels along the edge change, by up to about 50 levels.
 Lit surfaces can also change by a level or so.
 
-But each shader compiler draws exactly the same images on every machine
-that uses it, whatever its processor or operating system. So each
-reference records the shader compiler that drew it, and v-snap compares
-an image with it in one of two ways:
+But machines with the same shader compiler draw alike, whatever their
+processor or operating system. On Windows and Linux, the images are
+exactly the same. On macOS, a few images of three.js views differ from
+them by 1 level out of 255, which is too little to see, and within the
+tolerance. So each reference records the shader compiler that drew it,
+and v-snap compares an image with it in one of two ways:
 
 - **With the same shader compiler,** the image must match its reference
-  within the tolerance. These machines draw alike, so a bigger difference
-  is a real change.
+  within the tolerance. A bigger difference is a real change.
 - **Across shader compilers,** a pixel may also differ by as much as one
   sample crossing an edge could change it. With antialiasing, a pixel's
   colour is the average of 4 samples. If an edge moves far enough to put
@@ -191,9 +192,11 @@ an image with it in one of two ways:
 A reference written before v-snap 0.8 doesn't record a shader compiler,
 so it counts as drawn with Subzero, as every earlier reference was.
 
-The images were checked on GitHub's Windows x64 and arm64, Linux x64 and
-arm64, and macOS arm64 runners. With the same shader compiler, every
-image was identical. Across shader compilers, images of 2D views matched
+The images were checked on GitHub's Windows, Linux and macOS runners, each
+on x64 and arm64. With the same shader compiler, every image was identical
+on Windows and Linux. On macOS, 10 of 413 images differed from Linux's, all
+of them three.js views, and each pixel that changed did so by 1 level. The
+cause isn't known. Across shader compilers, images of 2D views matched
 within the tolerance, and images of 3D scenes passed by the rule above.
 
 ### What the Rule Across Shader Compilers Misses

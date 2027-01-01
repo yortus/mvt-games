@@ -118,8 +118,7 @@ it, because it imports PixiJS 3D.
   screen is interactive. `LiveElementView` lays an entry that draws with
   the DOM over its screen. `LookDragView` holds the scene and looks round
   as the visitor drags, unless a screen handles the press. `ShowcaseHudView`
-  draws a line of help, which shrinks and wraps to fit a narrow view. If your
-  showcase has a touch pad, `hintBottom` keeps the help above it.
+  draws a line of help, which shrinks and wraps to fit a narrow view.
 - On a phone held upright, the camera has to stand far back to fit a wide
   screen in, and could end up inside the opposite wall. Pass
   `WalkerCameraView` a `clearance`, the room that there is in front of every

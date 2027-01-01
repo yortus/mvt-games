@@ -13,8 +13,6 @@ export interface ShowcaseHudViewBindings {
     readonly height: number;
     /** The help to show along the bottom of the view. An empty string hides it. */
     readonly hint: () => string;
-    /** How far the help is from the bottom of the view, such as to keep clear of a touch pad. Defaults to 28. */
-    readonly hintBottom?: ValueOrGetter<number>;
     /** A line in the top corner, such as how many halls deep the visitor is. An empty string hides it. */
     readonly cornerLine: () => string;
 }
@@ -28,13 +26,13 @@ export interface ShowcaseHudViewBindings {
  * a line in the corner. Help that's too long for a narrow view, such as a
  * phone's held upright, is smaller, and goes on to more lines if it must.
  */
-export function ShowcaseHudView({ width, height, hint, hintBottom = 28, cornerLine }: ShowcaseHudViewBindings): Container {
+export function ShowcaseHudView({ width, height, hint, cornerLine }: ShowcaseHudViewBindings): Container {
     let fittedWidth = -1;
     let fittedHint = '';
     return (
         <container>
             <text
-                y={() => height - (typeof hintBottom === 'function' ? hintBottom() : hintBottom)}
+                y={height - 28}
                 anchorX={0.5}
                 anchorY={1}
                 style={STYLE}

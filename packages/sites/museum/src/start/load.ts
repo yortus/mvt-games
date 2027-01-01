@@ -56,6 +56,7 @@ export const load = ({ model, linkCopier, mouseCapture, onDrawn }: LoadOptions) 
     const [buildingShades] = await Promise.all([loadBuildingShades(), loader.loadNeeded(), loadFonts()]);
     let viewWidth = SCREEN_WIDTH;
     let pixelRatio = 1;
+    let pageScale = 1;
     const maxPixelRatio = isHandheldDevice() ? HANDHELD_PIXEL_RATIO : undefined;
     return {
         kind: 'pixi',
@@ -66,7 +67,8 @@ export const load = ({ model, linkCopier, mouseCapture, onDrawn }: LoadOptions) 
         screenHeight: SCREEN_HEIGHT,
         fitTo(width, height) {
             viewWidth = fitShowcaseWidth({ areaWidth: width, areaHeight: height, height: SCREEN_HEIGHT });
-            pixelRatio = (height / SCREEN_HEIGHT) * Math.min(window.devicePixelRatio || 1, maxPixelRatio ?? Infinity);
+            pageScale = height / SCREEN_HEIGHT;
+            pixelRatio = pageScale * Math.min(window.devicePixelRatio || 1, maxPixelRatio ?? Infinity);
             model.viewAspect = viewWidth / SCREEN_HEIGHT;
         },
         maxPixelRatio,
@@ -75,7 +77,7 @@ export const load = ({ model, linkCopier, mouseCapture, onDrawn }: LoadOptions) 
 
         start({ stage, music, sfx, controls, gamepads, overlay }) {
             chip = sfx;
-            const view = MuseumView({ model, sessionAt: loader.sessionAt, buildingShades, linkCopier, prepareShaders, buildsPerFrame: 1, music, sfx, controls, gamepads, overlay, mouseCapture, viewWidth: () => viewWidth, pixelRatio: () => pixelRatio });
+            const view = MuseumView({ model, sessionAt: loader.sessionAt, buildingShades, linkCopier, prepareShaders, buildsPerFrame: 1, music, sfx, controls, gamepads, overlay, mouseCapture, viewWidth: () => viewWidth, pixelRatio: () => pixelRatio, pageScale: () => pageScale });
             stage.addChild(view);
             return {
                 update(deltaMs) {

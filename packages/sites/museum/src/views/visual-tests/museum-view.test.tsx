@@ -76,7 +76,7 @@ async function createMuseumAt(start: VisitorPlace, { isSteppedUp = false, hasArt
 
 function createView(model: MuseumModel, sessionAt: (index: number) => ArtworkSession | undefined): Container {
     return MuseumView({
-        model, sessionAt, linkCopier: createLinkCopier({ linkTo: () => '' }), music: createHeadlessAudio90(), sfx: createHeadlessAudio90(), controls: createArcadeControls(), mouseCapture: createMouseCapture(), viewWidth: () => SCREEN_WIDTH, pixelRatio: () => 1,
+        model, sessionAt, linkCopier: createLinkCopier({ linkTo: () => '' }), music: createHeadlessAudio90(), sfx: createHeadlessAudio90(), controls: createArcadeControls(), mouseCapture: createMouseCapture(), viewWidth: () => SCREEN_WIDTH, pixelRatio: () => 1, pageScale: () => 1,
         // Scene3DView reads the shaders from a private cache of PixiJS 3D's. If a new version moves it, the museum still opens, only slowly, so this is the only sign
         prepareShaders: (programs) => {
             if (programs.length === 0) throw new Error('Scene3DView found no shaders. Has PixiJS 3D moved its cache of them?');

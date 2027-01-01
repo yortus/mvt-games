@@ -2,7 +2,8 @@
 // registers Fixture Mono, two static faces, Regular (400) and Bold (700),
 // cut from Source Code Pro to capitals, digits and a little punctuation. So
 // its text is monospaced where the sans-serif test font is not, and its
-// lower case falls back to another font.
+// lower case falls back to another font. It also registers Fixture Flex, a
+// variable face cut from Source Sans 3.
 import { expect, it } from 'vitest';
 import { canvasTest } from '../canvas-test';
 
@@ -49,6 +50,14 @@ canvasTest('a registered family, at each weight and in italic', () => drawRows([
 // in a font that no font has.
 canvasTest('characters a registered font lacks', () => drawRows([
     { font: '22px "Fixture Mono", sans-serif', text: 'Score ★ 1,250' },
+]));
+
+// Fixture Flex is a variable font, in a WOFF2 file, with the weights from 200
+// to 900. So each row is heavier than the one above it.
+canvasTest('a variable family in a WOFF2 file, at each weight', () => drawRows([
+    { font: '200 22px "Fixture Flex"', text: '200 POINTS, É' },
+    { font: '450 22px "Fixture Flex"', text: '450 POINTS, É' },
+    { font: '900 22px "Fixture Flex"', text: '900 POINTS, É' },
 ]));
 
 it('measures text in a registered font, even as a module loads', () => {

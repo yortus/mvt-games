@@ -12,19 +12,18 @@
 > is known to come from the browser. It updates the images that changed, and
 > shows them to you, before and after.
 
-**Status:** done. All five stages of section 11 are built, and v-snap 0.11.0
-was released on 2027-01-01. This repo and the standalone game now draw in
-Chrome 161. The fixes that stage 5 led to are built, and still to be released,
-as v-snap 0.11.1. The main assumption, that one version of Playwright can drive
-another version's browser, held on Windows, Linux and macOS, on x64 and arm64
-(section 2).
+**Status:** done, and archived on 2027-01-01. All five stages of section 11 are
+built, and released in v-snap 0.11.0. The fixes that stage 5 led to are in
+0.11.1. This repo and the standalone game now draw in Chrome 161. The main
+assumption, that one version of Playwright can drive another version's browser,
+held on Windows, Linux and macOS, on x64 and arm64 (section 2).
 
 **Written:** 2026-12-31, against `vnext` at `fd97c90a` and v-snap 0.10.0.
 
-**Related:** [126](../tasks/backlog/126-v-snap-0.9-follow-ons.md), whose list
+**Related:** [126](./126-v-snap-0.9-follow-ons.md), whose list
 of accepted Playwright versions this would replace (section 4.4),
-[113](../archive/113-v-snap-on-machines-that-draw-differently.md), on the two
-shader compilers, [122](./122-v-snap-ad-hoc-pictures-and-films.md), whose
+[113](./113-v-snap-on-machines-that-draw-differently.md), on the two shader
+compilers, [122](../proposals/122-v-snap-ad-hoc-pictures-and-films.md), whose
 sheets this reuses, and
 [v-snap's CONTRIBUTING](../../packages/libraries/v-snap/CONTRIBUTING.md), on
 upgrading Playwright today.

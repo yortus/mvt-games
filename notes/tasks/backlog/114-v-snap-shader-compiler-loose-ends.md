@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | low        |
 | Created  | 2026-11-24 |
-| Updated  | 2026-12-31 |
+| Updated  | 2027-01-01 |
 
 ## Description
 
@@ -44,10 +44,9 @@ They don't block anything today, since every image in the repo passes.
   pixels change, each by 1 level of 255. That's within the tolerance, so every
   test passes, on Intel Macs too. The cause isn't known. 113's probes matched on
   the same systems, so it may come from three.js or JavaScript rather than from
-  the shaders. v-snap's How It Works says that each shader compiler "draws
-  exactly the same images on every machine", which needs correcting. It's also a
-  reason to keep the tolerance within one shader compiler. Found by
-  [128](../../proposals/128-v-snap-upgrade-browser.md)'s trials.
+  the shaders. v-snap's How It Works says so now. It's also a reason to keep the
+  tolerance within one shader compiler. Found by
+  [128](../../archive/128-v-snap-upgrade-browser.md)'s trials.
 
 ## Acceptance criteria
 
@@ -57,7 +56,7 @@ They don't block anything today, since every image in the repo passes.
       it changes any advice.
 - [ ] The summary question and the tolerance question are decided, and
       recorded here.
-- [ ] How It Works says that images on a Mac can differ by a level.
+- [x] How It Works says that images on a Mac can differ by a level.
 
 ## Progress Log
 
@@ -65,3 +64,4 @@ They don't block anything today, since every image in the repo passes.
 - 2026-12-30: v-snap 0.9.0 removed HTML tests, which takes away one reason to
   keep the macOS runner. The choice of runner is still open.
 - 2026-12-31: Added the three.js images that Macs draw 1 level differently.
+- 2027-01-01: Corrected How It Works about those images.

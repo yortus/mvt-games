@@ -354,7 +354,7 @@ function createVisualProject(options: {
         optimizeDeps: {
             entries: [...files.map(escapeGlob), ...setupFiles.map((file) => escapeGlob(file.replaceAll('\\', '/'))), ...viewConfig],
             exclude: [...PACKAGE_ENTRIES],
-            include: ['v-snap > fontkit', ...RENDERERS.filter((name) => isInstalled(name, options.root))],
+            include: ['v-snap > fontkit', 'v-snap > woff2-encoder/decompress', ...RENDERERS.filter((name) => isInstalled(name, options.root))],
             force: options.rebundle,
         },
         test,

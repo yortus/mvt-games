@@ -10,21 +10,24 @@
 
 v-snap 0.9.0 was released on 2026-12-30. It removed HTML support, gave each
 renderer its own test function
-([121](../../archive/121-v-snap-canvas-only.md)), and fixed new installs by
+([121](./121-v-snap-canvas-only.md)), and fixed new installs by
 naming one exact version of Playwright. This task holds what was left to do
 afterwards. The items don't depend on each other, except that the first two
 could share a release.
 
 One follow-up is tracked elsewhere: which arm64 runner CI should use is in
-[114](./114-v-snap-shader-compiler-loose-ends.md).
+[114](../tasks/backlog/114-v-snap-shader-compiler-loose-ends.md).
 
 ### For the next release
 
-- **Move v-snap to Playwright 1.66.1.** This matters most to users. v-snap
-  accepts only Playwright 1.65.0, so a project that uses v-snap can't move
+- **Move v-snap to Playwright 1.66.1.** Settled by
+  [128](./128-v-snap-upgrade-browser.md), in v-snap 0.11.0. It works
+  with any Playwright from 1.65, below 2, and a project chooses its browser
+  separately. What follows is from before that. This matters most to users.
+  v-snap accepts only Playwright 1.65.0, so a project that uses v-snap can't move
   to a newer one. 1.66.1 was the latest on 2026-12-30, so check for a newer
   one first. The steps are in
-  [v-snap's CONTRIBUTING](../../../packages/libraries/v-snap/CONTRIBUTING.md),
+  [v-snap's CONTRIBUTING](../../packages/libraries/v-snap/CONTRIBUTING.md),
   under "To upgrade".
 
   The `playwright-releases` workflow tried 1.66.0 on 2026-12-14
@@ -36,7 +39,8 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
   before looking into them. If canvas images still differ, look at each one
   before updating its reference.
 
-- **Accept every version of Playwright that draws the same images.** Today,
+- **Accept every version of Playwright that draws the same images.** Replaced by
+  128 too, so don't start it. The trial below is still a useful record. Today,
   each new version means a v-snap release that drops the one before. Instead,
   v-snap would list the versions that it has tested, such as
   `1.65.1 || 1.65.2 || 1.66.0 || 1.66.1`. In an npm trial, a project could
@@ -66,17 +70,14 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
   of the oldest and newest versions on the list before each release, the
   Chrome build recorded in each reference, and changes to the
   `playwright-releases` workflow and the docs. The docs should ask for a
-  committed lockfile, so that a team shares one version. Don't start this
-  until [128](../../proposals/128-v-snap-upgrade-browser.md) is decided. It
-  lets a project choose its browser separately from Playwright, and would
-  replace this list.
+  committed lockfile, so that a team shares one version.
 
 - **v-snap can't load a variable font in WOFF2.** Registering one with
   `vsnap({ fonts })` fails inside fontkit, with `Cannot read properties of
   undefined (reading 'tables')`. The same font converted to TTF works. Fix it,
   or say so as the config loads, with the advice to convert it. Found by
-  [124](../../archive/124-v-snap-for-pixis-visual-tests.md), with Outfit.
-  Moved here from [017](./017-misc-loose-ends.md).
+  [124](./124-v-snap-for-pixis-visual-tests.md), with Outfit.
+  Moved here from [017](../tasks/backlog/017-misc-loose-ends.md).
 
 ### The museum's images on Apple silicon
 
@@ -84,7 +85,7 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
 [this run](https://github.com/yortus/mvt-games/actions/runs/53089553511). All 21
 artworks below that use the formula now use a hash made from whole numbers,
 `HASH_SHADER`, in
-[hash-shader.ts](../../../packages/sites/museum/src/artworks/shared/hash-shader.ts).
+[hash-shader.ts](../../packages/sites/museum/src/artworks/shared/hash-shader.ts).
 `pinwheel` had another cause. With five answers, its edges are so fine that
 rounding decides the colour of over a hundred pixels. Its tests now use three
 answers and a small twist. The nine artworks that use the formula and pass are
@@ -94,7 +95,7 @@ on.
 31 of the museum's visual tests, of 22 artworks, fail on `macos-latest`. They
 pass on Ubuntu and Windows. The references were drawn with the Subzero shader
 compiler, and Macs with Apple silicon draw with LLVM
-([Two Shader Compilers](../../../packages/libraries/v-snap/docs/how-it-works.md#two-shader-compilers)).
+([Two Shader Compilers](../../packages/libraries/v-snap/docs/how-it-works.md#two-shader-compilers)).
 A push usually runs Ubuntu alone, so the failures show only when v-snap or
 Playwright changes, or in the weekly and manual runs. Once the museum is in
 `main`, the weekly run will fail.
@@ -135,8 +136,8 @@ that:
 
 The formula is copied into most of the artworks' own views. `brushwork`,
 `drips` and `landscape` get it from
-[create-strokes-picture.ts](../../../packages/sites/museum/src/artworks/shared/create-strokes-picture.ts)
-or [create-canvas-picture.ts](../../../packages/sites/museum/src/artworks/shared/create-canvas-picture.ts).
+[create-strokes-picture.ts](../../packages/sites/museum/src/artworks/shared/create-strokes-picture.ts)
+or [create-canvas-picture.ts](../../packages/sites/museum/src/artworks/shared/create-canvas-picture.ts).
 
 Two things don't settle it. Nine artworks use the formula and pass: `cloth`,
 `fern`, `fireworks`, `flock`, `frost`, `jellyfish`, `plate`, `stretched-eye`
@@ -145,14 +146,14 @@ images, which probably has another cause.
 
 **What to try first.** The museum already has a `hash` that uses only whole
 numbers, which both shader compilers must work out alike, in
-[noise-shader.ts](../../../packages/sites/museum/src/artworks/shared/noise-shader.ts).
+[noise-shader.ts](../../packages/sites/museum/src/artworks/shared/noise-shader.ts).
 The four artworks that use it, `city`, `ocean`, `planet` and `valley`, all
 pass.
 
 1. Change `block-portrait` alone to use `hash`, update its reference, and run
    its test on an arm64 machine. An x64 machine can't show whether it worked.
    `ubuntu-24.04-arm` draws the same images as `macos-latest`
-   ([114](./114-v-snap-shader-compiler-loose-ends.md)). A trial in CI needs a
+   ([114](../tasks/backlog/114-v-snap-shader-compiler-loose-ends.md)). A trial in CI needs a
    push, so ask first.
 2. If that fixes it, change the other artworks, starting with the two shared
    files. `hash` takes an `ivec2`, so check each place that passes fractions
@@ -192,14 +193,14 @@ doing it.
 
 ## Acceptance Criteria
 
-- [ ] A released v-snap needs Playwright 1.66.1 or later, as one exact
-      version, and the visual tests pass on Windows, Linux and macOS
-- [ ] v-snap loads a variable WOFF2 font, or says clearly that it can't
-- [ ] awesome-vitest no longer says that v-snap tests HTML views, or a pull
+- [x] A released v-snap works with Playwright 1.66.1, and the visual tests
+      pass on Windows, Linux and macOS (done by 128, which accepts a range of
+      versions rather than one)
+- [x] v-snap loads a variable WOFF2 font, or says clearly that it can't
+- [x] awesome-vitest no longer says that v-snap tests HTML views, or a pull
       request there says so
-- [ ] Issue #4 is closed
-- [ ] The museum's visual tests pass on `macos-latest`, or each one that is
-      skipped there says why
+- [x] Issue #4 is closed
+- [x] The museum's visual tests pass on `macos-latest`
 
 ## Progress Log
 
@@ -221,3 +222,14 @@ doing it.
   smooths them. Also, each control panel's ends were level with its cabinet's
   sides, so which was drawn in front depended on the order too. The panel is
   now a little narrower.
+- 2027-01-01: 128 settled the first two items, and was released in 0.11.0. So
+  issue #4 is closed, with a comment that says so.
+- 2027-01-01: v-snap now loads variable WOFF2 fonts, and variable WOFF fonts,
+  which failed too. fontkit can't set a packed font to a weight, so the test
+  page unpacks it first, with a new dependency, `woff2-encoder`, for WOFF2.
+  A trial with Outfit found that a font in an npm scope's folder, such as
+  `@fontsource-variable`, got a 404. That's fixed too.
+- 2027-01-01: Opened a pull request that corrects the awesome-vitest listing,
+  [porada/awesome-vitest#93](https://github.com/porada/awesome-vitest/pull/93).
+  That was the last item.
+- 2027-01-01: Released the font fixes in v-snap 0.11.2, and archived this.

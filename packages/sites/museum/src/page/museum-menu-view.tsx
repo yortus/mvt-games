@@ -113,9 +113,9 @@ export function MuseumMenuView({
                         <dt text="Walk" />
                         <dd text="Arrow keys or WASD. On a touch screen, use the pad" />
                         <dt text="Look around" />
-                        <dd text="Click the view and move the mouse, or drag. Press Escape to release the mouse" />
+                        <dd text="Click, then move the mouse. Press Escape to get your pointer back. On a touch screen, drag" />
                         <dt text="Use an exhibit" />
-                        <dd text="Stand close to it, aim the dot at a control, and click or drag. Or hold Space, then use the hand" />
+                        <dd text="Stand close to it and hold Space, then click or drag with the mouse. You can also put the dot over it instead of holding Space. On a touch screen, tap or drag" />
                         <dt text="Closer look" />
                         <dd text="Tap Space. You can then work the controls with the arrow keys and Enter" />
                         <dt text="Step back" />

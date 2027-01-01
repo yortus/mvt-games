@@ -141,7 +141,8 @@ function isItalic(font: fontkit.Font): boolean {
 
 /** Returns the URL at which Vite serves a file by its path, which works for a file outside the root too, once its folder is allowed. */
 function toFsUrl(path: string): string {
-    const segments = path.replaceAll('\\', '/').replace(/^\/+/, '').split('/');
-    // A Windows drive's colon stays as it is, as Vite writes it.
-    return `/@fs/${segments.map((segment) => encodeURIComponent(segment).replaceAll('%3A', ':')).join('/')}`;
+    // Vite decodes the URL with decodeURI, which leaves some escaped characters
+    // as they are, such as the @ of an npm scope's folder. encodeURI never
+    // escapes those.
+    return `/@fs/${encodeURI(path.replaceAll('\\', '/').replace(/^\/+/, ''))}`;
 }

@@ -1,5 +1,14 @@
 # v-snap
 
+## 0.11.2
+
+### Patch Changes
+
+- ea80438: **The `fonts` option can use a font from an npm package with a scope**, such as `node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2`. The `@` in the folder's name made the test page ask for the wrong file, so the run failed with `v-snap couldn't load the font file for ...`, and a 404.
+- ea80438: **A variable font in a WOFF2 or WOFF file now works in the `fonts` option.** v-snap read the file as the config loaded, but any text that the font drew failed with `Cannot read properties of undefined (reading 'tables')`, and you had to convert the font to TTF. Now you can register the file as it is, such as one from an `@fontsource-variable` package.
+  
+  To unpack WOFF2, v-snap has a new dependency, `woff2-encoder`, which holds Google's own WOFF2 decoder. The test page loads it only if you register a variable WOFF2 font.
+
 ## 0.11.1
 
 ### Patch Changes
