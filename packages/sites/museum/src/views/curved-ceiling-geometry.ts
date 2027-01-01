@@ -1,6 +1,7 @@
 import { Geometry3D } from '@pixi/3d';
 import type { CurvedCeiling, Dome, Vault } from '../data';
-import { type ListBoxesNear, measureOpenness, toShade } from './openness';
+import type { Surroundings } from './blocks-geometry';
+import { measureOpenness, toShade } from './openness';
 
 // ---------------------------------------------------------------------------
 // Factory
@@ -11,7 +12,7 @@ import { type ListBoxesNear, measureOpenness, toShade } from './openness';
  * has an inside, an outside, and a rim round every hole. The boxes round
  * them give them a soft shade, as they do the blocks.
  */
-export function createCurvedCeilingsGeometry(curvedCeilings: readonly CurvedCeiling[], listBoxesNear: ListBoxesNear): Geometry3D {
+export function createCurvedCeilingsGeometry(curvedCeilings: readonly CurvedCeiling[], { listBoxesNear, readShade }: Pick<Surroundings, 'listBoxesNear' | 'readShade'>): Geometry3D {
     const positions: number[] = [];
     const normals: number[] = [];
     const colors: number[] = [];
@@ -83,9 +84,7 @@ export function createCurvedCeilingsGeometry(curvedCeilings: readonly CurvedCeil
     function addQuad(at: readonly Point[], ways: readonly Point[], isTwoSided = false): void {
         const first = positions.length / 3;
         at.forEach((point, i) => {
-            const [x, y, z] = add(point, scale(ways[i], 0.03));
-            const near = listBoxesNear(x, y, z);
-            const shade = toShade(measureOpenness(near, x, y, z, ways[i][0], ways[i][1], ways[i][2]));
+            const shade = readShade?.() ?? measureShade(point, ways[i]);
             positions.push(...point);
             normals.push(...ways[i]);
             colors.push(shade, shade, shade, 1);
@@ -94,6 +93,11 @@ export function createCurvedCeilingsGeometry(curvedCeilings: readonly CurvedCeil
         const isForward = facing >= 0;
         if (isForward || isTwoSided) indices.push(first, first + 1, first + 2, first, first + 2, first + 3);
         if (!isForward || isTwoSided) indices.push(first, first + 2, first + 1, first, first + 3, first + 2);
+    }
+
+    function measureShade(point: Point, way: Point): number {
+        const [x, y, z] = add(point, scale(way, 0.03));
+        return toShade(measureOpenness(listBoxesNear(x, y, z), x, y, z, way[0], way[1], way[2]));
     }
 }
 

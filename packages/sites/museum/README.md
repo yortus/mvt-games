@@ -21,11 +21,17 @@ Run it with `npm run dev`, and open `http://localhost:5173/museum/`.
   own id. So `/museum/?ticket=1234` shows everyone the same museum, and a
   new artwork leaves the others as they were.
 - **A link can open at an exhibit.** `/museum/?ticket=1234&exhibit=fern`
-  starts the visitor in front of the artwork whose id is `fern`. Visitors copy
-  these links as they take a closer look, or from the menu. So an artwork's id
-  is part of its address: if you rename one, its old links open at the
+  starts the visitor in front of the artwork whose id is `fern`, and
+  `&gallery=nature` starts them in that gallery. Visitors copy these links from
+  the plate under each artwork's label and under each gallery's wall text, as
+  they take a closer look, or from the menu. So the ids of artworks and galleries
+  are part of their addresses: if you rename one, its old links open at the
   entrance. `findViewingPlace` chooses where the visitor stands, and a test
   checks that there's room in front of everything you hang.
+- **A phone draws less.** It has far less power than a computer, and gets hot if
+  it uses all of it. So the museum draws fewer pixels there, and runs fewer
+  artworks at once. A drag there also turns the visitor further. Each of these
+  settings has a name that starts with `HANDHELD`.
 
 ## Hang an artwork
 
@@ -40,8 +46,11 @@ Run it with `npm run dev`, and open `http://localhost:5173/museum/`.
    alike.
 3. Set `costMs` to about how long it takes to run each frame. The museum runs
    the nearest artworks first, until their costs add up to its budget
-   (`ARTWORK_BUDGET_MS`). A picture that a shader draws costs hardly any of
-   the CPU's time. Two helpers in `src/artworks/shared/` set one up for you:
+   (`budgetMs`, in `ARTWORK_PACE`). It runs only those that the visitor can
+   see, and draws the far ones less often and with fewer pixels. If your
+   picture is made of dots about a pixel wide, as the fern is, set
+   `isAlwaysSharp`, or the dots grow as the visitor steps back. A picture that
+   a shader draws costs hardly any of the CPU's time. Two helpers in `src/artworks/shared/` set one up for you:
    `createShaderPicture` for a picture whose every pixel has a formula, and
    `createLinesPicture` for thousands of lines or dots. For a simulation on a
    grid, such as an animal's coat, pass its cells to `createShaderPicture` as
@@ -197,9 +206,11 @@ own, and you can see through it, so list the room below in `visibleRooms`. A
 ray of sunlight goes through it as well. The museum counts the lights of both
 rooms together, so keep the lamps below to a few.
 
-The shade in the corners is worked out once, as the museum opens. That takes
-about a second for the whole building, so a much larger one would open more
-slowly.
+The shade in the corners takes about a second to work out for the whole
+building, and several on a phone. So the build works it out
+([building-shades-plugin.ts](./scripts/building-shades-plugin.ts)), and the
+page downloads it. The dev server doesn't, so the page works it out there as it
+opens, and always matches the plans that you're changing.
 
 ## Mark a place to stand
 
@@ -243,8 +254,8 @@ The corridors with windows all share the sound of the garden.
 A footstep sounds like the floor that it lands on. The model finds that in the
 plans, from the look of the floor's block, so a new room has footsteps already.
 If you add a new kind of floor, add it to `FloorLook`, and give it a sound in
-[footstep-sounds.ts](./src/sounds/footstep-sounds.ts). A visitor hears about
-two footsteps a second, so a walk across it should come to about -36 LUFS, well
+[footstep-sounds.ts](./src/sounds/footstep-sounds.ts). A visitor hears nearly
+three footsteps a second, so a walk across it should come to about -36 LUFS, well
 under the room's song.
 
 ## Hang an artwork in the dark
@@ -274,6 +285,10 @@ Otherwise, a visitor in the atrium could see in, and every artwork in the
 gallery would run.
 
 ## Try the build
+
+The dev server is much slower to open than a build is, so time a build, and try
+it on a real phone. Add `?exhibit=` and an artwork's id to the address to open
+in front of the one you're working on.
 
 Artworks load after Pixi's renderer has started, and the renderer can draw
 only what was registered before then.
@@ -349,6 +364,15 @@ its picture shows once they're ready
 ([shader-precompiler.ts](./src/artworks/shader-precompiler.ts)). It finds
 them on the `Mesh`es in the artwork's view, so create those with the view,
 not later.
+
+The building's shaders compile in the background too, while the page says that
+the museum is opening. `prepareShaders`, in [load.ts](./src/start/load.ts),
+receives them from PixiJS 3D before it draws anything.
+
+Labels, signs and pictures are made when the visitor could first see them, one
+a frame ([build-pacer.ts](./src/views/build-pacer.ts)). If you add something
+that takes a few milliseconds to make, and there are many like it, put each in a
+`MadeWhenSeenView`.
 
 If a sculpture needs a shader that nothing in the entrance uses, draw a speck
 with its material in the first frame, as

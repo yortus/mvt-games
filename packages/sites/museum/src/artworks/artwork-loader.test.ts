@@ -24,6 +24,7 @@ it('starts artworks one at a time as they are needed, and lets go of them when t
         artworks,
         isNeeded: () => areNeeded,
         isRunning: (index) => index === 0,
+        minFrameMs: () => 0,
         prepareView: () => () => isReady,
         createRandomFor: () => createRandom({ seed: 1 }),
         visit: {} as Visit, createSoundPlayerFor: () => () => {},
@@ -89,7 +90,7 @@ it('advances a model that artworks share once a frame, while any of them runs, a
         },
     }));
     const loader = createArtworkLoader({
-        artworks, isNeeded: (index) => needed[index], isRunning: (index) => running[index], createRandomFor: () => createRandom({ seed: 1 }), visit: {} as Visit, createSoundPlayerFor: () => () => {},
+        artworks, isNeeded: (index) => needed[index], isRunning: (index) => running[index], minFrameMs: () => 0, createRandomFor: () => createRandom({ seed: 1 }), visit: {} as Visit, createSoundPlayerFor: () => () => {},
     });
     await loader.loadNeeded();
     loader.update(16);

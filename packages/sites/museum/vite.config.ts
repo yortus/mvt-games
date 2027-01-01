@@ -4,6 +4,7 @@ import process from 'node:process';
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
 import { MUSEUM_NAME } from '#museum-name';
 import { createBaseViteConfig } from '@mvtjs/game-kit/vite';
+import { buildingShadesPlugin } from '#building-shades-plugin';
 import { SHARE_IMAGE_HEIGHT, SHARE_IMAGE_WIDTH } from '@mvtjs/site-kit/vite';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..', '..');
@@ -65,7 +66,7 @@ export default defineConfig(({ mode }) => {
         ...config,
         appType: 'mpa',
         base,
-        plugins: [...config.plugins, linkPreviewPlugin()],
+        plugins: [...config.plugins, linkPreviewPlugin(), buildingShadesPlugin()],
         cacheDir: resolve(REPO_ROOT, 'node_modules', '.vite', 'museum'),
         server: { open: base },
         build: {

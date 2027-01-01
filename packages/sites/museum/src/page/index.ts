@@ -1,5 +1,6 @@
 export { CloserLookView, type CloserLookViewBindings } from './closer-look-view';
-export { createMuseumLink, findExhibitInLink, findTicketInLink } from './museum-link';
+export { createFullScreen, type FullScreen } from './full-screen';
+export { createMuseumLink, findExhibitInLink, findGalleryInLink, findTicketInLink } from './museum-link';
 export { MuseumMapView, type MuseumMapViewBindings } from './museum-map-view';
 export { MuseumMenuView, type MuseumMenuViewBindings } from './museum-menu-view';
 export { SoundOfferView, type SoundOfferViewBindings } from './sound-offer-view';

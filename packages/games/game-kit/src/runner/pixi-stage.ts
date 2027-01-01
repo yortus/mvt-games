@@ -333,11 +333,11 @@ export async function createPixiStage(options: PixiStageOptions): Promise<PixiSt
             // so the stage doesn't keep room for them. Room kept would shrink it out of the shape it laid itself out in
             hasTouchControls: takesInput && isTouch && config !== undefined && starter.fitTo === undefined,
         });
-        const dpr = window.devicePixelRatio || 1;
-        app.renderer.resize(area.stageWidth, area.stageHeight, area.scale * dpr);
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, starter.maxPixelRatio ?? Infinity);
+        app.renderer.resize(area.stageWidth, area.stageHeight, area.scale * pixelRatio);
         // Shown at exactly the size it was drawn, since a size rounded any other way would have the browser stretch it, and blur it
-        canvas.style.width = `${canvas.width / dpr}px`;
-        canvas.style.height = `${canvas.height / dpr}px`;
+        canvas.style.width = `${canvas.width / pixelRatio}px`;
+        canvas.style.height = `${canvas.height / pixelRatio}px`;
         entryContainer.position.set(area.offsetX, area.offsetY);
         // The play area's size can change as it's fitted, for an entry that lays itself out, so these follow it
         const { screenWidth, screenHeight } = starter;

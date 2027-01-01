@@ -14,19 +14,23 @@ import type { MouseCapture } from './mouse-capture';
  * A captured mouse has no cursor, so the hand sends the canvas ordinary
  * pointer events from where it is, in place of the mouse's own. A button or
  * a slider in the scene receives them as it would a cursor's. While the hand
- * isn't out, the scene receives nothing.
+ * isn't out, the scene receives nothing, unless the mouse `pressesAhead`.
+ * A press then uses whatever is in the middle of the view. The mouse goes
+ * on looking round meanwhile, so looking to the side drags a slider along.
  *
  * A free mouse has a cursor, and its events are left alone. The hand then
  * takes the place of the cursor over the canvas, so it looks the same
  * whether the mouse is captured or not.
  */
 export interface VisitorMouse {
+    /** Whether a press would use what's in the middle of the view, so there's a mark to draw there. */
+    readonly isAiming: boolean;
     /** Whether there's a hand to draw. There isn't while a free mouse is off the canvas, such as over one of the page's own buttons. */
     readonly isHandShown: boolean;
     /** How far the hand is from the middle of the view, in the view's pixels. A captured mouse's hand comes out in the middle. */
     readonly handX: number;
     readonly handY: number;
-    /** Whether the hand is pressing. */
+    /** Whether the hand is pressing, or the mouse is, while it aims. */
     readonly isPressed: boolean;
     /** Whether the hand is over something that a press would use. It's where a cursor would change its shape. */
     readonly isOverControl: boolean;
@@ -47,6 +51,8 @@ export interface VisitorMouseOptions {
     readonly mouseCapture: Pick<MouseCapture, 'isCaptured'>;
     /** Whether the visitor's hand is out. */
     readonly isHandOut: () => boolean;
+    /** Whether a press uses what's in the middle of the view, while a captured mouse looks round. Defaults to false. */
+    readonly pressesAhead?: boolean;
     /** Measures where the view is on the page, and writes it to `place`. */
     readonly measureView: (place: ViewPlace) => void;
     /** The mouse moved this far, in the page's pixels, to look round. */
@@ -70,7 +76,7 @@ export interface ViewPlace {
 // ---------------------------------------------------------------------------
 
 /** Starts following the mouse. */
-export function createVisitorMouse({ mouseCapture, isHandOut, measureView, onLooked, onHandUsed }: VisitorMouseOptions): VisitorMouse {
+export function createVisitorMouse({ mouseCapture, isHandOut, pressesAhead = false, measureView, onLooked, onHandUsed }: VisitorMouseOptions): VisitorMouse {
     const place: ViewPlace = { left: 0, top: 0, width: 0, height: 0, scale: 1 };
     let handX = 0;
     let handY = 0;
@@ -80,8 +86,9 @@ export function createVisitorMouse({ mouseCapture, isHandOut, measureView, onLoo
     let outY = 0;
     let isPressed = false;
     let isOverControl = false;
-    // Whether a captured mouse's hand was out when last followed
+    // Whether a captured mouse's hand was out when last followed, and whether the scene had its events then, from the hand or from the middle of the view
     let wasHandOut = false;
+    let isInScene = false;
     // Where a free mouse's cursor is on the page, or would be, and whether it's over the canvas, and pressed
     let cursorX = 0;
     let cursorY = 0;
@@ -103,6 +110,9 @@ export function createVisitorMouse({ mouseCapture, isHandOut, measureView, onLoo
     document.addEventListener('pointerlockchange', followHand);
 
     return {
+        get isAiming() {
+            return pressesAhead && mouseCapture.isCaptured && !isHandOut();
+        },
         get isHandShown() {
             return isHandOut() && (mouseCapture.isCaptured || isCursorOnCanvas);
         },
@@ -164,7 +174,7 @@ export function createVisitorMouse({ mouseCapture, isHandOut, measureView, onLoo
         }
         replace(e);
         followHand();
-        if (!wasHandOut || e.button !== 0) return;
+        if (!isInScene || e.button !== 0) return;
         isPressed = true;
         sendFromHand('pointerdown', 0);
         reportUse();
@@ -203,9 +213,9 @@ export function createVisitorMouse({ mouseCapture, isHandOut, measureView, onLoo
     }
 
     function followHand(): void {
-        if (mouseCapture.isCaptured && isHandOut()) followCapturedHand();
+        if (mouseCapture.isCaptured && (pressesAhead || isHandOut())) followCapturedMouse();
         else {
-            if (wasHandOut) putCapturedHandAway();
+            if (isInScene) leaveScene();
             followCursorHand();
         }
         const wasOut = isOut;
@@ -215,19 +225,25 @@ export function createVisitorMouse({ mouseCapture, isHandOut, measureView, onLoo
         outY = handY;
     }
 
-    function followCapturedHand(): void {
-        if (!wasHandOut) {
+    /** Keeps the scene's pointer where the hand is, or in the middle of the view. The hand comes out there, and goes back there. */
+    function followCapturedMouse(): void {
+        const isOutNow = isHandOut();
+        if (isOutNow !== wasHandOut) {
+            // What the hand held stays where the hand left it
+            if (wasHandOut) release();
+            wasHandOut = isOutNow;
             handX = 0;
             handY = 0;
         }
-        wasHandOut = true;
+        isInScene = true;
         sendFromHand('pointermove', -1);
     }
 
-    /** Lets go of whatever the hand holds, and leaves whatever it's over, which is then no longer lit. */
-    function putCapturedHandAway(): void {
+    /** Lets go of whatever is held, and leaves whatever the pointer is over, which is then no longer lit. */
+    function leaveScene(): void {
         release();
         wasHandOut = false;
+        isInScene = false;
         measureView(place);
         send('pointermove', -1, place.left - OFF_VIEW, place.top - OFF_VIEW);
         isOverControl = false;

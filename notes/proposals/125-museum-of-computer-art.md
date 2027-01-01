@@ -1222,5 +1222,45 @@ a closer look, or from the menu, which has a box to tick for it.
   visitors to drag the controls. It now offers only the closer look.
 - **A phone held upright needs work.** A closer look there takes the visitor so
   far back that they're outside the building, and the help is cut off at both
-  sides. It was like this before the links. Held sideways, a phone is fine.
+  sides. It was like this before the links. Held sideways, a phone is fine. Fixed
+  since, as the next section says.
 - **Sculptures don't have links yet.**
+
+### What the first visit on a real phone found
+
+The museum was slow to open on a phone, ran unevenly and made the phone hot.
+Walking and turning were too slow there, and the museum couldn't fill the
+screen. The times below are from a phone imitated on the laptop, with its CPU
+slowed four times. They show what the page does, not how hot a phone gets, so
+only a real phone can say whether this is enough.
+
+- **It opens in 4.4 seconds instead of 12.7.** The biggest savings were the shade
+  in the corners, which the build now works out, and the shaders, which now
+  compile several at a time in the background. Labels and pictures are made as
+  the visitor comes near them.
+- **It draws far fewer pixels.** In Painting, a frame came to 20 million pixels,
+  counting every artwork's own picture, and now comes to 1.5 million. Illusions
+  was the worst, at 33 million, and is now under 6.
+- **Artworks that the visitor can't see stand still**, even in the same room. Far
+  ones are drawn 20 or 30 times a second, with fewer pixels. The moving
+  sculptures stop too.
+- **The fern shows why some pictures can't have fewer pixels.** Its dots are one
+  pixel each, so they grew. It's now always drawn sharply.
+- **Everyone now walks at 3.6 metres a second**, up from 2.2. It was for phones at
+  first, since a touch screen has no Shift to sprint with. It felt right there,
+  so a computer has the same speed. Shift still sprints, at twice the walk, but
+  the help and the menu no longer mention it. At that speed a slow frame could
+  carry a visitor through a balustrade, so a long move is made in two parts.
+- **A drag on a phone turns the view 1.7 times as far** as it did.
+- **A phone held upright now works.** The closer look still takes the visitor a long
+  way back, and the camera looks through whatever is behind them. The help
+  wraps.
+- **An iPhone's browser can't fill the screen with a page**, so the button is
+  hidden there.
+- **Each exhibit and each gallery has a small plate on the wall that copies its
+  link.** A gallery's link is new: `/museum/?gallery=painting`.
+- **A click now works while the mouse looks round.** A dot marks the middle of the
+  view, and a ring opens round it over anything that can be pressed. An
+  earlier version of this was turned down, when it was the only way to work the
+  controls. Now it's as well as the hand that Space brings out, which hasn't
+  changed.

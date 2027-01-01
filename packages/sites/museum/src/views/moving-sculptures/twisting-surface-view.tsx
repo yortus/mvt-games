@@ -35,6 +35,8 @@ export function TwistingSurfaceView({ x, y, z, isShown }: TwistingSurfaceViewBin
     const steel = new Material3D({ baseColor: 0x8a8f94, roughness: 0.4 });
     const cycle = createShapeCycle({ count: ANGLES.length, holdMs: 2500, changeMs: 8000 });
     let turn = 0;
+    // The angle that the surface was last worked out for. It takes a while, and holds still between changes
+    let drawnAngle = -1;
     const view = (
         <group x={x} y={y + MIDDLE} z={z} rotationY={() => turn} visible={isShown} owns={[grid.geometry, enamel, rod, steel]}>
             <mesh geometry={rod} material={steel} castShadow={false} />
@@ -47,9 +49,12 @@ export function TwistingSurfaceView({ x, y, z, isShown }: TwistingSurfaceViewBin
         turn = (turn + (deltaMs / TURN_MS) * 2 * Math.PI) % (2 * Math.PI);
     });
     setRefresh(view, () => {
+        if (!isShown()) return;
         // The last change, back to the first shape, goes on round rather than back
         const from = ANGLES[cycle.from];
         const angle = from + (Math.PI / 2) * cycle.share;
+        if (angle === drawnAngle) return;
+        drawnAngle = angle;
         const cos = Math.cos(angle);
         const sin = Math.sin(angle);
         const { positions } = grid;

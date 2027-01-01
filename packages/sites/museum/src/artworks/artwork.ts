@@ -27,6 +27,13 @@ export interface Artwork {
      * drawn only once.
      */
     readonly costMs: number;
+    /**
+     * Whether the picture is always drawn as sharply as it can be. Most are
+     * drawn with fewer pixels from further away, which saves a lot of work.
+     * Dots that are each about a pixel wide would grow as the pixels did.
+     * Defaults to false.
+     */
+    readonly isAlwaysSharp?: boolean;
     /** Whether the visitor can use the picture itself, such as by dragging across it, as well as the controls beside it. */
     readonly hasUsablePicture: boolean;
     /** Who made it, for a real work that someone else made. The museum's own artworks leave this out. */

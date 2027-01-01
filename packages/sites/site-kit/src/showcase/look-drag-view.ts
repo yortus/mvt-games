@@ -1,6 +1,7 @@
 import { Container, type FederatedPointerEvent, Point, Rectangle } from 'pixi.js';
 import { setRefresh, type ValueOrGetter } from '@mvtjs/pixi';
 import { listenToPointer } from '@mvtjs/game-kit/input/pixi';
+import { AimView } from './aim-view';
 import { HandView } from './hand-view';
 import type { MouseCapture } from './mouse-capture';
 import { createVisitorMouse, type VisitorMouse } from './visitor-mouse';
@@ -20,7 +21,7 @@ export interface LookDragViewBindings {
     readonly width: ValueOrGetter<number>;
     readonly height: number;
     /** How far a drag of one pixel across the view turns the view, in radians. */
-    readonly radiansPerPixel: number;
+    readonly radiansPerPixel: ValueOrGetter<number>;
     /** The visitor dragged sideways, to look right by `radians`, or left for less than 0. */
     readonly onTurned: (radians: number) => void;
     /** The visitor dragged up or down, to look up by `radians`, or down for less than 0. */
@@ -52,6 +53,14 @@ export interface LookDragViewBindings {
      * takes the cursor's place. Needs a `mouseCapture`. Defaults to false.
      */
     readonly isHandOut?: () => boolean;
+    /**
+     * Whether a press of the primary button uses what's in the middle of the
+     * view, while a captured mouse looks round. The mouse goes on looking
+     * round as the press is held, so looking to the side drags a slider
+     * along. The view shows a dot in its middle to aim with. Needs a
+     * `mouseCapture`. Read once. Defaults to false.
+     */
+    readonly pressesAhead?: boolean;
     /** The visitor pressed with their hand, or moved it. It may be called many times while the hand is out. */
     readonly onHandUsed?: () => void;
 }
@@ -64,7 +73,7 @@ export interface LookDragViewBindings {
  * Looks round as the visitor drags across a showcase's view, with a mouse or a
  * finger. A drag to the right looks right, and a drag up looks up, as in a
  * game played with a mouse. It holds the scene. It draws only the
- * visitor's hand, while that's out. Each press on the scene bubbles up to it, as
+ * visitor's hand, while that's out, and the dot that they aim with. Each press on the scene bubbles up to it, as
  * Pixi's events do. A press that something in the scene stops on its way
  * never arrives. Its relays fire from the browser's pointer events, between
  * frames.
@@ -83,12 +92,13 @@ export interface LookDragViewBindings {
  *
  * With a `mouseCapture`, a click on the scene captures the mouse, and moving
  * it then looks round until Escape, or the page, frees it. Further clicks do
- * nothing, unless the visitor's hand is out (`isHandOut`). While the mouse is
+ * nothing, unless the visitor's hand is out (`isHandOut`) or a press uses what
+ * they look at (`pressesAhead`). While the mouse is
  * free, a click on something that stops the press, such as a slider, uses
  * that instead of capturing the mouse.
  */
 export function LookDragView(bindings: LookDragViewBindings): Container {
-    const { scene, width, height, radiansPerPixel, onTurned, onTilted, overlay, canLook, mouseCapture, isHandOut, onHandUsed } = bindings;
+    const { scene, width, height, radiansPerPixel, onTurned, onTilted, overlay, canLook, mouseCapture, isHandOut, pressesAhead = false, onHandUsed } = bindings;
     const area = new Rectangle(0, 0, typeof width === 'function' ? width() : width, height);
     const view = new Container({ label: 'look-drag', hitArea: area, children: [scene] });
     // Where the pointer was at the last report, in the view's pixels
@@ -126,8 +136,8 @@ export function LookDragView(bindings: LookDragViewBindings): Container {
             }
             // A locked cursor doesn't move, so the mouse's own moves turn the view instead
             if (!isLocked()) {
-                onTurned((x - lastX) * radiansPerPixel);
-                onTilted((lastY - y) * radiansPerPixel);
+                onTurned((x - lastX) * findRadiansPerPixel());
+                onTilted((lastY - y) * findRadiansPerPixel());
             }
             lastX = x;
             lastY = y;
@@ -234,6 +244,7 @@ export function LookDragView(bindings: LookDragViewBindings): Container {
         const captured = createVisitorMouse({
             mouseCapture: capture,
             isHandOut: () => isHandOut?.() === true,
+            pressesAhead,
             // The overlay covers just the view
             measureView: (place) => {
                 const box = viewOverlay.getBoundingClientRect();
@@ -249,6 +260,15 @@ export function LookDragView(bindings: LookDragViewBindings): Container {
             },
             onHandUsed,
         });
+        if (pressesAhead) {
+            view.addChild(AimView({
+                isShown: () => captured.isAiming,
+                x: () => area.width / 2,
+                y: () => height / 2,
+                isPressed: () => captured.isPressed,
+                isOverControl: () => captured.isOverControl,
+            }));
+        }
         view.addChild(HandView({
             isShown: () => captured.isHandShown,
             handX: () => area.width / 2 + captured.handX,
@@ -261,8 +281,12 @@ export function LookDragView(bindings: LookDragViewBindings): Container {
 
     /** Looks round by a move of the mouse, in the page's pixels. */
     function turnBy(moveX: number, moveY: number): void {
-        onTurned(moveX * pixelsPerMove * radiansPerPixel);
-        onTilted(-moveY * pixelsPerMove * radiansPerPixel);
+        onTurned(moveX * pixelsPerMove * findRadiansPerPixel());
+        onTilted(-moveY * pixelsPerMove * findRadiansPerPixel());
+    }
+
+    function findRadiansPerPixel(): number {
+        return typeof radiansPerPixel === 'function' ? radiansPerPixel() : radiansPerPixel;
     }
 
     /** Releases the pointer lock, if a drag took one. */

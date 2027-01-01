@@ -59,6 +59,7 @@ export function FlowerView({ x, y, z, isShown }: FlowerViewBindings): Container3
         if (isShown()) dayMs = (dayMs + deltaMs) % DAY_MS;
     });
     setRefresh(view, () => {
+        if (!isShown()) return;
         let copy = 0;
         for (let ring = 0; ring < RINGS.length; ring++) {
             const { count, length, turn, closedLean, openLean } = RINGS[ring];

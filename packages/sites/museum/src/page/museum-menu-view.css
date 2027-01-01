@@ -32,12 +32,31 @@
     outline-offset: 2px;
 }
 
-.museum-page .museum-menu-button {
+.museum-page-buttons {
     position: absolute;
     top: 12px;
     left: 12px;
-    background: rgb(251 250 246 / 85%);
+    display: flex;
+    gap: 8px;
+}
+
+.museum-page-buttons button {
+    background-color: rgb(251 250 246 / 85%);
     pointer-events: auto;
+}
+
+/* The corners of a screen, which point out, or in once the page fills it */
+.museum-page .museum-full-screen-button {
+    width: 42px;
+    padding: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232b2c30' stroke-width='2'%3E%3Cpath d='M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5'/%3E%3C/svg%3E");
+    background-position: center;
+    background-size: 18px;
+    background-repeat: no-repeat;
+}
+
+.museum-page .museum-full-screen-button[aria-pressed='true'] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232b2c30' stroke-width='2'%3E%3Cpath d='M7 2v5H2M18 7h-5V2M13 18v-5h5M2 13h5v5'/%3E%3C/svg%3E");
 }
 
 .museum-menu-backdrop {

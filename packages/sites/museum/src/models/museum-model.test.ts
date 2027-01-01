@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAX_STEP_MS } from '@mvtjs/game-kit/runner';
 import { advanceTime } from '@mvtjs/pixi';
 import {
-    BALCONY_WIDTH, END_LENGTH, FIRST_FLOOR, GALLERIES, HUNG_ARTWORKS, type HungArtwork, LOWER_FLOOR, NORTH, NORTH_END, REACH, SOUTH, SOUTH_END, START, STEP_MS, toFrame, toMuseum, WALK_SPEED, WALKING_STRIDE,
+    ARTWORK_PACE, BALCONY_WIDTH, END_LENGTH, FIRST_FLOOR, GALLERIES, HUNG_ARTWORKS, type HungArtwork, LOWER_FLOOR, NORTH, NORTH_END, REACH, SOUTH, SOUTH_END, START, STEP_MS, toFrame, toMuseum, WALK_SPEED, WALKING_STRIDE,
     WEST,
 } from '../data';
 import { createMuseumModel, type MuseumModel } from './museum-model';
@@ -137,16 +137,38 @@ describe('an artwork', () => {
         const start = { ...outFrom(2.6, 2.4), heading: toward - 0.7 };
         const countRunning = (model: MuseumModel): number => HUNG_ARTWORKS.filter((each) => model.isRunning(each.index)).length;
         expect(countRunning(createMuseumModel({ start }))).toBeGreaterThan(1);
-        const hurried = createMuseumModel({ start, artworkBudgetMs: 0 });
+        const hurried = createMuseumModel({ start, artworkPace: { ...ARTWORK_PACE, budgetMs: 0 } });
         expect(countRunning(hurried)).toBe(1);
         expect(hurried.isRunning(index)).toBe(true);
-        // Behind them
+        // Behind them, and past the top of their view, as they look at their feet
         expect(createMuseumModel({ start: { ...start, heading: toward + Math.PI } }).isRunning(index)).toBe(false);
+        const lookingDown = createMuseumModel({ start });
+        lookingDown.tiltBy(-1.3);
+        lookingDown.update(0);
+        expect(lookingDown.isRunning(index)).toBe(false);
 
         const viewing = createMuseumModel({ start: { ...nearby, heading: toward } });
         viewing.stepUp();
         await advanceTime(STEP_MS, viewing);
         expect(countRunning(viewing)).toBe(1);
+    });
+
+    it('runs at the side of a wide view, and not of a narrow one', () => {
+        const model = createMuseumModel({ start: { ...outFrom(4), heading: toward + 0.9 } });
+        const isRunningAt = (aspect: number): boolean => {
+            model.viewAspect = aspect;
+            model.update(0);
+            return model.isRunning(index);
+        };
+        expect(isRunningAt(2)).toBe(true);
+        expect(isRunningAt(0.5)).toBe(false);
+    });
+
+    it('is drawn every frame up close, and less often from far away', () => {
+        const [{ from, minFrameMs }] = ARTWORK_PACE.farFrames;
+        const measureFrom = (distance: number): number => createMuseumModel({ start: { ...outFrom(distance), heading: toward } }).minFrameMs(index);
+        expect(measureFrom(REACH)).toBe(0);
+        expect(measureFrom(from + 0.5)).toBe(minFrameMs);
     });
 });
 

@@ -61,6 +61,7 @@ export function WaveMachineView({ angles, isUsable, isShown, onRodHeld, onTipped
         </group>
     );
     setRefresh(view, () => {
+        if (!isShown()) return;
         const { data, stride, offset } = batch.matrices;
         for (let i = 0; i < ROD_COUNT; i++) {
             const alongX = findX(i);

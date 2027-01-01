@@ -20,8 +20,8 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-    /* Clear of the menu's button, on a narrow screen */
-    max-width: calc(100% - 116px);
+    /* Clear of the menu's button and the one beside it, on a narrow screen */
+    max-width: calc(100% - 166px);
 }
 
 .closer-look button {

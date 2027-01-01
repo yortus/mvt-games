@@ -2,14 +2,15 @@ import { createRandom, type Random } from '@mvtjs/game-kit/random';
 import { createWalkerModel, type Stand, type Strafing, type Walking } from '@mvtjs/site-kit/showcase';
 import type { Visit, VisitorPlace } from '../artworks';
 import {
-    ARTWORK_BUDGET_MS, EYE_HEIGHT, type FloorLook, FLOORS, type FloorSpot, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, LAST_TICKET, OBSTACLES, PENDULUM_ROW_SPOT, REACH, ROOM_PLANS, type RoomId, SPRINT_SPEED, SPRINTING_STRIDE, START, STEP_MS,
-    STEP_OVER_HEIGHT, TWO_SHADOWS_SPOT, VISITOR_RADIUS, WALK_SPEED, WALKING_STRIDE, WALKING_SURFACES, WAVE_MACHINE_SPOT,
+    ARTWORK_PACE, type ArtworkPace, EYE_HEIGHT, type FloorLook, FLOORS, type FloorSpot, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, LAST_TICKET, OBSTACLES, PENDULUM_ROW_SPOT, REACH, ROOM_PLANS, type RoomId, START, STEP_MS,
+    STEP_OVER_HEIGHT, TWO_SHADOWS_SPOT, VISITOR_RADIUS, WALK_SPEED, WALKING_STRIDE, SPRINT_SPEED, SPRINTING_STRIDE, LONGEST_MOVE, WALKING_SURFACES, WAVE_MACHINE_SPOT,
 } from '../data';
 import { findArtworkLookedAt } from './find-artwork-looked-at';
 import { findDaylight } from './find-daylight';
 import { findFloorLook } from './find-floor-look';
 import { findRoom } from './find-room';
 import { findSurfaceHeight } from './find-surface-height';
+import { isInSight } from './is-in-sight';
 import { createPendulumRowModel, type PendulumRowModel } from './pendulum-row-model';
 import { createTurntableModel, type TurntableModel } from './turntable-model';
 import { createWaveMachineModel, type WaveMachineModel } from './wave-machine-model';
@@ -66,6 +67,8 @@ export interface MuseumModel extends Visit {
      * in front of it, and while they view it.
      */
     readonly isUsable: (index: number) => boolean;
+    /** Whether the visitor walks in front of `spot`, looks toward it, and is within `reach` metres of it, or within their own reach without one. */
+    readonly isInReach: (spot: FloorSpot, reach?: number) => boolean;
     /** The artwork that the visitor could step up to now: the one they look at, if it's close, while they walk. */
     readonly artworkInReach: HungArtwork | undefined;
     /** The artwork that the visitor steps up to, views and steps back from. */
@@ -74,6 +77,8 @@ export interface MuseumModel extends Visit {
     readonly lean: number;
     /** Whether the artwork at `index` in the museum's list runs, rather than standing still. */
     readonly isRunning: (index: number) => boolean;
+    /** The shortest time between one picture of the artwork at `index` and the next, in milliseconds. It's 0 for one that's close, which is drawn every frame. */
+    readonly minFrameMs: (index: number) => number;
     /**
      * Whether the artwork at `index` in the museum's list can be heard. Only
      * one can at a time: the one in view, or the last one that the visitor
@@ -92,6 +97,8 @@ export interface MuseumModel extends Visit {
     readonly waveMachine: WaveMachineModel;
     /** Whether the visitor can tip the rods: as they walk, if they're close and in front of them. */
     readonly isWaveMachineInReach: boolean;
+    /** How wide the visitor's view is for its height. It decides which artworks are in sight, and so which run. */
+    viewAspect: number;
     walking: Walking;
     /** Stepping sideways, without turning. */
     strafing: Strafing;
@@ -119,8 +126,8 @@ export interface MuseumModelOptions {
     readonly ticket?: number;
     /** Where the visitor starts. Defaults to just inside the entrance, facing the staircase. */
     readonly start?: VisitorPlace;
-    /** How much time the artworks can take each frame between them. Defaults to `ARTWORK_BUDGET_MS`. */
-    readonly artworkBudgetMs?: number;
+    /** How hard the artworks can work the device. Defaults to `ARTWORK_PACE`. */
+    readonly artworkPace?: ArtworkPace;
 }
 
 // ---------------------------------------------------------------------------
@@ -129,7 +136,7 @@ export interface MuseumModelOptions {
 
 /** Creates the museum, with the visitor standing still. */
 export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel {
-    const { random = createRandom({ seed: 1 }), ticket: startTicket, start = START, artworkBudgetMs = ARTWORK_BUDGET_MS } = options;
+    const { random = createRandom({ seed: 1 }), ticket: startTicket, start = START, artworkPace = ARTWORK_PACE } = options;
     const visitor = createWalkerModel({
         radius: VISITOR_RADIUS,
         walkSpeed: WALK_SPEED,
@@ -160,6 +167,8 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
     let stepMs = 0;
     /** Whether each artwork runs, by its index. */
     const running = HUNG_ARTWORKS.map(() => false);
+    const minFrameMs = HUNG_ARTWORKS.map(() => 0);
+    let viewAspect = 16 / 9;
     const turntable = createTurntableModel();
     const pendulumRow = createPendulumRowModel();
     const waveMachine = createWaveMachineModel();
@@ -234,12 +243,21 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
             }
         },
         isRunning: (index) => running[index],
+        minFrameMs: (index) => minFrameMs[index],
+        get viewAspect() {
+            return viewAspect;
+        },
+        set viewAspect(value) {
+            viewAspect = value;
+        },
         isUsable(index) {
             const hung = HUNG_ARTWORKS[index];
             return mode === 'walking' ? isClose(hung) : mode === 'viewing' && artworkInView === hung;
         },
         isHeard: (index) => artworkHeard?.index === index,
         turntable,
+        isInReach: isSpotInReach,
+
         get isTurntableInReach() {
             return isSpotInReach(TWO_SHADOWS_SPOT);
         },
@@ -314,7 +332,8 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
             if (mode === 'stepping-up' || mode === 'stepping-back') step(deltaMs);
             else if (mode === 'walking') walk(deltaMs);
             // The visitor may have turned since the last tick, even with no time passing
-            artworkInReach = mode === 'walking' ? findArtworkInReach() : undefined;
+            followGaze();
+            artworkInReach = mode === 'walking' ? findArtworkLookedAt(HUNG_ARTWORKS, gaze) : undefined;
             artworkHeard = findArtworkHeard();
             chooseRunningArtworks();
             turntable.update(deltaMs);
@@ -349,6 +368,13 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
             return;
         }
         hasVisitorWalked = true;
+        const distance = ((visitor.isSprinting ? SPRINT_SPEED : WALK_SPEED) * deltaMs) / 1000;
+        const moves = Math.ceil(distance / LONGEST_MOVE);
+        for (let i = 0; i < moves; i++) moveVisitor(deltaMs / moves);
+    }
+
+    /** Moves the visitor for `deltaMs`, and then out of whatever they've walked into. */
+    function moveVisitor(deltaMs: number): void {
         const fromX = visitor.x;
         const fromZ = visitor.z;
         visitor.update(deltaMs);
@@ -392,13 +418,12 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
         footstepFloor = findFloorLook(FLOORS, visitor.x, visitor.z, visitorFloor) ?? footstepFloor;
     }
 
-    function findArtworkInReach(): HungArtwork | undefined {
+    function followGaze(): void {
         gaze.x = visitor.x;
         gaze.y = visitorFloor + EYE_HEIGHT;
         gaze.z = visitor.z;
         gaze.heading = visitor.heading;
         gaze.pitch = visitor.pitch;
-        return findArtworkLookedAt(HUNG_ARTWORKS, gaze);
     }
 
     function findArtworkHeard(): HungArtwork | undefined {
@@ -408,38 +433,44 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
     }
 
     /** Whether something that stands on the floor is close to the visitor and in front of them, as they walk. */
-    function isSpotInReach({ x, z, floor }: FloorSpot): boolean {
+    function isSpotInReach({ x, z, floor }: FloorSpot, reach = REACH): boolean {
         const dx = x - visitor.x;
         const dz = z - visitor.z;
-        return mode === 'walking' && visitorFloor === floor && Math.hypot(dx, dz) <= REACH && isAhead(dx, dz);
+        return mode === 'walking' && visitorFloor === floor && Math.hypot(dx, dz) <= reach && isAhead(dx, dz);
     }
 
     /**
      * Chooses which artworks run. While the visitor views one, it's the only
-     * one. While they walk, it's those in front of them, nearest first, until
-     * the next one would take more time than is left. The nearest always runs.
+     * one. While they walk, it's those in sight, nearest first, until the
+     * next one would take more time than is left. The nearest always runs.
+     * One that's drawn less often takes less time.
      */
     function chooseRunningArtworks(): void {
         for (let i = 0; i < running.length; i++) running[i] = false;
         if (artworkInView !== undefined) {
             running[artworkInView.index] = true;
+            minFrameMs[artworkInView.index] = 0;
             return;
         }
-        let msLeft = artworkBudgetMs;
+        let msLeft = artworkPace.budgetMs;
         for (let count = 0; count < running.length; count++) {
             let nearest: HungArtwork | undefined;
             let nearestDistance = Infinity;
             for (let i = 0; i < HUNG_ARTWORKS.length; i++) {
                 const { area } = HUNG_ARTWORKS[i];
-                if (running[i] || !isInFront(HUNG_ARTWORKS[i])) continue;
-                const distance = Math.hypot(area.x - visitor.x, area.y - EYE_HEIGHT - visitorFloor, area.z - visitor.z);
+                if (running[i] || !isFrontInSight(HUNG_ARTWORKS[i])) continue;
+                const distance = Math.hypot(area.x - gaze.x, area.y - gaze.y, area.z - gaze.z);
                 if (distance >= nearestDistance) continue;
                 nearestDistance = distance;
                 nearest = HUNG_ARTWORKS[i];
             }
-            if (nearest === undefined || (count > 0 && nearest.artwork.costMs > msLeft)) return;
+            if (nearest === undefined) return;
+            const frameMs = findMinFrameMs(nearestDistance);
+            const costMs = nearest.artwork.costMs * Math.min(1, EVERY_FRAME_MS / Math.max(1, frameMs));
+            if (count > 0 && costMs > msLeft) return;
             running[nearest.index] = true;
-            msLeft -= nearest.artwork.costMs;
+            minFrameMs[nearest.index] = frameMs;
+            msLeft -= costMs;
         }
     }
 
@@ -453,15 +484,19 @@ export function createMuseumModel(options: MuseumModelOptions = {}): MuseumModel
         return out > 0 && Math.hypot(out, pastSide) <= REACH;
     }
 
-    /** Whether the visitor could see any of the artwork's front, going by the way they face, and the rooms that can be seen. */
-    function isInFront({ area, room: artworkRoom }: HungArtwork): boolean {
-        if (!room.visibleRooms.includes(artworkRoom)) return false;
-        const fromX = visitor.x - area.x;
-        const fromZ = visitor.z - area.z;
-        if (fromX * area.normalX + fromZ * area.normalZ <= 0) return false;
-        const half = area.width / 2;
-        return isAhead(-fromX, -fromZ) || isAhead(-fromX - area.rightX * half, -fromZ - area.rightZ * half)
-            || isAhead(-fromX + area.rightX * half, -fromZ + area.rightZ * half);
+    function findMinFrameMs(distance: number): number {
+        const { farFrames } = artworkPace;
+        for (let i = farFrames.length - 1; i >= 0; i--) {
+            if (distance >= farFrames[i].from) return farFrames[i].minFrameMs;
+        }
+        return 0;
+    }
+
+    /** Whether the visitor could see any of the artwork's front, going by where they look, and the rooms that can be seen. */
+    function isFrontInSight(hung: HungArtwork): boolean {
+        const { area } = hung;
+        if (!room.visibleRooms.includes(hung.room) || (visitor.x - area.x) * area.normalX + (visitor.z - area.z) * area.normalZ <= 0) return false;
+        return isInSight(hung, gaze, viewAspect);
     }
 
     /** Whether a point this far from the visitor is ahead of them, within the widest that a view can be. */
@@ -482,6 +517,8 @@ const MAX_TRIES = 6;
 const SMALLEST_PUSH = 0.0005;
 /** How much of a stride a visitor who stands still has behind them, so their first footstep comes soon after they set off. */
 const STANDING_STRIDE = 0.6;
+/** How long a frame lasts on most screens. */
+const EVERY_FRAME_MS = 1000 / 60;
 /** The cosine of the angle from the middle of the view to its side, in a very wide window. */
 const VIEW_COSINE = Math.cos((65 * Math.PI) / 180);
 

@@ -13,6 +13,8 @@ export interface ScreenFraming {
     readonly lookX: number;
     readonly lookY: number;
     readonly lookZ: number;
+    /** How far the camera is from the screen, in metres. */
+    readonly distance: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -59,7 +61,7 @@ export function frameScreen({ screen, rect, viewWidth, viewHeight, fieldOfView }
     const eyeX = screen.x + screen.normalX * distance - screen.rightX * right - screen.upX * up;
     const eyeY = screen.y + screen.normalY * distance - screen.upY * up;
     const eyeZ = screen.z + screen.normalZ * distance - screen.rightZ * right - screen.upZ * up;
-    return { eyeX, eyeY, eyeZ, lookX: eyeX - screen.normalX, lookY: eyeY - screen.normalY, lookZ: eyeZ - screen.normalZ };
+    return { eyeX, eyeY, eyeZ, lookX: eyeX - screen.normalX, lookY: eyeY - screen.normalY, lookZ: eyeZ - screen.normalZ, distance };
 }
 
 // ---------------------------------------------------------------------------

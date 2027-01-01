@@ -3,6 +3,7 @@
 import { type Container3D, CubeGeometry, FlatMaterial, Material3D, PlaneGeometry } from '@pixi/3d';
 import { CARD_HEIGHT, CARD_LEAN, ROOM_PLANS, type RoomId, type SculptureLabel } from '../data';
 import { createLabelTexture } from './label-texture';
+import { MadeWhenSeenView } from './made-when-seen-view';
 import { UNDO_ACES_BIT } from './undo-aces-bit';
 
 // ---------------------------------------------------------------------------
@@ -12,6 +13,8 @@ import { UNDO_ACES_BIT } from './undo-aces-bit';
 export interface SculptureLabelsViewBindings {
     /** Whether any of `rooms` is shown. */
     readonly isAnyRoomShown: (rooms: readonly RoomId[]) => boolean;
+    /** Whether to make something now that's in any of `rooms`, if it isn't made yet. */
+    readonly canMake: (rooms: readonly RoomId[]) => boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -19,13 +22,15 @@ export interface SculptureLabelsViewBindings {
 // ---------------------------------------------------------------------------
 
 /** The sculptures' labels: small cards that lean back on their stands. The stands are part of the building. */
-export function SculptureLabelsView({ isAnyRoomShown }: SculptureLabelsViewBindings): Container3D {
+export function SculptureLabelsView({ isAnyRoomShown, canMake }: SculptureLabelsViewBindings): Container3D {
     const steel = new Material3D({ baseColor: 0x3a3d42, roughness: 0.5 });
     return (
         <group owns={[steel]}>
             {ROOM_PLANS.flatMap(({ room, sculptureLabels = [] }) => {
                 const rooms = [room.id];
-                return sculptureLabels.map((label) => <LabelCardView label={label} steel={steel} isShown={() => isAnyRoomShown(rooms)} />);
+                return sculptureLabels.map((label) => (
+                    <MadeWhenSeenView canMake={() => canMake(rooms)} make={() => <LabelCardView label={label} steel={steel} isShown={() => isAnyRoomShown(rooms)} />} />
+                ));
             })}
         </group>
     );

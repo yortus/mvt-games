@@ -11,6 +11,7 @@ export const FERN: Artwork = {
     width: 480,
     height: 600,
     costMs: 0.6,
+    isAlwaysSharp: true,
     hasUsablePicture: true,
     load: async () => (await import('./start-fern')).startFern,
 };

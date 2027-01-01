@@ -1,7 +1,8 @@
 /** @jsxImportSource @mvtjs/html */
 
-import type { Artwork, Visit } from '../artworks';
-import { type Gallery, MUSEUM_NAME } from '../data';
+import type { Visit } from '../artworks';
+import { type Gallery, type HungArtwork, MUSEUM_NAME } from '../data';
+import type { FullScreen } from './full-screen';
 import { MuseumMapView } from './museum-map-view';
 import { VolumeSliderView } from './volume-slider-view';
 import './museum-menu-view.css';
@@ -15,9 +16,11 @@ export interface MuseumMenuViewBindings {
     /** Whose visit it is, which the map and the ticket show. */
     readonly visit: Omit<Visit, 'buyTicket' | 'goTo'>;
     /** The exhibit that the visitor is at, if any. */
-    readonly exhibit: () => Pick<Artwork, 'id' | 'title'> | undefined;
-    /** Returns the address of this museum, with its ticket. It opens in front of an exhibit, if it's passed the exhibit's id. */
-    readonly linkTo: (exhibitId: string | undefined) => string;
+    readonly exhibit: () => HungArtwork | undefined;
+    /** Returns the address of this museum, with its ticket. It opens in front of an exhibit, if it's passed one. */
+    readonly linkTo: (exhibit: HungArtwork | undefined) => string;
+    /** Fills the screen with the page, and stops. */
+    readonly fullScreen: FullScreen;
     /** Whether the panel of how fast the page runs is showing. */
     readonly isPerformanceShown: () => boolean;
     /** Whether every sound is off. */
@@ -54,7 +57,7 @@ export interface MuseumMenuViewBindings {
  * shows, and don't walk the visitor.
  */
 export function MuseumMenuView({
-    isOpen, visit, exhibit, linkTo, isPerformanceShown, isMuted, roomsVolume, footstepsVolume,
+    isOpen, visit, exhibit, linkTo, fullScreen, isPerformanceShown, isMuted, roomsVolume, footstepsVolume,
     onOpened, onClosed, onGalleryPressed, onPerformanceToggled, onSoundToggled, onRoomsVolumeChanged, onFootstepsVolumeChanged,
 }: MuseumMenuViewBindings): Element {
     // Presentation state: which page of the menu shows. It opens at the first
@@ -72,11 +75,21 @@ export function MuseumMenuView({
 
     return (
         <div class="museum-page" onRefresh={resetMenuWhileClosed} onDestroyed={() => window.removeEventListener('keydown', onKeyDown)}>
-            <button type="button" class="museum-menu-button" title="Menu (Escape)" visible={() => !isOpen()} onClick={onOpened} text="Menu" />
+            <div class="museum-page-buttons" visible={() => !isOpen()}>
+                <button type="button" title="Menu (Escape)" onClick={onOpened} text="Menu" />
+                <button
+                    type="button"
+                    class="museum-full-screen-button"
+                    visible={fullScreen.isSupported}
+                    title={fullScreenText}
+                    aria-label={fullScreenText}
+                    aria-pressed={() => fullScreen.isOn}
+                    onClick={toggleFullScreen}
+                />
+            </div>
             <div class="museum-menu-backdrop" visible={isOpen} onClick={closeWhenBackdropClicked}>
                 <div class="museum-menu" role="dialog" aria-modal="true" aria-label="Menu" visible={() => !isMapOpen}>
                     <h1 text={MUSEUM_NAME} />
-                    <p text="The museum has eleven galleries of moving pictures, all of them drawn by computer as you look. Most can be changed with the controls beside them. On the ground floor, Chaos is to the left of the staircase and Mathematics to the right. The Night Room, which is kept dark, is beyond the stairs on the left. Nature, Logic, Painting and Film are on the first floor. Illusions, Pixels, Sound and Machines are on the lower floor. One staircase down is to the right of the entrance, and another is beside the main staircase." />
                     <div class="museum-menu-buttons">
                         <button
                             type="button"
@@ -87,6 +100,7 @@ export function MuseumMenuView({
                             text="Continue"
                         />
                         <button type="button" onClick={() => { isMapOpen = true; }} text="Map" />
+                        <button type="button" visible={fullScreen.isSupported} onClick={fullScreen.toggle} text={fullScreenText} />
                         <button type="button" onClick={onPerformanceToggled} text={() => (isPerformanceShown() ? 'Hide performance' : 'Show performance')} />
                         <button type="button" onClick={onSoundToggled} text={() => (isMuted() ? 'Turn sound on (M)' : 'Turn sound off (M)')} />
                     </div>
@@ -94,15 +108,14 @@ export function MuseumMenuView({
                         <VolumeSliderView label="Rooms" volume={roomsVolume} onChanged={onRoomsVolumeChanged} />
                         <VolumeSliderView label="Exhibits and footsteps" volume={footstepsVolume} onChanged={onFootstepsVolumeChanged} />
                     </div>
+                    <p text="The museum has eleven galleries of moving pictures, all of them drawn by computer as you look. Most can be changed with the controls beside them. On the ground floor, Chaos is to the left of the staircase and Mathematics to the right. The Night Room, which is kept dark, is beyond the stairs on the left. Nature, Logic, Painting and Film are on the first floor. Illusions, Pixels, Sound and Machines are on the lower floor. One staircase down is to the right of the entrance, and another is beside the main staircase." />
                     <dl>
                         <dt text="Walk" />
                         <dd text="Arrow keys or WASD. On a touch screen, use the pad" />
-                        <dt text="Sprint" />
-                        <dd text="Hold Shift while walking" />
                         <dt text="Look around" />
                         <dd text="Click the view and move the mouse, or drag. Press Escape to release the mouse" />
                         <dt text="Use an exhibit" />
-                        <dd text="Stand close to it and hold Space, then use the hand to work the controls" />
+                        <dd text="Stand close to it, aim the dot at a control, and click or drag. Or hold Space, then use the hand" />
                         <dt text="Closer look" />
                         <dd text="Tap Space. You can then work the controls with the arrow keys and Enter" />
                         <dt text="Step back" />
@@ -114,7 +127,7 @@ export function MuseumMenuView({
                         <button type="button" onClick={() => void copyLink()} text={() => (isLinkCopied ? 'Copied' : 'Copy link')} />
                         <label visible={() => exhibit() !== undefined}>
                             <input type="checkbox" checked={() => isLinkToExhibit} onChange={toggleLinkToExhibit} />
-                            <span text={() => `Start at ${exhibit()?.title ?? ''}`} />
+                            <span text={() => `Start at ${exhibit()?.artwork.title ?? ''}`} />
                         </label>
                     </div>
                 </div>
@@ -136,8 +149,18 @@ export function MuseumMenuView({
         </div>
     );
 
+    function fullScreenText(): string {
+        return fullScreen.isOn ? 'Leave full screen' : 'Full screen';
+    }
+
+    function toggleFullScreen(e: MouseEvent): void {
+        // After a click, Space should take a closer look, and not press the button again
+        if (e.detail > 0) (e.currentTarget as HTMLButtonElement).blur();
+        fullScreen.toggle();
+    }
+
     function link(): string {
-        return linkTo(isLinkToExhibit ? exhibit()?.id : undefined);
+        return linkTo(isLinkToExhibit ? exhibit() : undefined);
     }
 
     function toggleLinkToExhibit(): void {
@@ -179,7 +202,8 @@ export function MuseumMenuView({
     function focusWhenPageOpens(page: 'main' | 'map', button: HTMLButtonElement | undefined): void {
         if (page === shownPage) return;
         shownPage = page;
-        button?.focus();
+        // Without this, a small screen would scroll to somewhere past the button
+        button?.focus({ preventScroll: true });
     }
 
     /** Makes the menu ready for the next time it opens. */

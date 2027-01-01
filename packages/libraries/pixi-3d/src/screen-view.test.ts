@@ -53,6 +53,25 @@ describe('ScreenView', () => {
         expect([updates, refreshes]).toEqual([1, 2]);
     });
 
+    it('moves its content in fewer, longer steps with a shortest time between pictures', () => {
+        const board = new Container();
+        const deltas: number[] = [];
+        let refreshes = 0;
+        setUpdate(board, (deltaMs) => void deltas.push(deltaMs));
+        setRefresh(board, () => void refreshes++);
+        const view = connectScene(new View3D());
+        view.root.addChild(ScreenView({ content: board, contentWidth: 16, contentHeight: 16, width: 2, height: 2, minFrameMs: 50 }));
+        const stage = new Container({ children: [view] });
+
+        for (let i = 0; i < 6; i++) {
+            updateView(stage, 16);
+            refreshView(stage);
+        }
+        expect(deltas).toEqual([48, 48]);
+        // The first is before it has moved, so the screen is never blank
+        expect(refreshes).toBe(3);
+    });
+
     it('destroys its content, and frees its plane, material and texture, when it is destroyed', () => {
         const board = new Container();
         const screen = ScreenView({ content: board, contentWidth: 16, contentHeight: 16, width: 2, height: 2, isLit: true });

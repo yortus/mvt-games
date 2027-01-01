@@ -1,6 +1,6 @@
 import { Geometry3D } from '@pixi/3d';
 import { type Block, type Extent, type FloorPoint, type Frame, isInBox, toMuseum } from '../data';
-import { type ListBoxesNear, measureOpenness, toShade } from './openness';
+import { type ListBoxesNear, measureOpenness, type ReadShade, toShade } from './openness';
 
 // ---------------------------------------------------------------------------
 // Options
@@ -12,6 +12,8 @@ export interface Surroundings {
     readonly blocks: readonly Block[];
     /** Finds the same blocks, as the straight boxes that keep light off a point. */
     readonly listBoxesNear: ListBoxesNear;
+    /** Returns each point's shade in turn, where they've been worked out already. Without it, they're worked out from the boxes. */
+    readonly readShade?: ReadShade;
 }
 
 // ---------------------------------------------------------------------------
@@ -86,11 +88,11 @@ export function createBlocksGeometry(blocks: readonly Block[], surroundings?: Su
                 // A floor's texture runs on across the museum, and a wall's runs along the wall and up it
                 if (axis === 1) uvs.push(place.x, place.z);
                 else uvs.push(axis === 0 ? point[2] : point[0], point[1]);
-                if (surroundings !== undefined) shades.push(measureShade(atU, atV));
+                if (surroundings !== undefined) shades.push(surroundings.readShade?.() ?? measureShade(atU, atV));
             }
         }
         if (surroundings !== undefined) {
-            fillBuriedShades(shades, cutsU.length);
+            if (surroundings.readShade === undefined) fillBuriedShades(shades, cutsU.length);
             for (const shade of shades) colors.push(shade, shade, shade, 1);
         }
         for (let row = 0; row < cutsV.length - 1; row++) {

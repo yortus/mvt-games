@@ -57,6 +57,7 @@ export function RisingSpheresView({ x, z, middleY, findRoof, isShown }: RisingSp
         cycle.update(deltaMs);
     });
     setRefresh(view, () => {
+        if (!isShown()) return;
         const { data, stride, offset } = batch.matrices;
         const { from, to, share } = cycle;
         for (let i = 0; i < places.length; i++) {

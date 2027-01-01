@@ -24,8 +24,14 @@ export interface ScreenViewBindings {
     /** The screen's size in the scene, in world units. */
     readonly width: number;
     readonly height: number;
-    /** How many texture pixels to draw for each of the content's pixels. Defaults to 1. */
-    readonly resolution?: number;
+    /**
+     * How many texture pixels to draw for each of the content's pixels.
+     * Defaults to 1. A getter is read each time the content is drawn, so a
+     * screen can be drawn sharper as the player comes up to it. Each change
+     * makes the texture again, so return one of a few fixed values, rather
+     * than one that follows the distance.
+     */
+    readonly resolution?: ValueOrGetter<number>;
     /** The colour drawn where the content leaves the screen empty. Defaults to black. */
     readonly clearColor?: ColorSource;
     /**
@@ -59,6 +65,14 @@ export interface ScreenViewBindings {
      * draws the content once, so it's never blank. Defaults to true.
      */
     readonly isLive?: ValueOrGetter<boolean>;
+    /**
+     * The shortest time between one picture and the next, in milliseconds.
+     * A far screen hardly shows its movement, so drawing it less often
+     * leaves more time for the rest of the scene. The content then moves in
+     * fewer, longer steps, and keeps its own speed. Defaults to 0, which
+     * draws every frame.
+     */
+    readonly minFrameMs?: ValueOrGetter<number>;
     /** Shader code to add to the screen's material, such as a colour correction. Read once. */
     readonly extraBits?: readonly ShaderBit[];
 }
@@ -83,12 +97,13 @@ export interface ScreenViewBindings {
  * them all when it's destroyed.
  */
 export function ScreenView(bindings: ScreenViewBindings): Mesh3D {
-    const { content, contentWidth, contentHeight, width, height, isInteractive = false, isLive = true } = bindings;
+    const { content, contentWidth, contentHeight, width, height, resolution = 1, isInteractive = false, isLive = true, minFrameMs = 0 } = bindings;
+    let drawnResolution = readValue(resolution);
     const texture = new ContainerTexture({
         container: content,
         width: contentWidth,
         height: contentHeight,
-        resolution: bindings.resolution ?? 1,
+        resolution: drawnResolution,
         clearColor: bindings.clearColor ?? 'black',
         antialias: bindings.antialias ?? false,
     });
@@ -112,17 +127,31 @@ export function ScreenView(bindings: ScreenViewBindings): Mesh3D {
 
     // Whether the content has been drawn, so a screen that isn't live still shows a picture
     let isDrawn = false;
+    // The time that the content hasn't moved by yet, and whether it has moved since it was last drawn
+    let waitingMs = 0;
+    let isMoved = false;
 
     setUpdate(screen, (deltaMs) => {
-        if (readIsLive()) updateView(content, deltaMs);
+        if (!readValue(isLive)) return;
+        waitingMs += deltaMs;
+        if (waitingMs < readValue(minFrameMs) - FRAME_SLACK_MS) return;
+        updateView(content, waitingMs);
+        waitingMs = 0;
+        isMoved = true;
     });
     setRefresh(screen, () => {
-        if (readIsLive() || !isDrawn) {
+        if (!isDrawn || (readValue(isLive) && (isMoved || readValue(minFrameMs) === 0))) {
             isDrawn = true;
+            isMoved = false;
+            const nextResolution = readValue(resolution);
+            if (nextResolution !== drawnResolution) {
+                drawnResolution = nextResolution;
+                texture.source.resize(contentWidth, contentHeight, nextResolution);
+            }
             refreshView(content);
             requestScreenRender(screen, texture);
         }
-        pointer?.setEnabled(typeof isInteractive === 'function' ? isInteractive() : isInteractive);
+        pointer?.setEnabled(readValue(isInteractive));
     });
     screen.on('destroyed', () => {
         cancelScreenRender(screen);
@@ -132,8 +161,15 @@ export function ScreenView(bindings: ScreenViewBindings): Mesh3D {
         texture.destroy({ container: true });
     });
     return screen;
+}
 
-    function readIsLive(): boolean {
-        return typeof isLive === 'function' ? isLive() : isLive;
-    }
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+/** How much sooner than its time a picture can come. Frames are never exactly as long as each other, and waiting for one more would be too long. */
+const FRAME_SLACK_MS = 4;
+
+function readValue<T extends number | boolean>(value: ValueOrGetter<T>): T {
+    return typeof value === 'function' ? value() : value;
 }

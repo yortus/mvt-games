@@ -1,4 +1,5 @@
 import { CanvasSource, Texture } from 'pixi.js';
+import { isHandheldDevice } from '@mvtjs/game-kit/device';
 import { SIGN_FONT, TEXT_FONT } from '../fonts';
 
 // ---------------------------------------------------------------------------
@@ -77,7 +78,8 @@ export function createLabelTexture({ title, description, underTitle = [], atFoot
 // Internals
 // ---------------------------------------------------------------------------
 
-const PIXELS_PER_METRE = 1500;
+/** How sharp a label is. A phone's screen shows fewer pixels of one, and has less memory to keep them all in. */
+const PIXELS_PER_METRE = isHandheldDevice() ? 1000 : 1500;
 /** The letters' sizes, their lines' heights and the label's margin, in metres. */
 const MARGIN = 0.045;
 const TITLE_SIZE = 0.044;

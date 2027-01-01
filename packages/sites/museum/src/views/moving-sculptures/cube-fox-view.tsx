@@ -56,6 +56,7 @@ export function CubeFoxView({ x, y, z, isShown }: CubeFoxViewBindings): Containe
         turn = (turn + (deltaMs / TURN_MS) * 2 * Math.PI) % (2 * Math.PI);
     });
     setRefresh(view, () => {
+        if (!isShown()) return;
         const from = ORDER[cycle.from];
         const to = ORDER[cycle.to];
         const split = Math.min(from, to);

@@ -115,7 +115,12 @@ it, because it imports PixiJS 3D.
   screen is interactive. `LiveElementView` lays an entry that draws with
   the DOM over its screen. `LookDragView` holds the scene and looks round
   as the visitor drags, unless a screen handles the press. `ShowcaseHudView`
-  draws a line of help.
+  draws a line of help, which shrinks and wraps to fit a narrow view. If your
+  showcase has a touch pad, `hintBottom` keeps the help above it.
+- On a phone held upright, the camera has to stand far back to fit a wide
+  screen in, and could end up inside the opposite wall. Pass
+  `WalkerCameraView` a `clearance`, the room that there is in front of every
+  screen, and it looks through whatever is further back than that.
 - `createMouseCapture` lets the mouse look round without a button held, as
   in a first-person game. Pass it to `LookDragView`, and a click on the
   scene captures the mouse. Escape frees it, and calls `onLost`, where the
@@ -125,5 +130,9 @@ it, because it imports PixiJS 3D.
   hand works any button or slider on an interactive screen (`ScreenView`'s
   `isInteractive`), as a cursor does. With a free mouse, the hand takes the
   cursor's place.
+- With `LookDragView`'s `pressesAhead`, a click works without the hand too.
+  A dot marks the middle of the view, and a ring opens round it over
+  something that the visitor can press. The mouse goes on looking round while
+  the button is down, so to drag a slider, they look to the side.
 - `LookDragView`'s `canLook` stops presses from looking round, such as while
   the visitor takes a closer look at something.

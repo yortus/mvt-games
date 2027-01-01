@@ -91,9 +91,10 @@ function createStrokes(random: Random): Stroke[] {
 /** Returns the colour and the height of the paint at a place on the rope, from the last stroke that covers it. */
 function findPaint(strokes: readonly Stroke[], along: number, round: number): { colour: Triple; height: number } {
     for (let i = strokes.length - 1; i >= 0; i--) {
-        const { length, width, slant, colour, seed, ...stroke } = strokes[i];
-        const goneAlong = wrap(along - stroke.along) / length;
+        const stroke = strokes[i];
+        const goneAlong = wrap(along - stroke.along) / stroke.length;
         if (Math.abs(goneAlong) > 1) continue;
+        const { width, slant, colour, seed } = stroke;
         const goneRound = wrap(round - stroke.round - slant * goneAlong * width) / width;
         if (Math.abs(goneRound) > 1) continue;
         // Each hair of the brush leaves a groove, and lifts off in its own place

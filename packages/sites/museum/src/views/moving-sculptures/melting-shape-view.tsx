@@ -27,6 +27,9 @@ export function MeltingShapeView({ x, y, z, isShown }: MeltingShapeViewBindings)
     const glaze = new Material3D({ baseColor: 0xffffff, roughness: 0.22, vertexColors: true });
     const cycle = createShapeCycle({ count: FORMS.length, holdMs: 3000, changeMs: 6500, startMs: 9500 });
     let turn = 0;
+    // The place in the cycle that the surface was last worked out for. It takes a while, and holds still between changes
+    let drawnFrom = -1;
+    let drawnShare = -1;
     const view = (
         <group x={x} y={y + HALF_HEIGHT} z={z} rotationY={() => turn} visible={isShown} owns={[grid.geometry, glaze]}>
             <mesh geometry={grid.geometry} material={glaze} castShadow={false} />
@@ -38,9 +41,13 @@ export function MeltingShapeView({ x, y, z, isShown }: MeltingShapeViewBindings)
         turn = (turn + (deltaMs / TURN_MS) * 2 * Math.PI) % (2 * Math.PI);
     });
     setRefresh(view, () => {
+        if (!isShown()) return;
         const from = FORMS[cycle.from];
         const to = FORMS[cycle.to];
         const { share } = cycle;
+        if (cycle.from === drawnFrom && share === drawnShare) return;
+        drawnFrom = cycle.from;
+        drawnShare = share;
         const { positions } = grid;
         for (let row = 0; row < ROWS; row++) {
             const up = row / (ROWS - 1);

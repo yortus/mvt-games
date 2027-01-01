@@ -35,6 +35,8 @@ export interface ArtworkLoaderOptions {
     readonly isNeeded: (index: number) => boolean;
     /** Whether the artwork at `index` runs, rather than standing still. */
     readonly isRunning: (index: number) => boolean;
+    /** The shortest time between one step of the artwork at `index` and the next, in milliseconds. A far one moves in fewer, longer steps. */
+    readonly minFrameMs: (index: number) => number;
     /** Creates what an artwork or a shared model grows from, by its id. It's called each time one starts. */
     readonly createRandomFor: (id: string) => Random;
     readonly visit: Visit;
@@ -52,8 +54,8 @@ export interface ArtworkLoaderOptions {
 // Factory
 // ---------------------------------------------------------------------------
 
-export function createArtworkLoader({ artworks, isNeeded, isRunning, createRandomFor, visit, createSoundPlayerFor, prepareView }: ArtworkLoaderOptions): ArtworkLoader {
-    const slots: Slot[] = artworks.map((artwork, index) => ({ artwork, index, loading: undefined, start: undefined, session: undefined, isReady: undefined }));
+export function createArtworkLoader({ artworks, isNeeded, isRunning, minFrameMs, createRandomFor, visit, createSoundPlayerFor, prepareView }: ArtworkLoaderOptions): ArtworkLoader {
+    const slots: Slot[] = artworks.map((artwork, index) => ({ artwork, index, loading: undefined, start: undefined, session: undefined, isReady: undefined, waitingMs: 0 }));
     const sharedModels: SharedModelInUse[] = [];
     let msToNextStart = 0;
     return {
@@ -80,7 +82,7 @@ export function createArtworkLoader({ artworks, isNeeded, isRunning, createRando
                 }
                 if (slot.session !== undefined) {
                     checkReady(slot);
-                    if (slot.isReady === undefined && isRunning(i)) slot.session.update?.(deltaMs);
+                    if (slot.isReady === undefined && isRunning(i)) run(slot, slot.session, deltaMs);
                 }
                 else if (slot.start === undefined) void load(slot);
                 else if (msToNextStart === 0 && deltaMs > 0) {
@@ -93,6 +95,13 @@ export function createArtworkLoader({ artworks, isNeeded, isRunning, createRando
             }
         },
     };
+
+    function run(slot: Slot, session: ArtworkSession, deltaMs: number): void {
+        slot.waitingMs += deltaMs;
+        if (slot.waitingMs < minFrameMs(slot.index) - FRAME_SLACK_MS) return;
+        session.update?.(slot.waitingMs);
+        slot.waitingMs = 0;
+    }
 
     function start(slot: Slot): void {
         const shareModel: ShareModel = (source) => findSharedModel(source, slot);
@@ -153,6 +162,8 @@ interface Slot {
     session: ArtworkSession | undefined;
     /** Checks whether the session's view is ready to draw. It's here only until it is. */
     isReady: (() => boolean) | undefined;
+    /** The time that the session hasn't moved by yet. */
+    waitingMs: number;
 }
 
 /** A model that artworks share, and those of them that have started. */
@@ -180,6 +191,9 @@ function load(slot: Slot): Promise<void> {
 }
 
 const RETRY_MS = 5000;
+
+/** How much sooner than its time a step can come, since frames are never exactly as long as each other. */
+const FRAME_SLACK_MS = 4;
 
 /** How long it leaves between one start and the next. */
 export const START_GAP_MS = 200;

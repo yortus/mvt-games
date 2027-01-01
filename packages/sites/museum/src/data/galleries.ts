@@ -9,7 +9,7 @@ import { NATURE_GALLERY_PLAN } from './nature-gallery-plan';
 import { NIGHT_ROOM_PLAN } from './night-room-plan';
 import { PAINTING_GALLERY_PLAN } from './painting-gallery-plan';
 import { PIXELS_GALLERY_PLAN } from './pixels-gallery-plan';
-import type { GalleryPlan, WalkingSurface } from './room-plan';
+import type { GalleryPlan, WalkingSurface, WallText } from './room-plan';
 import { ILLUSIONS_GALLERY_PLAN } from './illusions-gallery-plan';
 import { SOUND_GALLERY_PLAN } from './sound-gallery-plan';
 
@@ -50,6 +50,15 @@ export const GALLERIES: readonly Gallery[] = [
     createGallery('Sound', 0x7f6a2e, SOUND_GALLERY_PLAN),
     createGallery('Machines', 0x8a5a2b, MACHINES_GALLERY_PLAN),
 ];
+
+// ---------------------------------------------------------------------------
+// Functions
+// ---------------------------------------------------------------------------
+
+/** Returns the gallery that the words on a wall introduce, by their title, or undefined for words about something else. */
+export function findIntroducedGallery({ title }: Pick<WallText, 'title'>): Gallery | undefined {
+    return GALLERIES.find(({ name }) => title === name || title === `The ${name}`);
+}
 
 // ---------------------------------------------------------------------------
 // Internals

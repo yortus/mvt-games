@@ -4,6 +4,7 @@
     "version": "0.0.0",
     "type": "module",
     "imports": {
+        "#building-shades-plugin": "./scripts/building-shades-plugin.ts",
         "#museum-name": "./src/data/museum-name.ts"
     },
     "scripts": {

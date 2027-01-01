@@ -17,10 +17,19 @@
                 font: 22px Marcellus, Georgia, serif;
                 z-index: 1;
             }
+            /* Fades in and out, to show that the page hasn't stopped. A browser can fade something while the page is busy */
+            @media (prefers-reduced-motion: no-preference) {
+                #loading span {
+                    animation: fade 1.2s ease-in-out infinite alternate;
+                }
+                @keyframes fade {
+                    from { opacity: 0.45; }
+                }
+            }
         </style>
     </head>
     <body>
-        <p id="loading">Opening the museum&hellip;</p>
+        <p id="loading"><span>Opening the museum&hellip;</span></p>
         <script type="module" src="/src/main.ts"></script>
     </body>
 </html>

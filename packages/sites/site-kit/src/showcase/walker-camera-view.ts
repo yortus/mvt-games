@@ -23,6 +23,14 @@ export interface WalkerCameraViewBindings {
     readonly rectInPlay: () => PlayRect | undefined;
     /** How far the walker has leant in to the screen in play, from 0 to 1. */
     readonly lean: () => number;
+    /**
+     * How much room there is in front of every screen, in metres. To fit a
+     * wide screen into a narrow view, such as a phone's held upright, the
+     * camera may have to stand further back than that, inside a wall or past
+     * it. It then draws nothing nearer to itself than this room, so the wall
+     * isn't in the way. Without it, the camera draws everything.
+     */
+    readonly clearance?: number;
     /** The showcase's view, in pixels. Its width may change, for a showcase that fits itself to the page. */
     readonly viewWidth: ValueOrGetter<number>;
     readonly viewHeight: number;
@@ -45,8 +53,8 @@ export interface WalkerCameraViewBindings {
  * changes.
  */
 export function WalkerCameraView(bindings: WalkerCameraViewBindings): Camera3D {
-    const { x, z, heading, pitch, eyeHeight, screenInPlay, rectInPlay, lean, viewWidth, viewHeight, fieldOfView, far } = bindings;
-    const camera = new Camera3D({ fov: fieldOfView, near: 0.05, far });
+    const { x, z, heading, pitch, eyeHeight, screenInPlay, rectInPlay, lean, clearance = Infinity, viewWidth, viewHeight, fieldOfView, far } = bindings;
+    const camera = new Camera3D({ fov: fieldOfView, near: NEAR, far });
     // Presentation state: the framing of the screen in play, and the screen and width it was worked out for
     let framing: ScreenFraming | undefined;
     let framedScreen: ScreenPlacement | undefined;
@@ -72,6 +80,7 @@ export function WalkerCameraView(bindings: WalkerCameraViewBindings): Camera3D {
         lookAt.y = eyeY + Math.sin(tilt);
         lookAt.z = eyeZ + Math.sin(facing) * Math.cos(tilt);
         const amount = lean();
+        let near = NEAR;
         if (framing !== undefined && amount > 0) {
             // Eased in and out, so the glide starts and ends gently
             const t = amount * amount * (3 - 2 * amount);
@@ -81,9 +90,18 @@ export function WalkerCameraView(bindings: WalkerCameraViewBindings): Camera3D {
             lookAt.x += (framing.lookX - lookAt.x) * t;
             lookAt.y += (framing.lookY - lookAt.y) * t;
             lookAt.z += (framing.lookZ - lookAt.z) * t;
+            near += Math.max(0, framing.distance - clearance) * t;
         }
+        if (near !== camera.near) camera.near = near;
         camera.position.set(eyeX, eyeY, eyeZ);
         camera.lookAt(lookAt);
     });
     return camera;
 }
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+/** The nearest that the camera draws anything, in metres. */
+const NEAR = 0.05;

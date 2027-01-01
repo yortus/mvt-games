@@ -6,12 +6,14 @@ import { setUpdate } from '@mvtjs/pixi-3d';
 import { WalkerCameraView } from '@mvtjs/site-kit/showcase';
 import type { PlayRect } from '@mvtjs/game-kit/entry-types';
 import type { ArtworkSession } from '../artworks';
-import { EYE_HEIGHT, FIELD_OF_VIEW, HUNG_ARTWORKS, NIGHT_SKY, ROOM_PLANS, type RoomId, TWO_SHADOWS_LAMP_ROOMS } from '../data';
-import type { MuseumModel } from '../models';
+import { EXHIBITS, EYE_HEIGHT, FIELD_OF_VIEW, HUNG_ARTWORKS, type HungArtwork, NIGHT_SKY, ROOM_PLANS, type RoomId, TWO_SHADOWS_LAMP_ROOMS } from '../data';
+import type { LinkPlace, LinkState, MuseumModel } from '../models';
 import { ArtworkView } from './artwork-view';
+import { createBuildPacer } from './build-pacer';
 import { BuildingView } from './building-view';
 import type { ControlsPanelViewModel } from './controls-panel-view-model';
 import { GardenView } from './garden-view';
+import { createLinkPlates } from './link-plate-view';
 import { NightSkyView } from './night-sky-view';
 import { PendulumRowView } from './pendulum-row-view';
 import { PlantsView } from './plants-view';
@@ -30,12 +32,24 @@ export interface MuseumSceneViewBindings {
     readonly model: MuseumModel;
     /** Returns the artwork at `index` in the museum's list, started, or undefined while it isn't loaded. */
     readonly sessionAt: (index: number) => ArtworkSession | undefined;
+    /** The building's soft shade, if it's worked out already. */
+    readonly buildingShades?: Uint8Array;
+    /** What has become of the link to a place in the museum. */
+    readonly linkStateOf: (place: LinkPlace) => LinkState;
+    /** The visitor pressed the plate that copies the link to a place. */
+    readonly onLinkPressed: (place: LinkPlace) => void;
     /** Returns the controls of an artwork that has started. */
     readonly findPanel: (session: ArtworkSession) => ControlsPanelViewModel;
     /** The part of the view that an artwork fills as the visitor steps up to it, in the view's pixels. The artwork keeps its shape, in the middle of it. */
     readonly artworkRect: () => PlayRect;
     readonly viewWidth: ValueOrGetter<number>;
     readonly viewHeight: number;
+    /** Whether the scene is being drawn. It isn't until its shaders are ready. */
+    readonly isDrawn: () => boolean;
+    /** The most labels, signs and pictures to make in a frame, once the museum is open. */
+    readonly buildsPerFrame: number;
+    /** How many pixels to draw a picture with for each of the view's pixels that it covers. */
+    readonly pixelRatio: () => number;
 }
 
 // ---------------------------------------------------------------------------
@@ -43,15 +57,19 @@ export interface MuseumSceneViewBindings {
 // ---------------------------------------------------------------------------
 
 /** The museum in 3D, seen through the visitor's eyes. Only the rooms that the visitor could see are shown. */
-export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, viewWidth, viewHeight }: MuseumSceneViewBindings): Container3D {
+export function MuseumSceneView({ model, sessionAt, buildingShades, linkStateOf, onLinkPressed, findPanel, artworkRect, viewWidth, viewHeight, isDrawn, buildsPerFrame, pixelRatio }: MuseumSceneViewBindings): Container3D {
     // Presentation state. The sun's shadow is drawn once, from the first frames, and every room must be there to cast it
     let framesSeen = 0;
     const isAnyRoomShown = (rooms: readonly RoomId[]): boolean => framesSeen < FRAMES_TO_CAST_SHADOW || model.isAnyRoomVisible(rooms);
     // The lights are on only where the visitor could see, even in those first frames: PixiJS 3D draws at most 32 lights, and the museum has more
     const isAnyRoomLit = (rooms: readonly RoomId[]): boolean => model.isAnyRoomVisible(rooms);
+    const plates = createLinkPlates();
+    const pacer = createBuildPacer(buildsPerFrame);
+    // What's in the visitor's own room is there as the museum opens, and the rest comes a little at a time
+    const canMake = (rooms: readonly RoomId[]): boolean => model.isAnyRoomVisible(rooms) && ((framesSeen === 0 && rooms.includes(model.room)) || pacer.takeTurn());
 
     const view = (
-        <group>
+        <group owns={plates.resources}>
             <WalkerCameraView
                 x={() => model.visitorX}
                 z={() => model.visitorZ}
@@ -61,6 +79,7 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
                 screenInPlay={() => model.artworkInView?.area}
                 rectInPlay={frameArtworkInView}
                 lean={() => model.lean}
+                clearance={ROOM_IN_FRONT}
                 viewWidth={viewWidth}
                 viewHeight={viewHeight}
                 fieldOfView={FIELD_OF_VIEW}
@@ -83,9 +102,9 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
                     />
                 ));
             })}
-            <BuildingView isAnyRoomShown={isAnyRoomShown} />
+            <BuildingView shades={buildingShades} isAnyRoomShown={isAnyRoomShown} />
             <NightSkyView sky={NIGHT_SKY} isShown={() => isAnyRoomShown(NIGHT_ROOM)} />
-            <SignsView isAnyRoomShown={isAnyRoomShown} />
+            <SignsView isAnyRoomShown={isAnyRoomShown} canMake={canMake} plates={plates} linkStateOf={linkStateOf} isInReach={model.isInReach} onLinkPressed={onLinkPressed} />
             <ViewpointsView isAnyRoomShown={isAnyRoomShown} />
             <PlantsView isAnyRoomShown={isAnyRoomShown} />
             <SculpturesView isAnyRoomShown={isAnyRoomShown} />
@@ -112,7 +131,7 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
                 onTipped={model.waveMachine.tipBy}
                 onLetGo={model.waveMachine.letGo}
             />
-            <SculptureLabelsView isAnyRoomShown={isAnyRoomShown} />
+            <SculptureLabelsView isAnyRoomShown={isAnyRoomShown} canMake={canMake} />
             {HUNG_ARTWORKS.map((hung, index) => {
                 const rooms = [hung.room];
                 return (
@@ -121,9 +140,15 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
                         session={() => sessionAt(index)}
                         findPanel={findPanel}
                         isRunning={() => model.isRunning(index)}
+                        minFrameMs={() => model.minFrameMs(index)}
+                        pixelsPerMetre={() => measurePixelsPerMetre(hung)}
                         isUsable={() => model.isUsable(index)}
                         isInView={() => model.mode === 'viewing' && model.artworkInView === hung}
                         isShown={() => isAnyRoomShown(rooms)}
+                        canMake={() => canMake(rooms)}
+                        plates={EXHIBITS.includes(hung) ? plates : undefined}
+                        linkState={() => linkStateOf(hung)}
+                        onLinkPressed={() => onLinkPressed(hung)}
                         isLit={() => isAnyRoomLit(rooms) && !model.isFarRoom(hung.room)}
                     />
                 );
@@ -132,9 +157,21 @@ export function MuseumSceneView({ model, sessionAt, findPanel, artworkRect, view
         </group>
     );
     setUpdate(view, () => {
-        if (framesSeen < FRAMES_TO_CAST_SHADOW) framesSeen++;
+        pacer.startFrame();
+        if (isDrawn() && framesSeen < FRAMES_TO_CAST_SHADOW) framesSeen++;
     });
     return view;
+
+    /** Returns how many of the screen's pixels a metre of an artwork covers, from where the visitor is, or as they step up to it. */
+    function measurePixelsPerMetre(hung: HungArtwork): number {
+        const { area } = hung;
+        if (model.artworkInView === hung) {
+            const rect = artworkRect();
+            return Math.min(rect.width / area.width, rect.height / area.height) * pixelRatio();
+        }
+        const distance = Math.hypot(area.x - model.visitorX, area.y - EYE_HEIGHT - model.visitorFloor, area.z - model.visitorZ);
+        return (viewHeight * pixelRatio()) / (VIEW_HEIGHT_AT_A_METRE * Math.max(0.5, distance));
+    }
 
     /** Returns where the artwork in view goes: as big as fits in the part of the view that's for it. */
     function frameArtworkInView(): PlayRect | undefined {
@@ -162,3 +199,7 @@ const SUN = { x: 9, y: 24, z: -21 };
 /** Down past the lower floor, since the sun shines on anything outside the shadow's bounds. */
 const SUN_SHADOW = { bounds: new Box(new Vector3(-34, -5.5, -29), new Vector3(34, 14, 30)), update: 'manual', normalBias: 0.03 } as const;
 const FRAMES_TO_CAST_SHADOW = 3;
+/** How much room there is in front of every artwork, in metres, in the narrowest corridor. */
+const ROOM_IN_FRONT = 2.6;
+/** How much of a wall the view shows from a metre away, from top to bottom. */
+const VIEW_HEIGHT_AT_A_METRE = 2 * Math.tan((FIELD_OF_VIEW * Math.PI) / 360);

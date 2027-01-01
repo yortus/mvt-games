@@ -14,6 +14,8 @@ import { type Container, type GlProgram, Mesh } from 'pixi.js';
 export interface ShaderPrecompiler {
     /** Starts to compile the shaders that a view draws with. Returns a function that checks whether they're ready. */
     readonly precompile: (view: Container) => () => boolean;
+    /** The same, for shaders that you have already, such as a 3D scene's. */
+    readonly precompilePrograms: (programs: Iterable<GlProgram>) => () => boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -27,28 +29,31 @@ export function createShaderPrecompiler(): ShaderPrecompiler {
     const started = new Set<GlProgram>();
 
     return {
-        precompile(view) {
-            // Without the extension, waiting for a shader would hold up a frame just as drawing with it does
-            if (gl === undefined || parallelCompile === undefined) return () => true;
-            const compiling: WebGLProgram[] = [];
-            for (const program of findPrograms(view)) {
-                if (started.has(program)) continue;
-                started.add(program);
-                compiling.push(startCompiling(gl, program));
-            }
-            gl.flush();
-            return () => {
-                while (compiling.length > 0) {
-                    const last = compiling[compiling.length - 1];
-                    // `false` means that it's still compiling. A lost context answers `null`, and then there's nothing to wait for
-                    if (gl.getProgramParameter(last, parallelCompile.COMPLETION_STATUS_KHR) === false) return false;
-                    gl.deleteProgram(last);
-                    compiling.pop();
-                }
-                return true;
-            };
-        },
+        precompile: (view) => precompilePrograms(findPrograms(view)),
+        precompilePrograms,
     };
+
+    function precompilePrograms(programs: Iterable<GlProgram>): () => boolean {
+        // Without the extension, waiting for a shader would hold up a frame just as drawing with it does
+        if (gl === undefined || parallelCompile === undefined) return () => true;
+        const compiling: WebGLProgram[] = [];
+        for (const program of programs) {
+            if (started.has(program)) continue;
+            started.add(program);
+            compiling.push(startCompiling(gl, program));
+        }
+        gl.flush();
+        return () => {
+            while (compiling.length > 0) {
+                const last = compiling[compiling.length - 1];
+                // `false` means that it's still compiling. A lost context answers `null`, and then there's nothing to wait for
+                if (gl.getProgramParameter(last, parallelCompile.COMPLETION_STATUS_KHR) === false) return false;
+                gl.deleteProgram(last);
+                compiling.pop();
+            }
+            return true;
+        };
+    }
 }
 
 // ---------------------------------------------------------------------------

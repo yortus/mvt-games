@@ -60,6 +60,7 @@ export function BreathingSphereView({ x, y, z, cableTop, isShown }: BreathingSph
         turn = (turn + (deltaMs / TURN_MS) * 2 * Math.PI) % (2 * Math.PI);
     });
     setRefresh(view, () => {
+        if (!isShown()) return;
         const openness = 0.5 - 0.5 * Math.cos((breathMs / BREATH_MS) * 2 * Math.PI);
         // How far out the bars cross, and from that, how far out their two ends are
         const crossing = CLOSED + (OPEN - CLOSED) * openness;

@@ -14,12 +14,15 @@ export const NORTH = -Math.PI / 2;
 /** The visitor, as a circle on the floor, and how high their eyes are above it. */
 export const VISITOR_RADIUS = 0.3;
 export const EYE_HEIGHT = 1.62;
-export const WALK_SPEED = 2.2;
-/** The page's longest step is 50 ms, so this moves the visitor less than their radius, and they can't jump past a thin balustrade. */
-export const SPRINT_SPEED = 5;
-/** How far the visitor walks, or sprints, from one footstep to the next. A walk comes to about two footsteps a second, and a sprint to three. */
-export const WALKING_STRIDE = 1.05;
-export const SPRINTING_STRIDE = 1.6;
+/** Quick for a walk, since it's a long way round. */
+export const WALK_SPEED = 3.6;
+/** For visitors who try Shift. The help and the menu leave it out, because the walk is quick enough without it. */
+export const SPRINT_SPEED = 2 * WALK_SPEED;
+/** The furthest that the visitor moves before the walls are checked. It's less than their radius, so they can't jump past a thin balustrade. */
+export const LONGEST_MOVE = 0.25;
+/** How far the visitor walks, or sprints, from one footstep to the next. A walk comes to nearly three footsteps a second, and a sprint to three and a half. */
+export const WALKING_STRIDE = 1.3;
+export const SPRINTING_STRIDE = 2.1;
 /** A block lower than this is stepped over, and one higher than the visitor's head is walked under. */
 export const STEP_OVER_HEIGHT = 0.3;
 export const HEAD_HEIGHT = 1.75;
@@ -42,5 +45,19 @@ export const LAST_TICKET = 9999;
 export const REACH = 2.6;
 /** How long the visitor takes to step up to an artwork, or back from it. */
 export const STEP_MS = 600;
-/** How much of the CPU's time the artworks can take each frame between them, by each artwork's own `costMs`. */
-export const ARTWORK_BUDGET_MS = 6;
+/** How hard the artworks can work a device. */
+export interface ArtworkPace {
+    /** How much of the CPU's time they can take each frame between them, by each artwork's own `costMs`, in milliseconds. */
+    readonly budgetMs: number;
+    /**
+     * The shortest time between one picture of an artwork and the next, by
+     * how far away it is, nearest first. One that's nearer than them all is
+     * drawn every frame.
+     */
+    readonly farFrames: readonly { readonly from: number; readonly minFrameMs: number }[];
+}
+
+/** A far picture is small, and hardly shows that it's drawn 30 times a second, or 20. */
+export const ARTWORK_PACE: ArtworkPace = { budgetMs: 6, farFrames: [{ from: 5, minFrameMs: 33 }, { from: 10, minFrameMs: 50 }] };
+/** A phone has far less power, and gets hot if it uses all of it. Only what's close enough to touch is drawn every frame. */
+export const HANDHELD_ARTWORK_PACE: ArtworkPace = { budgetMs: 2, farFrames: [{ from: REACH + 0.4, minFrameMs: 33 }, { from: 6, minFrameMs: 50 }] };

@@ -14,7 +14,7 @@ export { NAME_SIGN, START } from './entrance-plan';
 export { WIREFRAME_HEAD_SPOT } from './film-corridor-plan';
 export { type FloorPoint, type Frame, type FramedArea, isOver, listOutline, toFrame, toMuseum } from './frame';
 export { PLINTH_HEIGHT } from './furniture';
-export { GALLERIES, type Gallery } from './galleries';
+export { findIntroducedGallery, GALLERIES, type Gallery } from './galleries';
 export {
     type ArtworkSpot, COLUMN_GAP, COLUMN_WIDTH, FRAME_WIDTH, type HungArtwork, MOUNT_WIDTH, PICTURE_STANDOFF,
 } from './hung-artwork';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-    BLOCKS, type Box, CURVED_CEILINGS, type CurvedCeiling, DOORWAYS, EYE_HEIGHT, findReadingPlace, FLOORS, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, isInBox, isOver, listBoxes, MAX_LIGHTS, measureToBox, OBSTACLES, PICTURE_STANDOFF, ROOM_PLANS, type RoomPlan, START, STEP_OVER_HEIGHT, TWO_SHADOWS_LAMP_ROOMS,
+    BLOCKS, type Box, CURVED_CEILINGS, type CurvedCeiling, DOORWAYS, EYE_HEIGHT, findIntroducedGallery, findReadingPlace, FLOORS, GALLERIES, HEAD_HEIGHT, HUNG_ARTWORKS, type HungArtwork, isInBox, isOver, listBoxes, MAX_LIGHTS, measureToBox, OBSTACLES, PICTURE_STANDOFF, ROOM_PLANS, type RoomPlan, START, STEP_OVER_HEIGHT, TWO_SHADOWS_LAMP_ROOMS,
     VISITOR_RADIUS, WALKING_SURFACES,
 } from '../data';
 import { findArtworkLookedAt } from './find-artwork-looked-at';
@@ -10,6 +10,11 @@ import { findSurfaceHeight } from './find-surface-height';
 
 describe('the plan of the museum', () => {
     const { places, placesOffTheFloor } = findEveryPlaceInReach();
+
+    it('introduces each gallery once, on a panel with a plate that copies the link to it', () => {
+        const introduced = ROOM_PLANS.flatMap(({ wallTexts = [] }) => wallTexts.flatMap((wallText) => findIntroducedGallery(wallText) ?? []));
+        expect(introduced.map(({ name }) => name).sort()).toEqual(GALLERIES.map(({ name }) => name).sort());
+    });
 
     it('lets the visitor reach every doorway from the entrance, and never leave the floor', () => {
         const unreached = DOORWAYS.filter((doorway) => !places.some((place) => (

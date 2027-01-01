@@ -8,29 +8,38 @@ let mouse: VisitorMouse;
 let isHandOut: boolean;
 let useCount: number;
 let looks: number[];
+let pressesAhead: boolean;
 let received: string[];
 
 beforeEach(() => {
     canvas = document.createElement('canvas');
     document.body.append(canvas);
+    for (const type of ['pointerdown', 'pointermove', 'pointerup'] as const) {
+        canvas.addEventListener(type, (e) => received.push(`${type} ${e.clientX},${e.clientY}`));
+    }
     lockTo(canvas);
     isHandOut = false;
     useCount = 0;
     looks = [];
     received = [];
+    pressesAhead = false;
+    startMouse();
+});
+
+/** Starts following the mouse, in place of the last one. */
+function startMouse(): void {
+    mouse?.destroy();
     mouse = createVisitorMouse({
         mouseCapture: { get isCaptured() { return document.pointerLockElement === canvas; } },
         isHandOut: () => isHandOut,
+        pressesAhead,
         measureView: (place) => { Object.assign(place, { left: 10, top: 20, width: 400, height: 200, scale: 2 }); },
         onLooked: (x) => { looks.push(x); },
         onHandUsed: () => { useCount++; },
     });
-    for (const type of ['pointerdown', 'pointermove', 'pointerup'] as const) {
-        canvas.addEventListener(type, (e) => received.push(`${type} ${e.clientX},${e.clientY}`));
-    }
     // The first move of a capture is skipped
     moveMouse(500);
-});
+}
 
 afterEach(() => {
     mouse.destroy();
@@ -44,6 +53,32 @@ it('looks round, and leaves the scene alone, while the hand is not out', () => {
     sendMouse('pointerup');
     expect(looks).toEqual([20, 20]);
     expect(received).toEqual([]);
+});
+
+it('presses what is in the middle of the view, and goes on looking round, if it presses ahead', () => {
+    pressesAhead = true;
+    startMouse();
+    received.length = 0;
+    sendMouse('pointerdown');
+    expect(mouse.isAiming && mouse.isPressed).toBe(true);
+    moveMouse(20);
+    sendMouse('pointerup');
+    expect(looks).toEqual([20]);
+    expect(received).toContain('pointerdown 210,120');
+    expect(received.at(-1)).toBe('pointerup 210,120');
+});
+
+it('lets go of what the hand holds where the hand is, and then aims from the middle again', () => {
+    pressesAhead = true;
+    startMouse();
+    isHandOut = true;
+    mouse.followHand();
+    sendMouse('pointerdown');
+    moveMouse(20);
+    received.length = 0;
+    isHandOut = false;
+    mouse.followHand();
+    expect(received).toEqual(['pointerup 230,120', 'pointermove 210,120']);
 });
 
 it('moves the hand from the middle of the view, and presses where it is', () => {

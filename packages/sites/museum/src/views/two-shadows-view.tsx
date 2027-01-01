@@ -1,6 +1,7 @@
 /** @jsxImportSource @mvtjs/pixi-3d */
 
-import { type Container3D, CubeGeometry, CylinderGeometry, FlatMaterial, Material3D } from '@pixi/3d';
+import { type Container3D, CubeGeometry, CylinderGeometry, FlatMaterial, Material3D, type SpotLight } from '@pixi/3d';
+import { createReaction } from '@mvtjs/utils';
 import { TWO_SHADOWS_LAMP, TWO_SHADOWS_SPOT, TWO_SHADOWS_STAND_HEIGHT, TWO_SHADOWS_STAND_RADIUS } from '../data';
 import { listenToTurning } from './listen-to-turning';
 import { createTwoShadowsGeometry, TWO_SHADOWS_SIZE } from './two-shadows-geometry';
@@ -54,12 +55,20 @@ export function TwoShadowsView({ turn, isUsable, isShown, isLit, onHeldChanged, 
             <mesh geometry={block} material={wood} y={DISC_HEIGHT} />
         </group>
     );
+    let light: SpotLight | undefined;
+    // Nothing else in the lamp's light ever moves, and drawing its shadow every frame is slow
+    const drawShadowWhenBlockTurns = createReaction({ watch: turn, react: () => light?.refreshShadows() });
+    const drawShadowWhenLampComesOn = createReaction({ watch: isLit, react: () => light?.refreshShadows() });
     const turning = listenToTurning({ target: turntable, radius: TWO_SHADOWS_SIZE / 2, onHeldChanged, onTurned });
 
     return (
         <group
             owns={[block, wood, disc, steel, barrel, lens, arm, plate, black, glow]}
-            onRefresh={() => turning.setEnabled(isUsable())}
+            onRefresh={() => {
+                turning.setEnabled(isUsable());
+                drawShadowWhenBlockTurns();
+                drawShadowWhenLampComesOn();
+            }}
         >
             <group visible={isShown}>
                 {turntable}
@@ -72,6 +81,7 @@ export function TwoShadowsView({ turn, isUsable, isShown, isLit, onHeldChanged, 
             </group>
             {/* It shines from the lamp itself, but PixiJS 3D leaves out of its shadow whatever is within a metre of it */}
             <spotLight
+                ref={(each) => { light = each; }}
                 color={0xfff1dc}
                 intensity={LAMP_INTENSITY}
                 range={9}
@@ -100,4 +110,4 @@ const DISC_HEIGHT = 0.03;
 const BARREL_LENGTH = 0.2;
 const LAMP_INTENSITY = 45;
 /** The block's layers are thin, and a shadow drawn further in than this would lose the thinnest parts of it. */
-const LAMP_SHADOW = { normalBias: 0.01 };
+const LAMP_SHADOW = { normalBias: 0.01, update: 'manual' } as const;

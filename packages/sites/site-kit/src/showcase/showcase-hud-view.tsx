@@ -1,6 +1,6 @@
 /** @jsxImportSource @mvtjs/pixi */
 
-import type { Container } from 'pixi.js';
+import type { Container, Text } from 'pixi.js';
 import type { ValueOrGetter } from '@mvtjs/pixi';
 
 // ---------------------------------------------------------------------------
@@ -13,6 +13,8 @@ export interface ShowcaseHudViewBindings {
     readonly height: number;
     /** The help to show along the bottom of the view. An empty string hides it. */
     readonly hint: () => string;
+    /** How far the help is from the bottom of the view, such as to keep clear of a touch pad. Defaults to 28. */
+    readonly hintBottom?: ValueOrGetter<number>;
     /** A line in the top corner, such as how many halls deep the visitor is. An empty string hides it. */
     readonly cornerLine: () => string;
 }
@@ -21,21 +23,54 @@ export interface ShowcaseHudViewBindings {
 // View
 // ---------------------------------------------------------------------------
 
-/** A line of help over a showcase, such as how to play the entry in reach, and a line in the corner. */
-export function ShowcaseHudView({ width, height, hint, cornerLine }: ShowcaseHudViewBindings): Container {
-    const middle = typeof width === 'function' ? () => width() / 2 : width / 2;
+/**
+ * A line of help over a showcase, such as how to play the entry in reach, and
+ * a line in the corner. Help that's too long for a narrow view, such as a
+ * phone's held upright, is smaller, and goes on to more lines if it must.
+ */
+export function ShowcaseHudView({ width, height, hint, hintBottom = 28, cornerLine }: ShowcaseHudViewBindings): Container {
+    let fittedWidth = -1;
+    let fittedHint = '';
     return (
         <container>
-            <text text={hint} x={middle} y={height - 28} anchorX={0.5} anchorY={1} style={STYLE} />
+            <text
+                y={() => height - (typeof hintBottom === 'function' ? hintBottom() : hintBottom)}
+                anchorX={0.5}
+                anchorY={1}
+                style={STYLE}
+                onRefresh={fitHint}
+            />
             <text text={cornerLine} x={16} y={12} style={CORNER_STYLE} />
         </container>
     );
+
+    /** Writes the help, and fits it to the view's width, as either changes. */
+    function fitHint(text: Text): void {
+        const viewWidth = typeof width === 'function' ? width() : width;
+        const nextHint = hint();
+        if (viewWidth === fittedWidth && nextHint === fittedHint) return;
+        fittedWidth = viewWidth;
+        fittedHint = nextHint;
+        text.text = nextHint;
+        text.x = viewWidth / 2;
+        text.scale.set(1);
+        text.style.wordWrap = false;
+        const room = viewWidth - 2 * SIDE_MARGIN;
+        if (text.width <= room) return;
+        const scale = Math.max(SMALLEST_SCALE, room / text.width);
+        text.scale.set(scale);
+        text.style.wordWrap = true;
+        text.style.wordWrapWidth = room / scale;
+    }
 }
 
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
 
+/** How small the help gets before it goes on to more lines, and how far it is from the view's sides. */
+const SMALLEST_SCALE = 0.6;
+const SIDE_MARGIN = 12;
 const STYLE = {
     fill: 0xffffff,
     fontFamily: 'system-ui, sans-serif',

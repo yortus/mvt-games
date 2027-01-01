@@ -15,8 +15,6 @@ export interface FootstepAudioViewBindings {
     readonly footstepCount: () => number;
     /** What the floor is made of where the last footstep landed. */
     readonly footstepFloor: () => FloorLook;
-    /** Whether the visitor sprints, and so lands harder. */
-    readonly isSprinting: () => boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -28,7 +26,7 @@ export interface FootstepAudioViewBindings {
  * a little to the right. Nobody's footsteps are all the same, so the note and
  * the volume change a little from one to the next.
  */
-export function FootstepAudioView({ sfx, footstepCount, footstepFloor, isSprinting }: FootstepAudioViewBindings): Container {
+export function FootstepAudioView({ sfx, footstepCount, footstepFloor }: FootstepAudioViewBindings): Container {
     const view = new Container();
     view.label = 'footstep-audio';
     const playFootstepSoundOnEachFootstep = createReaction({
@@ -44,7 +42,7 @@ export function FootstepAudioView({ sfx, footstepCount, footstepFloor, isSprinti
         const { semitones, volume } = VARIATIONS[count % VARIATIONS.length];
         sfx.play(FOOTSTEP_SOUNDS[floor], {
             note: FOOTSTEP_NOTES[floor] + semitones,
-            volume: volume * (isSprinting() ? SPRINTING_VOLUME : 1),
+            volume,
             pan: count % 2 === 0 ? -FOOT_PAN : FOOT_PAN,
         });
     }
@@ -64,6 +62,5 @@ const VARIATIONS = [
     { semitones: -0.9, volume: 0.9 },
     { semitones: 1.1, volume: 0.82 },
 ] as const;
-const SPRINTING_VOLUME = 1.15;
 /** How far each foot is from the middle, from 0 to 1. */
 const FOOT_PAN = 0.14;

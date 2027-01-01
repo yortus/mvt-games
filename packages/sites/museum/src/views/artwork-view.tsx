@@ -4,9 +4,12 @@ import { type BaseMaterial3D, Container3D, CubeGeometry, FlatMaterial, Material3
 import { ScreenView, setRefresh, setUpdate } from '@mvtjs/pixi-3d';
 import type { Artwork, ArtworkSession } from '../artworks';
 import { COLUMN_GAP, COLUMN_WIDTH, FRAME_WIDTH, type HungArtwork, MOUNT_WIDTH, PICTURE_STANDOFF } from '../data';
+import type { LinkState } from '../models';
 import { computePanelHeight, ControlsPanelView, PANEL_WIDTH } from './controls-panel-view';
 import type { ControlsPanelViewModel } from './controls-panel-view-model';
 import { createLabelTexture } from './label-texture';
+import { LINK_PLATE_GAP, LINK_PLATE_HEIGHT, LINK_PLATE_WIDTH, type LinkPlates, LinkPlateView } from './link-plate-view';
+import { MadeWhenSeenView } from './made-when-seen-view';
 import { UNDO_ACES_BIT } from './undo-aces-bit';
 
 // ---------------------------------------------------------------------------
@@ -21,11 +24,23 @@ export interface ArtworkViewBindings {
     readonly findPanel: (session: ArtworkSession) => ControlsPanelViewModel;
     /** Whether the artwork and its controls run. While they don't, their last picture stays on the wall. */
     readonly isRunning: () => boolean;
+    /** The shortest time between one picture of the artwork and the next, in milliseconds. */
+    readonly minFrameMs: () => number;
+    /** How many of the screen's pixels a metre covers, as far away as the artwork is from the visitor. It decides how sharply the picture is drawn. */
+    readonly pixelsPerMetre: () => number;
     /** Whether the visitor is close enough for a pointer to work on the picture and the controls. */
     readonly isUsable: () => boolean;
     /** Whether the visitor is taking a closer look, so that the keys work the controls. */
     readonly isInView: () => boolean;
     readonly isShown: () => boolean;
+    /** Whether to make the picture or the label now, if it isn't made yet. */
+    readonly canMake: () => boolean;
+    /** What the plates that copy a link are made of, or undefined for something without a link of its own, such as the map. */
+    readonly plates: LinkPlates | undefined;
+    /** What has become of the link to this artwork. */
+    readonly linkState: () => LinkState;
+    /** The visitor pressed the plate that copies the link. */
+    readonly onLinkPressed: () => void;
     /** Whether the light over the picture is on. */
     readonly isLit: () => boolean;
 }
@@ -45,7 +60,7 @@ export interface ArtworkViewBindings {
  * instead, with its own colour and brightness. The mount, the label and the
  * controls are dark. A polished floor shows them all upside down.
  */
-export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isInView, isShown, isLit }: ArtworkViewBindings): Container3D {
+export function ArtworkView({ hung, session, findPanel, isRunning, minFrameMs, pixelsPerMetre, isUsable, isInView, isShown, canMake, plates, linkState, onLinkPressed, isLit }: ArtworkViewBindings): Container3D {
     const { artwork, x, z, floor, facing, ceiling, pictureWidth, pictureHeight, middleHeight, hasColumn, isInTheDark, isReflected, isGilt, hasLight } = hung;
     const mountWidth = pictureWidth + 2 * MOUNT_WIDTH;
     const mountHeight = pictureHeight + 2 * MOUNT_WIDTH;
@@ -68,11 +83,12 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
     // The picture and the controls of the artwork that's here now, which come and go with it
     const screens = new Container3D();
     let shownSession: ArtworkSession | undefined;
-    // Presentation state: how much of the blank sheet still shows over the picture
-    let blankness = 1;
-    showSession();
-    // One that's ready from the start doesn't fade in
-    if (shownSession !== undefined) blankness = 0;
+    // Presentation state: how sharply the picture and the controls are drawn
+    let pictureResolution = 1;
+    let cardResolution = 1;
+    chooseResolutions();
+    // Presentation state: how much of the blank sheet still shows over the picture. One that's ready from the start doesn't fade in
+    let blankness = session() === undefined ? 1 : 0;
 
     const view = (
         <group
@@ -97,7 +113,28 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
                 visible={() => blankness > 0}
                 onRefresh={() => { sheet.alpha = blankness; }}
             />
-            {hasColumn ? <LabelView artwork={artwork} x={columnX} top={top} isDark={isInTheDark} reflectionY={isReflected ? reflectionY : undefined} /> : undefined}
+            {hasColumn
+                ? (
+                        <MadeWhenSeenView
+                            canMake={canMake}
+                            make={() => <LabelView artwork={artwork} x={columnX} top={top} isDark={isInTheDark} reflectionY={isReflected ? reflectionY : undefined} />}
+                        />
+                    )
+                : undefined}
+            {plates === undefined || !hasColumn
+                ? undefined
+                : (
+                        <LinkPlateView
+                            plates={plates}
+                            x={columnX + (LINK_PLATE_WIDTH - COLUMN_WIDTH) / 2}
+                            y={-top - LINK_PLATE_GAP - LINK_PLATE_HEIGHT / 2}
+                            z={ON_WALL}
+                            isDark={isInTheDark}
+                            state={linkState}
+                            isUsable={isUsable}
+                            onPressed={onLinkPressed}
+                        />
+                    )}
             {isInTheDark ? <pointLight color={() => shownSession?.glow?.colour() ?? 0x000000} intensity={findGlowIntensity} range={9} radius={0.4} z={GLOW_STANDOFF} visible={isLit} /> : undefined}
             {hasLight && !isInTheDark
                 ? (
@@ -121,17 +158,25 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
     const whole = <group>{view}</group>;
     setUpdate(whole, (deltaMs) => {
         if (shownSession !== undefined) blankness = Math.max(0, blankness - deltaMs / FADE_IN_MS);
+        if (isRunning()) chooseResolutions();
     });
     setRefresh(whole, showSession);
     return whole;
 
+    function chooseResolutions(): void {
+        const needed = pixelsPerMetre();
+        pictureResolution = chooseResolution(pictureResolution, (needed * pictureHeight) / artwork.height);
+        cardResolution = chooseResolution(cardResolution, (needed * COLUMN_WIDTH) / PANEL_WIDTH);
+    }
+
     /** Shows the artwork that's here now, if it isn't the one showing, and destroys the one that was. */
     function showSession(): void {
         const next = session();
-        if (next === shownSession) return;
+        if (next === shownSession || (next !== undefined && !canMake())) return;
+        const isFirst = shownSession === undefined && blankness === 0;
         for (const child of screens.removeChildren()) child.destroy({ children: true });
         shownSession = next;
-        blankness = 1;
+        if (!isFirst) blankness = 1;
         if (next === undefined) return;
         const picture = ScreenView({
             content: next.view,
@@ -139,11 +184,12 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
             contentHeight: artwork.height,
             width: pictureWidth,
             height: pictureHeight,
-            resolution: 2,
+            // One that never moves is drawn once, as sharply as it's ever needed
+            resolution: artwork.costMs > 0 && !artwork.isAlwaysSharp ? () => pictureResolution : SHARPEST,
             antialias: true,
             hasMipmaps: true,
-            // One that never moves is drawn once
             isLive: artwork.costMs > 0 && isRunning,
+            minFrameMs,
             isInteractive: artwork.hasUsablePicture && isUsable,
             extraBits: UNLIT_BITS,
         });
@@ -160,9 +206,12 @@ export function ArtworkView({ hung, session, findPanel, isRunning, isUsable, isI
             contentHeight,
             width: COLUMN_WIDTH,
             height: panelHeight,
+            resolution: () => cardResolution,
             antialias: true,
             hasMipmaps: true,
             isLive: isRunning,
+            // It changes only as the visitor uses it, but for a control that an artwork moves by itself
+            minFrameMs: () => (isUsable() ? 0 : FAR_CARD_MS),
             isInteractive: isUsable,
             extraBits: UNLIT_BITS,
         });
@@ -192,8 +241,25 @@ const GLOW_STANDOFF = 0.7;
 const GLOW_INTENSITY = 6;
 /** Where the light shines: the picture, and a little toward its label. */
 const PICTURE_MIDDLE = { x: 0.25, y: 0, z: 0 };
+/** How often the controls are drawn while nobody is close enough to use them. */
+const FAR_CARD_MS = 250;
+/** How sharply a picture can be drawn, in the texture's pixels for each of its own. */
+const BLURRIEST = 0.5;
+const SHARPEST = 2;
 /** How long a picture takes to fade in, once it's loaded. */
 const FADE_IN_MS = 900;
+
+/**
+ * Returns the resolution to draw at, when the screen shows `needed` pixels
+ * for each of the content's own. It goes up or down by doubles, and only
+ * once it's well past what's needed, since each change makes a new texture.
+ */
+function chooseResolution(current: number, needed: number): number {
+    let next = current;
+    while (next < SHARPEST && needed > next * 1.2) next *= 2;
+    while (next > BLURRIEST && needed < next * 0.5) next /= 2;
+    return next;
+}
 
 interface LabelViewBindings {
     readonly artwork: Artwork;
