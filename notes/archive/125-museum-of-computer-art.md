@@ -10,7 +10,8 @@
 > to one, read its label, and change it with the controls beside it. The
 > museum opens with one gallery, then grows a gallery at a time.
 
-**Status:** all five stages are done, and it has grown since, to
+**Status:** finished, and live at [yortus.com/molp](https://yortus.com/molp/)
+since 2027-01-01. All five stages are done, and it has grown since, to
 eleven galleries: Chaos, Mathematics, Nature, Logic, the Night Room, Painting,
 Film, Illusions, Pixels, Sound and Machines. The Lower Hall's wall is full now.
 It's called the Museum of Living Pictures. [What the spike found](#13-what-the-spike-found) is at the
@@ -27,8 +28,8 @@ so the measurements are all in section 13.
 [a standalone game's page](../../packages/games/game-kit/README.md#a-standalone-game),
 [`@mvtjs/pixi-3d`](../../packages/libraries/pixi-3d/README.md),
 [the originality rules](../../packages/sites/arcade/src/entries/README.md#originality),
-[106](../archive/106-showcases-as-a-site-mode.md) and
-[108](../archive/108-showcases-out-of-the-entries.md) (how the showcases
+[106](106-showcases-as-a-site-mode.md) and
+[108](108-showcases-out-of-the-entries.md) (how the showcases
 came about).
 
 **Terms.** A **gallery**, in lower case, is one themed room of the museum.
@@ -1286,4 +1287,5 @@ what it builds.
 - **These have to be set up once, before the first deploy**: the public repo
   `yortus/molp`; a deploy key on it with write access, whose private half is this
   repo's secret `MOLP_DEPLOY_KEY`; and, after the first deploy, its Pages source
-  set to the `gh-pages` branch. The repo and the key were set up on 2027-01-01.
+  set to the `gh-pages` branch. The repo and the key were set up on 2027-01-01,
+  and GitHub set the source by itself when the first deploy arrived that day.
