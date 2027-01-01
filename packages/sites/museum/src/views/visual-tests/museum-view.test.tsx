@@ -14,8 +14,9 @@ import { MuseumView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../museum-view';
 
 const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT };
 
-// From under the balcony, with the spheres that hang from the glass roof, the two curved flights, and the doorway to the Night Room between them
-pixiTest('in the atrium', SIZE, () => createMuseumAt({ x: 0, z: 9.4, floor: 0, heading: NORTH }));
+// From under the balcony, with the spheres that hang from the glass roof, the two curved flights, and the doorway to the Night Room between them.
+// The artworks in the rooms around it are out of sight from here, so the test doesn't start them. Drawing them all would make it too slow for CI
+pixiTest('in the atrium', SIZE, () => createMuseumAt({ x: 0, z: 9.4, floor: 0, heading: NORTH }, { hasArtworks: false }));
 
 // On the way to Mathematics, where the corridor bends, with a real work on the wall, and its credit under its label
 pixiTest('in the corridor', SIZE, () => createMuseumAt({ x: 15.4, z: -0.9, floor: 0, heading: EAST + 0.35 }));
@@ -29,7 +30,7 @@ pixiTest('in the Night Room', SIZE, () => createMuseumAt(arriveAt('Night Room'))
 // A closer look at an artwork, with its label and its controls beside it
 pixiTest('stepped up to an artwork', SIZE, () => {
     const { area } = findArtwork('snowflake');
-    return createMuseumAt({ x: area.x + area.normalX * 1.7, z: area.z + area.normalZ * 1.7, floor: 0, heading: Math.atan2(-area.normalZ, -area.normalX) }, true);
+    return createMuseumAt({ x: area.x + area.normalX * 1.7, z: area.z + area.normalZ * 1.7, floor: 0, heading: Math.atan2(-area.normalZ, -area.normalX) }, { isSteppedUp: true });
 });
 
 // Leaving the museum destroys its view, which must free every geometry, material and texture that it made
@@ -63,9 +64,9 @@ it('destroys the view of an artwork that the visitor has left behind, and shows 
 // Internals
 // ---------------------------------------------------------------------------
 
-async function createMuseumAt(start: VisitorPlace, isSteppedUp = false): Promise<Container> {
+async function createMuseumAt(start: VisitorPlace, { isSteppedUp = false, hasArtworks = true } = {}): Promise<Container> {
     const model = createMuseumModel({ start });
-    const sessions = await startArtworks(model);
+    const sessions = hasArtworks ? await startArtworks(model) : [];
     if (isSteppedUp) model.stepUp();
     const view = createView(model, (index) => sessions[index]);
     await advanceTime(isSteppedUp ? STEP_MS + 50 : 0, model, view);
