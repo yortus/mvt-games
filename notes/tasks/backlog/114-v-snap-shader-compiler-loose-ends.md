@@ -47,7 +47,7 @@ They don't block anything today, since every image in the repo passes.
   the shaders. v-snap's How It Works says that each shader compiler "draws
   exactly the same images on every machine", which needs correcting. It's also a
   reason to keep the tolerance within one shader compiler. Found by
-  [128](../../proposals/128-v-snap-upgrade-browser.md)'s trials.
+  [128](../../archive/128-v-snap-upgrade-browser.md)'s trials.
 
 ## Acceptance criteria
 

@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-12-30 |
-| Updated  | 2026-12-31 |
+| Updated  | 2027-01-01 |
 
 ## Description
 
@@ -20,8 +20,11 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
 
 ### For the next release
 
-- **Move v-snap to Playwright 1.66.1.** This matters most to users. v-snap
-  accepts only Playwright 1.65.0, so a project that uses v-snap can't move
+- **Move v-snap to Playwright 1.66.1.** Settled by
+  [128](../../archive/128-v-snap-upgrade-browser.md), in v-snap 0.11.0. It works
+  with any Playwright from 1.65, below 2, and a project chooses its browser
+  separately. What follows is from before that. This matters most to users.
+  v-snap accepts only Playwright 1.65.0, so a project that uses v-snap can't move
   to a newer one. 1.66.1 was the latest on 2026-12-30, so check for a newer
   one first. The steps are in
   [v-snap's CONTRIBUTING](../../../packages/libraries/v-snap/CONTRIBUTING.md),
@@ -36,7 +39,8 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
   before looking into them. If canvas images still differ, look at each one
   before updating its reference.
 
-- **Accept every version of Playwright that draws the same images.** Today,
+- **Accept every version of Playwright that draws the same images.** Replaced by
+  128 too, so don't start it. The trial below is still a useful record. Today,
   each new version means a v-snap release that drops the one before. Instead,
   v-snap would list the versions that it has tested, such as
   `1.65.1 || 1.65.2 || 1.66.0 || 1.66.1`. In an npm trial, a project could
@@ -66,10 +70,7 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
   of the oldest and newest versions on the list before each release, the
   Chrome build recorded in each reference, and changes to the
   `playwright-releases` workflow and the docs. The docs should ask for a
-  committed lockfile, so that a team shares one version. Don't start this
-  until [128](../../proposals/128-v-snap-upgrade-browser.md) is decided. It
-  lets a project choose its browser separately from Playwright, and would
-  replace this list.
+  committed lockfile, so that a team shares one version.
 
 - **v-snap can't load a variable font in WOFF2.** Registering one with
   `vsnap({ fonts })` fails inside fontkit, with `Cannot read properties of
@@ -100,8 +101,9 @@ doing it.
 
 ## Acceptance Criteria
 
-- [ ] A released v-snap needs Playwright 1.66.1 or later, as one exact
-      version, and the visual tests pass on Windows, Linux and macOS
+- [x] A released v-snap works with Playwright 1.66.1, and the visual tests
+      pass on Windows, Linux and macOS (done by 128, which accepts a range of
+      versions rather than one)
 - [ ] v-snap loads a variable WOFF2 font, or says clearly that it can't
 - [ ] awesome-vitest no longer says that v-snap tests HTML views, or a pull
       request there says so
@@ -114,3 +116,5 @@ doing it.
 - 2026-12-31: Added the list of accepted Playwright versions, with the trial
   behind it. The trial also settles the question about the 7 failed images: 6
   of them still fail as canvas tests, and 3 more do.
+- 2027-01-01: 128 settled the first two items, and was released in 0.11.0. So
+  issue #4 can be closed.
