@@ -45,6 +45,10 @@ export interface Comparison {
      * what's allowed doesn't spread it over a real change.
      */
     readonly changedRect: VisualRect | undefined;
+    /** The smallest rectangle holding every pixel that differs at all. */
+    readonly wholeRect: VisualRect | undefined;
+    /** The pixel that differs the most, or the first of several. If none differs, it's the image's first. */
+    readonly largestAt: { readonly x: number; readonly y: number };
     /** Whether every pixel is within the tolerance. */
     readonly isWithinTolerance: boolean;
     /** Whether every pixel is within what's allowed, so that the image passes. */
@@ -77,6 +81,7 @@ export function compareImages(options: { readonly expected: RgbaImage; readonly 
     let excused = 0;
     let exceeded = 0;
     let maxDelta = 0;
+    let largestAt = { x: 0, y: 0 };
     const all = createBounds(width, height);
     const beyond = createBounds(width, height);
     for (let i = 0; i < diff.length; i += 4) {
@@ -89,9 +94,12 @@ export function compareImages(options: { readonly expected: RgbaImage; readonly 
             continue;
         }
         changed++;
-        maxDelta = Math.max(maxDelta, delta);
         const x = (i / 4) % width;
         const y = Math.floor(i / 4 / width);
+        if (delta > maxDelta) {
+            maxDelta = delta;
+            largestAt = { x, y };
+        }
         all.add(x, y);
         if (delta <= TOLERANCE) {
             diff.set(WITHIN_COLOUR, i);
@@ -107,8 +115,9 @@ export function compareImages(options: { readonly expected: RgbaImage; readonly 
         }
         diff[i + 3] = 255;
     }
-    const changedRect = exceeded > 0 ? beyond.toRect() : all.toRect();
-    return { changed, excused, exceeded, maxDelta, changedRect, isWithinTolerance: maxDelta <= TOLERANCE, isClose: exceeded === 0, diff: { width, height, pixels: diff } };
+    const wholeRect = all.toRect();
+    const changedRect = beyond.toRect() ?? wholeRect;
+    return { changed, excused, exceeded, maxDelta, changedRect, wholeRect, largestAt, isWithinTolerance: maxDelta <= TOLERANCE, isClose: exceeded === 0, diff: { width, height, pixels: diff } };
 }
 
 // ---------------------------------------------------------------------------

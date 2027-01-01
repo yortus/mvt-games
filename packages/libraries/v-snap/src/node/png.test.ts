@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { decodePng, encodePng, hashImage, type RgbaImage, readPngHash, readPngShaderCompiler } from './png.ts';
+import { decodePng, encodePng, hashImage, type RgbaImage, readPngBrowser, readPngHash, readPngShaderCompiler } from './png.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'visual-png-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -33,15 +33,16 @@ describe('encodePng', () => {
         expect(readPngHash(file)).toBe(hashImage(p));
     });
 
-    it('carries the shader compiler that drew a reference, beside the hash, when given one', () => {
+    it('carries the shader compiler and the browser that drew a reference, beside the hash, when given them', () => {
         const p = createImage(64, 48, 5);
-        const withCompiler = join(dir, 'with-compiler.png');
-        const without = join(dir, 'without-compiler.png');
-        writeFileSync(withCompiler, encodePng(p, { shaderCompiler: 'llvm' }));
+        const drawnBy = { shaderCompiler: 'llvm', browser: '158.0.8127.18' };
+        const withRecord = join(dir, 'with-record.png');
+        const without = join(dir, 'without-record.png');
+        writeFileSync(withRecord, encodePng(p, { drawnBy }));
         writeFileSync(without, encodePng(p));
-        expect({ hash: readPngHash(withCompiler), shaderCompiler: readPngShaderCompiler(withCompiler) }).toEqual({ hash: hashImage(p), shaderCompiler: 'llvm' });
-        expect(readPngShaderCompiler(without)).toBeUndefined();
-        expect([...decodePng(readFileSync(withCompiler)).pixels]).toEqual([...p.pixels]);
+        expect({ hash: readPngHash(withRecord), shaderCompiler: readPngShaderCompiler(withRecord), browser: readPngBrowser(withRecord) }).toEqual({ hash: hashImage(p), ...drawnBy });
+        expect([readPngShaderCompiler(without), readPngBrowser(without)]).toEqual([undefined, undefined]);
+        expect([...decodePng(readFileSync(withRecord)).pixels]).toEqual([...p.pixels]);
     });
 });
 

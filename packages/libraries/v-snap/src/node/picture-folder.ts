@@ -17,6 +17,8 @@
  * changes nothing, such as one to zoom in, leaves it alone. And a picture that
  * the latest change didn't reach is the same in `last/`, however it changed
  * before that.
+ *
+ * The `v-snap upgrade-browser` command writes its sheets in `.vsnap/upgrade/`.
  */
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -69,8 +71,7 @@ export const LAST_SET = 'last';
 
 /** Returns the folder for a file's images. It's created as the first image is saved. */
 export function createPictureFolder(options: { readonly root: string; readonly file: string }): PictureFolder {
-    const own = join(options.root, FOLDER);
-    const dir = join(own, 'images', toFolderName(relative(options.root, options.file).replaceAll('\\', '/')));
+    const dir = join(options.root, FOLDER, 'images', toFolderName(relative(options.root, options.file).replaceAll('\\', '/')));
     const lastDir = join(dir, LAST_SET);
     const keptDir = join(dir, 'kept');
     return {
@@ -111,9 +112,8 @@ export function createPictureFolder(options: { readonly root: string; readonly f
     };
 
     function save(name: string, image: RgbaImage): string {
+        createOwnFolder(options.root);
         mkdirSync(dir, { recursive: true });
-        const ignore = join(own, '.gitignore');
-        if (!existsSync(ignore)) writeFileSync(ignore, '*\n');
         const path = join(dir, name);
         writeFileSync(path, encodePng(image));
         return path;
@@ -129,6 +129,15 @@ export function createPictureFolder(options: { readonly root: string; readonly f
 // ---------------------------------------------------------------------------
 // Functions
 // ---------------------------------------------------------------------------
+
+/** Creates `.vsnap/` in a root, with a `.gitignore` so that git ignores all of it, and returns its path. */
+export function createOwnFolder(root: string): string {
+    const own = join(root, FOLDER);
+    mkdirSync(own, { recursive: true });
+    const ignore = join(own, '.gitignore');
+    if (!existsSync(ignore)) writeFileSync(ignore, '*\n');
+    return own;
+}
 
 /**
  * Returns the name of the folder for a file's images, from its path relative

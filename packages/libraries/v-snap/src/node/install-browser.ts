@@ -1,60 +1,38 @@
 /**
- * A global setup step for v-snap's project. Vitest runs it in Node before
- * the browser starts. It installs Playwright's headless shell if it is
- * missing, which happens once, on a machine's first run. Every v-snap
- * project runs it, so it checks only once in each run.
+ * The global setup step of v-snap's project. Vitest runs it in Node, before
+ * the project's first test, and only if the project has tests to run. It
+ * installs the project's browser if it's missing, which happens once on each
+ * machine. It also stops the run if the project's browser can't be told.
+ *
+ * Vitest loads this file by its path, and passes it only the project. So the
+ * project carries what to run, in the plugin that `createInstallPlugin`
+ * returns.
  */
 
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import type { Plugin } from 'vitest/config';
+import type { TestProject } from 'vitest/node';
 
-export default function installBrowser(): void {
-    if (process.env.VSNAP_BROWSER_CHECKED === '1') return;
-    const playwright = dirname(createRequire(import.meta.url).resolve('playwright/package.json'));
-    if (!isHeadlessShellInstalled(playwright)) {
-        // Playwright's installer reports its download. It goes to standard
-        // error, so that it can't corrupt a reporter's output on standard
-        // output.
-        const result = spawnSync(process.execPath, [join(playwright, 'cli.js'), 'install', 'chromium-headless-shell'], { stdio: ['ignore', 2, 2] });
-        if (result.status !== 0) throw new Error(`Playwright could not install its headless shell (exit code ${result.status}).`);
-    }
-    process.env.VSNAP_BROWSER_CHECKED = '1';
+// ---------------------------------------------------------------------------
+// Functions
+// ---------------------------------------------------------------------------
+
+export default function runInstall(project: TestProject): void {
+    const plugin = project.vite.config.plugins.find((p) => p.name === PLUGIN_NAME);
+    if (plugin === undefined) throw new Error(`The project ${project.name} doesn't have v-snap's browser plugin. This is a bug in v-snap.`);
+    (plugin.api as InstallApi).install();
+}
+
+/** Returns the plugin that tells this setup step how to install a project's browser. */
+export function createInstallPlugin(install: () => void): Plugin {
+    return { name: PLUGIN_NAME, api: { install } satisfies InstallApi };
 }
 
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
 
-/**
- * Returns whether the headless shell that this Playwright launches is
- * installed, without starting Playwright's installer, which takes about
- * 0.4 s even when there is nothing to do. Playwright installs each browser
- * in a folder named for its revision, in its cache, and marks it complete
- * when the install finishes. When the answer is unsure, it says no, and the
- * installer runs.
- */
-function isHeadlessShellInstalled(playwright: string): boolean {
-    try {
-        const core = dirname(createRequire(join(playwright, 'package.json')).resolve('playwright-core/package.json'));
-        const browsers = JSON.parse(readFileSync(join(core, 'browsers.json'), 'utf8')) as { browsers: { name: string; revision: string }[] };
-        const shell = browsers.browsers.find((b) => b.name === 'chromium-headless-shell');
-        if (shell === undefined) return false;
-        return existsSync(join(findBrowsersFolder(core), `chromium_headless_shell-${shell.revision}`, 'INSTALLATION_COMPLETE'));
-    }
-    catch {
-        return false;
-    }
-}
+const PLUGIN_NAME = 'v-snap:install-browser';
 
-/** Returns the folder where Playwright keeps its browsers, as its documentation says it chooses it. */
-function findBrowsersFolder(core: string): string {
-    const set = process.env.PLAYWRIGHT_BROWSERS_PATH;
-    if (set === '0') return join(core, '.local-browsers');
-    if (set !== undefined && set !== '') return set;
-    if (process.platform === 'win32') return join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'ms-playwright');
-    if (process.platform === 'darwin') return join(homedir(), 'Library', 'Caches', 'ms-playwright');
-    return join(process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache'), 'ms-playwright');
+interface InstallApi {
+    readonly install: () => void;
 }

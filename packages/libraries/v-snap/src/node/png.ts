@@ -1,8 +1,9 @@
 /**
  * Reads and writes reference images as PNG files. Each file carries the
  * hash of its pixels in a text chunk right after the PNG header. A reference
- * also carries the shader compiler that drew it, in a second text chunk
- * (see `src/shared/shader-compiler.ts`). So a test run can read both from the
+ * also carries the shader compiler and the browser that drew it, in text
+ * chunks of their own (see `src/shared/shader-compiler.ts` and
+ * `src/node/supported-browsers.ts`). So a test run can read them all from the
  * first couple of hundred bytes of the file, without decoding the image.
  */
 
@@ -20,6 +21,14 @@ export interface RgbaImage {
     readonly width: number;
     readonly height: number;
     readonly pixels: Uint8Array;
+}
+
+/** What drew an image, which its reference records. */
+export interface DrawnBy {
+    /** SwiftShader's shader compiler, such as `subzero`. */
+    readonly shaderCompiler: string;
+    /** Chrome's version, such as `158.0.8127.18`. */
+    readonly browser: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -46,15 +55,15 @@ export function hashImage(image: RgbaImage): string {
  *   RGBA. Every image here is opaque. Each row uses whichever of PNG's
  *   five filters suits it best.
  *
- * A reference passes `shaderCompiler`, which goes in a second text chunk.
+ * A reference passes `drawnBy`, whose parts go in text chunks of their own.
  * An actual image or a diff, written for people to look at, leaves it out.
  *
  * The same pixels always give the same bytes with the same version of Node.
  */
-export function encodePng(image: RgbaImage, options: { readonly shaderCompiler?: string } = {}): Uint8Array {
+export function encodePng(image: RgbaImage, options: { readonly drawnBy?: DrawnBy } = {}): Uint8Array {
     const { width, height } = image;
-    const texts = [encodeChunk('tEXt', new TextEncoder().encode(`${HASH_KEYWORD}\0${hashImage(image)}`))];
-    if (options.shaderCompiler !== undefined) texts.push(encodeChunk('tEXt', new TextEncoder().encode(`${SHADER_COMPILER_KEYWORD}\0${options.shaderCompiler}`)));
+    const texts = [encodeText(HASH_KEYWORD, hashImage(image))];
+    if (options.drawnBy !== undefined) texts.push(encodeText(SHADER_COMPILER_KEYWORD, options.drawnBy.shaderCompiler), encodeText(BROWSER_KEYWORD, options.drawnBy.browser));
     const indexed = toIndexed(image);
     const extra: Uint8Array[] = [];
     let colourType: number;
@@ -124,6 +133,15 @@ export function readPngShaderCompiler(path: string): string | undefined {
     return readTextChunks(path).get(SHADER_COMPILER_KEYWORD);
 }
 
+/**
+ * Returns the version of the browser that a reference file records, read
+ * from the file's first bytes. Returns undefined if the file doesn't record
+ * one, as with a reference written before v-snap recorded browsers.
+ */
+export function readPngBrowser(path: string): string | undefined {
+    return readTextChunks(path).get(BROWSER_KEYWORD);
+}
+
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
@@ -131,6 +149,7 @@ export function readPngShaderCompiler(path: string): string | undefined {
 const SIGNATURE = Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
 const HASH_KEYWORD = 'vsnap';
 const SHADER_COMPILER_KEYWORD = 'vsnap-shader-compiler';
+const BROWSER_KEYWORD = 'vsnap-browser';
 
 /**
  * Returns the text chunks right after a PNG file's header, by keyword. Only
@@ -283,6 +302,11 @@ function predictPaeth(a: number, b: number, c: number): number {
     const pb = Math.abs(p - b);
     const pc = Math.abs(p - c);
     return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+}
+
+/** Returns a `tEXt` chunk, which holds a keyword and its text. */
+function encodeText(keyword: string, text: string): Uint8Array {
+    return encodeChunk('tEXt', new TextEncoder().encode(`${keyword}\0${text}`));
 }
 
 function encodeChunk(type: string, data: Uint8Array): Uint8Array {

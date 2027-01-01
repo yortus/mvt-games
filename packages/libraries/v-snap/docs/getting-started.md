@@ -5,7 +5,7 @@ project that already uses Vitest. The [README](../README.md) has the short
 version.
 
 - [Requirements](#requirements)
-- [Playwright Versions](#playwright-versions)
+- [The Browser](#the-browser)
 - [Adding v-snap to a Project](#adding-v-snap-to-a-project)
 - [An Example](#an-example)
 - [Your First Test](#your-first-test)
@@ -27,19 +27,16 @@ version.
   Vitest config doesn't include, point v-snap's `viteConfig` option at it.
   If you build with something else, write a small Vite config with the
   aliases and plugins that your views rely on.
-- **Playwright 1.65.0 exactly,** and Vitest's Playwright provider,
-  `@vitest/browser-playwright`, at the same version as `vitest`.
+- **Playwright 1.65 or later,** below version 2, and Vitest's Playwright
+  provider, `@vitest/browser-playwright`, at the same version as `vitest`.
   The provider is the package that lets Vitest drive Playwright's browser.
-  They're peer dependencies, so npm installs them along with v-snap. Make
-  sure that your project has only one copy of Playwright
-  (`npm ls playwright` lists them). v-snap installs the browser that this
-  copy launches, and that browser draws every image. A second copy could
-  launch a different browser, which would draw different images.
-  [Playwright Versions](#playwright-versions) says how v-snap follows
-  Playwright's releases.
+  They're peer dependencies, so npm installs them along with v-snap. You can
+  use whichever version your other tests need, since Playwright doesn't choose
+  the browser that draws your images.
 - **The browser.** v-snap draws in Playwright's Chrome Headless Shell, a
-  small build of Chromium that runs without a window (about 100 MB). The
-  first run downloads it into Playwright's cache. On a minimal Linux
+  small build of Chromium that runs without a window (about 140 MB). The
+  first run downloads it, and [The Browser](#the-browser) says which build it
+  is, and where it goes. On a minimal Linux
   system, such as a slim container image, the browser also needs some
   system libraries. `npx playwright install-deps chromium` installs them.
   [In CI](running-tests.md#in-ci) shows how to keep the browser between
@@ -51,33 +48,43 @@ version.
   views draws with your own copy of `pixi.js` (8.23 or later) or `three`
   (0.160 or later). So you install only the library that your views use.
 
-## Playwright Versions
+## The Browser
 
 Chromium draws every image, so the build of Chromium decides every pixel.
 A new build can draw the same view a little differently. A change to its
 2D graphics library, or to SwiftShader, the software renderer that runs
 its WebGL, can shift an antialiased edge or a gradient by a few levels.
-Nobody would see the difference, but the pixels change, so every
-reference made with the old build could fail. The images are the same on
-every machine only because every machine draws them with the same build.
+You'd rarely see the difference, but the pixels change, so a test could
+fail. The images are the same on every machine only because every machine
+draws them with the same build.
 
-Each version of Playwright names one build of Chromium. A new minor
-version, such as 1.65, brings a new build. A patch release sometimes does
-too. Playwright 1.65.0 draws with Chrome 158, and 1.65.1 with Chrome 159.
-So only an exact version of Playwright is sure to give you the same
-browser.
+So your project names its browser, in a file called `vsnap-browser.json`:
 
-- Each release of v-snap supports one exact version of Playwright, such as
-  1.65.0. npm installs that version along with v-snap.
-- When Playwright releases a new version, v-snap follows it with a release
-  of its own, checked against the new build.
-- Each run checks the browser's fingerprint, which names its exact build.
-  So if another version is installed, the run stops and tells you, rather
-  than quietly changing the images.
-- If your project lists `playwright` in its own `package.json`, list the
-  same exact version there, such as `"1.65.0"` and not `"^1.65.0"`.
-- If you also use Playwright for other tests, they share v-snap's version.
-  So you move them to a new version when v-snap moves.
+```json
+{ "chromium": "161.0.8219.4" }
+```
+
+- **v-snap writes the file for you.** A new project gets the newest browser
+  that v-snap can draw with. The run that writes your first reference image
+  also writes the file. Commit it with your references, and every machine
+  draws with that browser.
+- **The browser changes only when you decide to.** Upgrading v-snap or
+  Playwright doesn't change it. `npx v-snap upgrade-browser` moves your project
+  to a newer one, and shows you what that changed.
+  [Upgrading the Browser](upgrading-the-browser.md) covers it.
+- **v-snap downloads the browser once on each machine.** If your version of
+  Playwright comes with the same browser, they share it. Otherwise, v-snap
+  installs it with the version of Playwright that does, through `npx`. It keeps
+  it in a `v-snap` folder, inside the folder where Playwright keeps its
+  browsers. So that download needs access to npm's registry as well.
+- **Each version of v-snap can draw with a few browsers.** They're all recent
+  versions of Chrome, but not always the latest. A later version of v-snap may
+  drop an old one, and the changelog will say so. Move your project to a newer
+  browser before you upgrade to that version.
+
+If your project has reference images from v-snap 0.10 or earlier, you don't
+need to do anything. Without the file, v-snap keeps drawing with Chrome 158, as
+those versions did. The file is written when you first upgrade the browser.
 
 ## Adding v-snap to a Project
 
@@ -173,7 +180,8 @@ container, so the test uses `pixiTest`. For views drawn another way,
 Then run `npx vitest`. The first run downloads the browser. The test's
 image is new, so v-snap writes it as the test's reference image, beside
 the test file, as `hud-view.at-the-start.png`. Look at it to check that it
-shows what you expect, and commit it with the test. From then on, each run
+shows what you expect, and commit it with the test. The first run also writes
+`vsnap-browser.json`, so commit that too. From then on, each run
 compares the test's new image with that reference.
 
 [Writing Tests](writing-tests.md) covers the rest, such as tests of views

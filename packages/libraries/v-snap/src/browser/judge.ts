@@ -83,7 +83,7 @@ export function describeFailure(name: string, verdict: VisualVerdict, testName?:
         case 'new':
             return `Image '${name}' is new, and this run writes no new reference images, as Vitest writes no new snapshots in CI. Run ${update} where it can, and review ${verdict.actualFile ?? verdict.referenceFile}.`;
         case 'size':
-            return `Image '${name}' changed size from ${verdict.referenceSize}. See ${verdict.actualFile}. If the change is intended, run ${update}.`;
+            return `Image '${name}' changed size from ${verdict.referenceSize}.${describeBrowsers(verdict)} See ${verdict.actualFile}. If the change is intended, run ${update}.`;
         case 'unsound':
             return `Image '${name}' matches its reference, ${verdict.referenceFile}, but the reference ${verdict.problem}. Something other than v-snap wrote it, or changed it since, such as an image optimiser. `
                 + `This run writes no references, as in CI. Run ${update}, or the tests outside CI, to rewrite it, and commit it.`;
@@ -92,7 +92,7 @@ export function describeFailure(name: string, verdict: VisualVerdict, testName?:
                 + `Linux tells the two names apart, so the test would fail there. Run ${update} to rename the reference.`;
         default: {
             const where = `The actual image is ${verdict.actualFile}, the reference image is ${verdict.referenceFile}, and the diff is ${verdict.diffFile}`;
-            return `Image '${name}' differs from its reference in ${describeDifference(verdict)}.${describeShaderCompilers(verdict)} ${where}. If the change is intended, run ${update}.`;
+            return `Image '${name}' differs from its reference in ${describeDifference(verdict)}.${describeBrowsers(verdict)}${describeShaderCompilers(verdict)} ${where}. If the change is intended, run ${update}.`;
         }
     }
 }
@@ -100,6 +100,17 @@ export function describeFailure(name: string, verdict: VisualVerdict, testName?:
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
+
+/**
+ * Returns a sentence, with a space before it, that says which browsers drew
+ * the reference and the actual image, when they differ. Returns an empty
+ * string when the same browser drew both.
+ */
+function describeBrowsers(verdict: VisualVerdict): string {
+    const browsers = verdict.browsers;
+    if (browsers === undefined) return '';
+    return ` Chrome ${browsers.reference} drew the reference, and Chrome ${browsers.image} drew this image. If you didn't expect your code to change it, run npx v-snap upgrade-browser, which finds out whether the browser did, and updates the reference if so.`;
+}
 
 /**
  * Returns a sentence, with a space before it, that says which shader
