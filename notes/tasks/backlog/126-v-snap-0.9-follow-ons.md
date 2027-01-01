@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | medium     |
 | Created  | 2026-12-30 |
-| Updated  | 2026-12-31 |
+| Updated  | 2027-01-01 |
 
 ## Description
 
@@ -78,6 +78,87 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
   [124](../../archive/124-v-snap-for-pixis-visual-tests.md), with Outfit.
   Moved here from [017](./017-misc-loose-ends.md).
 
+### The museum's images on Apple silicon
+
+31 of the museum's visual tests, of 22 artworks, fail on `macos-latest`. They
+pass on Ubuntu and Windows. The references were drawn with the Subzero shader
+compiler, and Macs with Apple silicon draw with LLVM
+([Two Shader Compilers](../../../packages/libraries/v-snap/docs/how-it-works.md#two-shader-compilers)).
+A push usually runs Ubuntu alone, so the failures show only when v-snap or
+Playwright changes, or in the weekly and manual runs. Once the museum is in
+`main`, the weekly run will fail.
+
+**The evidence.** In
+[the run of 2027-01-01](https://github.com/yortus/mvt-games/actions/runs/53064503627)
+(commit `94e454e9`), the artifact `visual-macos-latest` holds the actual and
+diff images. GitHub deletes it on 2027-04-01. To download it:
+
+```
+gh run download 53064503627 -n visual-macos-latest -D <an empty folder>
+```
+
+29 of the 31 images failed by the same amounts in
+[an earlier run](https://github.com/yortus/mvt-games/actions/runs/52894851078).
+The other two are of `beam`, which was added after it. So the differences are
+repeatable. In the diffs, red pixels fail, and orange ones are those that one
+sample crossing an edge could explain.
+
+**The likely cause, which hasn't been tested.** 21 of the 22 artworks make
+their random numbers in a shader with this formula, or a close variant of it:
+
+```glsl
+fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453)
+```
+
+The two shader compilers can round the last bits of `sin` differently.
+Multiplying by 43758 and keeping only the fraction makes that difference far
+bigger, so a cell can get quite another random number. The diffs look like
+that:
+
+- In `block-portrait`, whole tiles differ, while the tiles beside them match.
+- In `dots`, separate dots differ all over the picture.
+- In `drips`, the squares of the canvas's weave differ, and hardly any of the
+  paint does.
+- In `ink-wash`, whole areas of the mountains differ, 28,135 pixels in all. It
+  is the worst.
+
+The formula is copied into most of the artworks' own views. `brushwork`,
+`drips` and `landscape` get it from
+[create-strokes-picture.ts](../../../packages/sites/museum/src/artworks/shared/create-strokes-picture.ts)
+or [create-canvas-picture.ts](../../../packages/sites/museum/src/artworks/shared/create-canvas-picture.ts).
+
+Two things don't settle it. Nine artworks use the formula and pass: `cloth`,
+`fern`, `fireworks`, `flock`, `frost`, `jellyfish`, `plate`, `stretched-eye`
+and `tracks`. And `pinwheel` fails without it, by one pixel in each of two
+images, which probably has another cause.
+
+**What to try first.** The museum already has a `hash` that uses only whole
+numbers, which both shader compilers must work out alike, in
+[noise-shader.ts](../../../packages/sites/museum/src/artworks/shared/noise-shader.ts).
+The four artworks that use it, `city`, `ocean`, `planet` and `valley`, all
+pass.
+
+1. Change `block-portrait` alone to use `hash`, update its reference, and run
+   its test on an arm64 machine. An x64 machine can't show whether it worked.
+   `ubuntu-24.04-arm` draws the same images as `macos-latest`
+   ([114](./114-v-snap-shader-compiler-loose-ends.md)). A trial in CI needs a
+   push, so ask first.
+2. If that fixes it, change the other artworks, starting with the two shared
+   files. `hash` takes an `ivec2`, so check each place that passes fractions
+   or negative numbers.
+3. Look at what still fails, including `pinwheel`, one at a time.
+
+A new formula gives new random numbers, so each artwork will look a little
+different: other tiles turned, other grain in the paper. Show the user the
+pictures before and after, and update a reference only once they approve.
+
+Don't widen v-snap's tolerance to make these pass, since these are real
+differences in what was drawn. Skipping a test on LLVM, with
+`pixiTest.skipIf(shaderCompiler === 'llvm')`, is the last resort.
+
+The same run also had a timeout in `museum-view.test.tsx`, "in the atrium".
+That is a separate problem, and those tests now have a limit of 120 s.
+
 ### Outside the code
 
 Each of these changes something on GitHub, so an agent should ask before
@@ -106,6 +187,8 @@ doing it.
 - [ ] awesome-vitest no longer says that v-snap tests HTML views, or a pull
       request there says so
 - [ ] Issue #4 is closed
+- [ ] The museum's visual tests pass on `macos-latest`, or each one that is
+      skipped there says why
 
 ## Progress Log
 
@@ -114,3 +197,6 @@ doing it.
 - 2026-12-31: Added the list of accepted Playwright versions, with the trial
   behind it. The trial also settles the question about the 7 failed images: 6
   of them still fail as canvas tests, and 3 more do.
+- 2027-01-01: Added the museum's images that fail on Apple silicon, with the
+  likely cause. The cause comes from comparing the code and the diff images, and
+  hasn't been tested.

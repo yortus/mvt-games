@@ -12,23 +12,24 @@ import { EAST, FIRST_FLOOR, GALLERIES, HUNG_ARTWORKS, type HungArtwork, NORTH, S
 import { createMuseumModel, type MuseumModel } from '../../models';
 import { MuseumView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../museum-view';
 
-const SIZE = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT };
+/** The whole museum takes far longer to draw than one artwork does, and CI draws it without a graphics card. On CI's Mac, the slowest picture took 67 s. */
+const WHOLE_MUSEUM = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT, timeout: 120_000 };
 
 // From under the balcony, with the spheres that hang from the glass roof, the two curved flights, and the doorway to the Night Room between them.
 // The artworks in the rooms around it are out of sight from here, so the test doesn't start them. Drawing them all would make it too slow for CI
-pixiTest('in the atrium', SIZE, () => createMuseumAt({ x: 0, z: 9.4, floor: 0, heading: NORTH }, { hasArtworks: false }));
+pixiTest('in the atrium', WHOLE_MUSEUM, () => createMuseumAt({ x: 0, z: 9.4, floor: 0, heading: NORTH }, { hasArtworks: false }));
 
 // On the way to Mathematics, where the corridor bends, with a real work on the wall, and its credit under its label
-pixiTest('in the corridor', SIZE, () => createMuseumAt({ x: 15.4, z: -0.9, floor: 0, heading: EAST + 0.35 }));
+pixiTest('in the corridor', WHOLE_MUSEUM, () => createMuseumAt({ x: 15.4, z: -0.9, floor: 0, heading: EAST + 0.35 }));
 
 // The gallery, as the map leaves the visitor in it, with artworks on three walls
-pixiTest('in the gallery', SIZE, () => createMuseumAt(arriveAt('Chaos')));
+pixiTest('in the gallery', WHOLE_MUSEUM, () => createMuseumAt(arriveAt('Chaos')));
 
 // The dark gallery, which its pictures light, with the polished floor that reflects them
-pixiTest('in the Night Room', SIZE, () => createMuseumAt(arriveAt('Night Room')));
+pixiTest('in the Night Room', WHOLE_MUSEUM, () => createMuseumAt(arriveAt('Night Room')));
 
 // A closer look at an artwork, with its label and its controls beside it
-pixiTest('stepped up to an artwork', SIZE, () => {
+pixiTest('stepped up to an artwork', WHOLE_MUSEUM, () => {
     const { area } = findArtwork('snowflake');
     return createMuseumAt({ x: area.x + area.normalX * 1.7, z: area.z + area.normalZ * 1.7, floor: 0, heading: Math.atan2(-area.normalZ, -area.normalX) }, { isSteppedUp: true });
 });
