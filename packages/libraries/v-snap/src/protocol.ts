@@ -50,6 +50,17 @@ export type VisualOutcome =
     | 'case' // a reference whose name differs from the image's only in case
     | 'unsound'; // the same pixels as the reference, whose hash is missing or wrong
 
+/**
+ * Whether the project's last browser upgrade checked a reference, which shows
+ * that its new browser draws the same image.
+ *
+ * - `checked`: it did, so a later change doesn't come from that upgrade.
+ * - `unchecked`: the reference came later, such as from an older branch.
+ * - `unknown`: git can't say, such as in a clone without the history.
+ * - `no-git`: the project isn't in a git repository.
+ */
+export type UpgradeCheck = 'checked' | 'unchecked' | 'unknown' | 'no-git';
+
 export interface VisualVerdict {
     readonly outcome: VisualOutcome;
     /**
@@ -63,8 +74,8 @@ export interface VisualVerdict {
     readonly excused?: number;
     /** The shader compilers that drew the reference and the actual image, as people write their names, when they differ. */
     readonly shaderCompilers?: { readonly reference: string; readonly image: string };
-    /** The versions of Chrome that drew the reference and the actual image, for an image that failed, when they differ. */
-    readonly browsers?: { readonly reference: string; readonly image: string };
+    /** The versions of Chrome that drew the reference and the actual image, for an image that failed, when they differ, and whether an upgrade checked the reference. */
+    readonly browsers?: { readonly reference: string; readonly image: string; readonly upgradeCheck: UpgradeCheck };
     /** The smallest rectangle holding every pixel that differs (by more than the tolerance, for an image that differs). */
     readonly changedRect?: VisualRect;
     /** The reference's size, when it differs. */

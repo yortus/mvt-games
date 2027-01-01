@@ -207,9 +207,12 @@ accepts a range of Playwright versions, and chooses the browser itself.
   the folder where Playwright keeps its browsers. It installs that one with the
   Playwright version that comes with it, through `npx`.
 - **Each reference records the browser that drew it,** in a text chunk of its
-  PNG file. If a test fails, and another browser drew its reference, the
-  message names both, and the `upgrade-browser` command, which can tell whether
-  the browser caused the failure.
+  PNG file. An image that an upgrade doesn't change keeps its file, and so the
+  older browser's name. If a test fails, and another browser drew its reference,
+  **`src/node/upgrade-checker.ts`** asks git whether the last upgrade checked that
+  reference. If it did, the message doesn't mention browsers. Otherwise, it names
+  both, and the `upgrade-browser` command, which can tell whether the browser
+  caused the failure.
 
 To run the visual tests in another browser, set `VSNAP_BROWSER` to its version,
 such as `VSNAP_BROWSER=161.0.8219.4`. It's for v-snap's own tests and scripts.

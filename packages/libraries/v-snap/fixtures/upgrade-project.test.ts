@@ -127,6 +127,12 @@ describe.concurrent('the upgrade-browser command', { timeout: 180_000 }, () => {
         expect(again.status, again.output).toBe(0);
         expect(again.output).toContain('up to date');
         expect(listChanges(root)).toEqual([]);
+        // The upgrade checked the square, though its reference still records the oldest browser. So a change to it must be the code's.
+        writeFileSync(join(root, TESTS), VIEWS.replace('#ffe45c', '#ff5b5b'));
+        const edited = await runNode([VITEST, 'run', '--root', root], PACKAGE);
+        expect(edited.status, edited.output).toBe(1);
+        expect(edited.output).toContain("'square' differs from its reference");
+        expect(edited.output).not.toContain(OLDEST);
     });
 
     it('stops at a change that the code made, and leaves the project as it was', async ({ expect }) => {
@@ -169,5 +175,6 @@ describe.concurrent('the upgrade-browser command', { timeout: 180_000 }, () => {
         expect(listChanges(root), output).toEqual([EDGE]);
         expect(output).toContain('updated 1 reference');
         expect(output).toContain(`${TESTS} > square`);
+        expect(output).not.toContain('npx v-snap upgrade-browser');
     });
 });

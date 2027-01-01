@@ -150,7 +150,8 @@ reference was drawn with the other shader compiler, the message names
 both shader compilers. Pixels that changed only as much as one sample
 crossing an edge could change them are orange
 ([Two Shader Compilers](how-it-works.md#two-shader-compilers) explains).
-When another browser drew the reference, the message names both browsers
+When another browser drew the reference, and your last browser upgrade may not
+have checked it, the message names both browsers
 ([After Merging an Older
 Branch](upgrading-the-browser.md#after-merging-an-older-branch) says what to
 do).

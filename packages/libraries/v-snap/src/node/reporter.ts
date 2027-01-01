@@ -73,6 +73,8 @@ export function createVisualReporter(options: {
         },
         onTestRunStart() {
             started = undefined;
+            // In watch mode, a commit or a merge may come between two runs.
+            state.upgradeChecker = undefined;
         },
         onServerRestart() {
             // Vitest loads the config again, whose vsnap calls may have new

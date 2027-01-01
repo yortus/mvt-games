@@ -26,8 +26,9 @@ move to it whenever it suits you.
 
 ## Running the Command
 
-Start with your reference images committed, so that git can bring them back.
-Then run this in your project's folder:
+The command needs your project to be in a git repository. It changes reference
+images, so it runs only where git can bring them back. Commit your references
+first, then run this in your project's folder:
 
 ```sh
 npx v-snap upgrade-browser
@@ -145,8 +146,15 @@ If both branches changed the same reference, git reports a conflict. Keep the
 older branch's version, commit the merge, and run the command.
 
 An image that an upgrade didn't change keeps its reference file, which still
-names the older browser. So a message can name two browsers when the cause is
-an ordinary change in your code. If you expected the change, ignore that part.
+names the older browser. But the upgrade checked it, so a failure's message
+doesn't mention browsers if you change that view later. v-snap asks git which
+references the upgrade checked: those that are the same now as in the commit
+that changed `vsnap-browser.json`.
+
+Sometimes git can't say. CI often fetches only the latest commit, for example.
+Or a `vsnap-browser.json` may be shared by packages whose configs are separate,
+so an upgrade of one didn't check the others. The message then says that your
+code probably changed the image, and names the command in case it didn't.
 
 ## In a Monorepo
 

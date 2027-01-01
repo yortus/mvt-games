@@ -26,11 +26,13 @@ message, `...` stands for a part that changes, such as a file name.
   says which, and gives the command that failed, for you to try by hand.
   If you use a mirror for Playwright's downloads (`PLAYWRIGHT_DOWNLOAD_HOST`),
   v-snap uses it too.
-- **"Chrome ... drew the reference, and Chrome ... drew this image."** A
-  failed test's reference is from before your project moved to its current
-  browser. The browser may have changed the image, or your code may have.
-  `npx v-snap upgrade-browser` finds out which, as [After Merging an Older
-  Branch](upgrading-the-browser.md#after-merging-an-older-branch) explains.
+- **"Chrome ... drew the reference, and Chrome ... drew this image."** An older
+  browser than your project's drew a failed test's reference, and your last
+  browser upgrade may not have checked it. So the browser may have changed the
+  image, or your code may have. `npx v-snap upgrade-browser` finds out which, as
+  [After Merging an Older Branch](upgrading-the-browser.md#after-merging-an-older-branch)
+  explains. Without git, that command can't run, so look at the diff. A browser
+  usually changes only a few pixels, and by a little.
 - **"The visual tests ... run in Playwright's headless Chromium, ... but
   this page runs in another browser."** The browser opened in a window (a
   headed run, as with `--browser.headless=false`), or your config names

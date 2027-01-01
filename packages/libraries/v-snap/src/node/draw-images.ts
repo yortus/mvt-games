@@ -158,7 +158,8 @@ function createDrawCommands(options: { readonly job: UpgradeJob; readonly drawn:
             verdict,
             labels: { before: decodeImage(payload.labels.before), after: decodeImage(payload.labels.after), changed: decodeImage(payload.labels.changed) },
         });
-        return verdict;
+        // The failure's message would otherwise suggest the command that is running.
+        return { ...verdict, browsers: undefined };
     };
 
     const abortVisualRun: BrowserCommand<[string]> = (ctx, message) => {

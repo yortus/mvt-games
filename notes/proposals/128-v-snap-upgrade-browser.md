@@ -14,9 +14,10 @@
 
 **Status:** done. All five stages of section 11 are built, and v-snap 0.11.0
 was released on 2027-01-01. This repo and the standalone game now draw in
-Chrome 161. One question is left, at the end of stage 5. The main assumption,
-that one version of Playwright can drive another version's browser, held on
-Windows, Linux and macOS, on x64 and arm64 (section 2).
+Chrome 161. The fixes that stage 5 led to are built, and still to be released,
+as v-snap 0.11.1. The main assumption, that one version of Playwright can drive
+another version's browser, held on Windows, Linux and macOS, on x64 and arm64
+(section 2).
 
 **Written:** 2026-12-31, against `vnext` at `fd97c90a` and v-snap 0.10.0.
 
@@ -430,15 +431,42 @@ Stop for review after each stage.
    The standalone game moved on the same day, in 23 s. None of its 100 images
    changed, so its commit is the `vsnap-browser.json` alone.
 
-   **Still to decide: failures that mention the old browser.** An image that an
-   upgrade didn't change keeps its reference file, which names the browser that
-   drew it. So if the code changes such an image later, the failure also names
-   two browsers, and suggests `upgrade-browser`, though the browser isn't the
-   cause. That's now true of 377 of this repo's 389 references, and all 100 of
-   the game's, until each is next updated. The command could record the new
-   browser in every reference instead. Then a failure would name two browsers
-   only after a merge of an older branch. But every upgrade would then change
-   every reference file. The few images that really changed would be lost among
-   them in a review of the commit, and every branch that updates a reference
-   would conflict with it. A smaller fix is to reword the failure's message, so
-   that it puts a change in the code first.
+   **Failures that mentioned the old browser.** An image that an upgrade didn't
+   change keeps its reference file, which names the browser that drew it. So if
+   the code changed such an image later, the failure also named two browsers, and
+   suggested `upgrade-browser`, though the browser wasn't the cause. That was true
+   of 377 of this repo's 389 references, and all 100 of the game's.
+
+   Yet the upgrade had shown that both browsers draw those images alike. v-snap
+   just didn't keep the answer. Five ways to deal with it:
+   - **Reword the message,** so that it puts the code first. It's cheap, but it
+     still mentions the browser when that can't be the cause.
+   - **Record the new browser in every reference at each upgrade.** But then each
+     upgrade changes every file. The few real changes would be lost among them in
+     a review, and every branch that updates a reference would conflict.
+   - **List the checked references in a file.** That's a long list of hashes to
+     commit, for a rare need.
+   - **Draw a failed image again in the old browser.** That gives the real answer,
+     but it slows nearly every failure, and may need a download of 140 MB.
+   - **Ask git.** An upgrade checks every reference, and then
+     `vsnap-browser.json` is committed. So a reference that is the same now as in
+     that commit was checked.
+
+   The last one was chosen, with a reworded message for when git can't say:
+   - **If the upgrade checked the reference,** the message doesn't mention browsers.
+   - **If it didn't,** the message names both browsers and the command.
+   - **If git can't say,** it says that the code is the likely cause, and names the
+     command in case of a merge or an upgrade. That happens in a clone without the
+     history, as in CI, and until the upgrade is committed. It also happens if
+     `vsnap-browser.json` is above the config's folder, since an upgrade with
+     another config may have changed it.
+   - **Without a git repository,** it names both browsers, but not the command,
+     which needs git.
+
+   It can still be wrong for a test that the upgrade skipped, which the command's
+   report lists, or if someone changes the file by hand. So the command itself
+   goes by each reference's record, and finds the real cause even then.
+
+   Only git is supported, not other version control. That adds little, since
+   `upgrade-browser` already needs git to bring back the references that it
+   changes. A flag to run without that check can wait until someone asks for it.

@@ -24,7 +24,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import type { BrowserCommand, BrowserCommandContext } from 'vitest/node';
-import type { VisualEnvironment, VisualEnvironmentCheck, VisualImageId, VisualImagePayload, VisualMode, VisualScope, VisualSession, VisualVerdict } from '../protocol.ts';
+import type { UpgradeCheck, VisualEnvironment, VisualEnvironmentCheck, VisualImageId, VisualImagePayload, VisualMode, VisualScope, VisualSession, VisualVerdict } from '../protocol.ts';
 import { compareImages } from './compare.ts';
 import { CALIBRATION_DIR, findCheckCacheFile, toDisplayPath, toOutputBase } from './paths.ts';
 import { matchReferenceName, type ReferencePattern, resolveReferencePath, resolveReferencePattern, type VisualLayout } from './layout.ts';
@@ -33,6 +33,7 @@ import { findPlaywright } from './find-playwright.ts';
 import { type ProjectBrowser, writeBrowserFile } from './project-browser.ts';
 import { checkReferences } from './references.ts';
 import { DEFAULT_BROWSER_VERSION } from './supported-browsers.ts';
+import { createUpgradeChecker, type UpgradeChecker } from './upgrade-checker.ts';
 import { DEFAULT_SHADER_COMPILER, findShaderCompiler, toShaderCompilerName } from '../shared/index.ts';
 
 // ---------------------------------------------------------------------------
@@ -54,6 +55,8 @@ export interface VisualRunState {
     shaderCompiler: string | undefined;
     /** Whether the run wrote the project's `vsnap-browser.json`, with its first reference. */
     hasWrittenBrowserFile: boolean;
+    /** Tells whether the last browser upgrade checked a reference. The run creates it when a test first needs it, since it asks git. */
+    upgradeChecker: UpgradeChecker | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -62,7 +65,7 @@ export interface VisualRunState {
 
 /** Creates a run's state, which a config's commands and reporter share. */
 export function createRunState(): VisualRunState {
-    return { isCalibrated: false, calibrationReferences: new Set(), shaderCompiler: undefined, hasWrittenBrowserFile: false };
+    return { isCalibrated: false, calibrationReferences: new Set(), shaderCompiler: undefined, hasWrittenBrowserFile: false, upgradeChecker: undefined };
 }
 
 /** Creates the browser commands for a project with this layout. */
@@ -110,7 +113,7 @@ export function createVisualCommands(options: {
         const actual = { width: payload.width, height: payload.height, pixels };
         const chosen = findBrowser();
         const drawnBy = { shaderCompiler: findRunShaderCompiler(state), browser: chosen.browser.version };
-        const verdict = judge({ file: resolveFile(ctx, payload), id: payload, actual, mode: findMode(ctx), drawnBy, testFile: ctx.testPath });
+        const verdict = judge({ file: resolveFile(ctx, payload), id: payload, actual, mode: findMode(ctx), drawnBy, findUpgradeCheck: (reference) => findUpgradeCheck(ctx, reference), testFile: ctx.testPath });
         // A project's first reference settles which browser it draws with.
         if (chosen.source === 'newest' && payload.isCalibration !== true && verdict.outcome === 'added' && !existsSync(chosen.file)) {
             writeBrowserFile(chosen.file, chosen.browser);
@@ -118,6 +121,14 @@ export function createVisualCommands(options: {
         }
         return verdict;
     };
+
+    /** Returns whether the project's last browser upgrade checked a reference. */
+    function findUpgradeCheck(ctx: BrowserCommandContext, reference: string): UpgradeCheck {
+        const { vitest } = ctx.project;
+        const { configFile } = vitest.vite.config;
+        state.upgradeChecker ??= createUpgradeChecker({ browserFile: findBrowser().file, configDir: configFile === undefined ? vitest.config.root : dirname(configFile) });
+        return state.upgradeChecker(reference);
+    }
 
     /** Returns the folder of the calibration references that the project's browser must match. */
     function findCalibrationDir(): string {
@@ -218,7 +229,8 @@ function findTestPath(ctx: BrowserCommandContext): string {
  *
  * Each reference also records its browser, which only explains a failure. An
  * image that is identical in another browser keeps its file, and so the
- * record of the old one.
+ * record of the old one. So a failure mentions the browsers only if the last
+ * upgrade may not have checked the reference (`upgrade-checker.ts`).
  *
  * A reference whose name differs from the test's image name only in case,
  * after a test was renamed so, is renamed by `-u`, and fails the test
@@ -232,6 +244,8 @@ function judge(options: {
     readonly mode: VisualMode;
     /** What drew the actual image. */
     readonly drawnBy: DrawnBy;
+    /** Returns whether the project's last browser upgrade checked a reference. */
+    readonly findUpgradeCheck: UpgradeChecker;
     readonly testFile?: string;
 }): VisualVerdict {
     const { file, id, actual, mode, drawnBy } = options;
@@ -286,7 +300,9 @@ function judge(options: {
     if (expected === undefined) return { outcome: 'new', referenceFile, actualFile, testFile, images: [actualImage] };
     const referenceImage = { name: 'reference', path: file, width: expected.width, height: expected.height } as const;
     const referenceBrowser = readPngBrowser(file) ?? DEFAULT_BROWSER_VERSION;
-    const browsers = id.isCalibration !== true && referenceBrowser !== drawnBy.browser ? { reference: referenceBrowser, image: drawnBy.browser } : undefined;
+    const browsers = id.isCalibration !== true && referenceBrowser !== drawnBy.browser
+        ? { reference: referenceBrowser, image: drawnBy.browser, upgradeCheck: options.findUpgradeCheck(file) }
+        : undefined;
     if (comparison === undefined) {
         return { outcome: 'size', browsers, referenceSize: `${expected.width}x${expected.height}`, referenceFile, actualFile, testFile, images: [referenceImage, actualImage] };
     }
