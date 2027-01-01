@@ -1,5 +1,5 @@
 export { ATRIUM_RADIUS, BALCONY_WIDTH, END_LENGTH, NORTH_END, SOUTH_END } from './atrium-frames';
-export { findAtriumRoof, KLEIN_BOTTLE_SPOT, MELTING_SHAPE_SPOT, RISING_SPHERES_SPOT } from './atrium-plan';
+export { ATRIUM_ARCH_ZS, findAtriumRoof, KLEIN_BOTTLE_SPOT, MELTING_SHAPE_SPOT, RISING_SPHERES_SPOT } from './atrium-plan';
 export type { Block, BlockLook, Extent, FloorLook } from './block';
 export { type Box, isInBox, listBoxes, measureToBox } from './box';
 export {
@@ -23,7 +23,7 @@ export { GROWN_PYRAMID_SPOT, HINGED_SQUARE_SPOT, KNIGHTS_TOUR_SPOT } from './log
 export { STAIR_HOLE } from './lower-stairs-plan';
 export { ROD_GAP, WAVE_MACHINE_SPOT, WAVE_MACHINE_STAND_HEIGHT } from './machines-corridor-plan';
 export { MOBIUS_BAND_SPOT, STRAIGHT_RODS_SPOT, TWISTING_SURFACE_SPOT } from './mathematics-corridor-plan';
-export { BREATHING_SPHERE_SPOT } from './mathematics-gallery-plan';
+export { BREATHING_SPHERE_SPOT, MATHEMATICS_ROOF_BARS_HEIGHT } from './mathematics-gallery-plan';
 export { SEED_HEAD_SPOT, SHELL_SPOT } from './nature-corridor-plan';
 export { FLOWER_BED_HEIGHT, FLOWER_SPOT } from './nature-gallery-plan';
 export { MUSEUM_NAME, MUSEUM_NAME_LINES } from './museum-name';

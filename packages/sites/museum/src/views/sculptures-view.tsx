@@ -3,8 +3,8 @@
 import { type BaseMaterial3D, type Container3D, FlatMaterial, type Geometry3D, Material3D } from '@pixi/3d';
 import { setUpdate } from '@mvtjs/pixi-3d';
 import {
-    ATTRACTOR_SPOT, BREATHING_SPHERE_SPOT, BRUSH_STROKE_SPOT, COLONNADE_SCULPTURE_SCALE, COLONNADE_SCULPTURE_SPOT, CUBE_FOX_SPOT, DOUBLE_PENDULUM_SPOT, findAtriumRoof, type FloorSpot, FLOWER_BED_HEIGHT, FLOWER_SPOT,
-    GROWN_PYRAMID_SPOT, HINGED_SQUARE_SPOT, KLEIN_BOTTLE_SPOT, KNIGHTS_TOUR_SPOT, MELTING_SHAPE_SPOT, MOBIUS_BAND_SPOT, PAINTED_KNOT_SPOT, PENDULUM_STAND_HEIGHT, PLINTH_HEIGHT,
+    ATRIUM_ARCH_ZS, ATTRACTOR_SPOT, BREATHING_SPHERE_SPOT, BRUSH_STROKE_SPOT, COLONNADE_SCULPTURE_SCALE, COLONNADE_SCULPTURE_SPOT, CUBE_FOX_SPOT, DOUBLE_PENDULUM_SPOT, findAtriumRoof, type FloorSpot, FLOWER_BED_HEIGHT, FLOWER_SPOT,
+    GROWN_PYRAMID_SPOT, HINGED_SQUARE_SPOT, KLEIN_BOTTLE_SPOT, KNIGHTS_TOUR_SPOT, MATHEMATICS_ROOF_BARS_HEIGHT, MELTING_SHAPE_SPOT, MOBIUS_BAND_SPOT, PAINTED_KNOT_SPOT, PENDULUM_STAND_HEIGHT, PLINTH_HEIGHT,
     RISING_SPHERES_SPOT, type RoomId, SEED_HEAD_SPOT, SHELL_SPOT, SPONGE_SPOT, START, STRAIGHT_RODS_SPOT, TWISTING_SURFACE_SPOT, WIREFRAME_HEAD_SPOT,
 } from '../data';
 import { createAttractorGeometry } from './attractor-geometry';
@@ -113,11 +113,11 @@ export function SculpturesView({ isAnyRoomShown }: SculpturesViewBindings): Cont
                 scale={COLONNADE_SCULPTURE_SCALE}
                 visible={isSeeingShown}
             />
-            <RisingSpheresView x={RISING_SPHERES_SPOT.x} z={RISING_SPHERES_SPOT.z} middleY={5.3} findRoof={findAtriumRoof} isShown={isAtriumShown} />
+            <RisingSpheresView x={RISING_SPHERES_SPOT.x} z={RISING_SPHERES_SPOT.z} middleY={5.3} findRoof={findAtriumRoof} archZs={ATRIUM_ARCH_ZS} isShown={isAtriumShown} />
             <MeltingShapeView x={MELTING_SHAPE_SPOT.x} y={MELTING_SHAPE_SPOT.floor + PLINTH_HEIGHT} z={MELTING_SHAPE_SPOT.z} isShown={isAtriumShown} />
             <DoublePendulumView x={DOUBLE_PENDULUM_SPOT.x} y={DOUBLE_PENDULUM_SPOT.floor + PENDULUM_STAND_HEIGHT} z={DOUBLE_PENDULUM_SPOT.z} isShown={() => isAnyRoomShown(CHAOS_GALLERY)} />
             <TwistingSurfaceView x={TWISTING_SURFACE_SPOT.x} y={TWISTING_SURFACE_SPOT.floor + PLINTH_HEIGHT} z={TWISTING_SURFACE_SPOT.z} isShown={isMathematicsShown} />
-            <BreathingSphereView x={BREATHING_SPHERE_SPOT.x} y={BREATHING_SPHERE_SPOT.floor + 3.4} z={BREATHING_SPHERE_SPOT.z} cableTop={5.6} isShown={() => isAnyRoomShown(MATHEMATICS_GALLERY)} />
+            <BreathingSphereView x={BREATHING_SPHERE_SPOT.x} y={BREATHING_SPHERE_SPOT.floor + 3.4} z={BREATHING_SPHERE_SPOT.z} cableTop={MATHEMATICS_ROOF_BARS_HEIGHT} isShown={() => isAnyRoomShown(MATHEMATICS_GALLERY)} />
             <HingedSquareView x={HINGED_SQUARE_SPOT.x} y={HINGED_SQUARE_SPOT.floor + PLINTH_HEIGHT} z={HINGED_SQUARE_SPOT.z} facing={1.15 * Math.PI} isShown={isLogicShown} />
             <FlowerView x={FLOWER_SPOT.x} y={FLOWER_SPOT.floor + FLOWER_BED_HEIGHT} z={FLOWER_SPOT.z} isShown={() => isAnyRoomShown(NATURE_GALLERY)} />
             {/* Its shader is its own as well, so it's a speck in front of the visitor at first, as the shell is */}

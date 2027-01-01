@@ -29,6 +29,8 @@ const TO_CORNER = SIDE / 2 / Math.sin(TURN / 2);
 const MIDDLE: FloorPoint = { x: MATHEMATICS_GALLERY_DOORWAY.x, z: MATHEMATICS_GALLERY_DOORWAY.z + WALL_THICKNESS + TO_SIDE };
 const WALL_HEIGHT = 3.8;
 const ROOF_RISE = 2.2;
+/** How high the steel bars are that cross the opening in the roof, which the sphere hangs from. */
+export const MATHEMATICS_ROOF_BARS_HEIGHT = WALL_HEIGHT + ROOF_RISE + 0.06;
 const NORTH_FACE_Z = MATHEMATICS_GALLERY_DOORWAY.z + WALL_THICKNESS;
 
 /** The sphere that opens and closes, which hangs in the middle, from the opening in the roof. */
@@ -103,10 +105,9 @@ function createWalls(): Block[] {
 
 /** Creates the steel round the opening in the roof, and across it. */
 function createRoofBars(): GalleryPlan['ribs'] {
-    const top = WALL_HEIGHT + ROOF_RISE + 0.06;
     const corner = (i: number): readonly [number, number, number] => {
         const angle = NORTH + TURN / 2 + i * TURN;
-        return [MIDDLE.x + 1.5 * Math.cos(angle), top, MIDDLE.z + 1.5 * Math.sin(angle)];
+        return [MIDDLE.x + 1.5 * Math.cos(angle), MATHEMATICS_ROOF_BARS_HEIGHT, MIDDLE.z + 1.5 * Math.sin(angle)];
     };
     return [
         { rooms: ROOMS, radius: 0.04, points: Array.from({ length: SIDES + 1 }, (_, i) => corner(i)) },

@@ -13,7 +13,7 @@ export interface BreathingSphereViewBindings {
     readonly x: number;
     readonly y: number;
     readonly z: number;
-    /** How high the cable that it hangs from is fixed. */
+    /** How high the bars are that it hangs from. */
     readonly cableTop: number;
     readonly isShown: () => boolean;
 }
@@ -26,7 +26,9 @@ export interface BreathingSphereViewBindings {
  * A sphere made of six hoops, which opens to three times its size and closes
  * again. Each hoop is a ring of crossed bars, joined at their ends like the
  * arms of a pair of scissors. Every bar has a bend where it crosses the
- * other, which is what lets the ring open and stay round.
+ * other, which is what lets the ring open and stay round. It hangs by its
+ * top joint, from a winch that takes in the cable as it opens, so its middle
+ * stays where it is.
  */
 export function BreathingSphereView({ x, y, z, cableTop, isShown }: BreathingSphereViewBindings): Container3D {
     const ways = listWays();
@@ -35,13 +37,23 @@ export function BreathingSphereView({ x, y, z, cableTop, isShown }: BreathingSph
     const ball = new SphereGeometry({ radius: 1, widthSegments: 10, heightSegments: 8 });
     const enamels = HOOP_COLOURS.map((baseColor) => new Material3D({ baseColor, roughness: 0.35 }));
     const steel = new Material3D({ baseColor: 0xf2f0ea, roughness: 0.4 });
-    const cable = new CylinderGeometry({ radiusTop: 0.006, radiusBottom: 0.006, height: cableTop - y, radialSegments: 6 });
+    const drum = new CylinderGeometry({ radiusTop: 1, radiusBottom: 1, height: 1, radialSegments: 16 });
+    const darkSteel = new Material3D({ baseColor: 0x5b5f64, roughness: 0.4, metallic: 0.3 });
     // Two halves of a bar between each stop on a hoop and the next, and a joint at both ends of every second stop
     const barCount = stopCount * 2;
-    const batch = new BatchedMesh3D({ size: barCount + stopCount });
-    for (let i = 0; i < batch.size; i++) {
+    // And after those, the cable and the winch
+    const cable = barCount + stopCount;
+    const winch = cable + 1;
+    const batch = new BatchedMesh3D({ size: winch + 1 });
+    for (let i = 0; i < cable; i++) {
         batch.setGeometryAt(i, i < barCount ? rod : ball);
         batch.setMaterialAt(i, i < barCount ? enamels[Math.floor(i / (STOPS * 2))] : steel);
+        batch.setPassesAt(i, RenderPassBit.OPAQUE);
+    }
+    batch.setGeometryAt(cable, rod);
+    batch.setGeometryAt(winch, drum);
+    for (const i of [cable, winch]) {
+        batch.setMaterialAt(i, darkSteel);
         batch.setPassesAt(i, RenderPassBit.OPAQUE);
     }
 
@@ -49,8 +61,7 @@ export function BreathingSphereView({ x, y, z, cableTop, isShown }: BreathingSph
     let breathMs = BREATH_MS * 0.2;
     let turn = 0;
     const view = (
-        <group x={x} y={y} z={z} visible={isShown} owns={[rod, ball, cable, ...enamels, steel]}>
-            <mesh geometry={cable} material={steel} castShadow={false} y={(cableTop - y) / 2} />
+        <group x={x} y={y} z={z} visible={isShown} owns={[rod, ball, drum, ...enamels, steel, darkSteel]}>
             <group rotationY={() => turn}>{batch}</group>
         </group>
     );
@@ -83,6 +94,10 @@ export function BreathingSphereView({ x, y, z, cableTop, isShown }: BreathingSph
                 if (i % 2 === 0) writePlaceMatrix(data, offset + (barCount + i + end) * stride, JOINT_RADIUS, ways[from] * radius, ways[from + 1] * radius, ways[from + 2] * radius);
             }
         }
+        // Two hoops cross straight above the middle, so there's always a joint there to hang it by
+        const roof = cableTop - y;
+        writeBarMatrix(data, offset + cable * stride, CABLE_RADIUS, 0, middle + spread, 0, 0, roof - WINCH_HEIGHT, 0);
+        writeBarMatrix(data, offset + winch * stride, WINCH_RADIUS, 0, roof - WINCH_HEIGHT, 0, 0, roof, 0);
         batch.matrices.update();
     });
     return view;
@@ -103,6 +118,9 @@ const STEP = (2 * Math.PI) / STOPS;
 const HALF_BAR = 0.205;
 const BAR_RADIUS = 0.0125;
 const JOINT_RADIUS = 0.019;
+const CABLE_RADIUS = 0.006;
+const WINCH_RADIUS = 0.07;
+const WINCH_HEIGHT = 0.16;
 /** How far out the bars cross when it's closed and when it's open. Closed any tighter, the inner joints would meet in the middle. */
 const CLOSED = HALF_BAR * 1.2;
 const OPEN = (HALF_BAR / Math.sin(STEP)) * 0.985;
