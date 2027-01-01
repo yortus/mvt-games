@@ -8,6 +8,7 @@ export { frameScreen, type FrameScreenOptions, type ScreenFraming } from './fram
 export { LiveElementView, type LiveElementViewBindings } from './live-element-view';
 export { createLiveEntriesHost, type LiveEntriesHost, type LiveEntriesHostOptions, type LiveEntry } from './live-entries-host';
 export { LiveScreenView, type LiveScreenViewBindings } from './live-screen-view';
+export { loadEntryPictures } from './load-entry-pictures';
 export { LookDragView, type LookDragViewBindings } from './look-drag-view';
 export { createMouseCapture, type MouseCapture, type MouseCaptureOptions } from './mouse-capture';
 export { placeScreen, type PlaceScreenOptions, type ScreenPlacement } from './place-screen';

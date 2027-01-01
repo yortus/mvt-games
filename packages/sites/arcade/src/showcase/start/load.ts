@@ -1,7 +1,7 @@
-import { Assets, type Container, type Texture } from 'pixi.js';
+import type { Container } from 'pixi.js';
 import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
-import { createLiveEntriesHost, fitShowcaseWidth } from '@mvtjs/site-kit/showcase';
+import { createLiveEntriesHost, fitShowcaseWidth, loadEntryPictures } from '@mvtjs/site-kit/showcase';
 import { ATTRACT_GAME_OVER_MS, ATTRACT_START_DISTANCE, ATTRACT_STOP_DISTANCE, CABINET_ENTRIES, MAX_ATTRACT_GAMES } from '../data';
 import { createGameModel } from '../models';
 import { GameView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../views';
@@ -19,7 +19,7 @@ import { showcase } from './showcase';
 export const load = definePixiLoader(async () => {
     // The games, then the hall itself, in the cabinet at the far end
     const entries = [...CABINET_ENTRIES, showcase];
-    const thumbnails = await Promise.all(entries.map((each) => Assets.load<Texture>(each.thumbnail)));
+    const thumbnails = await loadEntryPictures(entries);
     // The hall lays itself out to fill the page's area, at its own height. A hall on its own cabinet's screen keeps this shape
     let viewWidth = SCREEN_WIDTH;
 

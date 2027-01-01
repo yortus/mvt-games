@@ -30,6 +30,12 @@ export const CABINET_COLORS: readonly number[] = [0xd8343f, 0x2f6fd6, 0xf0b429, 
 export const BASE_HEIGHT = 1.0;
 /** How deep the control panel is, in metres. */
 export const PANEL_DEPTH = 0.32;
+/**
+ * How much narrower the control panel is than the base, in metres. At the same
+ * width, its ends would be level with the base's sides, and either could be
+ * drawn in front.
+ */
+const PANEL_INSET = 0.02;
 /** The marquee's box along the top, its height and depth, in metres. */
 export const MARQUEE_HEIGHT = 0.22;
 export const MARQUEE_DEPTH = 0.4;
@@ -49,7 +55,7 @@ export function createCabinetParts(): CabinetParts {
     const paints = CABINET_COLORS.map((color) => new Material3D({ baseColor: color, roughness: 0.45, metallic: 0.1 }));
     const black = new Material3D({ baseColor: 0x0b0b10, roughness: 0.6 });
     const base = new CubeGeometry({ width: CABINET_WIDTH, height: BASE_HEIGHT, depth: CABINET_DEPTH });
-    const panel = new CubeGeometry({ width: CABINET_WIDTH, height: 0.08, depth: PANEL_DEPTH });
+    const panel = new CubeGeometry({ width: CABINET_WIDTH - PANEL_INSET, height: 0.08, depth: PANEL_DEPTH });
     const upper = new CubeGeometry({ width: CABINET_WIDTH, height: UPPER_HEIGHT, depth: UPPER_DEPTH });
     const bezel = new CubeGeometry({ width: CABINET_WIDTH - 0.06, height: BEZEL_HEIGHT, depth: BEZEL_DEPTH });
     const marqueeBox = new CubeGeometry({ width: CABINET_WIDTH, height: MARQUEE_HEIGHT, depth: MARQUEE_DEPTH });

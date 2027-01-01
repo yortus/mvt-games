@@ -1,6 +1,5 @@
-import { Assets, type Texture } from 'pixi.js';
 import { definePixiLoader, type EntrySession, type EntryStarter, type PlayRect } from '@mvtjs/game-kit/entry-types';
-import { createLiveEntriesHost, fitShowcaseWidth } from '@mvtjs/site-kit/showcase';
+import { createLiveEntriesHost, fitShowcaseWidth, loadEntryPictures } from '@mvtjs/site-kit/showcase';
 import { toDayNumber } from '../../shared';
 import { PUZZLE_ENTRIES, TURN_MS } from '../data';
 import { createGameModel } from '../models';
@@ -17,7 +16,7 @@ import { showcase } from './showcase';
  * can be framed exactly where the site's page will play it.
  */
 export const load = definePixiLoader(async () => {
-    const pictures = await Promise.all(PUZZLE_ENTRIES.map((each) => Assets.load<Texture>(each.thumbnail)));
+    const pictures = await loadEntryPictures(PUZZLE_ENTRIES);
     const puzzleAspects = PUZZLE_ENTRIES.map((each) => each.screenWidth / each.screenHeight);
     // The paper lays itself out to fill the site's page's area, at its own height
     let viewWidth = SCREEN_WIDTH;

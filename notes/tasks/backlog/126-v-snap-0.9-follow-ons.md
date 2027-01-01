@@ -80,7 +80,8 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
 
 ### The museum's images on Apple silicon
 
-**Changed on 2027-01-01, and waiting for a run on `macos-latest`.** All 21
+**Fixed on 2027-01-01.** All 31 images pass on `macos-latest`, in
+[this run](https://github.com/yortus/mvt-games/actions/runs/53089553511). All 21
 artworks below that use the formula now use a hash made from whole numbers,
 `HASH_SHADER`, in
 [hash-shader.ts](../../../packages/sites/museum/src/artworks/shared/hash-shader.ts).
@@ -211,5 +212,12 @@ doing it.
   likely cause. The cause comes from comparing the code and the diff images, and
   hasn't been tested.
 - 2027-01-01: Changed the random numbers in the museum's 21 artworks, and
-  `pinwheel`'s tests. They pass on Windows x64. Only a run on `macos-latest`
-  can show whether the change works there.
+  `pinwheel`'s tests. All 31 images now pass on `macos-latest`.
+- 2027-01-01: That run failed on another test, the Arcade Hall's "at the
+  entrance", as the weekly run of 2026-12-28 on `main` did. It depended on the
+  tests' order, which manual and weekly runs shuffle. The cabinets' pictures
+  could load with a pixel-art test's setting, and stay unsmoothed, as they
+  could on the site after a pixel-art game. `loadEntryPictures` now always
+  smooths them. Also, each control panel's ends were level with its cabinet's
+  sides, so which was drawn in front depended on the order too. The panel is
+  now a little narrower.

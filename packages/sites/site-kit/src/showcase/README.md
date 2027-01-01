@@ -107,6 +107,9 @@ it, because it imports PixiJS 3D.
   fills the rectangle where the page will play its entry, which the host's
   `playRectAt` returns. Glide the camera there as the visitor steps up, and
   the launched entry lands exactly on its screen.
+- `loadEntryPictures` loads the entries' pictures, for their screens to show
+  while the entries aren't running. Use it rather than Pixi's `Assets`, which
+  would load them unsmoothed after a pixel-art game.
 - `fitShowcaseWidth` is the width a showcase lays itself out to, for the
   area it's given.
 - `WalkerCameraView` is that camera, for a walker. `LiveScreenView` shows a
