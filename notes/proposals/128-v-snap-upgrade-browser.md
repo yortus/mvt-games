@@ -12,11 +12,11 @@
 > is known to come from the browser. It updates the images that changed, and
 > shows them to you, before and after.
 
-**Status:** released in v-snap 0.11.0 on 2027-01-01, so stages 1 to 4 of
-section 11 are done. Stage 5 is under way: this repo now draws in Chrome 161,
-and the standalone game is still to move. The main assumption, that one version
-of Playwright can drive another version's browser, held on Windows, Linux and
-macOS, on x64 and arm64 (section 2).
+**Status:** done. All five stages of section 11 are built, and v-snap 0.11.0
+was released on 2027-01-01. This repo and the standalone game now draw in
+Chrome 161. One question is left, at the end of stage 5. The main assumption,
+that one version of Playwright can drive another version's browser, held on
+Windows, Linux and macOS, on x64 and arm64 (section 2).
 
 **Written:** 2026-12-31, against `vnext` at `fd97c90a` and v-snap 0.10.0.
 
@@ -411,7 +411,7 @@ Stop for review after each stage.
    Playwright's folder and in its own. Otherwise, an upgrade of Playwright would
    have made CI miss the browser in its cache.
 5. **Use it here.** ~~Move this repo to the newest browser with the command, and
-   note what was awkward.~~ Then do the same for the standalone game.
+   note what was awkward. Then do the same for the standalone game.~~
    This repo moved to Chrome 161 on 2027-01-01. The command took 67 s, and
    changed the same 12 of 389 images as the trial in stage 3. Two things were
    awkward:
@@ -426,3 +426,19 @@ Stop for review after each stage.
      Chrome 161 twice, and never in Chrome 158, and still passed. So v-snap now
      has a `vsnap-browser.json` of its own, which names the oldest browser, and
      its `browsers` tests draw with every other one.
+
+   The standalone game moved on the same day, in 23 s. None of its 100 images
+   changed, so its commit is the `vsnap-browser.json` alone.
+
+   **Still to decide: failures that mention the old browser.** An image that an
+   upgrade didn't change keeps its reference file, which names the browser that
+   drew it. So if the code changes such an image later, the failure also names
+   two browsers, and suggests `upgrade-browser`, though the browser isn't the
+   cause. That's now true of 377 of this repo's 389 references, and all 100 of
+   the game's, until each is next updated. The command could record the new
+   browser in every reference instead. Then a failure would name two browsers
+   only after a merge of an older branch. But every upgrade would then change
+   every reference file. The few images that really changed would be lost among
+   them in a review of the commit, and every branch that updates a reference
+   would conflict with it. A smaller fix is to reword the failure's message, so
+   that it puts a change in the code first.
