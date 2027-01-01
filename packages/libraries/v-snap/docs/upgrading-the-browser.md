@@ -84,8 +84,11 @@ often changes only a few pixels, so the sheet shows the part that changed,
 enlarged. If the pixels are far apart, it shows the part around the one that
 changed the most.
 
-The changes are usually too small to see. If one of them matters, change the
-view so that it draws well in the new browser. Or stay on the current browser
+Most changes are too small to see, even enlarged. So a third picture shows you
+where to look. It's dimmed, and marks each pixel that changed. A red one
+changed by enough to fail a test, and a dark yellow one didn't.
+
+If a change matters, alter the view so that it draws well in the new browser. Or stay on the current browser
 for now, by restoring the files with git.
 
 The command updates a reference even for a change so small that its test would

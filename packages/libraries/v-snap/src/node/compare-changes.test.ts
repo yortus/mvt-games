@@ -12,7 +12,7 @@ function createImage(size: number, pixels: readonly (readonly [x: number, y: num
 
 function createPair(reference: string, before: RgbaImage, after: RgbaImage): ChangedPair {
     const label = createImage(4);
-    return { reference, before: encodePng(before), after: encodePng(after), labels: { before: label, after: label } };
+    return { reference, before: encodePng(before), after: encodePng(after), labels: { before: label, after: label, changed: label } };
 }
 
 describe('compareChanges', () => {
@@ -32,5 +32,19 @@ describe('compareChanges', () => {
         // The label and the outline of a picture aren't white.
         for (let i = 0; i < width * height; i++) if (pixels[i * 4] === 255 && pixels[i * 4 + 1] === 255) whiteCount++;
         expect(whiteCount).toBeGreaterThan(1);
+    });
+
+    it('marks the pixels that changed, however little they did', () => {
+        const before = createImage(40);
+        // The images are grey, so only a mark has any colour.
+        const countMarked = (after: RgbaImage): number => {
+            const { pixels } = compareChanges([createPair('image', before, after)]).sheets[0];
+            let marked = 0;
+            for (let i = 0; i < pixels.length; i += 4) if (pixels[i] > pixels[i + 2] + 100) marked++;
+            return marked;
+        };
+        const one = countMarked(createImage(40, [[5, 5, 1]]));
+        expect(one).toBeGreaterThan(1);
+        expect(countMarked(createImage(40, [[5, 5, 1], [30, 20, 200]]))).toBe(2 * one);
     });
 });

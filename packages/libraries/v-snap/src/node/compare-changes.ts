@@ -3,7 +3,8 @@
  * what they were before, and shows them on sheets. A browser often changes
  * only a few pixels, so a sheet shows the part of each image that changed,
  * enlarged. If they are few and far apart, it shows the part around the one
- * that changed the most.
+ * that changed the most. Even enlarged, a small change is hard to see, so a
+ * third picture marks the pixels that changed, as a failed test's diff does.
  */
 
 import type { VisualRect } from '../protocol.ts';
@@ -21,7 +22,7 @@ export interface ChangedPair {
     readonly reference: string;
     readonly before: Uint8Array;
     readonly after: Uint8Array;
-    readonly labels: { readonly before: RgbaImage; readonly after: RgbaImage };
+    readonly labels: { readonly before: RgbaImage; readonly after: RgbaImage; readonly changed: RgbaImage };
 }
 
 /** How an image changed. */
@@ -87,9 +88,17 @@ function measureChange({ pixels }: ImageChange): number {
     return pixels === undefined ? Infinity : pixels.count * pixels.maxDelta;
 }
 
-/** Returns an image's pictures on a sheet: a part of it, or all of it, before and after. */
+/**
+ * Returns an image's pictures on a sheet: a part of it before and after, and
+ * with the pixels that changed marked. If the part is undefined, since the
+ * image's size changed, they are all of it, before and after.
+ */
 function createItem({ before, after, labels }: ChangedPair, rect: VisualRect | undefined): SheetPicture[] {
-    return [{ label: labels.before, image: decodePng(before) }, { label: labels.after, image: decodePng(after) }].map(({ label, image }) => {
+    const expected = decodePng(before);
+    const actual = decodePng(after);
+    const images = [{ label: labels.before, image: expected }, { label: labels.after, image: actual }];
+    if (rect !== undefined) images.push({ label: labels.changed, image: compareImages({ expected, actual }).diff });
+    return images.map(({ label, image }) => {
         const part = rect === undefined ? image : cropImage(image, rect) ?? image;
         const zoom = Math.min(Math.max(Math.floor(ENLARGED_SIZE / Math.max(part.width, part.height)), 1), MAX_ZOOM);
         return { label, picture: zoomImage(part, zoom) };

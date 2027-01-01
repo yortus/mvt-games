@@ -6,7 +6,7 @@ import { drawLabel } from './draw-label';
 import { describeFailure, hashPixels, isPass, nameImage, openSession, toBase64, visualCommands } from './judge';
 import { type PageSetup, setUpPage } from './page-setup';
 import { savePicture } from './save-picture';
-import type { VisualTestMeta, VisualVerdict } from '../protocol';
+import type { VisualImagePayload, VisualTestMeta, VisualVerdict } from '../protocol';
 import { describeValue, isAllOne } from '../shared';
 import { splitTestOptions, type VitestTestOptions } from './test-options';
 import { findViewSettings, type ViewSettings } from './vsnap-config';
@@ -261,10 +261,16 @@ async function runTest(options: {
                 height: image.height,
                 hash,
                 pixels: toBase64(image.pixels),
-                labels: session.needsLabels === true ? { before: drawLabel(`${id.test}: before`, SHEET_PART_WIDTH), after: drawLabel(`${id.test}: after`, SHEET_PART_WIDTH) } : undefined,
+                labels: session.needsLabels === true ? drawChangeLabels(id.test) : undefined,
             });
     ms.compare = performance.now() - t;
     await finishTest(task, { id, verdict, image, ms });
+}
+
+/** Draws the labels for a test's image on a sheet that shows how it changed. */
+function drawChangeLabels(test: string): VisualImagePayload['labels'] {
+    const draw = (picture: string) => drawLabel(`${test}: ${picture}`, SHEET_PART_WIDTH);
+    return { before: draw('before'), after: draw('after'), changed: draw('changed pixels') };
 }
 
 /** Throws if a pose returned something other than a view that its definition can draw. */

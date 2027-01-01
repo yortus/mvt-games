@@ -122,8 +122,8 @@ export interface VisualImagePayload extends VisualImageId {
     readonly height: number;
     readonly hash: string;
     readonly pixels: string;
-    /** The labels for the image on a sheet that shows it before and after a change, if the session asks for them. */
-    readonly labels?: { readonly before: VisualLabel; readonly after: VisualLabel };
+    /** The labels for the image on a sheet that shows it before and after a change, and which pixels changed, if the session asks for them. */
+    readonly labels?: { readonly before: VisualLabel; readonly after: VisualLabel; readonly changed: VisualLabel };
 }
 
 /**

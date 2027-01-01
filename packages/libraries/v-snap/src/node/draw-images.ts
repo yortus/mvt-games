@@ -55,8 +55,8 @@ export interface DrawnImage {
     /** The image as a reference file, which records what drew it. A run can draw many, so they are kept compressed. */
     readonly png: Uint8Array;
     readonly verdict: VisualVerdict;
-    /** The labels for the image on a sheet, before and after its change. */
-    readonly labels: { readonly before: RgbaImage; readonly after: RgbaImage };
+    /** The labels for the image on a sheet: before its change, after it, and the pixels that changed. */
+    readonly labels: { readonly before: RgbaImage; readonly after: RgbaImage; readonly changed: RgbaImage };
 }
 
 /** The hashes of the images that a run compares its own with, by their names, for each test file, by its file key. */
@@ -156,7 +156,7 @@ function createDrawCommands(options: { readonly job: UpgradeJob; readonly drawn:
             hash: payload.hash,
             png: encodePng(decodeImage(payload), { drawnBy: { shaderCompiler: state.shaderCompiler, browser: job.browser.version } }),
             verdict,
-            labels: { before: decodeImage(payload.labels.before), after: decodeImage(payload.labels.after) },
+            labels: { before: decodeImage(payload.labels.before), after: decodeImage(payload.labels.after), changed: decodeImage(payload.labels.changed) },
         });
         return verdict;
     };

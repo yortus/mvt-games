@@ -415,10 +415,13 @@ Stop for review after each stage.
    This repo moved to Chrome 161 on 2027-01-01. The command took 67 s, and
    changed the same 12 of 389 images as the trial in stage 3. Two things were
    awkward:
-   - **The sheets don't show which pixels changed.** They enlarge the right part
+   - **The sheets didn't show which pixels changed.** They enlarged the right part
      of each image, but the largest change here was 5 pixels, by up to 24 of 255.
-     The before and after look the same, so you can't check a change by eye, only
-     trust the report. Marking the changed pixels would fix that.
+     The before and after look the same, so you couldn't check a change by eye, only
+     trust the report. So each row now has a third picture, with the image dimmed
+     and the changed pixels marked, as in a failed test's diff. Outlining them on
+     the before and after was tried too. It was harder to see on a busy image, and
+     it covered the pixels around them.
    - **v-snap's own tests picked up the repo's new file.** They then drew in
      Chrome 161 twice, and never in Chrome 158, and still passed. So v-snap now
      has a `vsnap-browser.json` of its own, which names the oldest browser, and
