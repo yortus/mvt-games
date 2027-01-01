@@ -107,7 +107,7 @@ doing it.
 - [ ] v-snap loads a variable WOFF2 font, or says clearly that it can't
 - [ ] awesome-vitest no longer says that v-snap tests HTML views, or a pull
       request there says so
-- [ ] Issue #4 is closed
+- [x] Issue #4 is closed
 
 ## Progress Log
 
@@ -117,4 +117,4 @@ doing it.
   behind it. The trial also settles the question about the 7 failed images: 6
   of them still fail as canvas tests, and 3 more do.
 - 2027-01-01: 128 settled the first two items, and was released in 0.11.0. So
-  issue #4 can be closed.
+  issue #4 is closed, with a comment that says so.
