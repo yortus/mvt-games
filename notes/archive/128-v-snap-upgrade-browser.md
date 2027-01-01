@@ -20,7 +20,7 @@ held on Windows, Linux and macOS, on x64 and arm64 (section 2).
 
 **Written:** 2026-12-31, against `vnext` at `fd97c90a` and v-snap 0.10.0.
 
-**Related:** [126](../tasks/backlog/126-v-snap-0.9-follow-ons.md), whose list
+**Related:** [126](./126-v-snap-0.9-follow-ons.md), whose list
 of accepted Playwright versions this would replace (section 4.4),
 [113](./113-v-snap-on-machines-that-draw-differently.md), on the two shader
 compilers, [122](../proposals/122-v-snap-ad-hoc-pictures-and-films.md), whose

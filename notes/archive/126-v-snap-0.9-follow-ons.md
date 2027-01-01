@@ -10,24 +10,24 @@
 
 v-snap 0.9.0 was released on 2026-12-30. It removed HTML support, gave each
 renderer its own test function
-([121](../../archive/121-v-snap-canvas-only.md)), and fixed new installs by
+([121](./121-v-snap-canvas-only.md)), and fixed new installs by
 naming one exact version of Playwright. This task holds what was left to do
 afterwards. The items don't depend on each other, except that the first two
 could share a release.
 
 One follow-up is tracked elsewhere: which arm64 runner CI should use is in
-[114](./114-v-snap-shader-compiler-loose-ends.md).
+[114](../tasks/backlog/114-v-snap-shader-compiler-loose-ends.md).
 
 ### For the next release
 
 - **Move v-snap to Playwright 1.66.1.** Settled by
-  [128](../../archive/128-v-snap-upgrade-browser.md), in v-snap 0.11.0. It works
+  [128](./128-v-snap-upgrade-browser.md), in v-snap 0.11.0. It works
   with any Playwright from 1.65, below 2, and a project chooses its browser
   separately. What follows is from before that. This matters most to users.
   v-snap accepts only Playwright 1.65.0, so a project that uses v-snap can't move
   to a newer one. 1.66.1 was the latest on 2026-12-30, so check for a newer
   one first. The steps are in
-  [v-snap's CONTRIBUTING](../../../packages/libraries/v-snap/CONTRIBUTING.md),
+  [v-snap's CONTRIBUTING](../../packages/libraries/v-snap/CONTRIBUTING.md),
   under "To upgrade".
 
   The `playwright-releases` workflow tried 1.66.0 on 2026-12-14
@@ -76,8 +76,8 @@ One follow-up is tracked elsewhere: which arm64 runner CI should use is in
   `vsnap({ fonts })` fails inside fontkit, with `Cannot read properties of
   undefined (reading 'tables')`. The same font converted to TTF works. Fix it,
   or say so as the config loads, with the advice to convert it. Found by
-  [124](../../archive/124-v-snap-for-pixis-visual-tests.md), with Outfit.
-  Moved here from [017](./017-misc-loose-ends.md).
+  [124](./124-v-snap-for-pixis-visual-tests.md), with Outfit.
+  Moved here from [017](../tasks/backlog/017-misc-loose-ends.md).
 
 ### Outside the code
 
@@ -105,7 +105,7 @@ doing it.
       pass on Windows, Linux and macOS (done by 128, which accepts a range of
       versions rather than one)
 - [x] v-snap loads a variable WOFF2 font, or says clearly that it can't
-- [ ] awesome-vitest no longer says that v-snap tests HTML views, or a pull
+- [x] awesome-vitest no longer says that v-snap tests HTML views, or a pull
       request there says so
 - [x] Issue #4 is closed
 
@@ -123,3 +123,7 @@ doing it.
   page unpacks it first, with a new dependency, `woff2-encoder`, for WOFF2.
   A trial with Outfit found that a font in an npm scope's folder, such as
   `@fontsource-variable`, got a 404. That's fixed too.
+- 2027-01-01: Opened a pull request that corrects the awesome-vitest listing,
+  [porada/awesome-vitest#93](https://github.com/porada/awesome-vitest/pull/93).
+  That was the last item.
+- 2027-01-01: Released the font fixes in v-snap 0.11.2, and archived this.

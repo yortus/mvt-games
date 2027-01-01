@@ -191,7 +191,6 @@ deleted.
 | 114 | [v-snap: Loose Ends From Comparing Across Shader Compilers](tasks/backlog/114-v-snap-shader-compiler-loose-ends.md) | low | 2026-11-24 |
 | 119 | [Proprietary Games: Follow-Ons](tasks/backlog/119-proprietary-games-follow-ons.md) | low | 2026-12-06 |
 | 120 | [Browse the Sites With a Gamepad](tasks/backlog/120-browse-the-sites-with-a-gamepad.md) | medium | 2026-12-11 |
-| 126 | [v-snap 0.9: Follow-Ons](tasks/backlog/126-v-snap-0.9-follow-ons.md) | medium | 2026-12-30 |
 
 ## Archive
 
@@ -280,6 +279,7 @@ deleted.
 | 127 | [v-snap: A Test File That Never Starts Loses Its References](archive/127-v-snap-failed-start-deletes-references.md) (a run now keeps the references of every file that didn't finish, and deletes nothing if it had unhandled errors) | 2026-12-31 |
 | 129 | [A preview page for views, with knobs to tune them](archive/129-view-preview-and-live-tuning.md) (abandoned after a spike, and never merged. A page showed each visual test's view by itself, played on from its pose, and gave each value in the pose and in the game's tuning objects a control. It worked, but it wasn't used: `v-snap draw` (122) is better for looking at views, and editors built for one job are better for tuning. It showed too many knobs, and most of the later work went on choosing between them. Whoever made a change already knows the few values worth tuning. A smaller idea is worth a try when a playtest needs it: a dev-only panel in the running game, with sliders for the constants that its address names, and a Save button) | 2026-12-31 |
 | 128 | [Proposal: v-snap: upgrade the browser only when you choose to](archive/128-v-snap-upgrade-browser.md) (released in v-snap 0.11.0. A committed `vsnap-browser.json` names the browser that draws a project's images, so upgrading v-snap or Playwright never fails a visual test, and v-snap accepts a range of Playwright versions. `npx v-snap upgrade-browser` checks that the code matches every reference in the old browser, draws everything again in the new one, updates the images that changed, and shows them before and after. Trials showed that the browser alone decides the image, whichever Playwright drives it. Used here, it moved this repo to Chrome 161 with 12 of 389 images changed by a few pixels, and the standalone game with none of 100. That led to 0.11.1: the sheets mark the changed pixels, and a failure mentions the browser only if git can't show that the upgrade checked its reference. Needs git) | 2027-01-01 |
+| 126 | [v-snap 0.9: Follow-Ons](archive/126-v-snap-0.9-follow-ons.md) (128 settled which versions of Playwright v-snap accepts. v-snap 0.11.2 loads variable WOFF2 and WOFF fonts, and fonts in an npm scope's folder, such as `@fontsource-variable`. A pull request corrects the awesome-vitest listing, which said that v-snap tests HTML views) | 2027-01-01 |
 
 ## Elsewhere
 

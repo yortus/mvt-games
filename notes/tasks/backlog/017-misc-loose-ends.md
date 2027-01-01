@@ -385,5 +385,5 @@ falling-sand demo. Each is a new variant, measured with
 - 2026-12-23: Fixed the install of v-snap, and moved its item to
   [017a](../../archive/017a-misc-loose-ends-done.md). It isn't released yet.
 - 2026-12-30: Moved v-snap's variable WOFF2 fonts (Fix) to task
-  [126](./126-v-snap-0.9-follow-ons.md), with the other follow-ups from
+  [126](../../archive/126-v-snap-0.9-follow-ons.md), with the other follow-ups from
   v-snap 0.9.0.
