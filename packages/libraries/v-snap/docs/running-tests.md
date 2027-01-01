@@ -87,11 +87,22 @@ with the reason:
   and you might comment a test out for only a moment. The first run in
   watch mode deletes them, and so does a rerun that updates references,
   as when you press `u`.
+- **A run with unhandled errors keeps them all.** Those are errors outside
+  your tests, such as a promise that rejected after its test ended. The run
+  may have missed some tests, so it can't be sure which references are
+  unused. The next run without errors deletes them.
 
-A run of every visual test file covers every reference, including those
-of deleted test files. A run of only some of them, such as a shard
-(`--shard`), a run of one file, or a rerun in watch mode, covers only the
-references of the files that ran. Its summary says so.
+A test file might also not finish. It might fail to load, such as when an
+import is wrong. Or the page might not start, or might crash while a test
+runs. The run then can't tell which references the file uses, so it keeps
+them all, and doesn't look for unused ones among them. The same goes for
+the files that were still to run when the page was lost. The summary says
+so.
+
+A run that finishes every visual test file covers every reference,
+including those of deleted test files. A run of only some of them, such as
+a shard (`--shard`), a run of one file, or a rerun in watch mode, covers
+only the references of the files that ran. Its summary says so.
 
 When a check of the whole run fails, v-snap does three things:
 

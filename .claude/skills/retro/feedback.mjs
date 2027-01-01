@@ -1,7 +1,8 @@
 // Finds what the user has typed about each game in packages/games/ that keeps
 // a playbook, in the transcripts Claude Code saves of its sessions. The /retro
 // skill reads the messages through `read-feedback.mjs`, and the reminder hook
-// (`.claude/hooks/remind-about-retros.mjs`) counts them.
+// (`.claude/hooks/remind-about-retros.mjs`) counts them. The /draw-review skill
+// reads the same transcripts, for what agents did rather than what the user said.
 //
 // Archiving a session in VS Code only hides it from the list. Its transcript
 // stays on disk, so archived sessions are read like any other.
@@ -12,8 +13,9 @@ import { dirname, join, resolve } from 'node:path';
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude');
 const TRANSCRIPTS_DIR = join(CLAUDE_DIR, 'projects');
 /**
- * Where each game's last retro is recorded. It's beside the transcripts, not in
- * a repo, because each computer has transcripts of its own.
+ * Where each game's last retro is recorded, and the last draw review. It's
+ * beside the transcripts, not in a repo, because each computer has transcripts
+ * of its own.
  */
 const RECORDS_FILE = join(CLAUDE_DIR, 'retros.json');
 /** How many times a session must name the game's folder to count as being about the game. */
@@ -91,6 +93,53 @@ export function readMessages(gameId, sinceMs) {
     return [...messages.values()].sort((a, b) => a.timeMs - b.timeMs);
 }
 
+/**
+ * Returns the transcripts written to since `sinceMs`, of sessions in the main
+ * checkout, its worktrees and its games' folders. Claude Code names a project's
+ * folder for its path, with each character but letters and digits as a hyphen.
+ * A session's subagents have transcripts of their own, in a folder named for
+ * the session, which are left out unless they're asked for.
+ */
+export function findTranscripts(sinceMs, { withSubagents = false } = {}) {
+    if (!existsSync(TRANSCRIPTS_DIR)) return [];
+    const checkoutName = findMainCheckout().replace(/[^a-z0-9]/gi, '-').toLowerCase();
+    const isOurs = (name) => name === checkoutName || name.startsWith(`${checkoutName}--claude-worktrees-`) || name.startsWith(`${checkoutName}-packages-games-`);
+    const isWanted = (file) => file.endsWith('.jsonl') && (withSubagents || !/[\\/]/.test(file));
+    return readdirSync(TRANSCRIPTS_DIR)
+        .filter((name) => isOurs(name.toLowerCase()))
+        .flatMap((name) => readdirSync(join(TRANSCRIPTS_DIR, name), { recursive: withSubagents }).filter(isWanted).map((file) => join(TRANSCRIPTS_DIR, name, file)))
+        .filter((file) => statSync(file).mtimeMs > sinceMs);
+}
+
+/** Yields a transcript's lines one at a time, since the longest are too long to hold as one string. */
+export function* splitLines(bytes) {
+    for (let start = 0; start < bytes.length;) {
+        const newline = bytes.indexOf(10, start);
+        const end = newline === -1 ? bytes.length : newline;
+        yield bytes.toString('utf8', start, end);
+        start = end + 1;
+    }
+}
+
+/** Returns a transcript's line as an entry, or undefined if it isn't whole. */
+export function parseLine(line) {
+    try {
+        return JSON.parse(line);
+    }
+    catch {
+        // The last line may be half written, by a session that's running
+        return undefined;
+    }
+}
+
+/** Returns what the user typed or chose in a transcript's entry, or undefined if the entry holds neither. */
+export function readMessage(entry) {
+    if (entry === undefined || entry.isMeta || entry.isSidechain || entry.isCompactSummary) return undefined;
+    const text = readTyped(entry);
+    if (text === undefined || text === '' || NOT_TYPED.test(text)) return undefined;
+    return { id: entry.attachment?.source_uuid ?? entry.uuid, timeMs: Date.parse(entry.attachment?.timestamp ?? entry.timestamp), text };
+}
+
 // ---------------------------------------------------------------------------
 // Internals
 // ---------------------------------------------------------------------------
@@ -104,21 +153,6 @@ function readRecords() {
     }
 }
 
-/**
- * Returns the transcripts written to since `sinceMs`, of sessions in the main
- * checkout, its worktrees and its games' folders. Claude Code names a project's
- * folder for its path, with each character but letters and digits as a hyphen.
- */
-function findTranscripts(sinceMs) {
-    if (!existsSync(TRANSCRIPTS_DIR)) return [];
-    const checkoutName = findMainCheckout().replace(/[^a-z0-9]/gi, '-').toLowerCase();
-    const isOurs = (name) => name === checkoutName || name.startsWith(`${checkoutName}--claude-worktrees-`) || name.startsWith(`${checkoutName}-packages-games-`);
-    return readdirSync(TRANSCRIPTS_DIR)
-        .filter((name) => isOurs(name.toLowerCase()))
-        .flatMap((name) => readdirSync(join(TRANSCRIPTS_DIR, name)).filter((file) => file.endsWith('.jsonl')).map((file) => join(TRANSCRIPTS_DIR, name, file)))
-        .filter((file) => statSync(file).mtimeMs > sinceMs);
-}
-
 function isAboutGame(bytes, gameId) {
     let mentions = 0;
     for (let at = bytes.indexOf(gameId); at !== -1; at = bytes.indexOf(gameId, at + 1)) {
@@ -127,34 +161,6 @@ function isAboutGame(bytes, gameId) {
         if (mentions >= LEAST_MENTIONS) return true;
     }
     return false;
-}
-
-/** Yields a transcript's lines one at a time, since the longest are too long to hold as one string. */
-function* splitLines(bytes) {
-    for (let start = 0; start < bytes.length;) {
-        const newline = bytes.indexOf(10, start);
-        const end = newline === -1 ? bytes.length : newline;
-        yield bytes.toString('utf8', start, end);
-        start = end + 1;
-    }
-}
-
-function parseLine(line) {
-    try {
-        return JSON.parse(line);
-    }
-    catch {
-        // The last line may be half written, by a session that's running
-        return undefined;
-    }
-}
-
-/** Returns what the user typed or chose in a transcript's entry, or undefined if the entry holds neither. */
-function readMessage(entry) {
-    if (entry === undefined || entry.isMeta || entry.isSidechain || entry.isCompactSummary) return undefined;
-    const text = readTyped(entry);
-    if (text === undefined || text === '' || NOT_TYPED.test(text)) return undefined;
-    return { id: entry.attachment?.source_uuid ?? entry.uuid, timeMs: Date.parse(entry.attachment?.timestamp ?? entry.timestamp), text };
 }
 
 function readTyped(entry) {

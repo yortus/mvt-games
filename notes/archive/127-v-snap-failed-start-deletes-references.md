@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | high       |
 | Created  | 2026-12-30 |
-| Updated  | 2026-12-30 |
+| Updated  | 2026-12-31 |
 
 ## Description
 
@@ -34,7 +34,7 @@ were started at the same moment. Both were outside CI, and without `-u`.
 This comes from reading the code. Nobody has reproduced it yet.
 
 `runChecks`, in
-[reporter.ts](../../../packages/libraries/v-snap/src/node/reporter.ts), already
+[reporter.ts](../../packages/libraries/v-snap/src/node/reporter.ts), already
 leaves out a file that failed to load, "because it has no tests to say which
 references it uses". It finds those files with `m.errors().length === 0`. A page
 that never starts seems to be an error of the run, not of the file, so the file
@@ -62,16 +62,27 @@ Until it's fixed, start visual runs one after another. To split them into
 
 ## Acceptance Criteria
 
-- [ ] A test reproduces it: a file that the run includes, whose page never
+- [x] A test reproduces it: a file that the run includes, whose page never
       starts, keeps its references
-- [ ] So does a file with an import error or a syntax error, one whose page
+- [x] So does a file with an import error or a syntax error, one whose page
       crashes halfway, and one that a timeout stops
-- [ ] A renamed test's old reference is still deleted, as the docs say
-- [ ] The summary says which references were kept, and why
-- [ ] [Running the tests](../../../packages/libraries/v-snap/docs/running-tests.md)
+- [x] A renamed test's old reference is still deleted, as the docs say
+- [x] The summary says which references were kept, and why
+- [x] [Running the tests](../../packages/libraries/v-snap/docs/running-tests.md)
       describes the new rule
-- [ ] There's a changeset, and `npm run test:vsnap` passes
+- [x] There's a changeset, and `npm run test:vsnap` passes
 
 ## Progress Log
 
 - 2026-12-30: Created. The images were restored from git.
+- 2026-12-31: Reproduced and fixed, on Windows only so far. The likely cause
+  above was right: a file that the page never reached has no errors of its
+  own, but its state is `pending`. Any lost page did the same damage, not
+  only one that never started. A page that crashed or reloaded during one
+  file cost the files after it their references. Now `runChecks` looks at
+  each file's state, and a run with unhandled errors deletes nothing.
+- 2026-12-31: A file whose last test was deleted needed no decision. Vitest
+  fails such a file ("No test suite found"), so v-snap counts it as one that
+  failed to load, and keeps its references. Deleting the file removes them.
+- 2026-12-31: Merged into `vnext`. CI passed, with the new tests on macOS,
+  Windows and Ubuntu. Finished.
