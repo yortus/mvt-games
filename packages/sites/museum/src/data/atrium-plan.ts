@@ -26,6 +26,8 @@ import { createWall, type WallOpening } from './wall';
 const HEIGHT = 10;
 /** How far the glass roof rises above the walls. */
 const ROOF_RISE = 3;
+/** Where the steel arches are that cross the roof from side to side. */
+export const ATRIUM_ARCH_ZS: readonly number[] = [0, 1, 2, 3, 4].map((i) => ATRIUM_NORTH_Z + (i * (ATRIUM_SOUTH_Z - ATRIUM_NORTH_Z)) / 4);
 const COLUMN_RADIUS = 0.11;
 /** How far out the roof starts, over the middle of the wall. */
 const ROOF_RADIUS = ATRIUM_RADIUS + WALL_THICKNESS / 2;
@@ -230,7 +232,7 @@ function createRoofRibs(): Rib[] {
     const ribs: Rib[] = [];
     const pieces = 24;
     // Arches from side to side, and half arches round the ends that meet at the top
-    for (let z = ATRIUM_NORTH_Z; z <= ATRIUM_SOUTH_Z; z += 2) addRib(0.07, pieces, (part) => [ROOF_RADIUS * Math.cos(part * Math.PI), HEIGHT + ROOF_RISE * Math.sin(part * Math.PI), z]);
+    for (const z of ATRIUM_ARCH_ZS) addRib(0.07, pieces, (part) => [ROOF_RADIUS * Math.cos(part * Math.PI), HEIGHT + ROOF_RISE * Math.sin(part * Math.PI), z]);
     for (const [middle, side] of [[ATRIUM_NORTH_Z, -1], [ATRIUM_SOUTH_Z, 1]] as const) {
         for (let i = 1; i < 8; i++) {
             const angle = (i / 8) * Math.PI;
