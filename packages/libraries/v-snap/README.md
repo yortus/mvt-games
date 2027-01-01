@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Vitest-5-6E9F18?logo=vitest&logoColor=white" alt="Vitest 5">
-  <img src="https://img.shields.io/badge/Playwright-1.65.0-2EAD33" alt="Playwright 1.65.0">
+  <img src="https://img.shields.io/badge/Playwright-1.65%2B-2EAD33" alt="Playwright 1.65 or later">
   <img src="https://img.shields.io/badge/Node-22.17%2B-5FA04E?logo=nodedotjs&logoColor=white" alt="Node 22.17 or later">
   <img src="https://img.shields.io/badge/types-TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript types">
   <img src="https://img.shields.io/badge/licence-MIT-e8456b" alt="MIT licence">
@@ -38,6 +38,10 @@ Docker.
   passes on Linux and macOS, and the other way round. v-snap is checked on
   Windows x64 and arm64, Linux x64 and arm64, and macOS arm64. `npm ci`
   installs everything but the browser, and the first run downloads that.
+- **A new browser never takes you by surprise.** Your project names the
+  browser that draws its images, and upgrading v-snap or Playwright doesn't
+  change it. When you choose to move to a newer one, one command does it, and
+  shows you exactly what the browser changed.
 
 And it fits the way you already test.
 
@@ -111,6 +115,22 @@ commit. After a change, `--beside last` shows each picture that changed next
 to its old one. The command can also draw an animation, as a filmstrip of
 still frames. [Looking at Views](docs/looking-at-views.md) covers all of this.
 
+## Upgrading the Browser
+
+A new browser can draw the same view a little differently. So your project names
+its browser in `vsnap-browser.json`, which v-snap writes and you commit. It stays
+the same until you run this:
+
+```sh
+npx v-snap upgrade-browser
+```
+
+First, the command checks that every image matches its reference in your current
+browser. Then it draws them all again in the newest one that v-snap supports. So
+you know that the browser made any change, and not your code. It updates the
+references that changed, and shows them before and after.
+[Upgrading the Browser](docs/upgrading-the-browser.md) covers this in full.
+
 ## How Much Faster is v-snap?
 
 Here are the times for the same 1000 images of Pixi views, checked with
@@ -144,12 +164,11 @@ lists them in full.
 - **Drawing is done in software.** WebGL runs on the processor, not on the
   graphics card. So the tests can't catch something that only a graphics
   card draws differently.
-- **Each release of v-snap supports one exact version of Playwright.**
-  Every machine must draw with the same build of Chromium, and any new
-  version of Playwright can bring a new build. So you upgrade Playwright
-  when v-snap does.
-  [Playwright Versions](docs/getting-started.md#playwright-versions)
-  explains why.
+- **Your images are drawn in one browser, which v-snap chooses from.** Each
+  version of v-snap can draw with a few builds of Chromium, and only those.
+  So the tests can't show how a view looks in Firefox or Safari, or in
+  the very latest Chrome.
+  [The Browser](docs/getting-started.md#the-browser) explains why.
 
 ## Quick Start
 
@@ -181,7 +200,9 @@ lists them in full.
    test's images, for you to look at, and they don't belong in the
    repository.
 
-4. Write a test, as above, and run `npx vitest`.
+4. Write a test, as above, and run `npx vitest`. Then commit the test, its
+   reference image, and `vsnap-browser.json`, which names the browser that drew
+   it.
 
 That's all you need. To set options for every test, such as `pixelArt` for
 a game that's drawn in pixel art, add a
@@ -193,7 +214,7 @@ add v-snap to a config that already has settings or projects.
 ## Documentation
 
 - **[Getting Started](docs/getting-started.md)** covers the requirements,
-  Playwright versions, adding v-snap to a project, and your first test.
+  the browser, adding v-snap to a project, and your first test.
 - **[Writing Tests](docs/writing-tests.md)** covers declaring tests, views
   that change over time, shared setup, options, and image names.
 - **[Renderers](docs/renderers.md)** covers the test functions for Pixi,
@@ -205,6 +226,9 @@ add v-snap to a config that already has settings or projects.
   checks of the references, reviewing a failed image, CI and watch mode.
 - **[Looking at Views](docs/looking-at-views.md)** covers the `v-snap draw`
   command, which draws views for you to look at, without testing them.
+- **[Upgrading the Browser](docs/upgrading-the-browser.md)** covers the
+  `v-snap upgrade-browser` command, reviewing what a new browser changed,
+  and merging branches from before an upgrade.
 - **[How It Works](docs/how-it-works.md)** explains what makes v-snap
   fast, how the benchmark works, and how every machine draws the same
   images.
@@ -237,16 +261,19 @@ in code it's `vsnap`, as in `vsnap()`, `defineVsnapConfig` and
 | `v-snap/vitest` | `vsnap(options?)` | Returns a Vitest plugin. When Vitest starts, it adds v-snap's project, which runs the visual tests, and leaves the visual test files out of your other tests |
 | | `vsnapProjects(options?)` | Returns v-snap's Vitest project, in an array, for a config that lists its projects itself |
 
-The package also has a command, `v-snap draw <file>`, which draws a visual
-test file's views without testing them. [Looking at
-Views](docs/looking-at-views.md) lists its options.
+The package also has two commands, which you run with `npx`:
+
+| Command | What it does |
+| --- | --- |
+| `v-snap draw <file>` | Draws a visual test file's views, without testing them. [Looking at Views](docs/looking-at-views.md) lists its options |
+| `v-snap upgrade-browser` | Moves the visual tests in the folder to the newest browser that v-snap can draw with. [Upgrading the Browser](docs/upgrading-the-browser.md) covers it |
 
 ## Requirements
 
 | Needs | Version |
 | --- | --- |
 | Vitest, with `@vitest/browser-playwright` | 5 |
-| Playwright, installed with v-snap | 1.65.0 exactly |
+| Playwright, installed with v-snap | 1.65 or later, below 2 |
 | Node | 22.17 or later |
 | Pixi, for Pixi views | 8.23 or later |
 | three.js, for three.js views | 0.160 or later |

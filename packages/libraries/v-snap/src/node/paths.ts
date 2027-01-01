@@ -8,14 +8,7 @@ import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 /** This package's own folder. */
 export const PACKAGE_DIR = resolve(import.meta.dirname, '..', '..');
 
-/**
- * The browser's facts, which every machine's must match. The calibration
- * images check the same environment, so both belong to the harness, not to
- * the code it tests.
- */
-export const ENVIRONMENT_FILE = join(PACKAGE_DIR, 'visual-environment.json');
-
-/** The folder that holds the calibration set's reference images. */
+/** The folder that holds the calibration set's reference images, in a folder for each set of browsers that draw them alike. */
 export const CALIBRATION_DIR = join(PACKAGE_DIR, 'src', 'browser', 'calibration-images');
 
 // ---------------------------------------------------------------------------
@@ -24,17 +17,26 @@ export const CALIBRATION_DIR = join(PACKAGE_DIR, 'src', 'browser', 'calibration-
 
 /**
  * Returns the root of the repository that holds the folder that Vitest runs
- * in. It's a function, not a constant, because the `draw` command changes
- * that folder to the one that holds the config it uses.
+ * in, or that folder if it isn't in one. It's a function, not a constant,
+ * because v-snap's commands change that folder to the one that holds the config
+ * they use.
  */
 export function findRepoRoot(): string {
     const start = process.cwd();
     let root = REPO_ROOTS.get(start);
     if (root === undefined) {
-        root = searchRepoRoot(start);
+        root = findRepository(start) ?? resolve(start);
         REPO_ROOTS.set(start, root);
     }
     return root;
+}
+
+/** Returns the top folder of the git repository that holds a folder, or undefined if none does. In a worktree, `.git` is a file rather than a folder, which works the same. */
+export function findRepository(folder: string): string | undefined {
+    for (let dir = resolve(folder); ; dir = dirname(dir)) {
+        if (existsSync(join(dir, '.git'))) return dir;
+        if (dirname(dir) === dir) return undefined;
+    }
 }
 
 /** Returns the folder where a failing actual image and its diff are written, mirroring the repository. */
@@ -76,18 +78,6 @@ export function toDisplayPath(file: string): string {
 
 /** The repository's root for each folder that Vitest has run in. */
 const REPO_ROOTS = new Map<string, string>();
-
-/**
- * Returns the nearest folder, from `start` upwards, that holds `.git`. In a
- * worktree, `.git` is a file rather than a folder, which works the same. If
- * there is none, it returns `start`.
- */
-function searchRepoRoot(start: string): string {
-    for (let dir = resolve(start); ; dir = dirname(dir)) {
-        if (existsSync(join(dir, '.git'))) return dir;
-        if (dirname(dir) === dir) return resolve(start);
-    }
-}
 
 /**
  * Returns a path no longer than `room`, if it can: its middle folders give

@@ -87,6 +87,16 @@ jobs:
                   node-version-file: .node-version
                   cache: npm
 
+            # The visual tests' browser comes from the cache, or v-snap downloads it
+            # as the tests start. The game's vsnap-browser.json names it
+            - name: Where the browser is kept
+              run: echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
+
+            - uses: actions/cache@v6
+              with:
+                  path: ${{ runner.temp }}/ms-playwright
+                  key: vsnap-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('packages/games/{0}/**/vsnap-browser.json', inputs.id)) }}
+
             # mvt-games' packages. The game isn't a workspace, and finds them here
             - run: npm ci
 
@@ -95,24 +105,6 @@ jobs:
 
             - name: Type-check
               run: npx tsc -p "packages/games/$ID"
-
-            - name: Where Playwright keeps its browser
-              id: playwright
-              run: |
-                  echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" >> "$GITHUB_ENV"
-                  echo "version=$(node -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
-              working-directory: packages/libraries/v-snap
-
-            - uses: actions/cache@v6
-              with:
-                  path: ${{ runner.temp }}/ms-playwright
-                  key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
-
-            # As visual.yml installs it: no --with-deps, since the runner has the
-            # libraries the browser needs, and v-snap draws all text itself
-            - name: Playwright's headless shell
-              run: npx playwright install chromium-headless-shell
-              working-directory: packages/libraries/v-snap
 
             # Every project's tests, filtered to the game's folder: its unit and
             # slow tests, and its visual tests, in its visual-<id> project

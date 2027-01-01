@@ -7,13 +7,32 @@ message, `...` stands for a part that changes, such as a file name.
 
 - **"This machine is not the visual tests' reference environment ..."**
   Before any test runs, v-snap checks that this browser draws exactly as
-  the reference one does. It reads the browser's fingerprint, which names
-  its exact build, and draws a few calibration images, which are small
-  pictures with known pixels. One of these checks failed, so no test was
-  compared. If the browser differs, the message names the Playwright
-  version that v-snap supports, and the one that this run uses, with its
-  folder. Install the supported version, and make sure that there's only
-  one copy of it (`npm ls playwright`).
+  it should. It reads the browser's fingerprint, which names its exact
+  build, and draws a few calibration images, which are small pictures with
+  known pixels. One of these checks failed, so no test was compared.
+  v-snap starts the browser itself, so this shouldn't happen on any
+  machine. Please report it, with the message and the images that it names.
+- **"vsnap-browser.json is missing."** Some of your references were drawn
+  by another browser than v-snap uses for a project without the file. The
+  file was probably never committed. Commit it on the machine that has it,
+  or write it with the contents that the message gives.
+- **"This version of v-snap can't draw with Chrome ..."** Your
+  `vsnap-browser.json` names a browser that your installed v-snap doesn't
+  support. If a teammate moved to a newer browser, install the version of
+  v-snap that they used, which `npm ci` does if they committed it.
+- **"v-snap couldn't install the browser that it draws with ..."** The first
+  run on each machine downloads the browser, and that failed. It may need
+  access to npm's registry as well as Playwright's downloads. The message
+  says which, and gives the command that failed, for you to try by hand.
+  If you use a mirror for Playwright's downloads (`PLAYWRIGHT_DOWNLOAD_HOST`),
+  v-snap uses it too.
+- **"Chrome ... drew the reference, and Chrome ... drew this image."** An older
+  browser than your project's drew a failed test's reference, and your last
+  browser upgrade may not have checked it. So the browser may have changed the
+  image, or your code may have. `npx v-snap upgrade-browser` finds out which, as
+  [After Merging an Older Branch](upgrading-the-browser.md#after-merging-an-older-branch)
+  explains. Without git, that command can't run, so look at the diff. A browser
+  usually changes only a few pixels, and by a little.
 - **"The visual tests ... run in Playwright's headless Chromium, ... but
   this page runs in another browser."** The browser opened in a window (a
   headed run, as with `--browser.headless=false`), or your config names

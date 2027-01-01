@@ -3,27 +3,20 @@
  * each test's image as a picture, and puts the pictures on contact sheets.
  *
  * The command runs Vitest with a project of its own, which has the settings
- * of the `vsnap` call that covers the file. It can't leave Vitest to find
- * the config, because Vitest stops at the nearest one, which may not have a
- * `vsnap` call. A package in a monorepo often has a Vite config of its own,
- * while the call is in the repository's config. So the command tries each
- * config, from the file upwards, until it loads one with a call whose root
- * holds the file.
+ * of the `vsnap` call that covers the file (see open-vitest.ts).
  */
 
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { Writable } from 'node:stream';
-import type { Plugin } from 'vitest/config';
-import { type BrowserCommand, createVitest, type Reporter, type TestCase, type TestModule, type TestProject, type Vitest } from 'vitest/node';
+import type { BrowserCommand, Reporter, TestCase, TestModule, TestProject } from 'vitest/node';
 import { toImageName } from '../image-name.ts';
 import type { VisualPicture, VisualTick } from '../protocol.ts';
 import { DEFAULT_SHADER_COMPILER } from '../shared/index.ts';
-import { createDrawProject, DEFAULT_MAX_PIXELS, type VsnapOptions } from './config.ts';
+import { createDrawProject, DEFAULT_MAX_PIXELS } from './config.ts';
 import { listConfigFiles } from './config-files.ts';
 import { type BesidePicture, createSheets, type LabelledPicture, type PictureChange } from './create-sheets.ts';
-import { findCallFor, startDrawMode } from './draw-mode.ts';
+import { findCallFor, type ResolvedCall } from './command-mode.ts';
 import { createLayout, resolveReferencePath } from './layout.ts';
+import { listModuleErrors, type OpenedVitest, openVitest, toAbsolutePath } from './open-vitest.ts';
 import { createPictureFolder, LAST_SET, type PictureFolder } from './picture-folder.ts';
 import { decodePng, isLfsPointer, readPngShaderCompiler, type RgbaImage } from './png.ts';
 import type { CropRect } from './sheets.ts';
@@ -146,7 +139,7 @@ export async function drawFile(options: DrawOptions): Promise<Drawing> {
     const file = toAbsolutePath(options.file);
     if (!existsSync(file)) throw new Error(`${file} doesn't exist.`);
     const record: RunRecord = { saved: new Map(), logs: new Map() };
-    const { vitest, call, folder, errorStream } = await openVitest({ ...options, file, record });
+    const { vitest, chosen: { call, folder }, errorStream } = await openDrawing({ ...options, file, record });
     try {
         const { testModules, unhandledErrors } = await vitest.start();
         const describe = (error: unknown, project?: TestProject): string => errorStream.capture(() => vitest.logger.printError(error, { project }));
@@ -213,71 +206,29 @@ interface Shot {
     readonly beside: BesidePicture | undefined;
 }
 
-type CoveringCall = VsnapOptions & { readonly root: string };
-
 /**
- * Starts Vitest with the config that covers the file. It tries each config,
+ * Opens Vitest with the config that covers the file. It tries each config,
  * from the file upwards, and throws if none covers it.
  */
-async function openVitest(options: DrawOptions & { readonly record: RunRecord }): Promise<{ vitest: Vitest; call: CoveringCall; folder: PictureFolder; errorStream: ErrorStream }> {
+function openDrawing(options: DrawOptions & { readonly record: RunRecord }): Promise<OpenedVitest<{ readonly call: ResolvedCall; readonly folder: PictureFolder }>> {
     const { file, record, beside } = options;
-    const configs = options.config === undefined ? listConfigFiles(file) : [toAbsolutePath(options.config)];
-    // As Vitest's own command sets them, for configs that read them.
-    process.env.TEST = 'true';
-    process.env.VITEST = 'true';
-    process.env.NODE_ENV ??= 'test';
-    const errorStream = createErrorStream();
-    const failures: string[] = [];
-    for (const config of configs) {
-        if (!existsSync(config)) throw new Error(`${config} doesn't exist.`);
-        process.chdir(dirname(config));
-        startDrawMode();
-        let covering: { readonly call: CoveringCall; readonly folder: PictureFolder } | undefined;
-        let isLoaded = false;
-        const plugin: Plugin = {
-            name: 'v-snap:draw',
-            // After the config's own plugins, so that its projects are replaced.
-            enforce: 'post',
-            config: (loaded) => {
-                isLoaded = true;
-                const call = findCallFor({ file, vitestRoot: resolve(loaded.test?.root ?? loaded.root ?? '.') });
-                if (call === undefined) throw new Error(`${config} doesn't cover the file.`);
-                const folder = createPictureFolder({ root: call.root, file });
-                covering = { call, folder };
-                if (beside !== undefined) checkSet(beside, folder);
-                // A test's reference was drawn within the tests' own budget. A
-                // project's own budget may be larger than the command's limit.
-                const maxPixels = beside === REFERENCE_SET ? call.maxPixels ?? DEFAULT_MAX_PIXELS : Math.max(MAX_PICTURE_PIXELS, call.maxPixels ?? 0);
-                const commands = { saveVisualPicture: createSaveCommand(record) };
-                loaded.test = { ...loaded.test, projects: [createDrawProject({ call, file, maxPixels, beside, commands })] };
-            },
-        };
-        try {
-            const vitest = await createVitest({
-                config,
-                watch: false,
-                run: true,
-                silent: false,
-                ui: false,
-                coverage: { enabled: false },
-                testNamePattern: options.testNamePattern,
-                reporters: [createLogReporter(record)],
-            }, { plugins: [plugin] }, { stdout: createSilentStream(), stderr: errorStream.stream });
-            if (covering !== undefined) return { vitest, ...covering, errorStream };
-            await vitest.close();
-        }
-        catch (error) {
-            // The config covers the file, so the error is about the project.
-            if (covering !== undefined) throw error;
-            if (!isLoaded) failures.push(`${config} couldn't be loaded: ${error instanceof Error ? error.message : String(error)}`);
-        }
-    }
-    throw new Error([
-        `v-snap couldn't find a config that covers ${file}.`,
-        'A config covers it if it calls vsnap() or vsnapProjects() with a root that holds the file.',
-        ...configs.length === 0 ? ['There is no Vitest or Vite config in its folder, or in any folder above it.'] : ['These were tried:', ...configs.map((config) => `  ${config}`)],
-        ...failures,
-    ].join('\n'));
+    return openVitest({
+        configs: options.config === undefined ? listConfigFiles(file) : [toAbsolutePath(options.config)],
+        choose: (calls) => {
+            const call = findCallFor(file, calls);
+            return call === undefined ? undefined : { call, folder: createPictureFolder({ root: call.root, file }) };
+        },
+        createProjects: ({ call, folder }) => {
+            if (beside !== undefined) checkSet(beside, folder);
+            // A test's reference was drawn within the tests' own budget. A
+            // project's own budget may be larger than the command's limit.
+            const maxPixels = beside === REFERENCE_SET ? call.maxPixels ?? DEFAULT_MAX_PIXELS : Math.max(MAX_PICTURE_PIXELS, call.maxPixels ?? 0);
+            return [createDrawProject({ call, file, maxPixels, beside, commands: { saveVisualPicture: createSaveCommand(record) } })];
+        },
+        reporters: [createLogReporter(record)],
+        testNamePattern: options.testNamePattern,
+        notFound: `v-snap couldn't find a config that covers ${file}.\nA config covers it if it calls vsnap() or vsnapProjects() with a root that holds the file.`,
+    });
 }
 
 /** Throws if a drawing can't show a set beside its pictures, since no drawing has kept one of that name. */
@@ -324,7 +275,7 @@ function createLogReporter(record: RunRecord): Reporter {
  * It also returns every picture, with how it changed, and notes about those
  * that couldn't be shown in full, by each test's id.
  */
-function showPictures(options: DrawOptions & { readonly call: CoveringCall; readonly tests: readonly TestCase[]; readonly record: RunRecord; readonly folder: PictureFolder }): {
+function showPictures(options: DrawOptions & { readonly call: ResolvedCall; readonly tests: readonly TestCase[]; readonly record: RunRecord; readonly folder: PictureFolder }): {
     readonly pictures: readonly DrawnPicture[];
     readonly sheets: readonly SavedSheet[];
     readonly notes: ReadonlyMap<string, readonly string[]>;
@@ -384,7 +335,7 @@ function showPictures(options: DrawOptions & { readonly call: CoveringCall; read
 }
 
 /** Returns the picture to show beside one, or undefined if there isn't one. It throws if the picture can't be read. */
-function readBeside(options: { readonly beside: string; readonly sent: SentPicture; readonly file: string; readonly call: CoveringCall; readonly folder: PictureFolder }): BesidePicture | undefined {
+function readBeside(options: { readonly beside: string; readonly sent: SentPicture; readonly file: string; readonly call: ResolvedCall; readonly folder: PictureFolder }): BesidePicture | undefined {
     const { beside, sent, call } = options;
     if (sent.besideLabel === undefined) return undefined;
     if (beside !== REFERENCE_SET) {
@@ -419,57 +370,7 @@ function listTests(modules: readonly TestModule[]): TestCase[] {
     return modules.flatMap((module) => [...module.children.allTests()]);
 }
 
-/** Returns the errors of a file that belong to none of its tests: its own, such as from an import, and its describe blocks'. */
-function listModuleErrors(module: TestModule): readonly unknown[] {
-    return [...module.errors(), ...[...module.children.allSuites()].flatMap((suite) => suite.errors())];
-}
-
-/**
- * Where Vitest prints errors. They go to the process's own error stream,
- * except that `capture` returns what a function prints instead, so that the
- * command can print each error under its picture.
- */
-interface ErrorStream {
-    readonly stream: Writable;
-    readonly capture: (print: () => void) => string;
-}
-
-function createErrorStream(): ErrorStream {
-    let captured: string | undefined;
-    const stream = new Writable({
-        write: (chunk, _encoding, done) => {
-            if (captured === undefined) process.stderr.write(String(chunk));
-            else captured += String(chunk);
-            done();
-        },
-    });
-    return {
-        stream,
-        capture(print) {
-            captured = '';
-            print();
-            const text = captured.trim();
-            captured = undefined;
-            return text;
-        },
-    };
-}
-
 function decodeImage(image: { readonly width: number; readonly height: number; readonly pixels: string }): RgbaImage {
     // Buffer.from may return a part of a shared buffer, at any offset.
     return { width: image.width, height: image.height, pixels: new Uint8Array(Buffer.from(image.pixels, 'base64')) };
-}
-
-/** Returns a stream that drops what is written to it, for what Vitest prints about a run of tests. */
-function createSilentStream(): Writable {
-    return new Writable({ write: (_chunk, _encoding, done) => done() });
-}
-
-/**
- * Returns an absolute path. On Windows, its drive letter is a capital. A
- * shell can run a command in `v:`, and Node then takes `v:` and `V:` for
- * two folders, and loads a second copy of Vitest.
- */
-function toAbsolutePath(path: string): string {
-    return resolve(path).replace(/^[a-z]:/, (drive) => drive.toUpperCase());
 }

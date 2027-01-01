@@ -1,11 +1,11 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { findCallFor, type RecordedCall } from './draw-mode.ts';
+import { findCallFor, listCalls, type RecordedCall } from './command-mode.ts';
 
 const vitestRoot = resolve('/work/repo');
 
 function findRoot(calls: readonly RecordedCall[], file: string): string | undefined {
-    return findCallFor({ file: resolve(vitestRoot, file), vitestRoot, calls })?.root;
+    return findCallFor(resolve(vitestRoot, file), listCalls(vitestRoot, calls))?.root;
 }
 
 describe('findCallFor', () => {

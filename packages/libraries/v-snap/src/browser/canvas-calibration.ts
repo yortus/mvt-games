@@ -69,6 +69,17 @@ export const CANVAS_CALIBRATION: Readonly<Record<string, CanvasCalibration>> = {
         ctx.arc(55, 108, 18, 0, Math.PI * 2);
         ctx.fill();
     }),
+    'canvas-edges': () => draw2d(60, 60, (ctx) => {
+        // A shallow edge that crosses the canvas's right side. Chrome 161
+        // draws it a little differently from Chrome 158.
+        ctx.fillStyle = '#5bd1ff';
+        ctx.beginPath();
+        ctx.moveTo(65.54, 38.8);
+        ctx.lineTo(58.51, 48.11);
+        ctx.lineTo(50.35, 19.81);
+        ctx.lineTo(68.48, 19.61);
+        ctx.fill();
+    }),
     'canvas-images': () => draw2d(220, 120, (ctx) => {
         const checker = createChecker();
         ctx.imageSmoothingEnabled = false;

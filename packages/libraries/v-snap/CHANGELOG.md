@@ -1,5 +1,32 @@
 # v-snap
 
+## 0.11.1
+
+### Patch Changes
+
+- d1d08a3: **The sheets from `npx v-snap upgrade-browser` now mark the pixels that changed.** A new browser often changes only a few pixels, by so little that before and after look the same. So beside them, a third picture shows the image dimmed, with each changed pixel in red, or in dark yellow if it changed by too little to fail a test.
+- e615c77: **After a browser upgrade, an ordinary failure no longer mentions browsers.** An image that the upgrade didn't change keeps its reference, which still names the older browser. So if you changed that view later, the failure's message suggested that the browser might be the cause. Now v-snap asks git whether the upgrade checked the reference, and mentions browsers only if it may not have, such as after you merge an older branch.
+  
+  If git can't say, as in a CI checkout without the history, the message says that your code is the likely cause. Without a git repository, it no longer suggests `npx v-snap upgrade-browser`, which needs one.
+
+## 0.11.0
+
+### Minor Changes
+
+- 2567ccb: **Your project now names the browser that draws its images, and it changes only when you decide to.** Before, each version of v-snap needed one exact version of Playwright, which chose the browser. So an upgrade could fail your visual tests, though your code hadn't changed.
+  
+  - **`vsnap-browser.json` names the browser.** In a new project, the run that writes the first reference image writes it, and you commit it. If your project already has references, its images stay the same: v-snap keeps drawing with Chrome 158, as 0.9 and 0.10 did.
+  - **`npx v-snap upgrade-browser` moves your project to a newer browser,** which is Chrome 161 in this version. First it checks that every image matches its reference in your current browser. Then it draws them all again in the new one, so you know that the browser made any change, and not your code. It updates the references that changed, and shows them before and after.
+  - **It also helps after a merge.** If a test fails because its reference came from a branch that used an older browser, the command works out whether the browser or your code changed the image. It updates the reference if it was the browser.
+  - **v-snap works with any version of Playwright from 1.65, below 2.** You can use the version that your other tests need. If your `package.json` lists `playwright` at an exact version for v-snap's sake, you can change it.
+  - **v-snap installs the browser itself,** the first time that a machine needs it. If your CI keeps Playwright's browser in a cache, change the cache's key to use `vsnap-browser.json`, and remove the step that installs the browser. [In CI](https://github.com/yortus/mvt-games/blob/main/packages/libraries/v-snap/docs/running-tests.md#in-ci) has an example.
+  
+  See [Upgrading the Browser](https://github.com/yortus/mvt-games/blob/main/packages/libraries/v-snap/docs/upgrading-the-browser.md).
+
+### Patch Changes
+
+- 2567ccb: **`v-snap draw --beside last` now reports the whole area that changed.** It counted every pixel that changed, but gave an area that left out those that changed by only a level or two. So it could say that 5 pixels changed, in an area of 1.
+
 ## 0.10.0
 
 ### Minor Changes

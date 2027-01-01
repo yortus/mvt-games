@@ -361,6 +361,12 @@ files. This has these effects:
   `docs`, and the images of another `vsnap()` or `vsnapProjects()` call's
   tests.
 
+One more file goes in the root: `vsnap-browser.json`, which names the browser
+that draws your images. v-snap writes it, and you commit it. If the root
+doesn't have one, v-snap uses the nearest one in the folders above, up to the
+top of the git repository. So the packages of a monorepo can share it.
+[The Browser](getting-started.md#the-browser) says more.
+
 ## Changing Layout
 
 To change the layout, change the options, then run the visual tests once

@@ -211,9 +211,10 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 | `npm run test:ui`      | The same, with the Vitest UI in a browser: each test's result, and a failed image's reference, actual image and diff side by side (for people; agents use the commands above) |
 | `npm run test:visual`  | Visual tests (the `visual` projects, one for each package, picked by their `visual-tests/` folders, since the vsnap() plugin's projects can't be picked with `-p`): compare each actual image with its reference image, and write a new image as its reference, except in CI (downloads the browser on first run) |
 | `npm run test:visual:update` | Also write changed actual images as reference images, and delete orphaned references; look at each before committing. `npx vitest run <test file> -u` for one file |
+| `npx v-snap upgrade-browser` | Move the visual tests to the newest browser that v-snap can draw with, and update the references that it changes ([Upgrading the Browser](packages/libraries/v-snap/docs/upgrading-the-browser.md)). Do it only when asked, in a commit of its own. If a test fails after a merge because another browser drew its reference, the same command updates it |
 | `npm run test:vsnap`   | All of v-snap's own tests, unit and visual, from its own config |
 | `npm run test:audio90` | All of audio90's own tests, from its own config |
-| `npm run test:visual:environment -w v-snap` | Rewrite v-snap's environment fingerprint and calibration images, after a deliberate Playwright upgrade |
+| `npm run test:visual:calibration -w v-snap` | Rewrite v-snap's calibration images, after a change to the calibration set, or for a new browser that draws it differently |
 | `npm run build:packages` | Build the five libraries for publishing (tsdown, publint, attw), then check their published types. audio90's publint and attw run as it is packed, as v-snap's do |
 | `npm run check:*`      | A check of built output, such as `check:view-type-registration` ([packages/internal/checks/](packages/internal/checks/README.md)) |
 | `npx changeset` / `npm run release` | Record a change for the changelogs / version a release ([.changeset/](.changeset/README.md)) |

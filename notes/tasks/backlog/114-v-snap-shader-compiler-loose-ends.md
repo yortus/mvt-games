@@ -4,7 +4,7 @@
 | -------- | ---------- |
 | Priority | low        |
 | Created  | 2026-11-24 |
-| Updated  | 2026-12-30 |
+| Updated  | 2026-12-31 |
 
 ## Description
 
@@ -38,6 +38,16 @@ They don't block anything today, since every image in the repo passes.
 - **The x64 difference that 113 couldn't explain.** An Intel laptop once
   drew the Arcade Hall's control panel differently from GitHub's x64
   runners. The spike couldn't make it happen again.
+- **Macs draw some three.js images 1 level differently.** 10 of 413 images
+  differ between macOS and Linux with the same shader compiler, on both x64 and
+  arm64. They're the same 10 on both, and all are three.js views. Up to 3,300
+  pixels change, each by 1 level of 255. That's within the tolerance, so every
+  test passes, on Intel Macs too. The cause isn't known. 113's probes matched on
+  the same systems, so it may come from three.js or JavaScript rather than from
+  the shaders. v-snap's How It Works says that each shader compiler "draws
+  exactly the same images on every machine", which needs correcting. It's also a
+  reason to keep the tolerance within one shader compiler. Found by
+  [128](../../proposals/128-v-snap-upgrade-browser.md)'s trials.
 
 ## Acceptance criteria
 
@@ -47,9 +57,11 @@ They don't block anything today, since every image in the repo passes.
       it changes any advice.
 - [ ] The summary question and the tolerance question are decided, and
       recorded here.
+- [ ] How It Works says that images on a Mac can differ by a level.
 
 ## Progress Log
 
 - 2026-11-24: Created from 113's open questions, as 113 was archived.
 - 2026-12-30: v-snap 0.9.0 removed HTML tests, which takes away one reason to
   keep the macOS runner. The choice of runner is still open.
+- 2026-12-31: Added the three.js images that Macs draw 1 level differently.

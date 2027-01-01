@@ -35,7 +35,8 @@ by path works. A browser starts only when v-snap's project runs.
 
 To look at a view without comparing it with its reference image, use
 `npx v-snap draw <file>`. [Looking at Views](looking-at-views.md) describes
-it.
+it. To move your tests to a newer browser, use `npx v-snap upgrade-browser`, as
+[Upgrading the Browser](upgrading-the-browser.md) describes.
 
 If you list v-snap's project yourself, with `vsnapProjects()`, you can
 also pick it by name, as `vitest run -p visual` does. With the `vsnap()`
@@ -127,8 +128,8 @@ in [Commands](#commands), and shard only the unit tests, as
 After Vitest's own summary, v-snap prints its own. It helps you notice a
 slow test or a large reference when it's added. A table counts the images by
 outcome, and gives the tests' median and 95th percentile times. It also
-shows how many references there are, how much space they take, and which
-`vsnap.config.ts` the run used, if you have one. Then come any references
+shows how many references there are, how much space they take, which browser
+drew the images, and which `vsnap.config.ts` the run used, if you have one. Then come any references
 that the run added, deleted or kept as unused, the slowest tests, and the
 largest references. Last come any references that were drawn smaller to fit
 the size budget (`maxPixels`, in [Configuration](configuration.md#options)).
@@ -149,6 +150,11 @@ reference was drawn with the other shader compiler, the message names
 both shader compilers. Pixels that changed only as much as one sample
 crossing an edge could change them are orange
 ([Two Shader Compilers](how-it-works.md#two-shader-compilers) explains).
+When another browser drew the reference, and your last browser upgrade may not
+have checked it, the message names both browsers
+([After Merging an Older
+Branch](upgrading-the-browser.md#after-merging-an-older-branch) says what to
+do).
 
 The message ends with a command that accepts this one image, in case you
 meant the change. It's `vitest run <file> -t "^<test's name>$" -u`, which
@@ -181,8 +187,8 @@ in the Vitest UI.
 In CI, Vitest writes no new snapshots. So a test whose image is new
 fails, just as one whose image changed does. That way, CI catches a
 reference that you forgot to commit. Run the visual tests as you would
-any other Vitest run. Keep Playwright's browser in a cache between runs,
-so that it isn't downloaded each time. In GitHub Actions:
+any other Vitest run. Keep the browser in a cache between runs, so that it
+isn't downloaded each time. In GitHub Actions:
 
 ```yaml
 - uses: actions/checkout@v4
@@ -190,21 +196,16 @@ so that it isn't downloaded each time. In GitHub Actions:
   with:
       node-version: 22
       cache: npm
-- run: npm ci
-- name: Where Playwright keeps its browser
-  id: playwright
+- name: Where the browser is kept
   shell: bash
   run: |
       echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/ms-playwright" \
           >> "$GITHUB_ENV"
-      version=$(node -p 'require("playwright/package.json").version')
-      echo "key=playwright-$RUNNER_OS-$RUNNER_ARCH-$version" \
-          >> "$GITHUB_OUTPUT"
 - uses: actions/cache@v4
   with:
       path: ${{ runner.temp }}/ms-playwright
-      key: ${{ steps.playwright.outputs.key }}
-- run: npx playwright install chromium-headless-shell
+      key: vsnap-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/vsnap-browser.json') }}
+- run: npm ci
 - run: npx vitest run
 - uses: actions/upload-artifact@v4
   if: failure()
@@ -215,10 +216,16 @@ so that it isn't downloaded each time. In GitHub Actions:
 ```
 
 The step that sets the browser's folder uses `shell: bash`, so it works
-on Windows runners too. v-snap installs the browser itself if it's
-missing, but a step of its own makes the download easy to spot in the
-log. GitHub's runners already have the libraries that the browser needs.
-On a bare Linux image, also run `npx playwright install-deps chromium`.
+on Windows runners too. The cache's key changes with `vsnap-browser.json`,
+which names the browser. If the browser isn't in the cache, v-snap downloads
+it as the tests start, so you don't need a step that installs it. The cache
+step comes before `npm ci`, so that `hashFiles` doesn't have to search
+`node_modules`.
+
+If your other tests use Playwright's own browsers, install those as you do
+now, with a cache of their own. GitHub's runners already have the libraries
+that the browser needs. On a bare Linux image, also run
+`npx playwright install-deps chromium`.
 
 Run the job with each shader compiler that your team writes references
 with. On x64 machines, SwiftShader uses Subzero, and on Linux and macOS

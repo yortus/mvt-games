@@ -13,9 +13,10 @@
  * file is added or deleted.
  *
  * The tests run in Playwright's headless shell, a small build of Chromium
- * for headless use. It is launched with one fixed value for every setting
- * that differs between machines. A global setup step installs it if it is
- * missing, before the browser starts.
+ * for headless use. The project names the exact build in its
+ * `vsnap-browser.json` (see project-browser.ts). It is launched with one
+ * fixed value for every setting that differs between machines. A global
+ * setup step installs it if it is missing, before the first test.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -23,13 +24,16 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { playwright } from '@vitest/browser-playwright';
 import { configDefaults, type Plugin, type TestProjectInlineConfiguration } from 'vitest/config';
 import type { BrowserConfigOptions, Reporter } from 'vitest/node';
+import { findExecutable, installBrowser } from './browser-store.ts';
 import { createRunState, createVisualCommands } from './commands.ts';
 import { type FontFamilies, resolveFonts, type ResolvedFonts } from './fonts.ts';
-import { recordInDrawMode } from './draw-mode.ts';
-import { createLayout } from './layout.ts';
+import { recordInCommandMode, type ResolvedCall } from './command-mode.ts';
+import { createInstallPlugin } from './install-browser.ts';
+import { createLayout, type VisualLayout } from './layout.ts';
 import { toDisplayPath } from './paths.ts';
+import { findProjectBrowser, type ProjectBrowser } from './project-browser.ts';
 import { forgetFingerprint, isLeftOutByCommandLine, mustRebundle, recordFingerprint } from './rebundle.ts';
-import { registerRoot, toFileKey } from './references.ts';
+import { findCandidatesOfFiles, registerRoot, toFileKey } from './references.ts';
 import { createVisualReporter } from './reporter.ts';
 import { claimTestFiles, describeProblems, escapeGlob, findVisualTestFiles, type VisualTestFiles } from './test-files.ts';
 
@@ -132,7 +136,7 @@ export const DEFAULT_NAME = 'visual';
  */
 export function vsnapProjects(options: VsnapOptions = {}): TestProjectInlineConfiguration[] {
     // The draw command adds a project of its own, for the file that it draws.
-    if (recordInDrawMode({ options, isPlugin: false })) return [];
+    if (recordInCommandMode({ options, isPlugin: false })) return [];
     return createVsnapProjects(options).projects;
 }
 
@@ -156,7 +160,8 @@ export function createVsnapProjects(options: VsnapOptions): { projects: TestProj
     const viewConfig = findViewConfig(root, options.vsnapConfig);
     if (viewConfig !== undefined) checkViewConfig(viewConfig);
     const fonts = resolveFonts(root, options.fonts);
-    const reporter = createVisualReporter({ layout, state, projectName: name, testFiles, problems: found.problems, viewConfig });
+    const findBrowser = createBrowserFinder(layout, testFiles);
+    const reporter = createVisualReporter({ layout, state, findBrowser, projectName: name, testFiles, problems: found.problems, viewConfig });
     const plugin = createVsnapPlugin({ reporter, name, root, isDefaultRoot: options.root === undefined, files: () => findVisualTestFiles(layout), initialFiles: found });
     if (found.files.length === 0) return { projects: [], plugin };
     const project = createVisualProject({
@@ -165,7 +170,8 @@ export function createVsnapProjects(options: VsnapOptions): { projects: TestProj
         root,
         name,
         files: found.files,
-        commands: createVisualCommands({ layout, state }),
+        commands: createVisualCommands({ layout, state, findBrowser }),
+        findBrowser,
         viewConfig,
         plugin,
         maxPixels: options.maxPixels ?? DEFAULT_MAX_PIXELS,
@@ -177,13 +183,27 @@ export function createVsnapProjects(options: VsnapOptions): { projects: TestProj
 }
 
 /**
+ * Returns the project that draws a `vsnap` call's images in a chosen browser,
+ * for the `upgrade-browser` command. It's the project that runs the call's
+ * tests, but for its browser, its commands and its name.
+ */
+export function createUpgradeProject(options: {
+    readonly call: ResolvedCall;
+    /** The test files to run, as absolute paths. */
+    readonly files: readonly string[];
+    readonly findBrowser: () => ProjectBrowser;
+    readonly commands: NonNullable<BrowserConfigOptions['commands']>;
+}): TestProjectInlineConfiguration {
+    const { call } = options;
+    return createCommandProject({ ...options, suffix: 'upgrade', maxPixels: call.maxPixels ?? DEFAULT_MAX_PIXELS, beside: undefined });
+}
+
+/**
  * Returns the project that draws one file for the `draw` command, with the
- * settings of the `vsnap` call that covers the file. It has a name of its
- * own, and so a cache of bundled libraries of its own, so that drawing
- * doesn't disturb the cache of the visual tests.
+ * settings of the `vsnap` call that covers the file.
  */
 export function createDrawProject(options: {
-    readonly call: VsnapOptions & { readonly root: string };
+    readonly call: ResolvedCall;
     /** The file to draw, as an absolute path. */
     readonly file: string;
     readonly maxPixels: number;
@@ -192,8 +212,44 @@ export function createDrawProject(options: {
     readonly commands: NonNullable<BrowserConfigOptions['commands']>;
 }): TestProjectInlineConfiguration {
     const { call, file } = options;
+    const layout = createLayout(call);
+    return createCommandProject({
+        call,
+        suffix: 'draw',
+        files: [file],
+        extraSources: dirname(file),
+        maxPixels: options.maxPixels,
+        beside: options.beside ?? '',
+        commands: options.commands,
+        // The browser that the project's tests use, so that a drawing looks like its reference.
+        findBrowser: createBrowserFinder(layout, findVisualTestFiles(layout).files.map((path) => resolve(call.root, path))),
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Internals
+// ---------------------------------------------------------------------------
+
+/**
+ * Creates a project for one of v-snap's commands, with the settings of a
+ * `vsnap` call. It has a name of its own, and so a cache of bundled
+ * libraries of its own, so that the command doesn't disturb the cache of the
+ * visual tests.
+ */
+function createCommandProject(options: {
+    readonly call: ResolvedCall;
+    /** What the project's name ends with, after the call's name. */
+    readonly suffix: string;
+    readonly files: readonly string[];
+    readonly extraSources?: string;
+    readonly maxPixels: number;
+    readonly beside: string | undefined;
+    readonly commands: NonNullable<BrowserConfigOptions['commands']>;
+    readonly findBrowser: () => ProjectBrowser;
+}): TestProjectInlineConfiguration {
+    const { call } = options;
     const { root } = call;
-    const source = { name: `${call.name ?? DEFAULT_NAME}-draw`, root, extraSources: dirname(file) };
+    const source = { name: `${call.name ?? DEFAULT_NAME}-${options.suffix}`, root, extraSources: options.extraSources };
     const viewConfig = findViewConfig(root, call.vsnapConfig);
     if (viewConfig !== undefined) checkViewConfig(viewConfig);
     const rebundle = mustRebundle(source);
@@ -202,20 +258,17 @@ export function createDrawProject(options: {
         rebundle,
         root,
         name: source.name,
-        files: [relative(root, file).replaceAll('\\', '/')],
+        files: options.files.map((file) => relative(root, file).replaceAll('\\', '/')),
         commands: options.commands,
+        findBrowser: options.findBrowser,
         viewConfig,
         plugin: { name: 'v-snap' },
         maxPixels: options.maxPixels,
-        beside: options.beside ?? '',
+        beside: options.beside,
         viteConfig: call.viteConfig,
         fonts: resolveFonts(root, call.fonts),
     });
 }
-
-// ---------------------------------------------------------------------------
-// Internals
-// ---------------------------------------------------------------------------
 
 /** Creates the Vitest project that the visual tests run in. */
 function createVisualProject(options: {
@@ -231,6 +284,8 @@ function createVisualProject(options: {
     readonly name: string;
     readonly files: readonly string[];
     readonly commands: NonNullable<BrowserConfigOptions['commands']>;
+    /** Returns the browser that the project draws with. */
+    readonly findBrowser: () => ProjectBrowser;
     /** The project's `vsnap.config.ts`, if it has one. */
     readonly viewConfig: string | undefined;
     readonly plugin: Plugin;
@@ -268,7 +323,7 @@ function createVisualProject(options: {
             // Fixed, for a view that reads the window's size or its media queries.
             viewport: { width: 1280, height: 800 },
             provider: playwright({
-                launchOptions: { args: BROWSER_ARGS },
+                launchOptions: createLaunchOptions(options.findBrowser),
                 contextOptions: { locale: 'en-US', timezoneId: 'UTC', deviceScaleFactor: 1, colorScheme: 'dark', reducedMotion: 'reduce' },
             }),
             // Named, so that the project's name has no "(chromium)" after it.
@@ -278,7 +333,7 @@ function createVisualProject(options: {
     } satisfies TestProjectInlineConfiguration['test'];
     return {
         root: options.root,
-        plugins: [options.plugin, createOwnSettingsPlugin(test), createFontFoldersPlugin(options.fonts.folders)],
+        plugins: [options.plugin, createOwnSettingsPlugin(test), createFontFoldersPlugin(options.fonts.folders), createInstallPlugin(() => installMissingBrowser(options.findBrowser))],
         // The page imports the project's vsnap.config.ts by this name. Vite
         // resolves the import as it resolves a test's, so both get one module.
         resolve: { alias: { 'virtual:vsnap-config': options.viewConfig ?? NO_CONFIG } },
@@ -303,6 +358,48 @@ function createVisualProject(options: {
             force: options.rebundle,
         },
         test,
+    };
+}
+
+/**
+ * Returns a function that finds the browser that a project draws with, and
+ * remembers it. It's found only when it's needed, since that can mean
+ * reading the project's references, and an error in it shouldn't stop a run
+ * that leaves the visual tests out.
+ */
+function createBrowserFinder(layout: VisualLayout, testFiles: readonly string[]): () => ProjectBrowser {
+    let found: ProjectBrowser | undefined;
+    // The candidates include a reference that Git LFS hasn't fetched, which
+    // still shows that the project isn't new.
+    return () => found ??= findProjectBrowser({ root: layout.root, listReferences: () => findCandidatesOfFiles(layout, testFiles, []) });
+}
+
+/** Installs a project's browser, if it isn't installed yet. */
+function installMissingBrowser(findBrowser: () => ProjectBrowser): void {
+    const { browser } = findBrowser();
+    if (findExecutable(browser) === undefined) installBrowser(browser);
+}
+
+/**
+ * Returns the options that Playwright launches the browser with. Vitest
+ * launches the browser as soon as its config is loaded, to save time. Later,
+ * after the step that installs a missing browser, it reads the options again,
+ * and launches the browser afresh only if they changed. So the browser's
+ * path is a getter, which finds the browser each time until it's installed.
+ */
+function createLaunchOptions(findBrowser: () => ProjectBrowser): { readonly args: string[]; readonly executablePath: string | undefined } {
+    let path: string | undefined;
+    return {
+        args: BROWSER_ARGS,
+        get executablePath() {
+            try {
+                path ??= findExecutable(findBrowser().browser);
+            }
+            catch {
+                // The install step meets the same error, and stops the run with it.
+            }
+            return path;
+        },
     };
 }
 
@@ -518,7 +615,7 @@ const VIEW_CONFIG_NAMES = ['vsnap.config.ts', 'vsnap.config.mts', 'vsnap.config.
 /** The file that sets each page up before its tests, from this package. */
 const SETUP_FILE = resolve(import.meta.dirname, '..', 'browser', `setup${EXTENSION}`);
 
-/** The global setup step that installs the browser if it is missing. */
+/** The global setup step that installs the project's browser if it is missing. */
 const INSTALL_BROWSER = resolve(import.meta.dirname, `install-browser${EXTENSION}`);
 
 /** The browser's switches. They fix the settings that would otherwise differ between machines. */
