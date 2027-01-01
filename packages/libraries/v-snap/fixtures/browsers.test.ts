@@ -24,6 +24,9 @@ const BROWSERS = (JSON.parse(readFileSync(join(PACKAGE, 'supported-browsers.json
 const OLDEST = BROWSERS[0];
 const NEWEST = BROWSERS[BROWSERS.length - 1];
 
+/** The browser that v-snap's own visual tests draw with, in the run that this one is part of. */
+const OWN = (JSON.parse(readFileSync(join(PACKAGE, 'vsnap-browser.json'), 'utf8')) as { chromium: string }).chromium;
+
 /** A visual test of a blue dot, and its reference, which is from before references recorded their browser. */
 const DOT = join(import.meta.dirname, 'plugin-project', 'src', 'visual-tests');
 
@@ -97,7 +100,7 @@ describe.concurrent('a small project', { timeout: 180_000 }, () => {
 });
 
 describe.concurrent("v-snap's own visual tests", { timeout: 180_000 }, () => {
-    it.for(BROWSERS.filter((version) => version !== OLDEST))('pass in Chrome %s, with the references that the oldest browser drew', async (version, { expect }) => {
+    it.for(BROWSERS.filter((version) => version !== OWN))('pass in Chrome %s too, with the same references', async (version, { expect }) => {
         const major = version.split('.')[0];
         const { status, output } = await runVitest(['-p', `visual-${major}`, '-p', `visual-fixture-${major}`], { CI: '1', VSNAP_BROWSER: version });
         expect(status, output).toBe(0);

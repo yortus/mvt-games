@@ -12,11 +12,11 @@
 > is known to come from the browser. It updates the images that changed, and
 > shows them to you, before and after.
 
-**Status:** stages 1 and 2 of section 11 are done, and the rest isn't built
-yet. The main assumption, that one version of Playwright can drive another
-version's browser, held on Windows, Linux and macOS, on x64 and arm64
-(section 2). v-snap now draws with the browser that a project's
-`vsnap-browser.json` names, but the command that changes it is still to come.
+**Status:** released in v-snap 0.11.0 on 2027-01-01, so stages 1 to 4 of
+section 11 are done. Stage 5 is under way: this repo now draws in Chrome 161,
+and the standalone game is still to move. The main assumption, that one version
+of Playwright can drive another version's browser, held on Windows, Linux and
+macOS, on x64 and arm64 (section 2).
 
 **Written:** 2026-12-31, against `vnext` at `fd97c90a` and v-snap 0.10.0.
 
@@ -403,12 +403,23 @@ Stop for review after each stage.
    to `vsnap-browser.json`. This repo's key also needs v-snap's
    `supported-browsers.json`, since v-snap's own tests draw with every browser.
    Until then, CI downloads Chrome 161 on each run. Write the changeset, which
-   stages 2 and 3 left for this one.~~ Then release. The docs, workflows and
-   changesets were done on 2026-12-31, and only the release is left. The command
-   has a docs page of its own, `upgrading-the-browser.md`. The packed package was
-   tried on a project made with v-snap 0.10. It kept Chrome 158 after moving to
-   Playwright 1.66.1, then moved to Chrome 161 with the command. v-snap now looks
-   for its browser both in Playwright's folder and in its own. Otherwise, an
-   upgrade of Playwright would have made CI miss the browser in its cache.
-5. **Use it here.** Move this repo to the newest browser with the command, and
-   note what was awkward. Then do the same for the standalone game.
+   stages 2 and 3 left for this one. Then release.~~ Released as v-snap 0.11.0
+   on 2027-01-01. The command has a docs page of its own,
+   `upgrading-the-browser.md`. The packed package was tried on a project made
+   with v-snap 0.10. It kept Chrome 158 after moving to Playwright 1.66.1, then
+   moved to Chrome 161 with the command. v-snap now looks for its browser both in
+   Playwright's folder and in its own. Otherwise, an upgrade of Playwright would
+   have made CI miss the browser in its cache.
+5. **Use it here.** ~~Move this repo to the newest browser with the command, and
+   note what was awkward.~~ Then do the same for the standalone game.
+   This repo moved to Chrome 161 on 2027-01-01. The command took 67 s, and
+   changed the same 12 of 389 images as the trial in stage 3. Two things were
+   awkward:
+   - **The sheets don't show which pixels changed.** They enlarge the right part
+     of each image, but the largest change here was 5 pixels, by up to 24 of 255.
+     The before and after look the same, so you can't check a change by eye, only
+     trust the report. Marking the changed pixels would fix that.
+   - **v-snap's own tests picked up the repo's new file.** They then drew in
+     Chrome 161 twice, and never in Chrome 158, and still passed. So v-snap now
+     has a `vsnap-browser.json` of its own, which names the oldest browser, and
+     its `browsers` tests draw with every other one.

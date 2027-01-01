@@ -35,8 +35,8 @@ projects of two `vsnapProjects()` calls:
   that git tracks.
 - **`browsers`** runs `fixtures/browsers.test.ts`, which checks which
   browser a project draws with. It also runs v-snap's own visual tests again
-  in each of the other browsers that v-snap supports. The first run on a
-  machine downloads those browsers.
+  in each browser that v-snap supports, other than the one that the `visual`
+  project draws with. The first run on a machine downloads those browsers.
 - **`upgrade`** runs `fixtures/upgrade-project.test.ts`, which runs the
   `upgrade-browser` command on small projects in `.vitest/`, each with a git
   repository of its own. One of their images is a shape that the newest browser
@@ -215,6 +215,11 @@ To run the visual tests in another browser, set `VSNAP_BROWSER` to its version,
 such as `VSNAP_BROWSER=161.0.8219.4`. It's for v-snap's own tests and scripts.
 Projects name their browser in the file.
 
+v-snap has a `vsnap-browser.json` of its own, which names the oldest browser that
+it supports. So its `visual` project draws with that one, and its `browsers`
+project with all the others. Keep the file, even if the repository has another one
+above it. Otherwise, v-snap would use that one.
+
 ### Adding a Browser
 
 1. Add the browser to the end of `supported-browsers.json`, with the version of
@@ -232,11 +237,12 @@ Projects name their browser in the file.
    images must match.
 
 To drop an old browser, remove it from the list, and delete its `calibration`
-folder if no other browser uses it. That's a breaking change. In the changelog,
-name the last version of v-snap that can draw with both the old browser and a
-newer one, so that projects can upgrade their browser there first. Don't drop the
-browser that `DEFAULT_BROWSER_VERSION` names without a plan for projects that
-have references but no `vsnap-browser.json`.
+folder if no other browser uses it. Name the browser that is now the oldest in
+v-snap's own `vsnap-browser.json`. Dropping a browser is a breaking change. In
+the changelog, name the last version of v-snap that can draw with both the old
+browser and a newer one, so that projects can upgrade their browser there first.
+Don't drop the browser that `DEFAULT_BROWSER_VERSION` names without a plan for
+projects that have references but no `vsnap-browser.json`.
 
 The Playwright version in `devDependencies` is only the one that this
 repository installs. The repository's `playwright-releases` workflow
