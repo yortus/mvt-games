@@ -9,8 +9,8 @@ import { SHARE_IMAGE_HEIGHT, SHARE_IMAGE_WIDTH } from '@mvtjs/site-kit/vite';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..', '..', '..');
 
-/** Where the museum is served, from the sites' root. */
-const MUSEUM_PATH = 'museum/';
+/** Where the museum is served from the sites' root, and its folder in `dist/`. The initials of its name. */
+const MUSEUM_PATH = 'molp/';
 
 const DESCRIPTION = 'An online museum of computer art. Walk through eleven galleries of moving pictures inspired by mathematics, nature, painting, film and the way we see.';
 
@@ -38,7 +38,7 @@ function linkPreviewPlugin(): Plugin {
                 createMetaTag('name', 'description', DESCRIPTION),
                 createMetaTag('name', 'twitter:card', 'summary_large_image'),
                 createMetaTag('property', 'og:type', 'website'),
-                createMetaTag('property', 'og:site_name', 'MVT Games'),
+                createMetaTag('property', 'og:site_name', MUSEUM_NAME),
                 createMetaTag('property', 'og:title', MUSEUM_NAME),
                 createMetaTag('property', 'og:description', DESCRIPTION),
                 createMetaTag('property', 'og:url', address),
@@ -61,7 +61,8 @@ function createMetaTag(key: 'name' | 'property', name: string, content: string):
 
 export default defineConfig(({ mode }) => {
     const config = createBaseViteConfig({ root: import.meta.dirname, mode });
-    const base = (process.env.BASE_URL ?? '/') + MUSEUM_PATH;
+    // Its real address is outside the sites' root, so the deploy sets it. The sites' navs read `MUSEUM_BASE` too
+    const base = process.env.MUSEUM_BASE ?? (process.env.BASE_URL ?? '/') + MUSEUM_PATH;
     return {
         ...config,
         appType: 'mpa',

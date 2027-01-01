@@ -199,7 +199,7 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 | `npm run typecheck`    | Type-check alone: `tsc -b`, then each standalone game with its own `tsconfig.json` |
 | `npm run build:game -- <id>` / `npm run dev:game -- <id>` | Build one standalone game (type-check, build into its `dist/`, check one copy of `@mvtjs/utils`) / serve it alone |
 | `npm run proprietary -- clone <repo-url>` | Clone a proprietary game into `packages/games/<id>/`; `worktree <id> <branch>` adds a worktree of it inside a worktree of this repo |
-| `npm run build:museum` | Build the museum alone, into `dist/museum/` |
+| `npm run build:museum` | Build the museum alone, into `dist/molp/`, the folder it's served from: the real site's is at `yortus.com/molp/`, which `MUSEUM_BASE` sets |
 | `npm run build:playground` | Build the playground alone, into `dist/playground/` |
 | `npm run print -w @mvtjs/docs` | Typeset the docs as a book, a PDF at `dist/docs/building-web-games-with-mvt.pdf`, from the built site (run `npm run build` first), with Paged.js in Playwright's headless browser. Kept for later: the deploy doesn't run it, and the site doesn't link to the PDF |
 | `npm run lint`         | Check lint and formatting     |

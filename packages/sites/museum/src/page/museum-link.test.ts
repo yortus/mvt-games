@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { EXHIBITS, GALLERIES, HUNG_ARTWORKS, LAST_TICKET } from '../data';
 import { createMuseumLink, findExhibitInLink, findGalleryInLink, findTicketInLink } from './museum-link';
 
-const PAGE = 'https://example.com/museum/';
+const PAGE = 'https://example.com/molp/';
 
 it('returns to the same museum from a link to it', () => {
     for (const ticket of [1, LAST_TICKET]) expect(findTicketInLink(createMuseumLink(`${PAGE}?ticket=55#top`, ticket))).toBe(ticket);

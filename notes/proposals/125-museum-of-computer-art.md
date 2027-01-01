@@ -191,7 +191,7 @@ Paying is pretend. You put a coin on the desk, and a ticket slides out. I'd
 like the ticket to do something too. **Its number is the museum's random
 seed.** Each artwork grows from that seed. So your visit has its own trees,
 its own coastline and its own brush strokes. Come back with the same ticket
-and you see the same museum. A link such as `/museum/?ticket=4217` shows
+and you see the same museum. A link such as `/molp/?ticket=4217` shows
 your museum to a friend. It costs very little, because models here already
 use a seeded random source.
 
@@ -679,7 +679,8 @@ the frame's separate drawing calls, and each running `ScreenView` is one.
   menu captures it again. A press that moves still drags, and touch works as
   it did. Holding Shift sprints.
 - **The nav, the deploy and the link preview wait for stage 3**, when the
-  museum opens. Until then `npm run dev` serves it, at `/museum/`.
+  museum opens. Until then `npm run dev` serves it, at
+  `/museum/`. (It's now at `/molp/`.)
 
 ### What the artworks found
 
@@ -1258,9 +1259,31 @@ only a real phone can say whether this is enough.
 - **An iPhone's browser can't fill the screen with a page**, so the button is
   hidden there.
 - **Each exhibit and each gallery has a small plate on the wall that copies its
-  link.** A gallery's link is new: `/museum/?gallery=painting`.
+  link.** A gallery's link is new: `/molp/?gallery=painting`.
 - **A click now works while the mouse looks round.** A dot marks the middle of the
   view, and a ring opens round it over anything that can be pressed. An
   earlier version of this was turned down, when it was the only way to work the
   controls. Now it's as well as the hand that Space brings out, which hasn't
   changed.
+- **A link to an exhibit opens further back on a phone held upright**, as far as
+  the room allows, so the whole picture fits. Where the label can't fit as well,
+  the visitor faces the picture. They walk up to it to use it.
+
+### Where the museum is served
+
+The museum's address is `yortus.com/molp/`, after its initials. That's outside
+`/mvt-games/`, where the other sites are, so a deploy needs two places to put
+what it builds.
+
+- **GitHub serves a repo's Pages at the repo's name**, so the museum goes to a
+  repo of its own, `yortus/molp`, which holds only the built files. The test
+  copy, `zz9`, already works like this.
+- **`deploy.yml` builds everything together**, then sends the museum to `molp`
+  and the rest to this repo's Pages. So each push to `main` updates both, and the
+  link in the navs always matches.
+- **`MUSEUM_BASE` says where the museum is.** Without it, the museum is at `molp/`
+  beside the other sites, as on the dev server and in the test copy.
+- **These have to be set up once, before the first deploy**: the public repo
+  `yortus/molp`; a deploy key on it with write access, whose private half is this
+  repo's secret `MOLP_DEPLOY_KEY`; and, after the first deploy, its Pages source
+  set to the `gh-pages` branch.

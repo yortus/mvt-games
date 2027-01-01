@@ -44,6 +44,17 @@ function linkPreviewPlugin(): Plugin {
     };
 }
 
+/** Writes the museum's address into the page's nav. It may be outside the sites' root, so the deploy sets it. */
+function museumLinkPlugin(): Plugin {
+    return {
+        name: 'museum-link',
+        transformIndexHtml: {
+            order: 'pre',
+            handler: (html) => html.replace('%MUSEUM_BASE%', process.env.MUSEUM_BASE ?? `${process.env.BASE_URL ?? '/'}molp/`),
+        },
+    };
+}
+
 // The playground's page, and a module for each library a project may import
 // (`libraries/entries/`), each built as an entry of its own, so the sandbox's
 // import map can name it. The build's manifest says which chunk holds each.
@@ -56,7 +67,7 @@ export default defineConfig({
     base: (process.env.BASE_URL ?? '/') + PLAYGROUND_PATH,
     publicDir: false,
     // The language service's type bundles and the cheat sheets: served in development, and written as assets by the build
-    plugins: [libraryTypesPlugin(), referenceSheetsPlugin(), exportPackagesPlugin(), linkPreviewPlugin()],
+    plugins: [libraryTypesPlugin(), referenceSheetsPlugin(), exportPackagesPlugin(), linkPreviewPlugin(), museumLinkPlugin()],
     // The language service's worker is built on its own, so it needs the plugin too
     worker: {
         format: 'es',

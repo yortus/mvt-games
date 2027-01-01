@@ -2,7 +2,8 @@ name: Deploy a test copy to zz9
 
 # Builds the sites, the playground, the museum and the docs from any branch,
 # and deploys them as a test copy at yortus.com/zz9/. Start it by hand, from the
-# Actions tab: "Run workflow", then pick the branch.
+# Actions tab: "Run workflow", then pick the branch. The copy's museum is at
+# yortus.com/zz9/molp/.
 #
 # The copy is served from the gh-pages branch of the repo yortus/zz9, which
 # holds nothing else. GitHub serves every repo's Pages under the user site's

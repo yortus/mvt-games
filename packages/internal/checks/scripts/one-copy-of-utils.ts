@@ -40,7 +40,7 @@ const sites: readonly { readonly name: string; readonly dir: string; readonly sk
     { name: 'the demos', dir: join(dist, 'demos'), skip: [] },
     { name: 'the puzzles', dir: join(dist, 'puzzles'), skip: [] },
     { name: 'the playground', dir: join(dist, 'playground'), skip: [] },
-    { name: 'the museum', dir: join(dist, 'museum'), skip: [] },
+    { name: 'the museum', dir: join(dist, 'molp'), skip: [] },
 ];
 const builds = folder === undefined ? sites : [{ name: relative(runFrom, folder).split(sep).join('/') || folder, dir: folder, skip: [] }];
 

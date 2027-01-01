@@ -4,6 +4,14 @@ name: Deploy to GitHub Pages
 # to GitHub Pages. A push that changes only files none of them is built from,
 # such as a README, a changelog, notes, or a package's own docs, deploys
 # nothing.
+#
+# The sites, the playground and the docs are at yortus.com/mvt-games/. The
+# museum has an address of its own, yortus.com/molp/, so it goes to a repo of
+# its own, yortus/molp, which holds nothing else. GitHub serves every repo's
+# Pages under the user site's domain, at the repo's name. Each deploy replaces
+# that repo's gh-pages branch with a single new commit. Pushing to another repo
+# needs a deploy key: its public half is on molp, with write access, and its
+# private half is this repo's secret MOLP_DEPLOY_KEY.
 
 on:
     push:
@@ -38,6 +46,8 @@ jobs:
             # of the previews read them
             BASE_URL: /${{ github.event.repository.name }}/
             SITE_ORIGIN: https://yortus.com
+            # Where the museum is served. The navs link to it, and its own build reads it
+            MUSEUM_BASE: /molp/
         steps:
             - uses: actions/checkout@v4
 
@@ -64,6 +74,14 @@ jobs:
             # With everything built: every page has what a link preview needs
             - run: npm run check:link-previews
 
+            # The museum is deployed on its own, so it's kept out of the rest
+            - name: Set the museum apart
+              run: mv dist/molp molp
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: molp
+                  path: molp
+
             - uses: actions/upload-pages-artifact@v3
               with:
                   path: dist
@@ -77,3 +95,22 @@ jobs:
         steps:
             - id: deployment
               uses: actions/deploy-pages@v4
+
+    deploy-museum:
+        needs: build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  name: molp
+                  path: molp
+
+            # The action adds .nojekyll, so GitHub serves the files as they are
+            - uses: peaceiris/actions-gh-pages@v4
+              with:
+                  deploy_key: ${{ secrets.MOLP_DEPLOY_KEY }}
+                  external_repository: yortus/molp
+                  publish_branch: gh-pages
+                  publish_dir: ./molp
+                  force_orphan: true
+                  full_commit_message: Deploy ${{ github.ref_name }} at ${{ github.sha }}

@@ -3,19 +3,22 @@ import { HUNG_ARTWORKS, REACH, WALK_SPEED } from '../data';
 import { findViewingPlace } from './find-viewing-place';
 import { createMuseumModel } from './museum-model';
 
-it('stands the visitor in front of each artwork, near enough to use it unless it is too large, and clear of everything round them', () => {
+it.each([
+    ['in a window', undefined],
+    ['on a phone held upright', 0.46],
+])('stands the visitor clear of everything round them in front of each artwork, %s, and near enough to use one that fits in a window', (_, viewAspect) => {
     const wrong: string[] = [];
     const stepMs = 1;
     for (const hung of HUNG_ARTWORKS) {
         const { title } = hung.artwork;
-        const place = findViewingPlace(hung);
+        const place = findViewingPlace(hung, viewAspect);
         if (place === undefined) {
             wrong.push(`${title} has nowhere to stand`);
             continue;
         }
         const model = createMuseumModel({ start: place });
         const isLarge = hung.area.width > 1.5 * REACH;
-        if (model.artworkInReach !== hung && !isLarge) wrong.push(`${title} is not in reach`);
+        if (model.artworkInReach !== hung && !isLarge && viewAspect === undefined) wrong.push(`${title} is not in reach`);
         // Anything that they overlapped would push them aside as they set off
         model.walking = 'back';
         model.update(stepMs);

@@ -4,7 +4,8 @@ A museum to walk round in your browser. The building is in 3D, drawn with
 PixiJS 3D. Every picture on its walls is in 2D, drawn with Pixi, and it
 moves. You can go up to one and change it.
 
-Run it with `npm run dev`, and open `http://localhost:5173/museum/`.
+Run it with `npm run dev`, and open `http://localhost:5173/molp/`. Its address online is
+[yortus.com/molp](https://yortus.com/molp/).
 
 ## How it fits together
 
@@ -18,9 +19,9 @@ Run it with `npm run dev`, and open `http://localhost:5173/museum/`.
   runs.
 - **A visit has a ticket**, a number from 1 to 9999. Every artwork is passed
   a source of random numbers that comes from the ticket and the artwork's
-  own id. So `/museum/?ticket=1234` shows everyone the same museum, and a
+  own id. So `/molp/?ticket=1234` shows everyone the same museum, and a
   new artwork leaves the others as they were.
-- **A link can open at an exhibit.** `/museum/?ticket=1234&exhibit=fern`
+- **A link can open at an exhibit.** `/molp/?ticket=1234&exhibit=fern`
   starts the visitor in front of the artwork whose id is `fern`, and
   `&gallery=nature` starts them in that gallery. Visitors copy these links from
   the plate under each artwork's label and under each gallery's wall text, as

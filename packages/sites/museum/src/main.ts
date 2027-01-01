@@ -14,7 +14,7 @@ const model = createMuseumModel({
     // Each visit finds another museum, unless the visitor came with a ticket
     random: createRandom({ seed: Math.floor(Math.random() * 2 ** 32) }),
     ticket: findTicketInLink(window.location.href),
-    start: linkedExhibit === undefined ? findGalleryInLink(window.location.href)?.arrival : findViewingPlace(linkedExhibit),
+    start: linkedExhibit === undefined ? findGalleryInLink(window.location.href)?.arrival : findViewingPlace(linkedExhibit, window.innerWidth / window.innerHeight),
     artworkPace: isHandheldDevice() ? HANDHELD_ARTWORK_PACE : ARTWORK_PACE,
 });
 const linkCopier = createLinkCopier({ linkTo });

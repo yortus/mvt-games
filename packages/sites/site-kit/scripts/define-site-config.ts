@@ -46,6 +46,7 @@ export interface SiteConfigOptions {
 export function defineSiteConfig(options: SiteConfigOptions): UserConfigFnObject {
     const { site, movedEntries, isSiteRoot, dataFiles, dataFolders } = options;
     const siteRoot = process.env.BASE_URL ?? '/';
+    const museumBase = process.env.MUSEUM_BASE ?? `${siteRoot}molp/`;
     return defineConfig(({ mode }) => {
         const config = createBaseViteConfig({ root: options.root, mode, dataFiles, dataFolders });
         const root = config.root;
@@ -57,7 +58,7 @@ export function defineSiteConfig(options: SiteConfigOptions): UserConfigFnObject
                 ...config.plugins,
                 entryFactsPlugin(),
                 entryPagesPlugin({ site, siteRoot, movedEntries, isSiteRoot }),
-                sitePagePlugin(site, siteRoot),
+                sitePagePlugin(site, siteRoot, museumBase),
             ],
             // Run alone, with `npm run dev -w @mvtjs/<site>`. `npm run dev`, from the
             // repo's root, serves every site together on one server instead
@@ -89,13 +90,13 @@ const DEV_PORTS: Readonly<Record<SiteKind, number>> = { arcade: 5173, demos: 518
  * the first frame, where the page marks it with `<!-- site-theme -->`, and
  * the nav, with the site's own link active, at `<!-- site-nav -->`.
  */
-function sitePagePlugin(site: SiteKind, siteRoot: string): Plugin {
+function sitePagePlugin(site: SiteKind, siteRoot: string, museumBase: string): Plugin {
     return {
         name: 'site-page',
         transformIndexHtml(html) {
             return html
                 .replace(THEME_MARK, () => firstPaintThemeHtml(site))
-                .replace(NAV_MARK, () => siteNavHtml(site, siteRoot));
+                .replace(NAV_MARK, () => siteNavHtml(site, siteRoot, museumBase));
         },
     };
 }

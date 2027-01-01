@@ -13,25 +13,35 @@ import { findRoom } from './find-room';
  * stand closer or to one side. Where nowhere has a view of it all, as in a
  * narrow corridor, they stand where they see the most. Returns undefined if
  * there's no room anywhere in front of it.
+ *
+ * `viewAspect` is how wide the visitor's view is for its height. In a narrow
+ * view, such as a phone's held upright, they stand further back, and may have
+ * to walk up to an artwork to use it. If there's no room to see the label
+ * too, they face the picture. It can be left out for a wide one.
  */
-export function findViewingPlace(hung: HungArtwork): VisitorPlace | undefined {
+export function findViewingPlace(hung: HungArtwork, viewAspect = WIDE_ASPECT): VisitorPlace | undefined {
+    const viewAcross = Math.min(viewAspect, WIDE_ASPECT) * VIEW_UP;
     const { area, floor } = hung;
     let best: VisitorPlace | undefined;
     let smallestSpread = Infinity;
-    const furthest = findUsualDistance(hung);
+    const furthest = findUsualDistance(hung, viewAcross);
     for (const aside of ASIDES) {
         for (let distance = furthest; distance >= CLOSEST; distance -= CLOSER_STEP) {
             const x = area.x + area.normalX * distance + area.rightX * aside;
             const z = area.z + area.normalZ * distance + area.rightZ * aside;
             const place = { x, z, floor, heading: Math.atan2(area.z - z, area.x - x) };
-            const spread = measureSpread(place, hung);
+            const spread = measureSpread(place, hung, viewAcross);
             if (spread >= smallestSpread || !isRoomToStand(place) || isHidden(place, hung)) continue;
             best = place;
             smallestSpread = spread;
-            if (spread <= (aside === 0 ? MOST_SPREAD_IN_FRONT : 1)) return place;
+            if (spread <= (aside === 0 ? MOST_SPREAD_IN_FRONT : 1)) return turnToPicture(place);
         }
     }
-    return best;
+    return best && turnToPicture(best);
+
+    function turnToPicture(place: VisitorPlace): VisitorPlace {
+        return viewAspect >= WIDE_ASPECT || smallestSpread <= 1 ? place : { ...place, heading: findPictureHeading(place, hung) };
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -50,18 +60,19 @@ const JUST_IN_REACH = REACH - 0.05;
 const SMALLEST_LOSS = 1.15;
 /** How far past the view an artwork can spread before it's better seen from one side, where 1 just fits. */
 const MOST_SPREAD_IN_FRONT = 1.2;
-/** How far an artwork can reach from the middle of the view toward its top and its sides, in a window that isn't a wide one, for each metre that it's away. */
+/** How far an artwork can reach from the middle of the view toward its top, for each metre that it's away. */
 const VIEW_UP = 0.92 * Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
-const VIEW_ACROSS = 1.5 * VIEW_UP;
+/** How many times wider than its height a view counts as, at most. Most windows are at least this wide, so a link opens at the same place in them all. */
+const WIDE_ASPECT = 1.5;
 
-function findUsualDistance({ area, floor }: HungArtwork): number {
+function findUsualDistance({ area, floor }: HungArtwork, viewAcross: number): number {
     const up = Math.abs(area.y - floor - EYE_HEIGHT) + area.height / 2;
-    const distance = Math.max(USUAL_DISTANCE, up / VIEW_UP, area.width / 2 / VIEW_ACROSS);
+    const distance = Math.max(USUAL_DISTANCE, up / VIEW_UP, area.width / 2 / viewAcross);
     return distance > JUST_IN_REACH && distance < JUST_IN_REACH * SMALLEST_LOSS ? JUST_IN_REACH : distance;
 }
 
 /** Returns how far across the view an artwork spreads from the middle, where 1 just fits. It goes by the corner that's furthest out. */
-function measureSpread({ x, z, floor, heading }: VisitorPlace, { area }: HungArtwork): number {
+function measureSpread({ x, z, floor, heading }: VisitorPlace, { area }: HungArtwork, viewAcross: number): number {
     const lookX = Math.cos(heading);
     const lookZ = Math.sin(heading);
     const up = Math.abs(area.y - floor - EYE_HEIGHT) + area.height / 2;
@@ -71,10 +82,16 @@ function measureSpread({ x, z, floor, heading }: VisitorPlace, { area }: HungArt
         const dz = area.z + area.rightZ * area.width * side - z;
         const ahead = dx * lookX + dz * lookZ;
         if (ahead <= 0) return Infinity;
-        spread = Math.max(spread, Math.abs(dz * lookX - dx * lookZ) / ahead / VIEW_ACROSS, up / ahead / VIEW_UP);
+        spread = Math.max(spread, Math.abs(dz * lookX - dx * lookZ) / ahead / viewAcross, up / ahead / VIEW_UP);
     }
     // A corner that only just fits still fits, whatever the rounding
     return spread - 0.001;
+}
+
+/** Returns the way from a place to the middle of an artwork's picture, which is at the left of its area. */
+function findPictureHeading({ x, z }: VisitorPlace, { area, pictureWidth }: HungArtwork): number {
+    const left = (area.width - pictureWidth) / 2;
+    return Math.atan2(area.z - area.rightZ * left - z, area.x - area.rightX * left - x);
 }
 
 /** Whether there's a floor at a place, and nothing that the visitor would touch. */
