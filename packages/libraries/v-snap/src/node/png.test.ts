@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { decodePng, encodePng, hashImage, type RgbaImage, readPngBrowser, readPngHash, readPngShaderCompiler } from './png.ts';
+import { decodePng, encodePng, encodePngQuickly, hashImage, type RgbaImage, readPngBrowser, readPngHash, readPngShaderCompiler } from './png.ts';
 
 const dir = mkdtempSync(join(tmpdir(), 'visual-png-'));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -43,6 +43,13 @@ describe('encodePng', () => {
         expect({ hash: readPngHash(withRecord), shaderCompiler: readPngShaderCompiler(withRecord), browser: readPngBrowser(withRecord) }).toEqual({ hash: hashImage(p), ...drawnBy });
         expect([readPngShaderCompiler(without), readPngBrowser(without)]).toEqual([undefined, undefined]);
         expect([...decodePng(readFileSync(withRecord)).pixels]).toEqual([...p.pixels]);
+    });
+});
+
+describe('encodePngQuickly', () => {
+    it('decodes to the same pixels', () => {
+        const image = createImage(37, 21, 7);
+        expect(decodePng(encodePngQuickly(image))).toEqual(image);
     });
 });
 

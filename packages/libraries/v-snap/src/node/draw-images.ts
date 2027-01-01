@@ -7,16 +7,17 @@
 
 import type { BrowserCommand, TestCase, TestModule } from 'vitest/node';
 import { toImageName } from '../image-name.ts';
-import type { VisualImagePayload, VisualScope, VisualSession, VisualVerdict } from '../protocol.ts';
+import type { VisualChangeLabels, VisualImageId, VisualImagePayload, VisualScope, VisualSession, VisualVerdict } from '../protocol.ts';
 import type { ResolvedCall } from './command-mode.ts';
-import { createRunState, createVisualCommands } from './commands.ts';
+import { createRunState, createVisualCommands, decodeLabels } from './commands.ts';
 import { createUpgradeProject } from './config.ts';
 import { resolveReferencePath } from './layout.ts';
 import { listModuleErrors, openVitest } from './open-vitest.ts';
 import type { UpgradeJob } from './plan-upgrade.ts';
-import { encodePng, type RgbaImage } from './png.ts';
+import { decodeSentImage, encodePng } from './png.ts';
 import type { ProjectBrowser } from './project-browser.ts';
 import { toFileKey } from './references.ts';
+import type { ChangeLabels } from './save-change-sheets.ts';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -55,8 +56,7 @@ export interface DrawnImage {
     /** The image as a reference file, which records what drew it. A run can draw many, so they are kept compressed. */
     readonly png: Uint8Array;
     readonly verdict: VisualVerdict;
-    /** The labels for the image on a sheet: before its change, after it, and the pixels that changed. */
-    readonly labels: { readonly before: RgbaImage; readonly after: RgbaImage; readonly changed: RgbaImage };
+    readonly labels: ChangeLabels;
 }
 
 /** The hashes of the images that a run compares its own with, by their names, for each test file, by its file key. */
@@ -140,26 +140,34 @@ function createDrawCommands(options: { readonly job: UpgradeJob; readonly drawn:
     const { job, drawn, stops } = options;
     const state = createRunState();
     const commands = createVisualCommands({ layout: job.layout, state, findBrowser: () => toProjectBrowser(job) });
+    /** The images whose labels haven't come yet, by the file keys of their references. */
+    const unlabelled = new Map<string, Omit<DrawnImage, 'labels'>>();
 
     const openVisualSession: BrowserCommand<[VisualScope]> = (ctx, scope): VisualSession => {
         const session = commands.openVisualSession(ctx, scope) as VisualSession;
         if (scope.isCalibration === true) return session;
-        return { ...session, needsLabels: true, hashes: { ...session.hashes, ...findEarlier(ctx.testPath) } };
+        return { ...session, hashes: { ...session.hashes, ...findEarlier(ctx.testPath) } };
     };
 
     const judgeVisualMismatch: BrowserCommand<[VisualImagePayload]> = (ctx, payload): VisualVerdict => {
         const isEarlier = payload.isCalibration !== true && findEarlier(ctx.testPath)?.[payload.name] !== undefined;
         const verdict = isEarlier ? { outcome: 'updated', referenceFile: payload.name } as const : commands.judgeVisualMismatch(ctx, payload) as VisualVerdict;
-        if (payload.isCalibration === true || ctx.testPath === undefined || payload.labels === undefined) return verdict;
+        if (payload.isCalibration === true || ctx.testPath === undefined) return verdict;
         if (state.shaderCompiler === undefined) throw new Error('v-snap drew an image before its environment check. This is a bug in v-snap.');
-        drawn.set(toFileKey(resolveReferencePath(job.layout, ctx.testPath, payload.name)), {
+        unlabelled.set(toFileKey(resolveReferencePath(job.layout, ctx.testPath, payload.name)), {
             hash: payload.hash,
-            png: encodePng(decodeImage(payload), { drawnBy: { shaderCompiler: state.shaderCompiler, browser: job.browser.version } }),
+            png: encodePng(decodeSentImage(payload), { drawnBy: { shaderCompiler: state.shaderCompiler, browser: job.browser.version } }),
             verdict,
-            labels: { before: decodeImage(payload.labels.before), after: decodeImage(payload.labels.after), changed: decodeImage(payload.labels.changed) },
         });
         // The failure's message would otherwise suggest the command that is running.
-        return { ...verdict, browsers: undefined };
+        return { ...verdict, browsers: undefined, needsLabels: true };
+    };
+
+    const labelVisualChange: BrowserCommand<[VisualImageId, VisualChangeLabels]> = (ctx, id, labels) => {
+        const key = ctx.testPath === undefined ? '' : toFileKey(resolveReferencePath(job.layout, ctx.testPath, id.name));
+        const image = unlabelled.get(key);
+        if (image !== undefined) drawn.set(key, { ...image, labels: decodeLabels(labels) });
+        unlabelled.delete(key);
     };
 
     const abortVisualRun: BrowserCommand<[string]> = (ctx, message) => {
@@ -168,7 +176,7 @@ function createDrawCommands(options: { readonly job: UpgradeJob; readonly drawn:
         void ctx.project.vitest.cancelCurrentRun('test-failure');
     };
 
-    return { ...commands, openVisualSession, judgeVisualMismatch, abortVisualRun };
+    return { ...commands, openVisualSession, judgeVisualMismatch, labelVisualChange, abortVisualRun };
 
     function findEarlier(testFile: string | undefined): Readonly<Record<string, string>> | undefined {
         return testFile === undefined ? undefined : options.earlier?.get(toFileKey(testFile));
@@ -213,9 +221,4 @@ function findImageName(test: TestCase): string | undefined {
 
 function toProjectBrowser(job: UpgradeJob): ProjectBrowser {
     return { browser: job.browser, source: 'file', file: job.browserFile };
-}
-
-function decodeImage(image: { readonly width: number; readonly height: number; readonly pixels: string }): RgbaImage {
-    // Buffer.from may return a part of a shared buffer, at any offset.
-    return { width: image.width, height: image.height, pixels: new Uint8Array(Buffer.from(image.pixels, 'base64')) };
 }

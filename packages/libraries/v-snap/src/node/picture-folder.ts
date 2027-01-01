@@ -24,7 +24,8 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, posix, relative } from 'node:path';
 import { toFileStem } from './layout.ts';
-import { decodePng, encodePng, hashImage, readPngHash, type RgbaImage } from './png.ts';
+import { decodePng, encodePng, encodePngQuickly, hashImage, readPngHash, type RgbaImage } from './png.ts';
+import { SHEET_FILE, toSheetName } from './save-sheets.ts';
 
 // ---------------------------------------------------------------------------
 // Interface
@@ -84,7 +85,7 @@ export function createPictureFolder(options: { readonly root: string; readonly f
                 copyPictures(listImages(dir).filter((file) => !SHEET_FILE.test(file)), lastDir);
             }
             // The rest are the same as their files, so writing them would only take time.
-            for (const [name, image] of fresh) save(toPictureFile(name), image);
+            for (const [name, image] of fresh) save(toPictureFile(name), encodePng(image));
             // The file system may ignore case, so the names are compared without it.
             const drawn = new Set([...pictures.keys()].map((name) => toPictureFile(name).toLowerCase()));
             const drawnTests = new Set([...drawn].map(toTestName));
@@ -98,7 +99,7 @@ export function createPictureFolder(options: { readonly root: string; readonly f
             return hasChanged;
         },
         findPicture: (name) => join(dir, toPictureFile(name)),
-        saveSheet: (index, image) => save(index === 0 ? 'sheet.png' : `sheet-${index + 1}.png`, image),
+        saveSheet: (index, image) => save(toSheetName(index), encodePngQuickly(image)),
         readFromSet(set, name) {
             const file = join(set === LAST_SET ? lastDir : join(keptDir, set), toPictureFile(name));
             return existsSync(file) ? decodePng(readFileSync(file)) : undefined;
@@ -111,11 +112,11 @@ export function createPictureFolder(options: { readonly root: string; readonly f
         listKeptSets: () => existsSync(keptDir) ? readdirSync(keptDir) : [],
     };
 
-    function save(name: string, image: RgbaImage): string {
+    function save(name: string, bytes: Uint8Array): string {
         createOwnFolder(options.root);
         mkdirSync(dir, { recursive: true });
         const path = join(dir, name);
-        writeFileSync(path, encodePng(image));
+        writeFileSync(path, bytes);
         return path;
     }
 
@@ -156,10 +157,7 @@ export function toFolderName(file: string): string {
 
 const FOLDER = '.vsnap';
 
-/** Matches the file names of sheets. A picture whose name would match gets another. */
-const SHEET_FILE = /^sheet(-\d+)?\.png$/i;
-
-/** Returns the file name of a picture. An image name never has an underscore, so the name that replaces a sheet's is free. */
+/** Returns the file name of a picture. If it would be a sheet's, the picture gets another. An image name never has an underscore, so the name that replaces a sheet's is free. */
 function toPictureFile(name: string): string {
     const file = `${name}.png`;
     return SHEET_FILE.test(file) ? `${name}_.png` : file;

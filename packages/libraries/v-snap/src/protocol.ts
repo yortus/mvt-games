@@ -100,6 +100,8 @@ export interface VisualVerdict {
      * reports.
      */
     readonly images?: readonly VisualVerdictImage[];
+    /** Whether the run shows the image on a sheet of changes, so the page draws its labels, and sends them with `labelVisualChange`. */
+    readonly needsLabels?: boolean;
 }
 
 /** One image of a failed comparison. */
@@ -133,8 +135,13 @@ export interface VisualImagePayload extends VisualImageId {
     readonly height: number;
     readonly hash: string;
     readonly pixels: string;
-    /** The labels for the image on a sheet that shows it before and after a change, and which pixels changed, if the session asks for them. */
-    readonly labels?: { readonly before: VisualLabel; readonly after: VisualLabel; readonly changed: VisualLabel };
+}
+
+/** The labels for an image on a sheet that shows it before and after a change, and which pixels changed. */
+export interface VisualChangeLabels {
+    readonly before: VisualLabel;
+    readonly after: VisualLabel;
+    readonly changed: VisualLabel;
 }
 
 /**
@@ -215,8 +222,6 @@ export interface VisualSession {
      * as it has when a run in watch mode opens a new page.
      */
     readonly isCalibrated: boolean;
-    /** Whether each image that is sent to Node needs labels for a sheet, as for the `upgrade-browser` command. */
-    readonly needsLabels?: boolean;
 }
 
 /** A visual test's timings and outcome. They are attached to each test for the run's summary. */
@@ -278,6 +283,8 @@ export interface VisualCommands {
      * the verdict.
      */
     judgeVisualMismatch: (image: VisualImagePayload) => Promise<VisualVerdict>;
+    /** Sends Node the labels of an image that it has just judged, if the verdict asked for them. */
+    labelVisualChange: (id: VisualImageId, labels: VisualChangeLabels) => Promise<void>;
     /**
      * Checks the browser's facts against the reference environment's. Returns
      * what differed.

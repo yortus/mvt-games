@@ -10,7 +10,8 @@
 > pixels that changed. Then v-snap prints the sheet's path. `v-snap upgrade-browser` already
 > makes such a sheet, so most of the code exists.
 
-**Status:** proposed.
+**Status:** stage 1 is built, and awaits review. Section 8 has what it found.
+Section 3 describes what was built.
 
 **Written:** 2027-01-01, against `vnext` at `670ef004` and v-snap 0.11.2.
 
@@ -86,7 +87,7 @@ the lists in its summary:
   src/hud/visual-tests/hud-view.a-high-score.png   214 pixels, in 116,8,16,16
 
  Before and after
-  .vitest/vsnap/changed/sheet.png
+  .vitest/vsnap/changes/visual/sheet.png
 ```
 
 - **It happens without being asked for.** Agents that wrote scripts didn't
@@ -95,7 +96,8 @@ the lists in its summary:
 - **It comes last,** since agents often read only the end of the output.
 - **A run without changes does nothing extra.** The labels are drawn only once
   an image is known to have changed.
-- **The sheets go in `.vitest/vsnap/`,** with the actual images. Projects
+- **The sheets go in `.vitest/vsnap/`,** with the actual images, in a folder
+  named for the Vitest project. Projects
   already ignore that folder in git, and the CI example in the docs uploads it.
   So in CI, a reviewer gets one image that shows every change.
 - **Each run replaces the sheets,** and a run without changes deletes them, so
@@ -121,9 +123,11 @@ that changed, enlarged. A change to your code is different. You want to know
 whether the view still looks right, and that needs the whole image.
 
 So each row has the whole reference, the whole new image, and the changed
-pixels marked. If the change fits in a small part of the image, such as less than a
-tenth of its area, the third picture is that part, enlarged. Each change's
-rectangle is in the printed list, in the form that `v-snap draw --crop` takes.
+pixels marked. If the change fits in less than a tenth of the image's area, all
+three pictures show that part, enlarged. The part is at least 100 pixels each
+way, so that you can tell where in the view it is. Each change's rectangle is
+in the printed list, in the form that `v-snap draw --crop` takes. An image
+whose size changed has only its before and after.
 
 Three large images don't fit in a row, since a sheet is at most 2,000 pixels
 wide. `sheets.ts` then puts them one under another, which still works.
@@ -132,7 +136,8 @@ wide. `sheets.ts` then puts them one under another, which still works.
 
 A change to a shared colour can alter hundreds of images. The sheets show at
 most 50, which is the upgrade's limit, with the largest changes first. The
-list says how many it left out.
+printed list has at most 20 changes and 10 sheets, and says how many it left
+out.
 
 ### 3.5 New References
 
@@ -161,20 +166,20 @@ suggest it as a later stage, once the first has been used.
   50 largest changes.
 - **More output.** A few lines, and only when something changed.
 
-## 6. Open Questions
+## 6. Questions That Stage 1 Answered
 
-1. **Should a run of one failing test make a sheet?** I think so. One image to
-   open is better than three, and a rule without exceptions is easier to learn.
-2. **Is a tenth of the area the right limit for a small change?** Try it on
-   real changes in stage 1, and look at the sheets.
-3. **Should a rerun in watch mode make sheets?** I think so, if the time
-   in stage 1 is small. Otherwise, leave it out there.
+1. **Should a run of one failing test make a sheet?** Yes. One image to open is
+   better than three, and it takes 16 ms.
+2. **Is a tenth of the area the right limit for a small change?** Yes, in a
+   trial on six real views. But the enlarged part showed too little around the
+   change at first, so it's now at least 100 pixels each way.
+3. **Should a rerun in watch mode make sheets?** Yes, since it's quick.
 
 ## 7. Implementation Steps
 
 Each stage stops for review.
 
-1. **The sheet of changes.** Keep the old pixels in `judge`, ask the page for
+1. **The sheet of changes** (built). Keep the old pixels in `judge`, ask the page for
    labels once an image has changed, make the sheets in the reporter, and print
    the list. Add tests of a failing run, a run with `-u`, and a run without
    changes that deletes the old sheet. Time a run with 50 changes, and check
@@ -185,3 +190,25 @@ Each stage stops for review.
 
 After stage 2, the next draw review can count the scripts that agents still
 write, which shows whether this worked.
+
+## 8. What Stage 1 Found
+
+The trial changed six things in this repo for a moment, such as the overlay
+that the games share, and ran every visual test. 132 images failed, and the
+sheets showed what had changed. A failing run and a run with `-u` made the same
+sheets, and a clean run deleted them.
+
+| Changed images | Time to make the sheets |
+| --- | --- |
+| 1 | 16 ms |
+| 10 | 0.3 s |
+| 50 | 1.6 s |
+| 130 | 4.0 s |
+
+- **The sheets took 8.2 s for 50 images at first.** Most of it went on looking
+  for the smallest PNG file. Sheets are now saved with a quicker method, which
+  makes larger files. Reference images are still saved as small as before.
+- **A run without changes takes no longer, as far as I can measure.** Five runs
+  of 64 tests with the old code, taken in turn with five with the new, had
+  medians of 10.4 s and 10.8 s. Single runs varied from 8.8 s to 15.5 s.
+- **A test that passes on a retry isn't shown,** since it didn't fail.

@@ -10,6 +10,9 @@
  * reference is noticed when it is added. On GitHub, the summary also goes on
  * the job's summary page.
  *
+ * If any images changed, in tests that failed or with `-u`, the reporter shows
+ * them before and after on sheets, and ends the summary with the sheets' paths.
+ *
  * After each run, the reporter also looks for references that no actual
  * image was compared with, which tests that were renamed or deleted left
  * behind. A run that writes references, by default outside CI, deletes
@@ -32,11 +35,13 @@ import type { Reporter, TestModule, TestRunEndReason, Vitest } from 'vitest/node
 import { toImageName } from '../image-name.ts';
 import type { VisualTestMeta } from '../protocol.ts';
 import type { VisualRunState } from './commands.ts';
+import { MAX_IMAGES_ON_SHEETS } from './compare-changes.ts';
 import { resolveReferencePath, type VisualLayout } from './layout.ts';
 import { createPaint, isColourOn, type Paint } from './paint.ts';
 import { shortenPath, toDisplayPath, toOutputBase } from './paths.ts';
 import { BROWSER_FILE_NAME, type ProjectBrowser } from './project-browser.ts';
 import { findOrphans, findReferences, findReferencesOfFiles, listTrackedFiles, removeReference, toFileKey } from './references.ts';
+import { type ChangeSheets, type RecordedChange, saveChangeSheets } from './save-change-sheets.ts';
 import { NEWEST_BROWSER } from './supported-browsers.ts';
 import { describeProblems, forgetVsnapCalls, type VisualTestFiles } from './test-files.ts';
 
@@ -75,6 +80,7 @@ export function createVisualReporter(options: {
             started = undefined;
             // In watch mode, a commit or a merge may come between two runs.
             state.upgradeChecker = undefined;
+            state.changes.clear();
         },
         onServerRestart() {
             // Vitest loads the config again, whose vsnap calls may have new
@@ -101,7 +107,8 @@ export function createVisualReporter(options: {
             const mayMentionNewer = outcome?.isComplete === true && !isRerun && vitest.config.snapshotOptions.updateSnapshot !== 'none';
             const browserNotes = describeBrowserNews({ browser, layout, hasWrittenFile: state.hasWrittenBrowserFile, mayMentionNewer });
             state.hasWrittenBrowserFile = false;
-            const run = { projectName, testModules, outcome, seconds, layout, browser, browserNotes, viewConfig: options.viewConfig };
+            const changed = saveChangeSheets({ root: layout.root, projectName, recorded: listChanges(layout, state, testModules) });
+            const run = { projectName, testModules, outcome, changed, seconds, layout, browser, browserNotes, viewConfig: options.viewConfig };
             const stream = selectStream(vitest);
             // In a terminal, each row fits its width.
             const lines = describeRun({ ...run, paint: createPaint(isColourOn(stream)), columns: stream.isTTY ? stream.columns : undefined });
@@ -157,6 +164,8 @@ function describeRun(options: {
     readonly projectName: string;
     readonly testModules: readonly TestModule[];
     readonly outcome: CheckOutcome | undefined;
+    /** The images that changed, and the sheets that show them. */
+    readonly changed: ChangeSheets;
     /** How long the visual test files took, from the first one's start. */
     readonly seconds: number;
     readonly layout: VisualLayout;
@@ -229,7 +238,9 @@ function describeRun(options: {
                 rows: alignColumns(reduced.map((p) => [`1/${1 / p.meta.resolution}`, formatSize(p.meta)]), ['start', 'end'])
                     .map((cells, i) => fitTestRow({ paint, columns, cells: `${cells.join('   ')}   `, image: reduced[i] })),
             });
-    if (outcome?.isComplete !== true) return [...lines, ...downsampled];
+    // These are last of all, since an agent often reads only the end of the output.
+    const changed = describeChanges(options);
+    if (outcome?.isComplete !== true) return [...lines, ...downsampled, ...changed];
     const slowest = [...images].sort((a, b) => b.total - a.total).slice(0, 5);
     if (slowest.length > 0) {
         const rows = alignColumns(slowest.map((p) => [`${p.total.toFixed(1)} ms`, formatSize(p.meta)]), ['end', 'end']);
@@ -242,7 +253,46 @@ function describeRun(options: {
         const rows = alignColumns(largest.map((r) => [formatKilobytes(r.bytes)]), ['end']);
         lines.push(...describeSection(paint, { title, rows: rows.map((cells, i) => fitRow({ paint, columns, cells: `${cells[0]}   `, path: toRootPath(root, largest[i].file) })) }));
     }
-    return [...lines, ...downsampled];
+    return [...lines, ...downsampled, ...changed];
+}
+
+/** The most changed images, and the most sheets, that the summary lists. */
+const MAX_LISTED_CHANGES = 20;
+const MAX_LISTED_SHEETS = 10;
+
+/** Returns the summary's sections about the images that changed: a list of them, and the sheets that show them. */
+function describeChanges(options: { readonly changed: ChangeSheets; readonly layout: VisualLayout; readonly paint: Paint; readonly columns: number | undefined }): string[] {
+    const { paint, columns } = options;
+    const { changes, sheets } = options.changed;
+    if (changes.length === 0) return [];
+    const cells = alignColumns(changes.slice(0, MAX_LISTED_CHANGES).map(({ pixels }) => {
+        if (pixels === undefined) return ['a new size', ''];
+        const { x, y, width, height } = pixels.rect;
+        return [count(pixels.count, 'pixel'), `in ${x},${y},${width},${height}`];
+    }), ['end', 'start']);
+    const rows = cells.map((row, i) => fitRow({ paint, columns, cells: `${row.join('   ')}   `, path: toRootPath(options.layout.root, changes[i].reference) }));
+    if (changes.length > rows.length) rows.push(paint.dim(`and ${changes.length - rows.length} more`));
+    // The paths aren't shortened, since they are for opening.
+    const shown = sheets.slice(0, MAX_LISTED_SHEETS).map(toDisplayPath);
+    if (sheets.length > shown.length) shown.push(paint.dim(`and ${sheets.length - shown.length} more in the same folder`));
+    const limit = changes.length > MAX_IMAGES_ON_SHEETS ? `, for the ${MAX_IMAGES_ON_SHEETS} largest changes` : '';
+    return [
+        ...describeSection(paint, { title: 'Changed images', rows }),
+        ...describeSection(paint, { title: `Before and after${limit}`, note: `Look at every change before you accept it.${changes.length > 1 ? ' They are in the same order as above.' : ''}`, rows: shown }),
+    ];
+}
+
+/** Returns the images that changed in the run: those of the tests that failed, and those whose references the run updated. */
+function listChanges(layout: VisualLayout, state: VisualRunState, testModules: readonly TestModule[]): RecordedChange[] {
+    const failed = new Set<string>();
+    for (const module of testModules) {
+        for (const test of module.children.allTests()) {
+            const imageName = test.meta().vsnap?.image;
+            if (imageName !== undefined && test.result().state === 'failed') failed.add(toFileKey(resolveReferencePath(layout, module.moduleId, imageName)));
+        }
+    }
+    // A test that failed, then passed on a retry, recorded a change too.
+    return [...state.changes].filter(([key, change]) => change.replaced !== undefined || failed.has(key)).map(([, change]) => change);
 }
 
 /** Returns how the project's browser was chosen, to follow its name in the summary. */

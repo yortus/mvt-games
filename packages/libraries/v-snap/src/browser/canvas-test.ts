@@ -1,4 +1,4 @@
-import { inject, recordArtifact, test, type TestContext, type TestOptions } from 'vitest';
+import { expect, inject, recordArtifact, test, type TestContext, type TestOptions } from 'vitest';
 import { type CanvasImage, checkCanvasBudget, isCanvas, readCanvas } from './canvas-drawing';
 import type { CanvasTestDefinition } from './canvas-test-definition';
 import { OWN_BASE, pointAtDeclaration } from './declaration';
@@ -6,7 +6,7 @@ import { drawLabel } from './draw-label';
 import { describeFailure, hashPixels, isPass, nameImage, openSession, toBase64, visualCommands } from './judge';
 import { type PageSetup, setUpPage } from './page-setup';
 import { savePicture } from './save-picture';
-import type { VisualImagePayload, VisualTestMeta, VisualVerdict } from '../protocol';
+import type { VisualChangeLabels, VisualTestMeta, VisualVerdict } from '../protocol';
 import { describeValue, isAllOne } from '../shared';
 import { splitTestOptions, type VitestTestOptions } from './test-options';
 import { findViewSettings, type ViewSettings } from './vsnap-config';
@@ -135,7 +135,7 @@ export const canvasTest: CanvasTest<HTMLCanvasElement | OffscreenCanvas, Record<
 
 type ImageId = ReturnType<typeof nameImage>;
 
-/** The width that a before or after image's label fits, about that of the enlarged part of the image that is under it. */
+/** The width that a before or after image's label fits, about that of the enlarged part that a sheet shows of a small change. */
 const SHEET_PART_WIDTH = 400;
 
 /** A definition of any type of view. */
@@ -261,15 +261,16 @@ async function runTest(options: {
                 height: image.height,
                 hash,
                 pixels: toBase64(image.pixels),
-                labels: session.needsLabels === true ? drawChangeLabels(id.test) : undefined,
             });
     ms.compare = performance.now() - t;
+    if (verdict.needsLabels === true) await visualCommands.labelVisualChange(id, drawChangeLabels(id.test));
     await finishTest(task, { id, verdict, image, ms });
 }
 
-/** Draws the labels for a test's image on a sheet that shows how it changed. */
-function drawChangeLabels(test: string): VisualImagePayload['labels'] {
-    const draw = (picture: string) => drawLabel(`${test}: ${picture}`, SHEET_PART_WIDTH);
+/** Draws the labels for a test's image on a sheet that shows how it changed. They name the test file too, since the sheet shows other files' tests. */
+function drawChangeLabels(test: string): VisualChangeLabels {
+    const file = (expect.getState().testPath ?? '').replace(/^.*[\\/]/, '').replace(/(?:\.test)?\.\w+$/, '');
+    const draw = (picture: string) => drawLabel(`${file} > ${test}: ${picture}`, SHEET_PART_WIDTH);
     return { before: draw('before'), after: draw('after'), changed: draw('changed pixels') };
 }
 

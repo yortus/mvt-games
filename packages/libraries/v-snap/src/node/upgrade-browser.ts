@@ -15,7 +15,7 @@
  * updated.
  */
 
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { isInside } from './command-mode.ts';
 import { compareChanges, type ImageChange } from './compare-changes.ts';
@@ -24,9 +24,10 @@ import { type DrawnImage, drawImages, type ImageRun, type ImageTest } from './dr
 import { toAbsolutePath } from './open-vitest.ts';
 import { createOwnFolder } from './picture-folder.ts';
 import { checkCommitted, planUpgrade, selectCalls, type UpgradeJob } from './plan-upgrade.ts';
-import { encodePng, readPngHash } from './png.ts';
+import { readPngHash } from './png.ts';
 import { writeBrowserFile } from './project-browser.ts';
 import { toFileKey } from './references.ts';
+import { saveSheets } from './save-sheets.ts';
 import { findSupportedBrowser, NEWEST_BROWSER, type SupportedBrowser } from './supported-browsers.ts';
 
 // ---------------------------------------------------------------------------
@@ -223,15 +224,9 @@ function saveChanges(changed: readonly { readonly reference: string; readonly be
         before: before ?? readFileSync(reference),
         after: after.png,
         labels: after.labels,
-    })));
+    })), { cause: 'browser' });
     const dir = join(createOwnFolder(root), 'upgrade');
-    rmSync(dir, { recursive: true, force: true });
-    mkdirSync(dir);
-    const files = sheets.map((sheet, i) => {
-        const file = join(dir, i === 0 ? 'sheet.png' : `sheet-${i + 1}.png`);
-        writeFileSync(file, encodePng(sheet));
-        return file;
-    });
+    const files = saveSheets(dir, sheets);
     for (const { reference, after } of changed) writeFileSync(reference, after.png);
     return { changes, sheets: files };
 }

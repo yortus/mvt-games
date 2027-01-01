@@ -28,11 +28,12 @@ projects of two `vsnapProjects()` calls:
   The monorepo's package has a Vite config of its own, which the command
   must pass over to find the config that calls `vsnap()`. Each run starts a
   browser, as the plugin's tests do.
-- **`references`** runs `fixtures/kept-references.test.ts`, which checks
+- **`references`** runs two files. `fixtures/kept-references.test.ts` checks
   that a run keeps the references of a test file that doesn't finish, such
-  as when the page crashes. Each test makes a small project in `.vitest/`,
-  with a git repository of its own, since a run deletes only the references
-  that git tracks.
+  as when the page crashes. `fixtures/changed-images.test.ts` checks the sheets
+  that a run makes of the images that it changed. Each test makes a small
+  project in `.vitest/`, with a git repository of its own, since a run deletes
+  only the references that git tracks.
 - **`browsers`** runs `fixtures/browsers.test.ts`, which checks which
   browser a project draws with. It also runs v-snap's own visual tests again
   in each browser that v-snap supports, other than the one that the `visual`

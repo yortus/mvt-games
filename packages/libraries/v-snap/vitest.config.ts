@@ -3,7 +3,8 @@ import { configDefaults, defineConfig } from 'vitest/config';
 import { vsnapProjects } from 'v-snap/vitest';
 
 // v-snap's own tests: its unit tests in Node, the vsnap() plugin's tests, the
-// draw command's tests, the tests of which references a run keeps, the tests
+// draw command's tests, the tests of which references a run keeps and of
+// the sheets of the images that it changed, the tests
 // of which browser a project draws with, the upgrade-browser command's tests,
 // its visual tests and calibration set, and the fixture project. The plugin's
 // tests, the commands', the references' and the browsers' each run Vitest on
@@ -45,7 +46,7 @@ export default defineConfig({
             },
             { test: { name: 'plugin', include: ['fixtures/plugin-project.test.ts'] } },
             { test: { name: 'draw', include: ['fixtures/draw-project.test.ts'] } },
-            { test: { name: 'references', include: ['fixtures/kept-references.test.ts'] } },
+            { test: { name: 'references', include: ['fixtures/kept-references.test.ts', 'fixtures/changed-images.test.ts'] } },
             { test: { name: 'browsers', include: ['fixtures/browsers.test.ts'] } },
             { test: { name: 'upgrade', include: ['fixtures/upgrade-project.test.ts'] } },
             ...visual,

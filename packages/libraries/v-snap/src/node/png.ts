@@ -44,6 +44,12 @@ export function hashImage(image: RgbaImage): string {
     return `${image.width}x${image.height}:${createHash('sha256').update(image.pixels).digest('hex').slice(0, 32)}`;
 }
 
+/** Returns an image that the page sent, whose pixels it encoded in base64. */
+export function decodeSentImage(image: { readonly width: number; readonly height: number; readonly pixels: string }): RgbaImage {
+    // Buffer.from may return a part of a shared buffer, at any offset.
+    return { width: image.width, height: image.height, pixels: new Uint8Array(Buffer.from(image.pixels, 'base64')) };
+}
+
 /**
  * Returns the PNG file for an image, with the image's hash in a `tEXt`
  * chunk after the header. The encoding is lossless, and as small as a
@@ -84,21 +90,17 @@ export function encodePng(image: RgbaImage, options: { readonly drawnBy?: DrawnB
         const channels = isOpaque ? 3 : 4;
         rows = filterAdaptively(isOpaque ? dropAlpha(image.pixels) : image.pixels, width * channels, height, channels);
     }
-    const header = new Uint8Array(13);
-    const view = new DataView(header.buffer);
-    view.setUint32(0, width);
-    view.setUint32(4, height);
-    header[8] = bitDepth;
-    header[9] = colourType;
-    // The compression, filter method and interlace bytes stay 0.
-    return concat([
-        SIGNATURE,
-        encodeChunk('IHDR', header),
-        ...texts,
-        ...extra,
-        encodeChunk('IDAT', deflateSync(rows, { level: 9 })),
-        encodeChunk('IEND', new Uint8Array(0)),
-    ]);
+    return joinPng({ width, height, bitDepth, colourType, chunks: [...texts, ...extra], data: deflateSync(rows, { level: 9 }) });
+}
+
+/**
+ * Returns the PNG file for an image that is only looked at, and not committed,
+ * such as a sheet. It's about a third larger than `encodePng` makes it, but
+ * takes a small part of the time, which adds up for large images.
+ */
+export function encodePngQuickly(image: RgbaImage): Uint8Array {
+    const rows = prefixEmptyFilters(image.pixels, image.width * 4, image.height);
+    return joinPng({ width: image.width, height: image.height, bitDepth: 8, colourType: 6, chunks: [], data: deflateSync(rows, { level: 3 }) });
 }
 
 /** Decodes any PNG file and returns its pixels. */
@@ -232,6 +234,18 @@ function toIndexed(image: RgbaImage): Indexed | undefined {
         }
     }
     return { bitDepth, palette, alphas: hasAlpha ? alphas : undefined, rows };
+}
+
+/** Returns a PNG file from its parts: what its header says, the chunks between its header and its pixels, and its pixels, compressed. */
+function joinPng(parts: { readonly width: number; readonly height: number; readonly bitDepth: number; readonly colourType: number; readonly chunks: readonly Uint8Array[]; readonly data: Uint8Array }): Uint8Array {
+    const header = new Uint8Array(13);
+    const view = new DataView(header.buffer);
+    view.setUint32(0, parts.width);
+    view.setUint32(4, parts.height);
+    header[8] = parts.bitDepth;
+    header[9] = parts.colourType;
+    // The compression, filter method and interlace bytes stay 0.
+    return concat([SIGNATURE, encodeChunk('IHDR', header), ...parts.chunks, encodeChunk('IDAT', parts.data), encodeChunk('IEND', new Uint8Array(0))]);
 }
 
 function isAllOpaque(pixels: Uint8Array): boolean {

@@ -24,14 +24,15 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import type { BrowserCommand, BrowserCommandContext } from 'vitest/node';
-import type { UpgradeCheck, VisualEnvironment, VisualEnvironmentCheck, VisualImageId, VisualImagePayload, VisualMode, VisualScope, VisualSession, VisualVerdict } from '../protocol.ts';
+import type { UpgradeCheck, VisualChangeLabels, VisualEnvironment, VisualEnvironmentCheck, VisualImageId, VisualImagePayload, VisualMode, VisualScope, VisualSession, VisualVerdict } from '../protocol.ts';
 import { compareImages } from './compare.ts';
 import { CALIBRATION_DIR, findCheckCacheFile, toDisplayPath, toOutputBase } from './paths.ts';
 import { matchReferenceName, type ReferencePattern, resolveReferencePath, resolveReferencePattern, type VisualLayout } from './layout.ts';
-import { decodePng, type DrawnBy, encodePng, hashImage, isLfsPointer, type RgbaImage, readPngBrowser, readPngHash, readPngShaderCompiler } from './png.ts';
+import { decodePng, decodeSentImage, type DrawnBy, encodePng, hashImage, isLfsPointer, type RgbaImage, readPngBrowser, readPngHash, readPngShaderCompiler } from './png.ts';
 import { findPlaywright } from './find-playwright.ts';
 import { type ProjectBrowser, writeBrowserFile } from './project-browser.ts';
-import { checkReferences } from './references.ts';
+import { checkReferences, toFileKey } from './references.ts';
+import type { ChangeLabels, RecordedChange } from './save-change-sheets.ts';
 import { DEFAULT_BROWSER_VERSION } from './supported-browsers.ts';
 import { createUpgradeChecker, type UpgradeChecker } from './upgrade-checker.ts';
 import { DEFAULT_SHADER_COMPILER, findShaderCompiler, toShaderCompilerName } from '../shared/index.ts';
@@ -57,6 +58,8 @@ export interface VisualRunState {
     hasWrittenBrowserFile: boolean;
     /** Tells whether the last browser upgrade checked a reference. The run creates it when a test first needs it, since it asks git. */
     upgradeChecker: UpgradeChecker | undefined;
+    /** The images that changed, by the file keys of their references, for the sheets that the reporter makes. Those of tests that passed on a retry are here too. */
+    readonly changes: Map<string, RecordedChange>;
 }
 
 // ---------------------------------------------------------------------------
@@ -65,7 +68,7 @@ export interface VisualRunState {
 
 /** Creates a run's state, which a config's commands and reporter share. */
 export function createRunState(): VisualRunState {
-    return { isCalibrated: false, calibrationReferences: new Set(), shaderCompiler: undefined, hasWrittenBrowserFile: false, upgradeChecker: undefined };
+    return { isCalibrated: false, calibrationReferences: new Set(), shaderCompiler: undefined, hasWrittenBrowserFile: false, upgradeChecker: undefined, changes: new Map() };
 }
 
 /** Creates the browser commands for a project with this layout. */
@@ -109,17 +112,36 @@ export function createVisualCommands(options: {
     };
 
     const judgeVisualMismatch: BrowserCommand<[VisualImagePayload]> = (ctx, payload): VisualVerdict => {
-        const pixels = new Uint8Array(Buffer.from(payload.pixels, 'base64'));
-        const actual = { width: payload.width, height: payload.height, pixels };
+        const actual = decodeSentImage(payload);
+        const file = resolveFile(ctx, payload);
         const chosen = findBrowser();
         const drawnBy = { shaderCompiler: findRunShaderCompiler(state), browser: chosen.browser.version };
-        const verdict = judge({ file: resolveFile(ctx, payload), id: payload, actual, mode: findMode(ctx), drawnBy, findUpgradeCheck: (reference) => findUpgradeCheck(ctx, reference), testFile: ctx.testPath });
+        const found: RecordedChange[] = [];
+        const verdict = judge({
+            file,
+            id: payload,
+            actual,
+            mode: findMode(ctx),
+            drawnBy,
+            findUpgradeCheck: (reference) => findUpgradeCheck(ctx, reference),
+            testFile: ctx.testPath,
+            recordChange: (change) => found.push({ ...change, reference: file, labels: undefined }),
+        });
         // A project's first reference settles which browser it draws with.
         if (chosen.source === 'newest' && payload.isCalibration !== true && verdict.outcome === 'added' && !existsSync(chosen.file)) {
             writeBrowserFile(chosen.file, chosen.browser);
             state.hasWrittenBrowserFile = true;
         }
-        return verdict;
+        if (found.length === 0 || payload.isCalibration === true) return verdict;
+        // A test that repeats may update its reference twice, so the first one that was replaced is kept.
+        const earlier = state.changes.get(toFileKey(file));
+        state.changes.set(toFileKey(file), { ...found[0], replaced: earlier?.replaced ?? found[0].replaced });
+        return { ...verdict, needsLabels: true };
+    };
+
+    const labelVisualChange: BrowserCommand<[VisualImageId, VisualChangeLabels]> = (ctx, id, labels) => {
+        const change = state.changes.get(toFileKey(resolveFile(ctx, id)));
+        if (change !== undefined) change.labels = decodeLabels(labels);
     };
 
     /** Returns whether the project's last browser upgrade checked a reference. */
@@ -166,7 +188,16 @@ export function createVisualCommands(options: {
         return { problems, drawsWith: `v-snap chose Chrome ${version}, and started it with Playwright ${playwright.version} from ${toDisplayPath(playwright.dir)}.` };
     };
 
-    return { openVisualSession, judgeVisualMismatch, checkVisualEnvironment, recordVisualCalibration, abortVisualRun };
+    return { openVisualSession, judgeVisualMismatch, labelVisualChange, checkVisualEnvironment, recordVisualCalibration, abortVisualRun };
+}
+
+// ---------------------------------------------------------------------------
+// Functions
+// ---------------------------------------------------------------------------
+
+/** Returns the labels that the page sent for an image that changed, as images. */
+export function decodeLabels(labels: VisualChangeLabels): ChangeLabels {
+    return { before: decodeSentImage(labels.before), after: decodeSentImage(labels.after), changed: decodeSentImage(labels.changed) };
 }
 
 // ---------------------------------------------------------------------------
@@ -247,6 +278,8 @@ function judge(options: {
     /** Returns whether the project's last browser upgrade checked a reference. */
     readonly findUpgradeCheck: UpgradeChecker;
     readonly testFile?: string;
+    /** Called if the image's pixels or size changed, and its test fails or its reference is updated. */
+    readonly recordChange: (change: Omit<RecordedChange, 'reference' | 'labels'>) => void;
 }): VisualVerdict {
     const { file, id, actual, mode, drawnBy } = options;
     const { shaderCompiler } = drawnBy;
@@ -287,6 +320,8 @@ function judge(options: {
         return { outcome: 'within-tolerance', changed: comparison.changed, maxDelta: comparison.maxDelta, referenceFile };
     }
     if (isWritable) {
+        // A reference that can't be read, which -u may replace, has nothing to show.
+        if (expected !== undefined) options.recordChange({ replaced: readFileSync(file), actual: file, isAcrossShaderCompilers });
         mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, encodePng(actual, { drawnBy }));
         return { outcome: exists ? 'updated' : 'added', referenceFile };
@@ -298,6 +333,7 @@ function judge(options: {
     const actualFile = toDisplayPath(`${outBase}.actual.png`);
     const actualImage = { name: 'actual', path: `${outBase}.actual.png`, width: actual.width, height: actual.height } as const;
     if (expected === undefined) return { outcome: 'new', referenceFile, actualFile, testFile, images: [actualImage] };
+    options.recordChange({ replaced: undefined, actual: actualImage.path, isAcrossShaderCompilers });
     const referenceImage = { name: 'reference', path: file, width: expected.width, height: expected.height } as const;
     const referenceBrowser = readPngBrowser(file) ?? DEFAULT_BROWSER_VERSION;
     const browsers = id.isCalibration !== true && referenceBrowser !== drawnBy.browser

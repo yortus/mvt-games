@@ -21,7 +21,7 @@ import { findCallFor, type ResolvedCall } from './command-mode.ts';
 import { createLayout, resolveReferencePath } from './layout.ts';
 import { listModuleErrors, type OpenedVitest, openVitest, toAbsolutePath } from './open-vitest.ts';
 import { createPictureFolder, LAST_SET, type PictureFolder } from './picture-folder.ts';
-import { decodePng, isLfsPointer, readPngShaderCompiler, type RgbaImage } from './png.ts';
+import { decodePng, decodeSentImage, isLfsPointer, readPngShaderCompiler, type RgbaImage } from './png.ts';
 import type { CropRect } from './sheets.ts';
 
 // ---------------------------------------------------------------------------
@@ -278,9 +278,9 @@ function createSaveCommand(record: RunRecord): BrowserCommand<[VisualPicture, st
         pictures.push({
             name: sent.name,
             frame: sent.frame,
-            picture: decodeImage(sent),
-            label: decodeImage(sent.label),
-            besideLabel: sent.besideLabel === undefined ? undefined : decodeImage(sent.besideLabel),
+            picture: decodeSentImage(sent),
+            label: decodeSentImage(sent.label),
+            besideLabel: sent.besideLabel === undefined ? undefined : decodeSentImage(sent.besideLabel),
             shaderCompiler: sent.shaderCompiler,
         });
         record.saved.set(testId, pictures);
@@ -451,9 +451,4 @@ function listModules(modules: readonly TestModule[], file: string): readonly Tes
 
 function listTests(modules: readonly TestModule[]): TestCase[] {
     return modules.flatMap((module) => [...module.children.allTests()]);
-}
-
-function decodeImage(image: { readonly width: number; readonly height: number; readonly pixels: string }): RgbaImage {
-    // Buffer.from may return a part of a shared buffer, at any offset.
-    return { width: image.width, height: image.height, pixels: new Uint8Array(Buffer.from(image.pixels, 'base64')) };
 }
