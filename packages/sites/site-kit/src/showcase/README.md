@@ -107,6 +107,9 @@ it, because it imports PixiJS 3D.
   fills the rectangle where the page will play its entry, which the host's
   `playRectAt` returns. Glide the camera there as the visitor steps up, and
   the launched entry lands exactly on its screen.
+- `loadEntryPictures` loads the entries' pictures, for their screens to show
+  while the entries aren't running. Use it rather than Pixi's `Assets`, which
+  would load them unsmoothed after a pixel-art game.
 - `fitShowcaseWidth` is the width a showcase lays itself out to, for the
   area it's given.
 - `WalkerCameraView` is that camera, for a walker. `LiveScreenView` shows a
@@ -115,4 +118,23 @@ it, because it imports PixiJS 3D.
   screen is interactive. `LiveElementView` lays an entry that draws with
   the DOM over its screen. `LookDragView` holds the scene and looks round
   as the visitor drags, unless a screen handles the press. `ShowcaseHudView`
-  draws a line of help.
+  draws a line of help, which shrinks and wraps to fit a narrow view.
+- On a phone held upright, the camera has to stand far back to fit a wide
+  screen in, and could end up inside the opposite wall. Pass
+  `WalkerCameraView` a `clearance`, the room that there is in front of every
+  screen, and it looks through whatever is further back than that.
+- `createMouseCapture` lets the mouse look round without a button held, as
+  in a first-person game. Pass it to `LookDragView`, and a click on the
+  scene captures the mouse. Escape frees it, and calls `onLost`, where the
+  page can open its menu. While the mouse is captured there's no cursor, so
+  `LookDragView`'s `isHandOut` brings out a hand, such as while the visitor
+  holds a key. The mouse then moves the hand and the view stays still. The
+  hand works any button or slider on an interactive screen (`ScreenView`'s
+  `isInteractive`), as a cursor does. With a free mouse, the hand takes the
+  cursor's place.
+- With `LookDragView`'s `pressesAhead`, a click works without the hand too.
+  A dot marks the middle of the view, and a ring opens round it over
+  something that the visitor can press. The mouse goes on looking round while
+  the button is down, so to drag a slider, they look to the side.
+- `LookDragView`'s `canLook` stops presses from looking round, such as while
+  the visitor takes a closer look at something.

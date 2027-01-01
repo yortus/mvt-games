@@ -18,6 +18,7 @@
         { "path": "./packages/sites/arcade" },
         { "path": "./packages/sites/demos" },
         { "path": "./packages/sites/puzzles" },
+        { "path": "./packages/sites/museum" },
         { "path": "./packages/sites/playground" },
         { "path": "./packages/internal/benchmarks" },
         { "path": "./packages/sites/site-kit/highscores-worker" },

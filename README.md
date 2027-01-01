@@ -66,8 +66,9 @@ npm run dev
 | ---------------------- | ------------------------------------------------ |
 | `npm run dev`          | Start the three sites' dev servers, with hot reload: open `http://localhost:5173/arcade/`, where the docs are at `/docs/` and the playground at `/playground/`. Ctrl+C stops all three |
 | `npm run dev:https`    | The same, with the Arcade over HTTPS, with a self-signed certificate, so a phone on the network gets sound |
-| `npm run build`        | Type-check with `tsc`, then build the Arcade, the playground and the docs for production |
+| `npm run build`        | Type-check with `tsc`, then build the three sites, the playground, the museum and the docs for production |
 | `npm run build:playground` | Build the playground alone                   |
+| `npm run build:museum` | Build the museum alone                          |
 | `npm run lint`         | Check lint and formatting rules                  |
 | `npm run lint:fix`     | Apply ESLint and ESLint Stylistic auto-fixes     |
 
@@ -87,7 +88,7 @@ packages for everything else.
 ```
 packages/     Every package: the libraries (@mvtjs/utils, @mvtjs/pixi,
               @mvtjs/three, @mvtjs/html, audio90), and the private
-              ones: the Arcade, the playground, the docs, the benchmarks,
+              ones: the three sites, the playground, the museum, the docs, the benchmarks,
               the checks and the lint rules
 notes/        Proposals, tasks, and the archive of finished work
 ```
@@ -108,6 +109,7 @@ packages/
 │   ├── demos/           The Demos' site (private)
 │   ├── puzzles/         The Puzzles' site (private)
 │   ├── site-kit/        What the three share: the page, the card wall, highscores, the build (private)
+│   ├── museum/          The Museum of Living Pictures, to walk round (private)
 │   ├── playground/      An editor in the browser that runs small MVT projects (private)
 │   └── docs/            The documentation (VitePress, private)
 └── internal/

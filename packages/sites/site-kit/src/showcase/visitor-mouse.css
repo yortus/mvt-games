@@ -1,0 +1,4 @@
+/* The visitor's hand, drawn on the canvas, takes the cursor's place. Pixi sets the cursor in the canvas's own style */
+.has-visitor-hand {
+    cursor: none !important;
+}

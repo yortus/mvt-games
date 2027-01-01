@@ -1,0 +1,1 @@
+export { SCOPE } from './scope';

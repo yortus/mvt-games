@@ -7,6 +7,7 @@ import TryIt from '../components/TryIt.vue';
 import './custom.css';
 
 declare const __SITE_ROOT__: string;
+declare const __MUSEUM_BASE__: string;
 
 export default {
     extends: DefaultTheme,
@@ -68,6 +69,12 @@ const CROSS_LINKS: readonly CrossLink[] = [
         href: `${__SITE_ROOT__}demos/`,
         viewBox: '0 0 20 20',
         icon: '<path d="M10 2.5l1.7 5.8 5.8 1.7-5.8 1.7L10 17.5l-1.7-5.8L2.5 10l5.8-1.7z"/>',
+    },
+    {
+        label: 'Museum',
+        href: __MUSEUM_BASE__,
+        viewBox: '0 0 20 20',
+        icon: '<path d="M2.5 7.5L10 3l7.5 4.5zM4.5 7.5V15M8.2 7.5V15M11.8 7.5V15M15.5 7.5V15M2.5 17h15"/>',
     },
     {
         label: 'Playground',

@@ -1,0 +1,1 @@
+export { GALAXY } from './galaxy';

@@ -91,7 +91,8 @@ export default withMermaid(defineConfig({
 
     // Inline __SITE_ROOT__ so the custom Layout can build cross-site links
     // (Arcade, Playground) that bypass VitePress's SPA router, and
-    // __SITE_ORIGIN__ so a printed page can say where it is online.
+    // __SITE_ORIGIN__ so a printed page can say where it is online. The museum
+    // may be outside the site's root, so __MUSEUM_BASE__ has its address.
     vite: {
         // The dev server builds the search index when the search box first
         // opens, so it starts seconds sooner
@@ -99,6 +100,7 @@ export default withMermaid(defineConfig({
         define: {
             __SITE_ROOT__: JSON.stringify(repoBase),
             __SITE_ORIGIN__: JSON.stringify(siteOrigin),
+            __MUSEUM_BASE__: JSON.stringify(process.env.MUSEUM_BASE ?? `${siteBase}molp/`),
         },
         // Mermaid 11.17 added `fastdom` and its promise extension, both
         // CommonJS/UMD, which `withMermaid`'s own pre-bundle list does not

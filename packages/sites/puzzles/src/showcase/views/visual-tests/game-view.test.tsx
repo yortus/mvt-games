@@ -1,9 +1,9 @@
-import { Assets, type Texture } from 'pixi.js';
 import { expect, it } from 'vitest';
 import { pixiTest } from 'v-snap/pixi';
 import { advanceTime } from '@mvtjs/pixi';
 import { destroyAndFindLeaks } from '@mvtjs/pixi-3d';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
+import { loadEntryPictures } from '@mvtjs/site-kit/showcase';
 import { toDayNumber } from '../../../shared';
 import { LEAN_MS, PUZZLE_ENTRIES, TURN_MS } from '../../data';
 import { createGameModel, type GameModel, MAX_THINK_MS } from '../../models';
@@ -87,7 +87,7 @@ pixiTest('a game in the margin of the back page', SIZE, async () => {
 it('frees every resource that its 3D views made when it is destroyed', async () => {
     const { model, view } = await createPaper();
     await advanceTime(0, model, view);
-    const pictures = await Promise.all(PUZZLE_ENTRIES.map((entry) => Assets.load<Texture>(entry.thumbnail)));
+    const pictures = await loadEntryPictures(PUZZLE_ENTRIES);
 
     expect(destroyAndFindLeaks(view, { shared: pictures })).toEqual([]);
 });
@@ -104,13 +104,13 @@ it('frees every page it printed, and the margin game\'s canvas, after a read thr
     await advanceTime(THINK_MS, model, view);
     model.turnBack();
     await advanceTime(TURN_MS / 2, model, view);
-    const pictures = await Promise.all(PUZZLE_ENTRIES.map((entry) => Assets.load<Texture>(entry.thumbnail)));
+    const pictures = await loadEntryPictures(PUZZLE_ENTRIES);
 
     expect(destroyAndFindLeaks(view, { shared: pictures })).toEqual([]);
 });
 
 async function createPaper(width = SCREEN_WIDTH): Promise<{ model: GameModel; view: ReturnType<typeof GameView> }> {
-    const pictures = await Promise.all(PUZZLE_ENTRIES.map((entry) => Assets.load<Texture>(entry.thumbnail)));
+    const pictures = await loadEntryPictures(PUZZLE_ENTRIES);
     const model = createGameModel({
         day: toDayNumber({ year: 2026, month: 11, day: 21 }),
         puzzleAspects: PUZZLE_ENTRIES.map((entry) => entry.screenWidth / entry.screenHeight),

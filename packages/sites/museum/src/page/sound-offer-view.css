@@ -1,0 +1,46 @@
+/* The button that turns the sound on, in the middle of the top of the page, between the others */
+.sound-offer {
+    position: absolute;
+    top: 12px;
+    right: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    font: 16px/1.5 'Hanken Grotesk', system-ui, sans-serif;
+    color: #2b2c30;
+}
+
+/* Under the others, where there's no space between them */
+@media (max-width: 960px) {
+    .sound-offer {
+        top: 64px;
+        justify-content: flex-start;
+        padding-left: 12px;
+    }
+}
+
+/* The view hides it with the `hidden` attribute, which the `display` above would override */
+.sound-offer[hidden] {
+    display: none;
+}
+
+.sound-offer button {
+    padding: 8px 16px;
+    border: 1px solid #b9b3a8;
+    border-radius: 4px;
+    background: rgb(251 250 246 / 85%);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.sound-offer button:hover {
+    border-color: #6c675e;
+}
+
+.sound-offer :focus-visible {
+    outline: 2px solid #2f6f8f;
+    outline-offset: 2px;
+}

@@ -1,15 +1,17 @@
 // Checks that the built site holds one copy of @mvtjs/utils: one in each
-// site's JavaScript (the arcade's, the demos', the puzzles'), and one in the
-// playground's. A second copy throws as it loads, so a build with two would
-// ship a page that fails for every visitor. Vite's dev server and its build resolve packages differently, so
-// a duplicate can appear in the build alone, with nothing seen in
-// development. This repo's site is the nearest thing to a real project that
+// site's JavaScript (the arcade's, the demos', the puzzles'), and one each in
+// the playground's and the museum's. A second copy throws as it loads, so a
+// build with two would ship a page that fails for every visitor. Vite's dev
+// server and its build resolve packages differently, so a duplicate can
+// appear in the build alone, with nothing seen in development. This repo's
+// site is the nearest thing to a real project that
 // uses the packages, so it is checked as it is deployed.
 //
 // It counts the key every copy records itself under, `mvtjs:copies`, which
 // copies before 0.5 use too, across the emitted JavaScript in `dist/`.
-// `npm run build` runs it after building the sites and the playground;
-// `npm run check:one-copy-of-utils` runs it alone, once they are built.
+// `npm run build` runs it after building the sites, the playground and the
+// museum; `npm run check:one-copy-of-utils` runs it alone, once they are
+// built.
 //
 // Given a folder, it checks that folder alone, as one build: a standalone
 // game's `dist/`, say, which `npm run build:game` checks this way.
@@ -38,6 +40,7 @@ const sites: readonly { readonly name: string; readonly dir: string; readonly sk
     { name: 'the demos', dir: join(dist, 'demos'), skip: [] },
     { name: 'the puzzles', dir: join(dist, 'puzzles'), skip: [] },
     { name: 'the playground', dir: join(dist, 'playground'), skip: [] },
+    { name: 'the museum', dir: join(dist, 'molp'), skip: [] },
 ];
 const builds = folder === undefined ? sites : [{ name: relative(runFrom, folder).split(sep).join('/') || folder, dir: folder, skip: [] }];
 

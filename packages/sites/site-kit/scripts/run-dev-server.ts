@@ -10,7 +10,7 @@
  *
  * Each site has its own Vite dev server, made from its own config, the one
  * its build uses, and mounted on this server under its own path, its Vite
- * base: `/arcade/`, `/puzzles/`, `/demos/`, `/playground/`, and `/docs/`,
+ * base: `/arcade/`, `/puzzles/`, `/demos/`, `/molp/` (the museum), `/playground/`, and `/docs/`,
  * which is VitePress's, which is Vite underneath. Each standalone game in
  * `packages/games/` is mounted the same way, at `/<id>/`, with its editor
  * pages, if it has any, at `/<id>/src/tools/<tool>/`. No site links to a
@@ -61,7 +61,7 @@ interface Site {
 }
 
 const SITES: readonly Site[] = [
-    ...['arcade', 'puzzles', 'demos', 'playground'].map((name) => createViteSite(name, join(SITES_DIR, name))),
+    ...['arcade', 'puzzles', 'demos', 'museum', 'playground'].map((name) => createViteSite(name, join(SITES_DIR, name))),
     // The standalone games, each named for its folder, its id
     ...findGameDirs().map((dir) => createViteSite(basename(dir), dir)),
     {

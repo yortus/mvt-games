@@ -98,7 +98,12 @@ function drawScreenIfInRender(texture: ContainerTexture, screen: Container3D): v
     }
     if (!isInContainer(screen, drawing.container as Container)) return;
     pendingScreens.delete(screen);
-    texture.render(drawing.renderer as Renderer);
+    const renderer = drawing.renderer as Renderer;
+    texture.render(renderer);
+    if (!texture.source.autoGenerateMipmaps) return;
+    // Pixi makes mipmaps only when it's told to, from the finished picture, with its edges smoothed
+    renderer.renderTarget.finishRenderPass();
+    texture.source.updateMipmaps();
 }
 
 /** Checks whether a scene node's `View3D` is the container, or inside it. */

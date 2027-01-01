@@ -43,6 +43,7 @@ packages/
 │   ├── demos/           @mvtjs/demos (private): the demos' site, the same shape
 │   ├── puzzles/         @mvtjs/puzzles (private): the puzzles' site, the same shape
 │   ├── site-kit/        @mvtjs/site-kit (private): what the three sites share, built on the game kit: the page, the card wall, the showcase, highscores, thumbnails, the Vite config and plugins, scripts/ (the one dev server, thumbnails, the pixel font), highscores-worker/ (the Cloudflare Worker that keeps the highscore tables)
+│   ├── museum/          @mvtjs/museum (private): the Museum of Living Pictures, to walk round, in PixiJS 3D (Vite). Its page calls startGamePage, not the site kit's page. Its rooms are plans in src/data/, one file each, and its artworks are small 2D Pixi models and views in src/artworks/. Its README says how to hang an artwork and open a gallery
 │   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the docs' pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
 │   └── docs/            @mvtjs/docs (private): the docs, Building Web Games with MVT, and the pages for working in this repo (VitePress): index.md (the Preface), chapters/, appendices/, working-in-this-repo/, ai-agents/ (the skills, not published)
 └── internal/            What serves this repo only, and never ships
@@ -194,12 +195,13 @@ Full reference: [Code Style](packages/sites/docs/working-in-this-repo/code-style
 
 | Command                | Purpose                       |
 | ---------------------- | ----------------------------- |
-| `npm run dev`          | One dev server at :5173 for everything: each site's Vite (arcade, demos, puzzles, playground, and VitePress's docs) mounted under its own path, and each standalone game's at `/<id>/`. It starts nothing if the port is in use. One site alone: `npm run dev -w @mvtjs/demos` |
+| `npm run dev`          | One dev server at :5173 for everything: each site's Vite (arcade, demos, puzzles, museum, playground, and VitePress's docs) mounted under its own path, and each standalone game's at `/<id>/`. It starts nothing if the port is in use. One site alone: `npm run dev -w @mvtjs/demos` |
 | `npm run dev:https`    | The same, over HTTPS, with a self-signed certificate, so a phone on the network gets sound |
 | `npm run build`        | Type-check + production build |
 | `npm run typecheck`    | Type-check alone: `tsc -b`, then each standalone game with its own `tsconfig.json` |
 | `npm run build:game -- <id>` / `npm run dev:game -- <id>` | Build one standalone game (type-check, build into its `dist/`, check one copy of `@mvtjs/utils`) / serve it alone |
 | `npm run proprietary -- clone <repo-url>` | Clone a proprietary game into `packages/games/<id>/`; `worktree <id> <branch>` adds a worktree of it inside a worktree of this repo |
+| `npm run build:museum` | Build the museum alone, into `dist/molp/`, the folder it's served from: the real site's is at `yortus.com/molp/`, which `MUSEUM_BASE` sets |
 | `npm run build:playground` | Build the playground alone, into `dist/playground/` |
 | `npm run print -w @mvtjs/docs` | Typeset the docs as a book, a PDF at `dist/docs/building-web-games-with-mvt.pdf`, from the built site (run `npm run build` first), with Paged.js in Playwright's headless browser. Kept for later: the deploy doesn't run it, and the site doesn't link to the PDF |
 | `npm run lint`         | Check lint and formatting     |

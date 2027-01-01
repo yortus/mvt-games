@@ -1,9 +1,9 @@
-import { Assets, type Texture } from 'pixi.js';
 import { expect, it } from 'vitest';
 import { pixiTest } from 'v-snap/pixi';
 import { advanceTime } from '@mvtjs/pixi';
 import { destroyAndFindLeaks } from '@mvtjs/pixi-3d';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
+import { loadEntryPictures } from '@mvtjs/site-kit/showcase';
 import { GALLERY_ENTRIES, HANGING_SPOTS, START_X, START_Z, VIEW_DISTANCE, WALK_SPEED } from '../../data';
 import { createDemoModel, type DemoModel } from '../../models';
 import { DemoView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../demo-view';
@@ -51,7 +51,7 @@ pixiTest('in the lantern room', SIZE, async () => {
 it('frees every resource that its 3D views made when it is destroyed', async () => {
     const { model, view } = await createGallery();
     await advanceTime(0, model, view);
-    const pictures = await Promise.all(GALLERY_ENTRIES.map((entry) => Assets.load<Texture>(entry.thumbnail)));
+    const pictures = await loadEntryPictures(GALLERY_ENTRIES);
 
     expect(destroyAndFindLeaks(view, { shared: pictures })).toEqual([]);
 });
@@ -73,7 +73,7 @@ async function walkUpToFirstPainting(): Promise<{ model: DemoModel; view: Return
 }
 
 async function createGallery(): Promise<{ model: DemoModel; view: ReturnType<typeof DemoView> }> {
-    const thumbnails = await Promise.all(GALLERY_ENTRIES.map((entry) => Assets.load<Texture>(entry.thumbnail)));
+    const thumbnails = await loadEntryPictures(GALLERY_ENTRIES);
     const model = createDemoModel({ paintingCount: GALLERY_ENTRIES.length });
     const view = DemoView({
         model,

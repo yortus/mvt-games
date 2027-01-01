@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+        <link rel="stylesheet" href="/src/fonts/fonts.css" />
+        <!-- vite.config.ts adds the title, and what a shared link shows -->
+        <style>
+            #loading {
+                position: fixed;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                margin: 0;
+                background: #ece8df;
+                color: #2b2c30;
+                font: 22px Marcellus, Georgia, serif;
+                z-index: 1;
+            }
+            /* Fades in and out, to show that the page hasn't stopped. A browser can fade something while the page is busy */
+            @media (prefers-reduced-motion: no-preference) {
+                #loading span {
+                    animation: fade 1.2s ease-in-out infinite alternate;
+                }
+                @keyframes fade {
+                    from { opacity: 0.45; }
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <p id="loading"><span>Opening the museum&hellip;</span></p>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>

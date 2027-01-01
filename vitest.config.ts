@@ -40,8 +40,8 @@ const DOM_TESTS = globSync('packages/**/*.test.{ts,tsx}', { cwd: ROOT })
 // One test run over every workspace in packages/: the unit tests and the slow
 // tests in Node, and the visual tests in a browser. Each vsnap() plugin adds a
 // project for one package's visual tests when Vitest starts: `visual` for the
-// arcade, `visual-demos`, `visual-puzzles`, `visual-game-kit` and
-// `visual-playground` for those packages, and `visual-<id>` for each
+// arcade, `visual-demos`, `visual-puzzles`, `visual-museum`, `visual-game-kit`
+// and `visual-playground` for those packages, and `visual-<id>` for each
 // standalone game in packages/games/, if there are any. They bring v-snap's
 // reporter with them. The plugins also leave the visual tests out of this
 // config's own projects, `unit`, `unit-isolated` and `slow`. So
@@ -58,6 +58,10 @@ export default defineConfig({
         vsnap({ root: resolve(ROOT, 'packages/sites/arcade'), viteConfig: './vite.config.ts' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/demos'), viteConfig: './vite.config.ts', name: 'visual-demos' }),
         vsnap({ root: resolve(ROOT, 'packages/sites/puzzles'), viteConfig: './vite.config.ts', name: 'visual-puzzles' }),
+        vsnap({
+            root: resolve(ROOT, 'packages/sites/museum'), viteConfig: './vite.config.ts', name: 'visual-museum',
+            fonts: { 'Marcellus': 'src/fonts/marcellus.woff2', 'Hanken Grotesk': ['src/fonts/hanken-grotesk-regular.woff2', 'src/fonts/hanken-grotesk-semibold.woff2'] },
+        }),
         vsnap({ root: resolve(ROOT, 'packages/games/game-kit'), name: 'visual-game-kit' }),
         // Each standalone game's, built with its own Vite config, as a site's
         // are. A game kept in a private repo is there only in a checkout that

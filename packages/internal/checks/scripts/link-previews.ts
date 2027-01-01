@@ -3,7 +3,7 @@
 // page's Open Graph tags, as the page is served, without running its
 // scripts. So the tags are checked in the built pages, in `dist/`: each
 // site's (the arcade's, the demos', the puzzles'), each entry's, the site's
-// root, the playground's and every page of the docs. Several builds write
+// root, the playground's, the museum's and every page of the docs. Several builds write
 // them, each its own way, and nothing else would notice one of them going
 // missing until a link was shared. A page that only sends the visitor on, as
 // a moved entry's old address does, says so (`noindex`), and is left out.
@@ -18,7 +18,8 @@
 //
 // Addresses are full, since a preview is built away from the site: each
 // begins with the site's origin (`SITE_ORIGIN`) and its base (`BASE_URL`),
-// as the builds were given them. A build for trying the site out has no
+// as the builds were given them. The museum may be outside that base, and
+// `MUSEUM_BASE` is then its own. A build for trying the site out has no
 // origin, and writes addresses from the site's root, which this allows, with
 // a note. In CI, which deploys the site, a missing origin fails.
 //
@@ -52,7 +53,10 @@ const REQUIRED_TAGS = [
 
 const dist = fileURLToPath(new URL('../../../../dist/', import.meta.url));
 const origin = process.env.SITE_ORIGIN ?? '';
-const base = process.env.BASE_URL ?? '/';
+const siteBase = process.env.BASE_URL ?? '/';
+/** The museum's folder in `dist/`, and where it's served. */
+const MUSEUM_FOLDER = 'molp/';
+const museumBase = process.env.MUSEUM_BASE ?? siteBase + MUSEUM_FOLDER;
 const isCi = process.env.CI === 'true';
 
 const problems: string[] = [];
@@ -66,6 +70,9 @@ const entryImages = new Map<string, string>();
 for (const page of pages) {
     const name = relative(dist, page).replaceAll('\\', '/');
     const html = readFileSync(page, 'utf8');
+    const isMuseum = name.startsWith(MUSEUM_FOLDER);
+    const base = isMuseum ? museumBase : siteBase;
+    const folder = isMuseum ? join(dist, MUSEUM_FOLDER) : dist;
     // A page that asks not to be indexed, such as the playground's embed page, is not for sharing
     if (/<meta\s+name="robots"\s+content="[^"]*noindex/.test(html)) continue;
     const tags = readTags(html);
@@ -89,7 +96,7 @@ for (const page of pages) {
     }
     if (checkedImages.has(image)) continue;
     checkedImages.add(image);
-    problems.push(...checkImage(image, tags).map((problem) => `${name}: ${problem}`));
+    problems.push(...checkImage(image, tags, join(folder, image.slice((origin + base).length))).map((problem) => `${name}: ${problem}`));
 }
 
 if (problems.length > 0) {
@@ -130,9 +137,8 @@ function readTags(html: string): Map<string, string> {
     return tags;
 }
 
-/** What is wrong with the picture at `url`, which the page's `tags` describe. */
-function checkImage(url: string, tags: Map<string, string>): string[] {
-    const file = join(dist, url.slice((origin + base).length));
+/** What is wrong with the picture at `url`, which is `file` in `dist/`, and which the page's `tags` describe. */
+function checkImage(url: string, tags: Map<string, string>, file: string): string[] {
     let bytes;
     try {
         if (!statSync(file).isFile()) return [`og:image, ${url}, is not a file in dist/`];

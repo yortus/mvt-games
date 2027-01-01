@@ -37,6 +37,8 @@ export interface WalkerModel {
     walking: Walking;
     /** Stepping sideways, without turning. */
     strafing: Strafing;
+    /** Whether they sprint as they move, rather than walk. */
+    isSprinting: boolean;
     /** Turns the walker on the spot, by `radians`, to the right for more than 0. */
     readonly turnBy: (radians: number) => void;
     /** Tilts the walker's view up by `radians`, or down for less than 0, as far as a neck bends. */
@@ -58,7 +60,7 @@ export interface WalkerModel {
      * front of it. It returns Infinity if they aren't facing it.
      */
     readonly distanceToUse: (stand: Stand, length: number, spotDistance: number) => number;
-    /** Walks and steps sideways, as `walking` and `strafing` say, for `deltaMs`. */
+    /** Walks and steps sideways for `deltaMs`, as `walking`, `strafing` and `isSprinting` say. */
     readonly update: (deltaMs: number) => void;
 }
 
@@ -71,6 +73,8 @@ export interface WalkerModelOptions {
     readonly radius: number;
     /** How fast they walk, in metres a second. */
     readonly walkSpeed: number;
+    /** How fast they sprint, in metres a second. Defaults to `walkSpeed`, for a walker who never sprints. */
+    readonly sprintSpeed?: number;
     /** How directly they must face a stand to use it, as the cosine of the widest angle. */
     readonly facingCosine: number;
     /** How far they look up as they start, and each time they're placed, in radians. */
@@ -89,7 +93,7 @@ export interface WalkerModelOptions {
 
 /** Creates a walker standing still where the options say. */
 export function createWalkerModel(options: WalkerModelOptions): WalkerModel {
-    const { radius, walkSpeed, facingCosine, startPitch, maxPitch } = options;
+    const { radius, walkSpeed, sprintSpeed = walkSpeed, facingCosine, startPitch, maxPitch } = options;
     let x = options.x;
     let z = options.z;
     let heading = options.heading;
@@ -110,6 +114,7 @@ export function createWalkerModel(options: WalkerModelOptions): WalkerModel {
         },
         walking: 'none',
         strafing: 'none',
+        isSprinting: false,
 
         turnBy(radians) {
             heading += radians;
@@ -183,8 +188,9 @@ export function createWalkerModel(options: WalkerModelOptions): WalkerModel {
             const forward = WALK_DIRECTIONS[walker.walking];
             const sideways = STRAFE_DIRECTIONS[walker.strafing];
             if (forward === 0 && sideways === 0) return;
+            const speed = walker.isSprinting ? sprintSpeed : walkSpeed;
             // Walking forward and sideways at once is no faster than either alone
-            const step = (walkSpeed * deltaMs) / 1000 / Math.hypot(forward, sideways);
+            const step = (speed * deltaMs) / 1000 / Math.hypot(forward, sideways);
             // Right of the way the walker faces is a quarter turn on from it
             x += (Math.cos(heading) * forward - Math.sin(heading) * sideways) * step;
             z += (Math.sin(heading) * forward + Math.cos(heading) * sideways) * step;

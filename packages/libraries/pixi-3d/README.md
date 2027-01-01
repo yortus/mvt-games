@@ -62,15 +62,25 @@ renders.
   first `<camera>` in the scene, which it finds once, as it's made. So keep
   one camera as a fixed part of the scene, outside any `<Switch>` or
   `<List>`, and move it rather than swap it for another. Its size, background, fog and exposure can
-  each be a getter, so they can change while the game runs. The other
+  each be a getter, so they can change while the game runs. So can its
+  `resolution`, which you can lower on a device that can't keep up. The other
   settings, such as the post-processing `passes` and the shadow settings,
-  are read once.
+  are read once. With `prepareShaders`, you receive the scene's shaders
+  before anything is drawn, so you can compile them in the background. The
+  scene is first drawn once you say that they're ready.
 - **`ScreenView`** puts a 2D view on a plane in a 3D scene, such as a
   scoreboard over a track. It updates and refreshes the 2D view along with
   the stage, and draws it before each render. Because of this, the screen
   shows its content from the first frame, in a visual test as well as in
   the game. With `isInteractive`, a pointer on the screen reaches the
-  buttons drawn on it.
+  buttons drawn on it. While `isLive` is false, the 2D view stands still
+  and the screen keeps its last picture, so a scene can hold many screens
+  and run only the ones near the player. A screen that's far away can also
+  be drawn less often, with `minFrameMs`, and at fewer texels, with a getter
+  for its `resolution`. With `hasMipmaps`, thin lines and
+  text stay smooth when the player sees the screen from far away.
+  `extraBits` adds shader code to the screen's material, such as a colour
+  correction.
 - **`ScreenAnchorView`** places a 2D view over a point in the scene, such
   as a name tag over a car. The 2D view stays crisp, and draws over the
   scene. It reads its point in its own refresh, after any list it's in has

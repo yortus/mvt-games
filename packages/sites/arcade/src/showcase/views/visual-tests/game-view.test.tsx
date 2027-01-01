@@ -1,9 +1,9 @@
-import { Assets, type Texture } from 'pixi.js';
 import { expect, it } from 'vitest';
 import { pixiTest } from 'v-snap/pixi';
 import { advanceTime } from '@mvtjs/pixi';
 import { destroyAndFindLeaks } from '@mvtjs/pixi-3d';
 import { createArcadeControls } from '@mvtjs/game-kit/input';
+import { loadEntryPictures } from '@mvtjs/site-kit/showcase';
 import { CABINET_ENTRIES, FINAL_DEPTH, HALL_LENGTH, STEP_MS, WALK_SPEED, WHITE_IN_MS, WHITE_OUT_MS } from '../../data';
 import { createGameModel, type GameModel } from '../../models';
 import { showcase as hallEntry } from '../../start';
@@ -68,7 +68,7 @@ pixiTest('in the meadow', SIZE, async () => {
 it('frees every resource that its 3D views made when it is destroyed', async () => {
     const { model, view } = await createHall();
     await advanceTime(0, model, view);
-    const pictures = await Promise.all([...CABINET_ENTRIES, hallEntry].map((entry) => Assets.load<Texture>(entry.thumbnail)));
+    const pictures = await loadEntryPictures([...CABINET_ENTRIES, hallEntry]);
 
     expect(destroyAndFindLeaks(view, { shared: pictures })).toEqual([]);
 });
@@ -79,7 +79,7 @@ it('frees the meadow\'s chunks of ground too, after a walk outside', async () =>
     goOutside(model);
     model.walking = 'forward';
     await advanceTime(walkMsFor(MEADOW_CHUNK_SIZE * 1.5), model, view);
-    const pictures = await Promise.all([...CABINET_ENTRIES, hallEntry].map((entry) => Assets.load<Texture>(entry.thumbnail)));
+    const pictures = await loadEntryPictures([...CABINET_ENTRIES, hallEntry]);
 
     expect(destroyAndFindLeaks(view, { shared: pictures })).toEqual([]);
 });
@@ -122,7 +122,7 @@ const FRAME_MS = 1000 / 60;
 
 async function createHall(): Promise<{ model: GameModel; view: ReturnType<typeof GameView> }> {
     const entries = [...CABINET_ENTRIES, hallEntry];
-    const thumbnails = await Promise.all(entries.map((entry) => Assets.load<Texture>(entry.thumbnail)));
+    const thumbnails = await loadEntryPictures(entries);
     const model = createGameModel({ cabinetCount: CABINET_ENTRIES.length });
     const view = GameView({
         model,

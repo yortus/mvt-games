@@ -18,7 +18,7 @@ The repository is an npm workspace. Six of its packages are published to
 npm: four libraries under the `@mvtjs` scope, the sound chips as
 `audio90`, and the visual testing package as `v-snap`. The rest are
 private: the three sites, the game kit and the site kit, the playground,
-the docs, the lint rules, the benchmarks and the checks.
+the museum, the docs, the lint rules, the benchmarks and the checks.
 
 The root `package.json` lists its workspaces folder by folder, rather than
 as `packages/*/*`. That's because `packages/games/` can also hold
@@ -47,6 +47,7 @@ packages/
 │   ├── demos/           @mvtjs/demos (private): the Demos' site (Vite)
 │   ├── puzzles/         @mvtjs/puzzles (private): the Puzzles' site (Vite)
 │   ├── site-kit/        @mvtjs/site-kit (private): what the three sites share, and the Cloudflare Worker that keeps the highscore tables
+│   ├── museum/          @mvtjs/museum (private): the Museum of Living Pictures, to walk round (Vite)
 │   ├── playground/      @mvtjs/playground (private): an editor in the browser that runs small MVT projects in a sandbox (Vite): src/, examples/, book/ and starters/ (each a project; book/ holds the examples the docs' pages run, starters/ are what New opens), libraries/ (what a project may import), cheat-sheets/ (the cheat sheets, beside the editor, in the embeds and in Appendix G)
 │   └── docs/            @mvtjs/docs (private): the docs, Building Web Games with MVT, and the pages for working in this repo (VitePress)
 └── internal/            What serves this repo only, and never ships
@@ -140,6 +141,24 @@ packages/sites/playground/
 ├── starters/<renderer>/ The projects New starts from, one for each renderer
 ├── libraries/           What a project may import, and a module for each
 └── scripts/             Vite plugins: the type bundles, and the versions an export depends on
+```
+
+The museum keeps its building apart from its artworks, so you can add one
+without touching the other. Its
+[README](https://github.com/yortus/mvt-games/blob/main/packages/sites/museum/README.md)
+says how to hang an artwork and open a gallery:
+
+```
+packages/sites/museum/src/
+├── data/                The building, as plans: one file for each room, its walls, its lamps and what hangs where
+├── models/              The visitor, and which artworks run
+├── views/               The building in 3D, and an artwork on its wall
+├── artworks/<id>/       The artworks: each a small 2D picture, with its own model and view
+├── fittings/            What hangs or stands in the entrance and works as an artwork does: the map and the ticket machine
+├── map/                 The museum's layout as a map, for the wall and for the menu
+├── page/                What the page shows over the museum, in HTML JSX: the menu, its map, and the closer look's buttons
+├── start/               Starts the museum, and loads artworks as the visitor comes near them
+└── main.ts              The page
 ```
 
 The docs are *Building Web Games with MVT*, and the pages for

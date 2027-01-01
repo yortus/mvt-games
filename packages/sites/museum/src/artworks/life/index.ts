@@ -1,0 +1,1 @@
+export { LIFE } from './life';

@@ -1,6 +1,5 @@
-import { Assets, type Texture } from 'pixi.js';
 import { definePixiLoader, type EntrySession } from '@mvtjs/game-kit/entry-types';
-import { createLiveEntriesHost, fitShowcaseWidth } from '@mvtjs/site-kit/showcase';
+import { createLiveEntriesHost, fitShowcaseWidth, loadEntryPictures } from '@mvtjs/site-kit/showcase';
 import { GALLERY_ENTRIES, LIVE_OVER_MS, LIVE_START_DISTANCE, LIVE_STOP_DISTANCE, MAX_LIVE_PAINTINGS } from '../data';
 import { createDemoModel } from '../models';
 import { DemoView, SCREEN_HEIGHT, SCREEN_WIDTH } from '../views';
@@ -16,7 +15,7 @@ import { showcase } from './showcase';
  * comes near its painting.
  */
 export const load = definePixiLoader(async () => {
-    const thumbnails = await Promise.all(GALLERY_ENTRIES.map((each) => Assets.load<Texture>(each.thumbnail)));
+    const thumbnails = await loadEntryPictures(GALLERY_ENTRIES);
     // The gallery lays itself out to fill the page's area, at its own height
     let viewWidth = SCREEN_WIDTH;
 

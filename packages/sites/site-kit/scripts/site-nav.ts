@@ -13,11 +13,11 @@ import type { SiteKind } from '@mvtjs/site-kit/arcade';
 // Functions
 // ---------------------------------------------------------------------------
 
-/** The nav, with `site`'s link active, its links absolute from `siteRoot`, the root all the sites share. */
-export function siteNavHtml(site: SiteKind, siteRoot: string): string {
+/** The nav, with `site`'s link active, its links absolute from `siteRoot`, the root all the sites share. The museum is at `museumBase`, which may be outside it. */
+export function siteNavHtml(site: SiteKind, siteRoot: string, museumBase: string): string {
     const links = LINKS.map((link) => {
         const isActive = link.site === site;
-        const href = link.href.startsWith('https:') ? link.href : siteRoot + link.href;
+        const href = link.href === MUSEUM ? museumBase : link.href.startsWith('https:') ? link.href : siteRoot + link.href;
         const external = link.href.startsWith('https:') ? ' target="_blank" rel="noopener"' : '';
         return `
                 <li><a${isActive ? ' class="active"' : ''} href="${href}"${external}>
@@ -46,12 +46,15 @@ export function siteNavHtml(site: SiteKind, siteRoot: string): string {
 
 interface NavLink {
     readonly label: string;
-    /** From the sites' root, or a full address for a link off the site. */
+    /** From the sites' root, or a full address for a link off the site, or `MUSEUM`. */
     readonly href: string;
     readonly icon: string;
     /** The site it is the link to, if it is one. */
     readonly site?: SiteKind;
 }
+
+/** Stands for the museum's address, which the build sets. */
+const MUSEUM = 'museum';
 
 const LINKS: readonly NavLink[] = [
     {
@@ -73,6 +76,12 @@ const LINKS: readonly NavLink[] = [
         site: 'demos',
         // A sparkle
         icon: '<svg class="site-nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l1.7 5.8 5.8 1.7-5.8 1.7L10 17.5l-1.7-5.8L2.5 10l5.8-1.7z"/></svg>',
+    },
+    {
+        label: 'Museum',
+        href: MUSEUM,
+        // A front with columns
+        icon: '<svg class="site-nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7.5L10 3l7.5 4.5zM4.5 7.5V15M8.2 7.5V15M11.8 7.5V15M15.5 7.5V15M2.5 17h15"/></svg>',
     },
     {
         label: 'Playground',

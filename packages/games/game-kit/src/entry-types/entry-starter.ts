@@ -224,6 +224,15 @@ export interface PixiEntryStarterFields<K extends SoundChoice, C extends Control
      * PixiJS 3D.
      */
     readonly draws3d?: boolean;
+    /**
+     * The most of the screen's own pixels to draw for each CSS pixel, along
+     * each side. A phone's screen has about 3, so a 3D scene at its full
+     * resolution draws more pixels than a large monitor's. A limit of 2
+     * draws fewer than half as many, and on a screen that small it's hard
+     * to see the difference. Without one, the entry is drawn at the
+     * screen's full resolution.
+     */
+    readonly maxPixelRatio?: number;
     /** Whether a desktop host scales by whole numbers of the screen's pixels only (1x, 2x, 3x...), for crisp pixel art. */
     readonly integerScale?: boolean;
     /**

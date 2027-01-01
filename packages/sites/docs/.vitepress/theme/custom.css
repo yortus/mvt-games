@@ -88,7 +88,7 @@
     max-width: none !important;
 }
 
-@media (min-width: 821px) {
+@media (min-width: 906px) {
     .VPNav .VPNavBar .wrapper {
         padding-right: 20px !important;
     }
@@ -204,10 +204,10 @@
  * Too narrow for the icons as well as the labels, the labels stay. Each
  * width leaves about 30px to spare, with a scrollbar beside the page, as on
  * the other sites: measured, the links with their icons need the bar to be
- * 980px wide, beside VitePress's search box and menus (1010px once its
+ * 1090px wide, beside VitePress's search box and menus (1120px once its
  * light and dark switch shows, at 1280px)
  */
-@media (max-width: 1025px) {
+@media (max-width: 1135px) {
     .VPNavBar .site-cross-icon {
         display: none;
     }
@@ -216,23 +216,23 @@
 /*
  * Where the labels alone only just fit, the search box shows only its
  * magnifier, as it does on a phone, until there is room for its words, just
- * above the width where the links fold away: measured, they need 820px
+ * above the width where the links fold away: measured, they need 905px
  */
-@media (min-width: 821px) and (max-width: 865px) {
+@media (min-width: 906px) and (max-width: 950px) {
     .VPNavBar .DocSearch-Button-Placeholder,
     .VPNavBar .DocSearch-Button-Keys {
         display: none;
     }
 }
 
-/* At 820px and below, the links fold into VitePress's menu, at the width where the other sites' fold into theirs */
-@media (max-width: 820px) {
+/* At 905px and below, the links fold into VitePress's menu, at the width where the other sites' fold into theirs */
+@media (max-width: 905px) {
     .VPNavBar .site-cross-nav {
         display: none;
     }
 }
 
-@media (min-width: 821px) {
+@media (min-width: 906px) {
     .site-cross-nav-screen {
         display: none;
     }
@@ -240,11 +240,11 @@
 
 /*
  * VitePress folds its own bar into its menu below 768px. From there up to
- * 820px, its bar is given the same narrow layout: the menu's button and the
+ * 905px, its bar is given the same narrow layout: the menu's button and the
  * menu itself, the search as a bare magnifier, and VitePress's "..." menu
  * gone, since the menu holds what it would
  */
-@media (min-width: 768px) and (max-width: 820px) {
+@media (min-width: 768px) and (max-width: 905px) {
     .VPNav .VPNavBar .wrapper {
         padding-right: 8px !important;
     }

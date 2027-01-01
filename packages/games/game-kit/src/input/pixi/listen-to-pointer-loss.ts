@@ -1,12 +1,10 @@
-import type { Container } from 'pixi.js';
-
 // ---------------------------------------------------------------------------
 // Options
 // ---------------------------------------------------------------------------
 
 export interface PointerLossOptions {
-    /** The container whose pointer is followed. The listeners go when it is destroyed. */
-    readonly target: Container;
+    /** The container whose pointer is followed, on a Pixi stage or in a 3D scene. The listeners go when it is destroyed. */
+    readonly target: { readonly once: (event: 'destroyed', listener: () => void) => unknown };
     /** The id of the pointer followed, or `undefined` while none is. */
     readonly pointerId: () => number | undefined;
     /** The pointer followed was lost: the browser cancelled it, or the window lost focus while it was down. */

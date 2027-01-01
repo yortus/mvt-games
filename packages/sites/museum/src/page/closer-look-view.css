@@ -1,0 +1,80 @@
+/* The buttons for taking a closer look at an artwork, and its label in large letters */
+.closer-look {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    font: 16px/1.5 'Hanken Grotesk', system-ui, sans-serif;
+    color: #2b2c30;
+}
+
+/* The views hide an element with the `hidden` attribute, which a `display` set here would override */
+.closer-look [hidden] {
+    display: none;
+}
+
+.closer-look-buttons {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    /* Clear of the menu's button and the one beside it, on a narrow screen */
+    max-width: calc(100% - 166px);
+}
+
+.closer-look button {
+    padding: 8px 16px;
+    border: 1px solid #b9b3a8;
+    border-radius: 4px;
+    background: rgb(251 250 246 / 85%);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.closer-look button:hover {
+    border-color: #6c675e;
+}
+
+.closer-look :focus-visible {
+    outline: 2px solid #2f6f8f;
+    outline-offset: 2px;
+}
+
+.closer-look-label {
+    position: absolute;
+    top: 64px;
+    right: 12px;
+    box-sizing: border-box;
+    width: 340px;
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 76px);
+    overflow-y: auto;
+    padding: 16px;
+    border-radius: 6px;
+    background: #f4f1ea;
+    pointer-events: auto;
+}
+
+.closer-look-label h2 {
+    margin: 0 0 6px;
+    font: 400 20px/1.2 Marcellus, Georgia, serif;
+}
+
+.closer-look-label p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+/* Off the screen, for a screen reader to read out */
+.closer-look-spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
