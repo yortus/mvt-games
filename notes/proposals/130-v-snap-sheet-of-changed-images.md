@@ -10,9 +10,10 @@
 > pixels that changed. Then v-snap prints the sheet's path. `v-snap upgrade-browser` already
 > makes such a sheet, so most of the code exists.
 
-**Status:** stage 1 is done, and stage 2 is written and awaits review. Section 8
-has what stage 1 found.
-Section 3 describes what was built.
+**Status:** stages 1 and 2 are done, and released in v-snap 0.12.0 on 2027-01-01.
+Stage 3 waits for the next draw review, around 2027-01-07, to show whether
+agents use the sheets. Section 3 describes what was built, and section 8 has
+what stage 1 found.
 
 **Written:** 2027-01-01, against `vnext` at `670ef004` and v-snap 0.11.2.
 
@@ -185,7 +186,7 @@ Each stage stops for review.
    the list. Add tests of a failing run, a run with `-u`, and a run without
    changes that deletes the old sheet. Time a run with 50 changes, and check
    that a run without any takes no longer than before.
-2. **The docs** (awaiting review). Update "Reviewing a Failed Image" and "In CI", in v-snap's
+2. **The docs** (done). Update "Reviewing a Failed Image" and "In CI", in v-snap's
    Running the Tests, then the view skill.
 3. **A sheet of new references** (section 3.5), if stage 1 proves useful.
 
