@@ -1286,4 +1286,4 @@ what it builds.
 - **These have to be set up once, before the first deploy**: the public repo
   `yortus/molp`; a deploy key on it with write access, whose private half is this
   repo's secret `MOLP_DEPLOY_KEY`; and, after the first deploy, its Pages source
-  set to the `gh-pages` branch.
+  set to the `gh-pages` branch. The repo and the key were set up on 2027-01-01.
