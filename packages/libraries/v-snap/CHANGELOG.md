@@ -1,5 +1,14 @@
 # v-snap
 
+## 0.11.1
+
+### Patch Changes
+
+- d1d08a3: **The sheets from `npx v-snap upgrade-browser` now mark the pixels that changed.** A new browser often changes only a few pixels, by so little that before and after look the same. So beside them, a third picture shows the image dimmed, with each changed pixel in red, or in dark yellow if it changed by too little to fail a test.
+- e615c77: **After a browser upgrade, an ordinary failure no longer mentions browsers.** An image that the upgrade didn't change keeps its reference, which still names the older browser. So if you changed that view later, the failure's message suggested that the browser might be the cause. Now v-snap asks git whether the upgrade checked the reference, and mentions browsers only if it may not have, such as after you merge an older branch.
+  
+  If git can't say, as in a CI checkout without the history, the message says that your code is the likely cause. Without a git repository, it no longer suggests `npx v-snap upgrade-browser`, which needs one.
+
 ## 0.11.0
 
 ### Minor Changes
