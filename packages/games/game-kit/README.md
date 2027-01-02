@@ -23,6 +23,7 @@
 | [`src/input/pixi/`](./src/input/pixi/) | Input on a Pixi stage: `listenToPointer`, `listenToDragZoom`, `listenToPress`, and the touch, swipe and drag views | `@mvtjs/game-kit/input/pixi` |
 | [`src/shared/`](./src/shared/) | The Pixi views that games share: the overlay and pixel text | `@mvtjs/game-kit/shared` |
 | [`src/sound/`](./src/sound/) | The chip types that views play on, `MusicChip` and `SfxChip` | `@mvtjs/game-kit/sound` |
+| [`src/exact-math/`](./src/exact-math/) | Sine, cosine and their like with the same bits in every browser (`exactMath`), so a recorded game replays in any of them | `@mvtjs/game-kit/exact-math` |
 | [`src/random/`](./src/random/) | The seeded random source that models take (`createRandom`), which gives the same sequence for the same seed | `@mvtjs/game-kit/random` |
 | [`src/pixel-glyphs/`](./src/pixel-glyphs/) | Every printable character as rows of cells, which entries draw their own way | `@mvtjs/game-kit/pixel-glyphs` |
 | [`src/storage/`](./src/storage/) | What the page keeps in the visitor's browser between visits | `@mvtjs/game-kit/storage` |

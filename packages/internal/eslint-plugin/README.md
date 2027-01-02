@@ -16,6 +16,7 @@ rest are this repo's own conventions.
 | `@mvtjs/no-this` | `style` | `this` |
 | `@mvtjs/no-deep-imports` | none | Imports that reach past a folder's `index.ts` (`../models/ship-model`), or into a package that has no `exports` field (`lz-string/libs/lz-string.js`). A package's `exports` field is left to TypeScript, which already refuses paths it doesn't list. The `allowIndexFile` option allows a folder's index file by its full name (`./scripts/index.ts`), for files that Node loads itself |
 | `@mvtjs/no-unused-watch` | none | A watcher made with `watch` from `@mvtjs/utils` whose `poll()` is never called, a reaction made with `createReaction` that's never called or passed on, and either one made and thrown away. Each fails silently |
+| `@mvtjs/no-inexact-math` | none | The `Math` functions that browsers round differently, such as `Math.sin` and `Math.hypot`, and `**`. A game recorded in one browser wouldn't replay in another. The game kit's `exactMath` gives the same bits everywhere. Apply it to the models, and the data they read, of a game that records and replays |
 | `@mvtjs/no-inline-watch` | none | A `watch`, `createReaction` or `createComputed` made and used in one expression, such as `watch(x).poll()`. It's made again each time it runs, so it never sees a change, or never caches |
 | `@mvtjs/no-repeated-poll` | none | A watcher polled twice in one function body. The second poll always reports that nothing changed |
 | `@mvtjs/no-conditional-poll` | none | A poll, or a call of a reaction made in the file, inside an `if`, a `switch`, a ternary, `&&`, `\|\|` or `??`, or after an early `return` in its function. Skipped on some steps, it compares with an older read and can miss a change. A gap someone intends takes an `eslint-disable` comment saying why |
@@ -23,6 +24,7 @@ rest are this repo's own conventions.
 
 The repo's `eslint.config.ts` applies `style` to all code and `architecture`
 to model files, and exempts the few files that need `this`. It applies
+`no-inexact-math` to the models and data of each standalone game. It applies
 `no-deep-imports` to each package's code, scripts and config files, and
 `no-relative-imports-into-src` to every file in a package. It applies the four
 watch rules to all TypeScript, except that a test may poll a watcher more than

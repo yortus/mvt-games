@@ -6,6 +6,7 @@
     "exports": {
         "./device": "./src/device/index.ts",
         "./entry-types": "./src/entry-types/index.ts",
+        "./exact-math": "./src/exact-math/index.ts",
         "./game-page": "./src/game-page/index.ts",
         "./game-page/plain": "./src/game-page/plain/index.ts",
         "./input": "./src/input/index.ts",

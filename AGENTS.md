@@ -81,6 +81,7 @@ packages/games/game-kit/src/       What any game uses, imported as @mvtjs/game-k
 ├── perfmon/             The Perfmon's floating panel (PerfmonFloatView) and its meter. The sites' page imports it the first time its Perfmon opens, and a game adds the panel to its own page
 ├── runner/              The entry host, which runs one entry of any renderer in the MVT order, and the page's sound
 ├── pixel-glyphs/        The pixel glyphs: every printable ASCII character as rows of cells, which entries draw their own way
+├── exact-math/          Maths that gives the same bits in every browser (exactMath), for the models of a standalone game, so that a recorded game replays in any of them (lint: @mvtjs/no-inexact-math)
 ├── random/              The seeded random source models take (createRandom), the same sequence for the same seed
 ├── shared/              The Pixi views entries share: the overlay and pixel text
 ├── sound/               The chip types views play on (MusicChip, SfxChip)

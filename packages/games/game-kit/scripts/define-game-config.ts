@@ -10,7 +10,7 @@
 
 import { resolve } from 'node:path';
 import process from 'node:process';
-import { defineConfig, type UserConfigFnObject } from 'vite';
+import { defineConfig, type PluginOption, type UserConfigFnObject } from 'vite';
 import { createBaseViteConfig } from './base-vite-config.ts';
 
 // ---------------------------------------------------------------------------
@@ -26,6 +26,8 @@ export interface GameConfigOptions {
     readonly dataFiles?: Readonly<Record<string, string>>;
     /** Folders that the game's editor pages may save files in. See `BaseViteConfigOptions.dataFolders`. */
     readonly dataFolders?: Readonly<Record<string, string>>;
+    /** Vite plugins of the game's own, such as one for its dev tools. */
+    readonly plugins?: readonly PluginOption[];
 }
 
 // ---------------------------------------------------------------------------
@@ -38,13 +40,14 @@ export interface GameConfigOptions {
  * deploy does: `/<repo>/demo/`, say. A base always ends with a slash.
  */
 export function defineGameConfig(options: GameConfigOptions): UserConfigFnObject {
-    const { id, dataFiles, dataFolders } = options;
+    const { id, dataFiles, dataFolders, plugins = [] } = options;
     const base = process.env.GAME_BASE_URL ?? `/${id}/`;
     if (!base.startsWith('/') || !base.endsWith('/')) throw new Error(`defineGameConfig: GAME_BASE_URL is ${base}, but a base starts and ends with a slash`);
     return defineConfig(({ mode }) => {
         const config = createBaseViteConfig({ root: options.root, mode, dataFiles, dataFolders });
         return {
             ...config,
+            plugins: [...config.plugins, ...plugins],
             appType: 'mpa',
             base,
             // Vite's cache goes in this repo's node_modules, as the game's packages do, so the game's folder

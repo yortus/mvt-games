@@ -227,6 +227,14 @@ export default tseslint.config(
         ignores: ['**/*.test.{ts,tsx}'],
         ...mvt.configs.architecture,
     },
+    // A standalone game can record a game and replay it in another browser, so its models, and the data they read,
+    // leave out the maths that browsers round differently. A test only checks results, within a tolerance
+    {
+        files: ['packages/games/*/src/{models,data}/**/*.ts'],
+        ignores: ['**/*.test.ts'],
+        plugins: { '@mvtjs': mvt },
+        rules: { '@mvtjs/no-inexact-math': 'error' },
+    },
     // A view model is part of a view, which is where a control's keys and presses are handled. The game kit's
     // input view models are shared by entries' views
     {

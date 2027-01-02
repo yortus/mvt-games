@@ -3,6 +3,7 @@ export { noControlNames } from './no-control-names';
 export { noDeepImports } from './no-deep-imports';
 export { noEmDash } from './no-em-dash';
 export { noGlobalRandom } from './no-global-random';
+export { noInexactMath } from './no-inexact-math';
 export { noInlineWatch } from './no-inline-watch';
 export { noModuleState } from './no-module-state';
 export { noNull } from './no-null';

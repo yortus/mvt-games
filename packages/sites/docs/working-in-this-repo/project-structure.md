@@ -100,6 +100,7 @@ packages/games/game-kit/src/
 ├── perfmon/             The Perfmon's floating panel and its meter, for the sites' page and for a game's own page
 ├── runner/              The entry host, which runs one entry of any renderer in the MVT order, and the page's sound
 ├── pixel-glyphs/        The pixel glyphs: every printable ASCII character as rows of cells, which entries draw their own way
+├── exact-math/          Maths that gives the same bits in every browser (exactMath), for a game that records and replays
 ├── random/              The seeded random source models take: the same seed always gives the same sequence
 ├── shared/              The Pixi views entries share: the overlay and pixel text
 ├── sound/               The chip types views play on

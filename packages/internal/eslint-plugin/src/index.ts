@@ -1,6 +1,6 @@
 import type { ESLint, Linter } from 'eslint';
 import { version } from '../package.json';
-import { noConditionalPoll, noControlNames, noDeepImports, noEmDash, noGlobalRandom, noInlineWatch, noModuleState, noNull } from './rules';
+import { noConditionalPoll, noControlNames, noDeepImports, noEmDash, noGlobalRandom, noInexactMath, noInlineWatch, noModuleState, noNull } from './rules';
 import { noRelativeImportsIntoSrc, noRepeatedPoll, noSelfUpdating3d, noThis, noUnownedResource, noUnusedWatch, noWallClock } from './rules';
 
 // ---------------------------------------------------------------------------
@@ -28,6 +28,7 @@ const plugin = {
         'no-deep-imports': noDeepImports,
         'no-em-dash': noEmDash,
         'no-global-random': noGlobalRandom,
+        'no-inexact-math': noInexactMath,
         'no-inline-watch': noInlineWatch,
         'no-module-state': noModuleState,
         'no-null': noNull,
