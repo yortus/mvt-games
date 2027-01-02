@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAudio80Song, createAudio80Sound, createAudio90Sound } from 'audio90';
+import type { Gamepads } from '../input';
 import { type FakeWebAudio, installFakeWebAudio, uninstallFakeWebAudio } from './fake-web-audio';
 import { createPageSound } from './page-sound';
 import { toSliderGain } from './slider-gain';
@@ -189,6 +190,27 @@ describe('createPageSound', () => {
         // Once it runs, gestures are no longer listened for
         window.dispatchEvent(new Event('keydown'));
         expect(context.resumeCount).toBe(1);
+        sound.destroy();
+    });
+
+    it('starts a suspended context on a gamepad\'s button, which the browser sends no event for', async () => {
+        fake.initialState = 'suspended';
+        let pressAnyButton: (() => void) | undefined;
+        const listen: Gamepads['listen'] = ({ onAnyPressed }) => {
+            pressAnyButton = onAnyPressed;
+            return () => {
+                pressAnyButton = undefined;
+            };
+        };
+        const sound = createPageSound({ isEnabled: true, gamepads: { listen } });
+        await sound.prepare();
+        const [context] = fake.contexts;
+
+        pressAnyButton?.();
+        await Promise.resolve();
+        expect(context.state).toBe('running');
+        // Once it runs, the gamepads are no longer listened to
+        expect(pressAnyButton).toBeUndefined();
         sound.destroy();
     });
 

@@ -108,8 +108,8 @@ export interface GamePageOptions {
  * call the session's `saveGame` or `loadGame`, which are for a site's offer
  * to resume an entry.
  *
- * The sound starts as the visitor first presses a key or taps, since
- * browsers don't play sound before that.
+ * The sound starts as the visitor first presses a key or a gamepad's button,
+ * or taps, since browsers don't play sound before that.
  */
 export function startGamePage(options: GamePageOptions): GamePage {
     const { starter } = options;
@@ -123,8 +123,8 @@ export function startGamePage(options: GamePageOptions): GamePage {
     element.append(stage);
     parent.append(element);
 
-    const sound = createPageSound({ isEnabled: true });
     const gamepads = createGamepads();
+    const sound = createPageSound({ isEnabled: true, gamepads });
     const host = createEntryHost({ element: stage, isTouch, sound, gamepads });
 
     // Where the play area shows, measured again only after the stage changes size

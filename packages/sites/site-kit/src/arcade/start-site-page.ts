@@ -81,12 +81,12 @@ export function startSitePage(site: SiteConfig): void {
     const isTouch = isTouchDevice();
     const stage = document.createElement('div');
     stage.className = 'runner-stage';
+    // The gamepads play the entry, or the showcase while no entry is over it
+    const gamepads = createGamepads();
     // The page's sound has the entries' chips, and two of its own: one plays the
     // menus' sounds, and the other the music slider's preview. The host pauses an
     // entry's chips as it pauses the game.
-    const sound = createPageSound({ isEnabled: true });
-    // The gamepads play the entry, or the showcase while no entry is over it
-    const gamepads = createGamepads();
+    const sound = createPageSound({ isEnabled: true, gamepads });
     const host = createEntryHost({ element: stage, isTouch, sound, gamepads });
     // The site's showcase runs in a host of its own, under the entry host
     const showcaseStage = document.createElement('div');

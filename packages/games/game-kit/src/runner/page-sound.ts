@@ -10,6 +10,7 @@ import type {
     SoundChip,
 } from 'audio90';
 import type { SessionChips, SoundChipKind, SoundChipsByKind } from '../entry-types';
+import type { Gamepads } from '../input';
 import { toSliderGain } from './slider-gain';
 
 // ---------------------------------------------------------------------------
@@ -37,8 +38,8 @@ import { toSliderGain } from './slider-gain';
  * needs no gesture of its own.
  *
  * A context made before any gesture, as when a link opens an entry, starts
- * on the next key press, click or touch. A context that stops later, as when
- * a phone takes a call, starts again in the same way.
+ * on the next key press, click, touch or gamepad button. A context that stops
+ * later, as when a phone takes a call, starts again in the same way.
  *
  * Each chip stays the same object for the page's life. Until the chips load,
  * nothing stands behind these objects. Plays are dropped, and each chip only
@@ -108,6 +109,13 @@ export interface PageSoundOptions {
      * is loaded, as for the live previews on the Arcade's cards.
      */
     readonly isEnabled: boolean;
+    /**
+     * The page's gamepads, whose buttons start the sound as a key does, in a
+     * browser that lets them. The browser sends no event for a button, so
+     * without these, the sound may never start for someone who plays on a
+     * gamepad alone.
+     */
+    readonly gamepads?: Pick<Gamepads, 'listen'>;
 }
 
 // ---------------------------------------------------------------------------
@@ -138,6 +146,8 @@ export function createPageSound(options: PageSoundOptions): PageSound {
     let settings: SoundSettings = DEFAULT_SETTINGS;
     // True when sound is not enabled, audio cannot start or the sound is destroyed. Then `prepare` does nothing
     let isOff = !options.isEnabled;
+    // Stops listening to the gamepads, while the sound is listening to them
+    let stopGamepads: (() => void) | undefined;
     applySettings();
 
     return {
@@ -265,6 +275,8 @@ export function createPageSound(options: PageSoundOptions): PageSound {
     function listenForGestures(isListening: boolean): void {
         const method = isListening ? 'addEventListener' : 'removeEventListener';
         for (const kind of GESTURES) window[method](kind, resume, true);
+        stopGamepads?.();
+        stopGamepads = isListening ? options.gamepads?.listen({ isActive: () => true, onAnyPressed: resume }) : undefined;
     }
 
     function resume(): void {
